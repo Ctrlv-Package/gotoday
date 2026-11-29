@@ -140,10 +140,14 @@ export function discoveryRejection(e:EventRecord):DiscoveryReason|null{
  // Getting there, not an event: "Circuit Park & Ride", shuttle service, parking info, free rides to the pier. A trolley
  // tour, a hayride or rides with Santa stay.
  if(/\b(park (and|&) ride|shuttle( service| bus| schedule)?|parking (info|information|map|update)|free (on-demand )?rides? (to|from)|on-demand rides?|circuit rides?|transportation (info|options|service)|road closures? (and|&) parking)\b/i.test(title)&&!/\b(tour|santa|holiday lights|hayride|festival|parade|trolley tour|party)\b/i.test(title))return"service-or-support";
+ // A place list as a title — "All LCPL branches", "All locations" — is a closure or hours notice, not an event.
+ if(/^\W*all ([\w.&'’-]+ ){0,3}(branches|locations|libraries|facilities|offices|centers|sites)\b/i.test(title))return"announcement";
+ // A caption sentence as a title: "The surreal and immersive dance spectacle MOMIX BOTANICA will captivate you on N…".
+ if(title.split(/\s+/).length>=10&&/\b(will|you|your|we|our)\b/i.test(title)&&!/[:|–—-]\s/.test(title))return"announcement";
  // Countdown and sign-up teasers, not events: "TOMORROW", "The Countdown", "Two Days to Go", "3 days until
  // registration opens", "Pre-registration opens Sunday". A countdown party (New Year's Eve) stays.
  {const t=title.trim(),N="(\\d+|one|two|three|four|five|six|seven|eight|nine|ten)";
-  if(/^\W*(tomorrow|today|tonight|this (weekend|week|morning|afternoon|evening)|next week|(this )?(mon|tues|wednes|thurs|fri|satur|sun)day|coming soon|save the date|stay tuned|reminder)\W*$/i.test(t))return"announcement";
+  if(/^\W*(tomorrow|today|tonight|this (weekend|week|morning|afternoon|evening)|next week|(this )?(mon|tues|wednes|thurs|fri|satur|sun)day|coming soon|save the date|stay tuned|reminder|it'?s back|it['’]s back|we'?re back|we['’]re back|(she|he|it)'?s here|guess what|big news|announcement|exciting news|news)\W*$/i.test(t))return"announcement";
   if(!/\b(party|celebration|bash|gala|ball|new year|nye|concert|show|festival|countdown to (midnight|2\d{3}))\b/i.test(t)&&(/^\W*(the )?(final )?countdown( is on| begins| starts)?\W*$/i.test(t)||new RegExp(`\\b${N} (more )?(days?|weeks?|sleeps?) (to go|left|until|till|away)\\b|^\\W*only ${N} (days?|weeks?)\\b`,"i").test(t)))return"announcement";
   if(/\b(pre-?)?registration (opens|begins|starts|is (now )?open)\b|\bticket distribution (begins|starts|opens)\b|\btickets? (go|goes|are going) on sale\b|\bsign-?ups? (open|begin)\b/i.test(t))return"announcement";}
  // Ticket products and bookings listed as if they were events: daily admission, birthday-party packages, rentals.

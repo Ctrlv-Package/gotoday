@@ -56,9 +56,14 @@ const queue:{s:ReturnType<typeof sourceFromConfig>;retry:boolean}[]=(MODE==="ins
 // Instagram's hourly Meta budget: once accounts start being rate-limit skipped, stop feeding the full
 // bucket — the remaining accounts keep their place at the front of the next run (stalest first).
 let igSkips=0,igStopped=false;
+// A whole platform refusing this runner (every CivicPlus city site timing out at once — their network turns this
+// GitHub server away for a while): after 3 network errors in a row on one platform, stop trying it this run. Each try
+// costs ~3 minutes of retries; the rest stay as they are (not failed) and are read next run.
+const netFails=new Map<string,number>(),platformDown=new Set<string>();let skippedDown=0;
 for(let i=0;i<queue.length;i++){
  const {s,retry}=queue[i];
  if(igStopped&&s.platform==="instagram"){console.log(`${s.name}: deferred to the next run (Instagram rate limit hit earlier in this run)`);continue}
+ if(!retry&&platformDown.has(String(s.platform))){skippedDown++;console.log(`${s.name}: not reached — ${s.platform} sites aren't answering this runner; read next run`);continue}
  if(retry&&!queue[i-1]?.retry){console.log(`Retrying ${deferred.length} blocked source(s) after a pause…`);await new Promise(r=>setTimeout(r,90000));await resetBrowserContext()}
  await new Promise(r=>setTimeout(r,retry?10000:3000));
  let payload:any;
@@ -70,6 +75,9 @@ for(let i=0;i<queue.length;i++){
  const {r,out}=await push(payload);
  console.log(`  -> ${r.status} ${JSON.stringify(out.summary||out)}`);
  const ok=r.ok&&out.summary?.status==="success";if(!ok){failures++;problems.push(`${s.name}: ${String(out.summary?.error||out.error||"failed").slice(0,140)}`)}
+ {const net=!ok&&/Network error|could not reach|ETIMEDOUT|ECONNRESET|fetch failed|TimeoutError|Timed out/i.test(String(out.summary?.error||out.error||payload?.error||""));
+  if(s.platform!=="instagram"){const pf=String(s.platform);const n=net?(netFails.get(pf)||0)+1:0;netFails.set(pf,n);
+   if(n>=3&&!platformDown.has(pf)){platformDown.add(pf);console.log(`${s.platform}: 3 sites in a row unreachable from this runner — skipping the rest of them this run`)}}}
  if(s.platform==="instagram"){
   if(out.summary?.status==="skipped"&&/Instagram rate limit/i.test(String(out.summary?.error||""))){igSkips++;if(igSkips>=3&&!igStopped){igStopped=true;console.log("Instagram rate limit: 3 accounts skipped in a row — stopping Instagram fetches for this run; the rest go first next run")}}
   else if(ok)igSkips=0;
@@ -146,7 +154,8 @@ console.log(failures?`${failures} source(s) did not succeed`:"All remote sources
   if(q.ok){console.log(`Quality check: ${q.problems} to look at across ${q.cards} cards ${JSON.stringify(q.summary)}`);if(q.problems>25)problems.push(`Quality check: ${q.problems} display problems (see status page)`)}
   else console.log(`Quality check failed: HTTP ${qr.status}`)}catch(e:any){console.log(`Quality check failed: ${e?.message||e}`)}
  // Tell the site how this run went (shown on the status page).
- const total=configs.length+igTotal+fbTried,bad=failures+igFailed+fbFailed;
+ const total=configs.length+igTotal+fbTried-skippedDown,bad=failures+igFailed+fbFailed;
+ if(skippedDown)problems.unshift(`${skippedDown} site(s) not reached: ${[...platformDown].join(", ")} sites stopped answering this GitHub server mid-run — they'll be read next run (not failures)`);
  await fetch(`${base}/api/ingest/report`,{method:"POST",headers:{"content-type":"application/json",authorization:`Bearer ${secret}`},
   body:JSON.stringify({sources:total,succeeded:total-bad,failed:bad,startedAt,notes:problems.slice(0,25).join("\n")})}).catch(e=>console.log(`Could not send the run report: ${e?.message||e}`));
  // One city site being down is normal and shows in the table; the run is marked failed only when many fail at once.
