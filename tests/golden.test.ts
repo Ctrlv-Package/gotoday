@@ -14,7 +14,7 @@ const cases = JSON.parse(readFileSync(new URL("./golden/listings.json", import.m
 const toEvent = (c: Case): EventRecord => ({
   id: "golden", title: c.title, city: "Sunrise, FL", venue: "West Regional Library",
   date: "2026-10-21", time: "10:00", url: "https://example.org/event",
-  category: "", genre: "", desc: c.desc, tags: c.tags, emoji: "", source: "Golden set",
+  category: "", genre: "", desc: c.desc, tags: c.tags, emoji: "", source: (c as any).source || "Golden set",
 });
 
 for (const c of cases) {

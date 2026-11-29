@@ -143,7 +143,11 @@ export function discoveryRejection(e:EventRecord):DiscoveryReason|null{
  // A place list as a title — "All LCPL branches", "All locations" — is a closure or hours notice, not an event.
  if(/^\W*all ([\w.&'’-]+ ){0,3}(branches|locations|libraries|facilities|offices|centers|sites)\b/i.test(title))return"announcement";
  // A caption sentence as a title: "The surreal and immersive dance spectacle MOMIX BOTANICA will captivate you on N…".
- if(title.split(/\s+/).length>=10&&/\b(will|you|your|we|our)\b/i.test(title)&&!/[:|–—-]\s/.test(title))return"announcement";
+ // Captions are written as sentences (mostly lowercase words); real titles are Title Case, even long ones ("I Didn't Ask
+ // for This AI! How to Remove AI From Your Devices"). Only for posts, where captions become titles.
+ {const w=title.split(/\s+/),STOP=/^(a|an|the|of|for|to|and|or|in|on|at|with|by|from|as|is|it|up|vs|w\/)$/;
+  const lower=w.filter(x=>/^[a-z]/.test(x)&&!STOP.test(x)).length;
+  if(/ · Instagram$|instagram/i.test(String((e as any).source||""))&&w.length>=10&&lower>=4&&/\b(will|you|your|we|our|us)\b/i.test(title))return"announcement";}
  // Countdown and sign-up teasers, not events: "TOMORROW", "The Countdown", "Two Days to Go", "3 days until
  // registration opens", "Pre-registration opens Sunday". A countdown party (New Year's Eve) stays.
  {const t=title.trim(),N="(\\d+|one|two|three|four|five|six|seven|eight|nine|ten)";
