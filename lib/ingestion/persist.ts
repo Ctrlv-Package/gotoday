@@ -52,8 +52,13 @@ export async function runSource(s:EventSource,getRaw:()=>Promise<EventRecord[]>)
   // permanent gallery, its daily show, an exhibit open every day), not an event: it would flood every day's list.
   const daysOf=new Map<string,Set<string>>();for(const r of raw){const k=`${r.title}|${r.venue||""}`.toLowerCase().replace(/[^a-z0-9|]+/g," ").trim();const d=daysOf.get(k)||new Set<string>();d.add(r.date);daysOf.set(k,d)}
   const daily=new Set([...daysOf].filter(([,d])=>d.size>=12).map(([k])=>k));
+  // Titles rejected by hand in the review queue stay rejected: every date, every future read of this source.
+  const noKey=(t:string)=>String(t||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  await db.query("create table if not exists rejected_titles(source_id bigint not null,title_key text not null,created_at timestamptz default now(),primary key(source_id,title_key))").catch(()=>{});
+  const handRejected=new Set<string>((await db.query("select title_key from rejected_titles where source_id=$1",[sourceId]).catch(()=>({rows:[]} as any))).rows.map((r:any)=>r.title_key));
   const good:EventRecord[]=[];
   for(const item of raw){
+   if(handRejected.size&&(handRejected.has(noKey(item.title))||handRejected.has(noKey(normalize(item).title)))){rejected++;continue}
    if(daily.has(`${item.title}|${item.venue||""}`.toLowerCase().replace(/[^a-z0-9|]+/g," ").trim())&&!/ticketmaster/i.test(s.platform||"")){rejected++;await db.query("insert into rejected_events(source_id,ingestion_run_id,raw_title,raw_data,rejection_reason) values($1,$2,$3,$4,$5)",[sourceId,runId,item.title,JSON.stringify({date:item.date,url:item.url}),"not-discovery:daily-attraction"]);continue}
    const e=normalize(item);e.eventType=classifyEventType(e);
    const errors=validationErrors(e),why=discoveryRejection(e);

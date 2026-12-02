@@ -61,6 +61,12 @@ export async function POST(req:NextRequest){
  if(b.clearAllFlags){await db.query(`update events set quarantine_reason=null where status='active' and quarantine_reason is not null`);return NextResponse.json({ok:true})}
  const id=Number(b.id);if(!id)return NextResponse.json({ok:false},{status:400});
  if(b.approve===true)await db.query(`update events set status='active',quarantine_reason=null where id=$1`,[id]);
- else await db.query(`delete from events where id=$1`,[id]);
+ else{
+  // Remember the rejection by title for this source, so the next read doesn't bring it back.
+  await db.query("create table if not exists rejected_titles(source_id bigint not null,title_key text not null,created_at timestamptz default now(),primary key(source_id,title_key))");
+  await db.query(`insert into rejected_titles(source_id,title_key) select source_id,trim(regexp_replace(lower(title),'[^a-z0-9]+',' ','g')) from events where id=$1 on conflict do nothing`,[id]);
+  // …and drop its other dates already on the site.
+  await db.query(`delete from events e using events x where x.id=$1 and e.source_id=x.source_id and e.title=x.title`,[id]);
+ }
  return NextResponse.json({ok:true});
 }
