@@ -1,0 +1,1588 @@
+HTTP 200
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head id="Head1"><meta charset="UTF-8" /><link href="/DefaultContent/Default/bootstrap.v3.4.1.min.css" rel="stylesheet"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9; IE=8; IE=7; IE=EDGE" /><title>
+	
+    Special Events | City of Weston, FL
+
+</title>
+
+    
+    <script>
+         (function() {
+            window['angular_base'] = "/";
+         })();
+    </script>
+    
+
+    
+    <meta name="viewport" content="width=device-width" />
+    
+    <link href="/DefaultContent/Default/StyleBundleDesignTheme.cssbnd?v=_z731WpM9pHiNdl3nYPPnD2kGpDkZUunG1yk-ElwFco1" rel="stylesheet"/>
+<link href="/Project/Contents/Main/StyleBundleDesignTheme.cssbnd?v=I-0MLc6rYFNvLYy5WZjEzPRgSbez_jcxHGdkMD1Hkuc1" rel="stylesheet"/>
+<link href="/Areas/Admin/Content/StyleBundleFrontendExtra.cssbnd?v=nqlce7hzdo9LIG8VjJmT54anvfgjYa7U1e0fCFkn8EQ1" rel="stylesheet"/>
+<link href="/DefaultContent/Default/Print.cssbnd?v=KHE7WOKtPueyPX2uj_mtIbyWU4zUk_Vb5WjoMZ1rsuk1" rel="stylesheet" media="print" />
+<link href="/Project/Contents/Main/Print.cssbnd?v=s_7vz_Qhpr4fnf9RyBJhG616e1aZ_ueiCQtrxoXMTBY1" rel="stylesheet" media="print" />
+<script src="/Scripts/ScriptBundleFAllInOne.jsbnd?v=KhhHSTGC_uA1rMWCHfOAwYYHSs4aVk4MrSs4WlE5dWY1"></script>
+
+<script>
+    function handleExternalURL() { };
+</script>
+<script>window.visionOptions = {virtualApplicationPath:'/',logOnPath:'Admin/LogOn',logOffPath:'Admin/LogOff',enableSessionTimeout:false,sessionTimeoutInMinutes:60,timeToAlertBeforeSessionTimeoutInMinutes:5,extendSessionTimeoutPath:'Admin/Account/ExtendSessionTimeout',mainFolderPath:'/Project/Contents/Main/',centerLocation:'Weston, FL', siteID:1, navigationID:228, isHomePage:false, emergencyNoticeChanged:false, loggedIn:false, showTopTips:true, currentDesignFolderPath:'/Project/Contents/Main/', useDesignThemFontSizeCss:false , clientResponsiveTableEnabled:true, imageUrl:'/Home/ShowPublishedImage/', engagementAdminEndPoint:'/Admin/Engagement/', visionLiveAdminEndPoint:'/Admin/Components/', cmsAdminEndPoint:'/Admin/', enableSplashUrl:true, eSignatureView: '/Shared/SignatureView', socialMediaInfo :{ twitter : { maxLength : 280  } }, baseImageUrl:'/Home/ShowPublishedImage' };;window.visionApps={"cms_core":{"DateFormat":"MM/dd/yyyy","TimeFormat":"h:mm TT","PhoneFormat":"999-999-9999","OrganizationName":"City of Weston, FL","TimeAMFormat":"AM","TimePMFormat":"PM","ProjectTimeZone":"America/New_York","ProjectTimeZoneDiff":{"Id":"Eastern Standard Time","DisplayName":"(UTC-05:00) Eastern Time (US & Canada)","StandardName":"Eastern Standard Time","DaylightName":"Eastern Daylight Time","BaseUtcOffset":"-05:00:00","AdjustmentRules":[{"DateStart":"0001-01-01T00:00:00","DateEnd":"2006-12-31T00:00:00","DaylightDelta":"01:00:00","DaylightTransitionStart":{"TimeOfDay":"0001-01-01T02:00:00","Month":4,"Week":1,"Day":1,"DayOfWeek":0,"IsFixedDateRule":false},"DaylightTransitionEnd":{"TimeOfDay":"0001-01-01T02:00:00","Month":10,"Week":5,"Day":1,"DayOfWeek":0,"IsFixedDateRule":false},"BaseUtcOffsetDelta":"00:00:00"},{"DateStart":"2007-01-01T00:00:00","DateEnd":"9999-12-31T00:00:00","DaylightDelta":"01:00:00","DaylightTransitionStart":{"TimeOfDay":"0001-01-01T02:00:00","Month":3,"Week":2,"Day":1,"DayOfWeek":0,"IsFixedDateRule":false},"DaylightTransitionEnd":{"TimeOfDay":"0001-01-01T02:00:00","Month":11,"Week":1,"Day":1,"DayOfWeek":0,"IsFixedDateRule":false},"BaseUtcOffsetDelta":"00:00:00"}],"SupportsDaylightSavingTime":true},"ShowDefaultMarginRadEditor":true,"ContentReviewDefaultScheduleType":"0","EnableXSSCheck":false,"BasicXSSKeywords":"script|scriptscr|imagesrc","AdvancedXSSKeywords":"onload|onclick|onerror|javascript|onmouseover|eval|random|function|onload|execcommand|script|fscommand|onabort|onactivate|onafterprint|onafterupdate|onbeforeactivate|onbeforecopy|onbeforecut|onbeforedeactivate|onbeforeeditfocus|onbeforepaste|onbeforeunload|onbeforeupdate|onbegin|onblur|onbounce|oncellchange|onchange|onclick|oncontextmMenu|oncontrolselect|oncopy|oncut|ondataavailable|ondatasetchanged|ondatasetcomplete|ondblclick|ondeactivate|ondrag|ondragend|ondragleave|ondragenter|ondragover|ondragdrop|ondragstart|onend|onerror|onerrorupdate|onfilterchange|onfinish|onfocus|onfocusin|onfocusout|onhashchange|onhelp|oninput|onkeydown|onkeypress|onkeyup|onlayoutcomplete|onload|onlosecapture|onmediacomplete|onmediaerror|onmousedown|onmouseenter|onmouseleave|onmousemove|onmouseout|onmouseover|onmouseup|onmousewheel|onmove|onmoveend|onmovestart|onoffline|ononline|onoutofsync|onpaste|onpause|onpopstate|onprogress|onpropertychange|onreadystatechange|onredo|onrepeat|onreset|onresize|onresizeend|onresizestart|onresume|onreverse|onrowsenter|onrowexit|onrowdelete|onrowinserted|onscroll|onseek|onselect|onselectionchange|onselectstart|onstart|onstop|onstorage|onsyncrestored|onsubmit|ontimeerror|ontrackchange|onundo|onunload|onurlflip|seeksegmenttime|document.cookie","EnableMultipleSSO":false,"FileSignatures":"{\".jpg\":[\"FFD8FF\"],\".jpeg\":[\"FFD8FF\"],\".png\":[\"89504E470D0A1A0A\"],\".gif\":[\"474946383761\",\"474946383961\"],\".bmp\":[\"424D\"],\".tif\":[\"49492A00\",\"4D4D002A\"],\".tiff\":[\"49492A00\",\"4D4D002A\"],\".svg\":[],\".txt\":[],\".csv\":[],\".xml\":[],\".rtf\":[\"7B5C727466\"],\".doc\":[\"D0CF11E0A1B11AE1\"],\".docx\":[\"504B0304\"],\".xls\":[\"D0CF11E0A1B11AE1\"],\".xlsx\":[\"504B0304\"],\".ppt\":[\"D0CF11E0A1B11AE1\"],\".pptx\":[\"504B0304\"],\".pps\":[\"D0CF11E0A1B11AE1\"],\".pdf\":[\"25504446\"],\".zip\":[\"504B0304\",\"504B0506\",\"504B0708\"],\".rar\":[\"526172211A0700\",\"526172211A070100\"],\".7z\":[\"377ABCAF271C\"],\".dwg\":[\"41433130\"],\".eps\":[\"25215053\"],\".ai\":[\"25215053\"],\".vsd\":[\"D0CF11E0A1B11AE1\"],\".kml\":[],\".kmz\":[\"504B0304\",\"504B0506\",\"504B0708\"],\".mp3\":[\"494433\"],\".wav\":[\"52494646\"],\".mp4\":[\"00000018\",\"66747970\"],\".avi\":[\"52494646\"],\".mov\":[\"00000014\",\"66747970\"],\".ogg\":[\"4F676753\"],\".flac\":[\"664C6143\"],\".webm\":[\"1A45DFA3\"],\".mkv\":[\"1A45DFA3\"],\".json\":[],\".html\":[],\".htm\":[]}","GoogleReCaptchaPublicKey":"6Lftp0MUAAAAAAYMQWb1tt9501ZwrGXRrevdjiB2"}};;window.visionApps.token="eyJhbGciOiJBMjU2S1ciLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIiwiayI6InVjbU9VTUgrZkdLajhQUHB2NGthOVE9PSJ9.CQpEVYPE7ImeAEhC9md3Xf6Omm8vaRDFt59OnQZHM5xyYJWSR4s-ybHi0YnQTkqtVOcO5vTzp5eUWAMChWFRWpTYZ_kh1NeG.9ddBnwS8Bv_lta84epWqsw.p7mZllpYlTUFFcv_Ge6I5YwPIP_t78hCi4DGrxhugnwCBKO9aNVzEXu6HnIlP1AeOY1g-1p67l0v9kV10WvITEKKYmJH1PWL2jsBIyWPWtNtX4Gpu-0ahHniXmgz9KD8U-leABQFmj32HPzRFNp0otb6-NUgPo36bVDtSh93H63DM-j7x0VJWhuIHN2jgibqJGcE5CiXyFohI74Iu7x1879fpUX_qQ82XuWNtQmXgew.3nnQta1wUQbCqsa05KE4ygeo295t8u2rl9e5wTlFabI";(function(window){window.cmsCoreConfig={}; (function(config){ (function(window){window.coreComponentFormConfig={"apiEndPoint":"https://form.visioninternet.com/"};})(window);; })(window.cmsCoreConfig); })(window);(function(window){window.visionLiveConfig={}; (function(config){ config.flexibleComponent={"serverURL":"https://flex.visioninternet.com/"};; })(window.visionLiveConfig); })(window);</script>
+
+    <script type="text/javascript">
+        // added the htmlEncode and htmlDecode method to fixed the js load order issue.
+        $.extend($, {
+            htmlEncode: function (html) {
+                var temp = document.createElement("div");
+                (temp.textContent != undefined) ? (temp.textContent = html) : (temp.innerText = html);
+                var output = temp.innerHTML;
+                temp = null;
+                return output;
+            },
+            htmlDecode: function (text) {
+                var temp = document.createElement("div");
+                temp.innerHTML = text;
+                var output = temp.innerText || temp.textContent;
+                temp = null;
+                return output;
+            }
+        });    
+        $(function () {
+            //script for view full site button, placed here to keep firefox for mobile devices happy
+            var viewFullElement = document.getElementById("view-full");           
+            if (viewFullElement) {
+                viewFullElement.innerHTML = "View Full Site";
+                viewFullElement.className = "mobile_only fullsite";
+            }
+        });
+    </script>
+    
+
+    <!--[if lt IE 9]>
+        <script src="/Scripts/ScriptBundleOthers.jsbnd?v=3Q7FhTQfRrKx8h7Kvdbh9bBluzlNlXKsFAERd4g8_TY1"></script>
+
+	<![endif]-->
+
+    
+    <link id="active_font" rel="stylesheet" type="text/css" href="/Project/Contents/Main/x-small.css">
+    
+    <link rel="Shortcut Icon" href="/favicon.ico" />
+
+    
+    
+<!-- Global site tag (gtag.js) - GA4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-D6Y6H7ENNJ"></script>
+<script>
+	window.dataLayer = window.dataLayer || [];
+	function gtag() { dataLayer.push(arguments); }
+	gtag('js', new Date());
+
+	gtag('config', 'G-D6Y6H7ENNJ', {
+        
+            cookie_flags: 'secure;'
+        
+    });
+</script>
+<!-- End Global site tag (gtag.js) - GA4 -->
+
+    
+    <meta name="description" content="" />
+    <meta name="keywords" content="" />
+    <!--startogsection-->
+    <meta property="og:title" content="Special Events | City of Weston, FL" />
+    <meta property="og:description" content="" />
+    <!--stopogsection-->
+    
+    
+<script type="text/javascript">
+    $(function () {
+        //if there is no staff directory widget, write the delegate for staff directory links
+        if (!$(".staff_directory_widget").length) {
+            $('#sitebody').delegate('a.email_link[data-mailto-id]', 'click',
+            function () {
+                var windowHeight = 470;
+                if (window.innerWidth <= 648) {
+                    windowHeight = 600;
+                }
+                var staffID = $(this).attr('data-mailto-id');
+                var widthDiaglog = 630;
+                if ($(window).width() < 630) {
+                    widthDiaglog = $(window).width() - 10
+                };
+                if (staffID > 0) {
+                    var opts = {
+                        title: 'Email',
+                        width: widthDiaglog,
+                        url: '/Home/Components/StaffDirectory/StaffFrontEnd/SendMailToEmail?id='+ staffID +'',
+				    useFrame: true,
+				    height: windowHeight,
+				    skin: 'viClientDialog send_share_email_lightbox',
+				    onClosed:
+				    function (data) {
+				        if (data && data.IsOk === true && data.Message) {
+				            $.refreshTempMessage(data.Message)
+				        }
+				    }
+			    };
+                $.viClientDialog(opts).open();
+            }
+	    });
+    }
+    var sticky = false;
+
+    //var stickyFooterTop = $('#page_footer').offset().top;
+
+
+    //var stickyFooter = function () {
+    //    //var scrollTop = $(window).scrollTop();
+    //    if (sticky == false) {
+    //    //if (scrollTop > stickyFooterTop) {
+    //        if ($('body').height() < $(window).height()) {
+
+    //            $('.mainSpan').addClass('sticky_footer');
+    //            sticky = true;
+    //        }
+    //    } else {
+    //        var bodyHeight = $('body').height() + $('#page_footer').height() + 48;
+    //        if (bodyHeight > $(window).height()) {
+    //            $('.mainSpan').removeClass('sticky_footer');
+    //            sticky = false;
+    //        } else {
+
+    //        }
+    //    //}
+    //    }
+    //};
+
+    //stickyFooter();
+    //var resizeTimer;
+    //$(window).on('resize', function (e) {
+    //    clearTimeout(resizeTimer);
+    //    resizeTimer = setTimeout(function () {
+    //        stickyFooter();
+
+
+    //    }, 100);
+    //});
+    //$(window).scroll(stickyFooter);
+    //$('.mainSpan').addClass('sticky_footer');
+
+});
+</script>
+
+    <script>
+        $(function () {
+            $.frontendSessionManager({
+                virtualApplicationPath:"/",
+                backendUserLogin: false,
+                frontendUserLogin: false,
+                sessionTimeoutInMinutes:60,
+                timeToAlertBeforeSessionTimeoutInMinutes:5,
+                extendSessionTimeoutPath:"Home/FrontEndExtendSessionTimeout"
+            }).setTimerForSessionExpiration();
+        });
+    </script>
+    
+    <!-- Heatmapping Code -->
+<script async defer src="https://tools.luckyorange.com/core/lo.js?site-id=07a1eca6"></script>
+<!-- End Heatmpping Code -->
+
+<script async src=https://siteimproveanalytics.com/js/siteanalyze_4788.js></script>
+<script type="text/javascript">
+/*<![CDATA[*/
+(function() {
+var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(sz, s);
+})();
+/*]]>*/
+</script>
+<meta name="google-site-verification" content="WTI6joxfVeGSVZQeTTFjw6vOkBK_m-3T3x-OPLXgmOM" />
+<meta name="google-site-verification" content="PijfG58yvuLD1kywEZlAr5bbBuWsMB7VUmfoc6-443g" />
+
+<meta property="og:image" content="https://www.westonfl.org/home/showimage?id=7284&t=637967569704751598" />
+
+
+
+<!--Feedback agent-->
+<script>
+    const moduleUrl = "https://gxa.granicus.com/chatbot/app/9016ef17-ecbc-338b-8f9b-7fadc991810e";
+    fetch(moduleUrl)
+        .then(async (response) => {
+            const contentType = response.headers.get("Content-Type");
+            if (contentType && contentType.includes("application/javascript")) {
+                // Dynamically import the module
+                await import(moduleUrl);
+            } else {
+                // Not a JS module, likely an error JSON
+                const errorData = await response.json();
+                console.error(`Failed to load script: ${errorData.error}`);
+            }
+        })
+        .catch((err) => {
+            console.error("Network or script error:", err);
+        });
+</script>
+<!--End Feedback agent-->
+
+<script async src=https://docaccess.com/docbox.js></script> 
+
+                                <script>!function(e){var n="https://s.go-mpulse.net/boomerang/";if("False"=="True")e.BOOMR_config=e.BOOMR_config||{},e.BOOMR_config.PageParams=e.BOOMR_config.PageParams||{},e.BOOMR_config.PageParams.pci=!0,n="https://s2.go-mpulse.net/boomerang/";if(window.BOOMR_API_key="WZZZY-4VQA4-2GT85-W4VMK-BJQQS",function(){function e(){if(!r){var e=document.createElement("script");e.id="boomr-scr-as",e.src=window.BOOMR.url,e.async=!0,o.appendChild(e),r=!0}}function t(e){r=!0;var n,t,a,i,d=document,O=window;if(window.BOOMR.snippetMethod=e?"if":"i",t=function(e,n){var t=d.createElement("script");t.id=n||"boomr-if-as",t.src=window.BOOMR.url,BOOMR_lstart=(new Date).getTime(),e=e||d.body,e.appendChild(t)},!window.addEventListener&&window.attachEvent&&navigator.userAgent.match(/MSIE [67]\./))return window.BOOMR.snippetMethod="s",void t(o,"boomr-async");a=document.createElement("IFRAME"),a.src="about:blank",a.title="",a.role="presentation",a.loading="eager",i=(a.frameElement||a).style,i.width=0,i.height=0,i.border=0,i.display="none",o.appendChild(a);try{O=a.contentWindow,d=O.document.open()}catch(_){n=document.domain,a.src="javascript:var d=document.open();d.domain='"+n+"';void 0;",O=a.contentWindow,d=O.document.open()}if(n)d._boomrl=function(){this.domain=n,t()},d.write("<bo"+"dy onload='document._boomrl();'>");else if(O._boomrl=function(){t()},O.addEventListener)O.addEventListener("load",O._boomrl,!1);else if(O.attachEvent)O.attachEvent("onload",O._boomrl);d.close()}function a(e){window.BOOMR_onload=e&&e.timeStamp||(new Date).getTime()}if(!window.BOOMR||!window.BOOMR.version&&!window.BOOMR.snippetExecuted){window.BOOMR=window.BOOMR||{},window.BOOMR.snippetStart=(new Date).getTime(),window.BOOMR.snippetExecuted=!0,window.BOOMR.snippetVersion=14,window.BOOMR.url=n+"WZZZY-4VQA4-2GT85-W4VMK-BJQQS";var i=document.currentScript||document.getElementsByTagName("script")[0],o=i.parentNode,r=!1,d=document.createElement("link");if(d.relList&&"function"==typeof d.relList.supports&&d.relList.supports("preload")&&"as"in d)window.BOOMR.snippetMethod="p",d.href=window.BOOMR.url,d.rel="preload",d.as="script",d.addEventListener("load",e),d.addEventListener("error",function(){t(!0)}),setTimeout(function(){if(!r)t(!0)},3e3),BOOMR_lstart=(new Date).getTime(),o.appendChild(d);else t(!1);if(window.addEventListener)window.addEventListener("load",a,!1);else if(window.attachEvent)window.attachEvent("onload",a)}}(),"".length>0)if(e&&"performance"in e&&e.performance&&"function"==typeof e.performance.setResourceTimingBufferSize)e.performance.setResourceTimingBufferSize();!function(){if(BOOMR=e.BOOMR||{},BOOMR.plugins=BOOMR.plugins||{},!BOOMR.plugins.AK){var n=""=="true"?1:0,t="",a="amvj3byx2q7o22yqrxsa-f-b67590904-clientnsv4-s.akamaihd.net",i="false"=="true"?2:1,o={"ak.v":"41","ak.cp":"798255","ak.ai":parseInt("681124",10),"ak.ol":"0","ak.cr":23,"ak.ipv":4,"ak.proto":"h2","ak.rid":"157bc37a","ak.r":48403,"ak.a2":n,"ak.m":"dscb","ak.n":"essl","ak.cport":42481,"ak.gh":"23.52.12.77","ak.quicv":"","ak.tlsv":"tls1.3","ak.0rtt":"","ak.0rtt.ed":"","ak.csrc":"-","ak.acc":"","ak.t":"1796247012","ak.ak":"hOBiQwZUYzCg5VSAfCLimQ==UE3ZquolqubGja5yOLeilv/G7ZbPAXyqt1yLEMQ8H2Ii8wlE0NwQp6qYmOQIXCDyczxWrCWSciLXG2DTSZC/+m0W7qM5CI9fx9eUleWfU7jS2vLS+qCz5AtzUIemQBhhAVo4V2G0GDO9kRTFvGDFqEByh4d3jJCt/h7A3OeD6hQ7rIljsnEbol7LSX/UvHL59CXjkgi6KR7xOgp0V3CyuMpILNpa0EbkyMp+4Ce4hRYKTEjUoSCLqENlyC/ZBDikURpX9GO9nGjQCF71+uFFruk8JEVD+e6T+naVy4es2skl+wnfMtuysDaOLWOHPABcc7LgvAqROW9h7M2vSDx2VciuPxipZDx6Xs6n72acwEAU7AnGqdIJa5HEcTf4OsMTNFSbaB+bJEYFFxPcLRPx8vhRNXVVu+YSX3I0U0cTDiQ=","ak.pv":"140","ak.dpoabenc":"","ak.tf":i};if(""!==t)o["ak.ruds"]=t;var r={i:!1,av:function(n){var t="http.initiator";if(n&&(!n[t]||"spa_hard"===n[t]))o["ak.feo"]=void 0!==e.aFeoApplied?1:0,BOOMR.addVar(o)},rv:function(){var e=["ak.cport","ak.cr","ak.csrc","ak.gh","ak.ipv","ak.m","ak.n","ak.ol","ak.proto","ak.quicv","ak.tlsv","ak.0rtt","ak.0rtt.ed","ak.r","ak.acc","ak.t","ak.tf"];BOOMR.removeVar(e)}};BOOMR.plugins.AK={akVars:o,akDNSPreFetchDomain:a,init:function(){if(!r.i){var e=BOOMR.subscribe;e("before_beacon",r.av,null,null),e("onbeacon",r.rv,null,null),r.i=!0}return this},is_complete:function(){return!0}}}}()}(window);</script></head>
+
+<body class="front_end_body site_standardsitetemplate  ">    
+    <input name="__RequestVerificationToken" type="hidden" value="s9sRM376djBBCg7h3KKb-wN3M0zo_xMkxhnCMyAh3ZW2i4cc-lY-EsDYUCGL0Y51rJqD7kU_260hXTGH9iWzamXy6d10GQiW5S6Ja2IE8As1" />
+
+    
+            <style>
+                                
+                .alert_container:before { border-right-color: #e6b241 !important; }
+                #alert_controls:before { color: #e6b241; }            
+                
+            </style>
+        <link href="/DefaultContent/Default/StyleBundleAngularLib.cssbnd?v=sED2Qjf38ysQJYZW_ZvZj-7IGXKm4NOJhdA51oOtG5A1" rel="stylesheet"/>
+
+
+
+<script>
+    window.frontendCommonConfig = {
+        loginPage: 'https://www.westonfl.org/sys/sso/login',
+        popupLoginPage: '/sys/sso/popuplogin',
+        photoBaseUrlForPeople: 'https://www.westonfl.org/sys/sso/ShowProfilePhoto?id=',
+        photoBaseUrl: 'https://www.westonfl.org/Home/ShowPublishedImage/',
+        token: window.visionApps ? window.visionApps.token : '',
+        cmsUserLogged: false,
+        anonymousAvatar: 'https://www.westonfl.org/DefaultContent/Default/_gfx/anonymous.png',
+        loginUser: {
+            name: '',
+            avatar: '',
+            userID: null,
+            firstName: '',
+            lastName: '',
+            imageID: null,
+            email: '',
+        }
+    };
+</script>
+
+
+<script>
+    //It's before the AngularJSLib Loading, which might be update in the AngularJSLib bundle.
+    window.viPredefinedModules = [];
+</script>
+<script src="/Scripts/ScriptBundleAngularLib.jsbnd?v=UzH34i06KpoRz1wgzsu0ip9OSrjoix5TGdticx96VvE1"></script>
+
+
+<script>
+    (function (window, angular) {
+
+        $("body").attr("ng-app", "vi.cms");
+        
+        window.viCurrentModule = angular.module("vi.cms", window.viPredefinedModules || []);
+    })(window, angular);
+</script>
+
+
+    <script src="/Scripts/frontendCoreBundle.jsbnd?v=sNqLPgMYj78A8yU7uiqI1_6yVZTrDQHl-uK3Fy1ozZ41"></script>
+
+
+    
+    <!--stopindex-->
+    <noscript>
+        <div class="noscript_alert"><span>Please enable JavaScript in your browser for a better user experience.</span></div>
+    </noscript>
+    <!--startindex-->
+    <div class="vi-temp-message-container" style="display:none;"></div>
+        
+    
+    
+
+<div class="sitewrapper  site_template mainSpan_wrapper">
+    <div class="mainSpan" id="mainSpan_wrapper_Screen">
+        <!--stopindex-->
+        <div id="skipnav" tabindex="-1">
+            <a href="#sitebody" tabindex="-1">
+                <img alt="Skip to page body" src="/DefaultContent/Default/_gfx/spacer.gif" /></a>
+            
+            <a title="Home" href="/home" tabindex="-1">
+                <img alt="Home" src="/DefaultContent/Default/_gfx/spacer.gif" /></a>
+            
+            <a title="I Want To" href="/i-want-to" tabindex="-1">
+                <img alt="I Want To" src="/DefaultContent/Default/_gfx/spacer.gif" /></a>
+            
+            <a title="Residents" href="/residents" tabindex="-1">
+                <img alt="Residents" src="/DefaultContent/Default/_gfx/spacer.gif" /></a>
+            
+            <a title="Business" href="/business" tabindex="-1">
+                <img alt="Business" src="/DefaultContent/Default/_gfx/spacer.gif" /></a>
+            
+            <a title="Government" href="/government" tabindex="-1">
+                <img alt="Government" src="/DefaultContent/Default/_gfx/spacer.gif" /></a>
+            
+            <a title="About" href="/about" tabindex="-1">
+                <img alt="About" src="/DefaultContent/Default/_gfx/spacer.gif" /></a>
+            
+        </div>
+        <!--startindex-->
+
+        <header id="siteheader" class="">
+            <!--stopindex-->
+			<h1 class="wcag_only">City of Weston, FL</h1>
+            <a id="home_link" href="/home">Home</a>
+            
+            <a class="menu_trigger mobile_only" href="javascript:void(0);">Menu</a>
+            
+            <!--startindex-->
+            
+<div id="headercolumn" class="site_template_column  header_column   " >
+
+                <!--stopindex-->
+                
+<div class="hc-switch">
+    <input id="hc-checkbox" class="hc-checkbox" type="checkbox">
+    <label for="hc-checkbox" class="hc-label">High Contrast View</label>
+</div>
+<div id="top_nav_links" title="Expand for additional links">
+	<div id="top_nav">
+			<a href="/about/events-calendar" target="_self" data-src="/home/showpublishedimage/1740/639076144422830000" data-hover-src="/home/showpublishedimage/1742/639076160883370000" class="button-link"> 
+				<img src="/home/showpublishedimage/1740/639076144422830000" alt="" /> 
+				<span class="button-text">Calendar</span>
+			</a>
+			<a href="/government/building-code-services" target="_self" data-src="/home/showpublishedimage/1760/639076145108130000" data-hover-src="/home/showpublishedimage/1762/639076145270800000" class="button-link"> 
+				<img src="/home/showpublishedimage/1760/639076145108130000" alt="" /> 
+				<span class="button-text">Building Code Services</span>
+			</a>
+			<a href="/government/public-information/connect-with-your-city/sign-up-for-city-news" target="_self" data-src="/home/showpublishedimage/1748/639076151173900000" data-hover-src="/home/showpublishedimage/1750/639076150946670000" class="button-link"> 
+				<img src="/home/showpublishedimage/1748/639076151173900000" alt="" /> 
+				<span class="button-text">eNotifications</span>
+			</a>
+			<a href="/government/public-works-and-utilities/garbage-service" target="_self" data-src="/home/showpublishedimage/1752/639076150762830000" data-hover-src="/home/showpublishedimage/1754/639076150482470000" class="button-link"> 
+				<img src="/home/showpublishedimage/1752/639076150762830000" alt="" /> 
+				<span class="button-text">Garbage</span>
+			</a>
+			<a href="/government/parks-and-recreation" target="_self" data-src="/home/showpublishedimage/1756/639076149641500000" data-hover-src="/home/showpublishedimage/1758/639076145643100000" class="button-link"> 
+				<img src="/home/showpublishedimage/1756/639076149641500000" alt="" /> 
+				<span class="button-text">Parks & Recreation</span>
+			</a>
+			<a href="/government/parks-and-recreation/park-field-closures" target="_self" data-src="/home/showpublishedimage/1744/639076154648730000" data-hover-src="/home/showpublishedimage/1746/639076153944570000" class="button-link"> 
+				<img src="/home/showpublishedimage/1744/639076154648730000" alt="" /> 
+				<span class="button-text">Park/Field Closure</span>
+			</a>
+	</div>
+</div>
+<a href="javascript:void(0);" class="resizer_btn">Font Resize</a>
+<div class="resizer_selector">
+    <ul>
+        <li><a href="" class="font_smaller">A-</a></li>
+        <li><a href="" class="text_size">A</a></li>
+        <li><a href="" class="font_larger">A+</a></li>
+    </ul>
+</div>
+<a href="javascript:void(0);" class="translate_btn">
+    <span class="rotate">TRANSLATE, TRADUCIR, TRANSLATE, TRADURRE, TRANSLATE, TRADUZIR, TRANSLATE, ISALIN</span>
+</a>
+<div class="translatebox_wrapper">
+    <a href="javascript:void(0);" class="translate_close">Close</a>
+    <h2>Translate</h2>
+	<div class="translatebox desktop_only">
+		<div id="google_translate_element"></div>
+	</div>
+
+	<script type="text/javascript">
+	function googleTranslateElementInit() 
+	{
+		new google.translate.TranslateElement({pageLanguage: 'en'}, "google_translate_element");
+	}
+	</script>
+	<script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+	<style>
+	#google_translate_element a
+	{
+		text-decoration:none;
+	}
+	</style>
+</div>
+                <!--startindex-->
+            
+
+                <!--stopindex-->
+                
+<a href="javascript:void(0);" class="search-trigger hidden-xs" role="img" aria-label="Search Icon" title="Search">Search</a>
+<div class="top_search" style="display: none;">
+    <a class="close_search" href="javascript:void(0);">CLOSE</a>
+    <div class="search_block">
+		<div id="searchbox" class="clearfix">
+						<input type="text" title="Search..."  aria-label ="Search" id="search_text" placeholder="Search..."/>		
+			<a href="javascript:void(0);">Go</a>
+		</div>
+		<div class="top_links">
+            <h2>Top Searches: </h2>
+			<ul class="clearfix">
+					<li><a href="/government/agendas-and-minutes">Agendas and Minutes</a></li>
+					<li><a href="/government/building-code-services">Building Code Dept</a></li>
+					<li><a href="/about/events-calendar">Event Calendar</a></li>
+					<li><a href="/government/public-works-and-utilities/garbage-service">Garbage</a></li>
+					<li><a href="/government/parks-and-recreation">Parks & Rec</a></li>
+					<li><a href="/government/parks-and-recreation/park-field-closures">Field Closures</a></li>
+			</ul>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+$(function () {
+    $("#searchbox input").keydown(function(e) {
+		if(e.keyCode == 13) {
+			    $("#searchbox a").click();
+		}
+	});
+    $("#searchbox a").click(function () {
+        var keyWord = $("#searchbox input#search_text").val();
+	    if(keyWord.length<=0){return false;}
+            keyWord  = encodeURIComponent(keyWord.replace("<"," ").replace(">"," ") );
+            var link = '/about/search';
+	    if (link.indexOf("?") >= 0 )
+	    	link = link + "&q=" + keyWord;
+	     else
+	     	link = link + "?q=" + keyWord;
+		window.location.href = link;
+    });
+});
+</script>
+                <!--startindex-->
+            
+
+
+
+
+
+    <style>
+
+        @media screen and (min-width: 48em) 
+        {
+            .front_end_body {
+                  background-image: url("/home/showpublishedimage/242/637413152879670000") !important;
+            }
+        }
+    </style>
+
+            
+
+</div>
+
+        </header>
+
+        
+<div class="standardthreecolumnlayout clearfix" id="sitebody">
+    
+<div id="ColumnUserControl1" class="column   top_col clearfix  ">
+    <!--!!WidgetStart, vi-orderdata="0"  vi-hideonmobile="false" vi-widgetinstancedata="2215"WidgetStart!!-->    
+
+                <!--stopindex-->
+                <div class=" main_menu_widget"><!--stopindex--><link href="/DefaultContent/Default/StyleBundleMegaMenuDropDown.cssbnd?v=CD_eN-fYJU8KKPigt6x-Ey-z8_WTsoZ7bqx2pLTZtXU1" rel="stylesheet"/>
+<link href="/Project/Contents/Main/StyleBundleMegaMenuDropDown.cssbnd?v=zEmIU6c9RxgGuLh4npEo6agL5f_SdTCziw0xMBVlFDY1" rel="stylesheet"/>
+<nav aria-label="Main Navigation" class="advancedmegamenu mainnav" id="menuContainer_2215_0_456"><ul class="dropdownmenu clearfix"><li class="megamenu_first" id="dropdownrootitem1"><a class="dropdownrootitem1" href="/home" aria-label="Home" data-navid="1" target="_self" >Home</a></li><li class="megamenu_first" id="dropdownrootitem2"><a class="dropdownrootitem2" href="/i-want-to" aria-label="I Want To" data-navid="2" target="_self" >I Want To</a><div class="megamenu_container widthcontainer4col fullwidthdisplay"><div class="inner_container"><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/i-want-to/apply-request" aria-label="Apply/Request" data-navid="661" target="_self" >Apply/Request</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/apply-request/certificate-of-use" aria-label="Certificate of Use" data-navid="694" target="_self" >Certificate of Use</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/apply-request/estoppels-and-lien-search" aria-label="Estoppels and Lien Search" data-navid="695" target="_self" >Estoppels and Lien Search</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/apply-request/local-business-tax-receipt" aria-label="Local Business Tax Receipt" data-navid="693" target="_self" >Local Business Tax Receipt</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/apply-request/permitting-services" aria-label="Permitting Services" data-navid="722" target="_blank" rel="noopener">Permitting Services</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/apply-request/public-records-request" aria-label="Public Records Request" data-navid="698" target="_self" >Public Records Request</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/apply-request/special-event-permits" aria-label="Special Event Permits" data-navid="699" target="_self" >Special Event Permits</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/apply-request/water-account" aria-label="Water Account" data-navid="701" target="_blank" rel="noopener">Water Account</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/i-want-to/connect-with-your-city" aria-label="Connect with Your City" data-navid="675" target="_self" >Connect with Your City</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/connect-with-your-city/discover-weston" aria-label="Discover Weston" data-navid="906" target="_blank" rel="noopener">Discover Weston</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/connect-with-your-city/weston-s-interactive-tour" aria-label="Weston&#39;s Interactive Tour" data-navid="944" target="_blank" rel="noopener">Weston&#39;s Interactive Tour</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/i-want-to/forms-for-download" aria-label="Forms for Download" data-navid="811" target="_self" >Forms for Download</a></li></ul><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/i-want-to/pay" aria-label="Pay" data-navid="685" target="_self" >Pay</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/pay/local-business-tax-receipt" aria-label="Local Business Tax Receipt" data-navid="686" target="_blank" rel="noopener">Local Business Tax Receipt</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/pay/code-enforcement-fees-fines" aria-label="Code Enforcement Fees &amp; Fines" data-navid="770" target="_blank" rel="noopener">Code Enforcement Fees &amp; Fines</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/pay/lien-search" aria-label="Lien Search" data-navid="688" target="_self" >Lien Search</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/pay/permit-fee" aria-label="Permit Fee" data-navid="687" target="_blank" rel="noopener">Permit Fee</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/pay/schedule-of-fees" aria-label="Schedule of Fees" data-navid="777" target="_blank" rel="noopener">Schedule of Fees</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/pay/shelter-room-and-field-rentals" aria-label="Shelter, Room and Field Rentals" data-navid="705" target="_self" >Shelter, Room and Field Rentals</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/pay/water-utility-bill" aria-label="Water Utility Bill" data-navid="703" target="_blank" rel="noopener">Water Utility Bill</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/i-want-to/reference" aria-label="Reference" data-navid="662" target="_self" >Reference</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/reference/agendas-and-minutes" aria-label="Agendas and Minutes" data-navid="723" target="_self" >Agendas and Minutes</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/reference/bid-solicitation-notices" aria-label="Bid/Solicitation Notices" data-navid="724" target="_self" >Bid/Solicitation Notices</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/reference/broward-county-records" aria-label="Broward County Records" data-navid="767" target="_blank" rel="noopener">Broward County Records</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/reference/city-code" aria-label="City Code" data-navid="725" target="_blank" rel="noopener">City Code</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/reference/flood-zones" aria-label="Flood Zones" data-navid="726" target="_self" >Flood Zones</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/reference/frequently-asked-questions" aria-label="Frequently Asked Questions" data-navid="616" target="_self" >Frequently Asked Questions</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/reference/garbage-recycling-services" aria-label="Garbage/Recycling Services" data-navid="659" target="_self" >Garbage/Recycling Services</a></li></ul></li></ul><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/i-want-to/register" aria-label="Register" data-navid="674" target="_self" >Register</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/register/fictitious-name-registration" aria-label="Fictitious Name Registration" data-navid="696" target="_blank" rel="noopener">Fictitious Name Registration</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/register/lobbyist" aria-label="Lobbyist" data-navid="727" target="_self" >Lobbyist</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/register/parks-rec-online-registration" aria-label="Parks &amp; Rec Online Registration" data-navid="941" target="_self" >Parks &amp; Rec Online Registration</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/register/pet" aria-label="Pet" data-navid="728" target="_blank" rel="noopener">Pet</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/register/shelter-field-rental" aria-label="Shelter &amp; Field Rental" data-navid="942" target="_self" >Shelter &amp; Field Rental</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/register/sports-leagues" aria-label="Sports Leagues" data-navid="711" target="_self" >Sports Leagues</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/register/vacation-rental-registration" aria-label="Vacation Rental Registration" data-navid="702" target="_self" >Vacation Rental Registration</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/register/weston-works-app" aria-label="Weston Works APP" data-navid="856" target="_blank" rel="noopener">Weston Works APP</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/i-want-to/report" aria-label="Report" data-navid="689" target="_self" >Report</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/report/code-violations" aria-label="Code Violations" data-navid="690" target="_self" >Code Violations</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/report/flooding-on-public-streets" aria-label="Flooding on Public Streets" data-navid="730" target="_self" >Flooding on Public Streets</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/report/graffiti" aria-label="Graffiti" data-navid="731" target="_self" >Graffiti</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/report/lake-issues" aria-label="Lake Issues" data-navid="732" target="_self" >Lake Issues</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/report/park-playground-hazard" aria-label="Park/Playground Hazard" data-navid="733" target="_self" >Park/Playground Hazard</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/report/street-sidewalk-hazard" aria-label="Street/Sidewalk Hazard" data-navid="734" target="_self" >Street/Sidewalk Hazard</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/report/traffic-signal-outage" aria-label="Traffic Signal Outage" data-navid="691" target="_self" >Traffic Signal Outage</a></li></ul></li></ul><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/i-want-to/view" aria-label="View" data-navid="658" target="_self" >View</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/view/city-calendar" aria-label="City Calendar" data-navid="545" target="_self" >City Calendar</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/view/city-commission-meetings" aria-label="City Commission Meetings" data-navid="653" target="_self" >City Commission Meetings</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/view/city-event-photos" aria-label="City Event Photos" data-navid="660" target="_blank" rel="noopener">City Event Photos</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/view/facility-directory" aria-label="Facility Directory" data-navid="55" target="_self" >Facility Directory</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/view/staff-directory" aria-label="Staff Directory" data-navid="536" target="_self" >Staff Directory</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/view/weston-tv-live" aria-label="Weston TV-LIVE" data-navid="791" target="_blank" rel="noopener">Weston TV-LIVE</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/i-want-to/view/weston-video-on-demand" aria-label="Weston VIDEO on DEMAND" data-navid="697" target="_blank" rel="noopener">Weston VIDEO on DEMAND</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/i-want-to/contact-support" aria-label="Contact Support" data-navid="614" target="_self" >Contact Support</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/i-want-to/staff-log-in" aria-label="Staff Log In" data-navid="768" target="_blank" rel="noopener">Staff Log In</a></li></ul>
+</div></div></li><li class="megamenu_first" id="dropdownrootitem3"><a class="dropdownrootitem3" link-disabled href="javascript:void(0)" tabindex="0" aria-label="Residents" data-navid="3" target="_self" >Residents</a><div class="megamenu_container widthcontainer4col fullwidthdisplay"><div class="inner_container"><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/contact-us" aria-label="Contact Us" data-navid="349" target="_self" >Contact Us</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/animal-care-and-regulation" aria-label="Animal Care and Regulation" data-navid="350" target="_self" >Animal Care and Regulation</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/bicycle-traffic-safety" aria-label="Bicycle / Traffic Safety" data-navid="355" target="_self" >Bicycle / Traffic Safety</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/bicycle-traffic-safety/bicycle-regulations" aria-label="Bicycle Regulations" data-navid="356" target="_self" >Bicycle Regulations</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/bicycle-traffic-safety/biking-in-weston" aria-label="Biking in Weston" data-navid="359" target="_self" >Biking in Weston</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/bicycle-traffic-safety/cycling-and-pedestrian-safety-tips" aria-label="Cycling and Pedestrian Safety Tips" data-navid="357" target="_self" >Cycling and Pedestrian Safety Tips</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/bicycle-traffic-safety/e-bike-e-scooter-safety" aria-label="E-Bike / E-Scooter Safety" data-navid="361" target="_self" >E-Bike / E-Scooter Safety</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/bicycle-traffic-safety/roundabout" aria-label="Roundabout" data-navid="574" target="_self" >Roundabout</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/code-enforcement" aria-label="Code Enforcement" data-navid="362" target="_self" >Code Enforcement</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/community-resources" aria-label="Community Resources" data-navid="405" target="_self" >Community Resources</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/community-resources/2-1-1-your-first-call-for-help" aria-label="2-1-1 Your First Call for Help" data-navid="789" target="_self" >2-1-1 Your First Call for Help</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/community-resources/autism-friendly-community" aria-label="Autism Friendly Community" data-navid="864" target="_self" >Autism Friendly Community</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/community-resources/discover-weston" aria-label="Discover Weston" data-navid="903" target="_blank" rel="noopener">Discover Weston</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/community-resources/general-contact-information" aria-label="General Contact Information" data-navid="406" target="_self" >General Contact Information</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/community-resources/houses-of-worship" aria-label="Houses of Worship" data-navid="407" target="_self" >Houses of Worship</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/community-resources/hospitals-urgent-care-library-post-office" aria-label="Hospitals / Urgent Care / Library / Post Office" data-navid="408" target="_self" >Hospitals / Urgent Care / Library / Post Office</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/community-resources/hotels-lodging" aria-label="Hotels / Lodging" data-navid="575" target="_self" >Hotels / Lodging</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/community-resources/veteran-services" aria-label="Veteran Services" data-navid="907" target="_self" >Veteran Services</a></li></ul></li></ul><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/connect-with-your-city" aria-label="Connect with Your City" data-navid="875" target="_self" >Connect with Your City</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/emergency-preparedness" aria-label="Emergency Preparedness" data-navid="374" target="_self" >Emergency Preparedness</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/emergency-preparedness/alert-weston-emergency-notification" aria-label="ALERT Weston Emergency Notification" data-navid="426" target="_self" >ALERT Weston Emergency Notification</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/emergency-preparedness/at-risk-population" aria-label="At Risk Population" data-navid="392" target="_self" >At Risk Population</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/emergency-preparedness/flood-stormwater-information" aria-label="Flood &amp; Stormwater Information" data-navid="389" target="_self" >Flood &amp; Stormwater Information</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/emergency-preparedness/hurricane-preparedness" aria-label="Hurricane Preparedness" data-navid="645" target="_self" >Hurricane Preparedness</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/emergency-preparedness/important-contacts-and-resources" aria-label="Important Contacts and Resources" data-navid="375" target="_self" >Important Contacts and Resources</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/emergency-preparedness/poststorm-recovery" aria-label="Poststorm Recovery" data-navid="981" target="_self" >Poststorm Recovery</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/emergency-preparedness/weston-cert-program" aria-label="Weston CERT Program" data-navid="390" target="_self" >Weston CERT Program</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/flood-and-stormwater-information" aria-label="Flood and Stormwater Information" data-navid="368" target="_self" >Flood and Stormwater Information</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/garbage-and-recycling" aria-label="Garbage and Recycling" data-navid="369" target="_self" >Garbage and Recycling</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/homeowners-associations-hoas" aria-label="Homeowners Associations (HOAs)" data-navid="371" target="_self" >Homeowners Associations (HOAs)</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/housing-assistance-programs" aria-label="Housing Assistance Programs" data-navid="809" target="_self" >Housing Assistance Programs</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/landscaping" aria-label="Landscaping" data-navid="840" target="_self" >Landscaping</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/moving-in-new-residents" aria-label="Moving In / New Residents" data-navid="394" target="_self" >Moving In / New Residents</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/moving-in-new-residents/community-resources" aria-label="Community Resources" data-navid="395" target="_self" >Community Resources</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/moving-in-new-residents/resources-for-new-residents" aria-label="Resources for New Residents" data-navid="396" target="_self" >Resources for New Residents</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/moving-in-new-residents/map-guide" aria-label="Map &amp; Guide" data-navid="397" target="_blank" rel="noopener">Map &amp; Guide</a></li></ul></li></ul><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/parks-recreation" aria-label="Parks &amp; Recreation" data-navid="810" target="_self" >Parks &amp; Recreation</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/permitting-services" aria-label="Permitting Services" data-navid="398" target="_self" >Permitting Services</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/pool-and-water-safety" aria-label="Pool and Water Safety" data-navid="425" target="_self" >Pool and Water Safety</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/residential-bulk-trash-collection" aria-label="Residential Bulk Trash Collection" data-navid="370" target="_self" >Residential Bulk Trash Collection</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/schools" aria-label="Schools" data-navid="399" target="_self" >Schools</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/schools/2025-2026-school-year-calendar" aria-label="2026-2027 School Year Calendar" data-navid="557" target="_blank" rel="noopener">2026-2027 School Year Calendar</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/schools/back-to-school" aria-label="Back-to-School" data-navid="783" target="_blank" rel="noopener">Back-to-School</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/schools/civic-education" aria-label="Civic Education" data-navid="560" target="_self" >Civic Education</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/schools/high-school-service-hours" aria-label="High School Service Hours" data-navid="400" target="_self" >High School Service Hours</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/schools/school-zone-safety" aria-label="School Zone Safety" data-navid="401" target="_self" >School Zone Safety</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/schools/weston-area-schools" aria-label="Weston Area Schools" data-navid="403" target="_self" >Weston Area Schools</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/sustainability-and-conservation" aria-label="Sustainability and Conservation" data-navid="849" target="_self" >Sustainability and Conservation</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/trees" aria-label="Trees" data-navid="409" target="_self" >Trees</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/trees/public-property" aria-label="Public Property" data-navid="410" target="_self" >Public Property</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/trees/private-property" aria-label="Private Property" data-navid="411" target="_self" >Private Property</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/visitors-guide" aria-label="Visitors Guide" data-navid="424" target="_blank" rel="noopener">Visitors Guide</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/volunteer-opportunities" aria-label="Volunteer Opportunities" data-navid="412" target="_self" >Volunteer Opportunities</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/residents/volunteer-opportunities/high-school-service-hours" aria-label="High School Service Hours" data-navid="418" target="_self" >High School Service Hours</a></li></ul></li></ul><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/residents/water-smart-weston" aria-label="Water Smart Weston" data-navid="952" target="_blank" rel="noopener">Water Smart Weston</a></li></ul>
+</div></div></li><li class="megamenu_first" id="dropdownrootitem4"><a class="dropdownrootitem4" link-disabled href="javascript:void(0)" tabindex="0" aria-label="Business" data-navid="4" target="_self" >Business</a><div class="megamenu_container widthcontainer3col fullwidthdisplay"><div class="inner_container"><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/business/business-assistance-programs" aria-label="Business Assistance Programs" data-navid="813" target="_self" >Business Assistance Programs</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/business/code-enforcement" aria-label="Code Enforcement" data-navid="471" target="_self" >Code Enforcement</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/business/alert-weston-emergency-notification" aria-label="ALERT Weston Emergency Notification" data-navid="472" target="_self" >ALERT Weston Emergency Notification</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/business/discover-weston" aria-label="Discover Weston" data-navid="902" target="_blank" rel="noopener">Discover Weston</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/business/forms-for-download" aria-label="Forms for Download" data-navid="558" target="_self" >Forms for Download</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/business/tree-permits-registration" aria-label="Tree Permits &amp; Registration" data-navid="476" target="_self" >Tree Permits &amp; Registration</a></li></ul><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/business/legal-advertisements" aria-label="Legal Advertisements" data-navid="646" target="_self" >Legal Advertisements</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/business/permitting-services" aria-label="Permitting Services" data-navid="648" target="_self" >Permitting Services</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/business/procurement" aria-label="Procurement" data-navid="870" target="_self" >Procurement</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/business/procurement/bid-solicitation-notices" aria-label="Bid/Solicitation Notices" data-navid="466" target="_self" >Bid/Solicitation Notices</a></li></ul></li></ul><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/business/requirements-for-weston-businesses" aria-label="Requirements for Weston Businesses" data-navid="467" target="_self" >Requirements for Weston Businesses</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/business/requirements-for-weston-businesses/local-business-tax-receipt" aria-label="Local Business Tax Receipt" data-navid="468" target="_self" >Local Business Tax Receipt</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/business/requirements-for-weston-businesses/certificate-of-use" aria-label="Certificate of Use" data-navid="469" target="_self" >Certificate of Use</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/business/requirements-for-weston-businesses/fire-inspections" aria-label="Fire Inspections" data-navid="772" target="_self" >Fire Inspections</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/business/sign-permits" aria-label="Sign Permits" data-navid="493" target="_self" >Sign Permits</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/business/special-event-permits" aria-label="Special Event Permits" data-navid="700" target="_self" >Special Event Permits</a></li></ul>
+</div></div></li><li class="megamenu_first" id="dropdownrootitem5"><a class="dropdownrootitem5" link-disabled href="javascript:void(0)" tabindex="0" aria-label="Government" data-navid="5" target="_self" >Government</a><div class="megamenu_container widthcontainer4col fullwidthdisplay"><div class="inner_container"><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/government/agendas-and-minutes" aria-label="Agendas and Minutes" data-navid="567" target="_self" >Agendas and Minutes</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/bonaventure-development-district" aria-label="Bonaventure Development District" data-navid="459" target="_self" >Bonaventure Development District</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/building-code-services" aria-label="Building Code Services" data-navid="708" target="_self" >Building Code Services</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/building-code-services/25-year-or-older-building-inspection-program" aria-label="25-Year or Older Building Inspection Program" data-navid="858" target="_self" >25-Year or Older Building Inspection Program</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/building-code-services/building-permit-exemptions-for-residential-properties" aria-label="Building Permit Exemptions for Residential Properties" data-navid="976" target="_self" >Building Permit Exemptions for Residential Properties</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/building-code-services/emergency-building-repairs" aria-label="Emergency Building Repairs" data-navid="736" target="_self" >Emergency Building Repairs</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/building-code-services/epermits" aria-label="ePermits" data-navid="771" target="_blank" rel="noopener">ePermits</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/building-code-services/estoppels-and-lien-search" aria-label="Estoppels and Lien Search" data-navid="761" target="_self" >Estoppels and Lien Search</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/building-code-services/forms-for-download" aria-label="Forms for Download" data-navid="894" target="_self" >Forms for Download</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/building-code-services/obtaining-building-plans" aria-label="Obtaining Building Plans" data-navid="737" target="_self" >Obtaining Building Plans</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/building-code-services/private-provider-program" aria-label="Private Provider Program" data-navid="977" target="_self" >Private Provider Program</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/building-code-services/resources-for-property-owners" aria-label="Resources for Property Owners" data-navid="738" target="_self" >Resources for Property Owners</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/building-code-services/schedule-of-fees" aria-label="Schedule of Fees" data-navid="123" target="_blank" rel="noopener">Schedule of Fees</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/city-clerk" aria-label="City Clerk" data-navid="99" target="_self" >City Clerk</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-clerk/agendas-and-minutes" aria-label="Agendas and Minutes" data-navid="101" target="_self" >Agendas and Minutes</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-clerk/legal-advertisements" aria-label="Legal Advertisements" data-navid="102" target="_self" >Legal Advertisements</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-clerk/city-charter" aria-label="City Charter" data-navid="502" target="_self" >City Charter</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-clerk/city-commission-meetings" aria-label="City Commission Meetings" data-navid="347" target="_self" >City Commission Meetings</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-clerk/code-of-ordinances" aria-label="Code of Ordinances" data-navid="136" target="_blank" rel="noopener">Code of Ordinances</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-clerk/election-and-voting-information" aria-label="Election and Voting Information" data-navid="137" target="_self" >Election and Voting Information</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-clerk/forms-for-download" aria-label="Forms for Download" data-navid="504" target="_self" >Forms for Download</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-clerk/homeowners-associations" aria-label="Homeowners&#39; Associations" data-navid="139" target="_blank" rel="noopener">Homeowners&#39; Associations</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-clerk/public-records-requests" aria-label="Public Records Requests" data-navid="144" target="_self" >Public Records Requests</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-clerk/schedule-of-fees" aria-label="Schedule of Fees" data-navid="576" target="_blank" rel="noopener">Schedule of Fees</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/city-charter" aria-label="City Charter" data-navid="499" target="_self" >City Charter</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/city-commission" aria-label="City Commission" data-navid="106" target="_self" >City Commission</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-commission/agenda-and-minutes" aria-label="Agenda and Minutes" data-navid="774" target="_self" >Agenda and Minutes</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-commission/city-charter" aria-label="City Charter" data-navid="165" target="_self" >City Charter</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-commission/the-city-commission" aria-label="The City Commission" data-navid="171" target="_self" >The City Commission</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-commission/city-commission-meetings" aria-label="City Commission Meetings" data-navid="522" target="_self" >City Commission Meetings</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-commission/civic-education" aria-label="Civic Education" data-navid="166" target="_self" >Civic Education</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-commission/election-and-voting-information" aria-label="Election and Voting Information" data-navid="343" target="_self" >Election and Voting Information</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-commission/government-initiatives" aria-label="Government Initiatives" data-navid="169" target="_self" >Government Initiatives</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-commission/open-government-ethics" aria-label="Open Government / Ethics" data-navid="933" target="_self" >Open Government / Ethics</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-commission/other-elected-officials" aria-label="Other Elected Officials" data-navid="172" target="_self" >Other Elected Officials</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-commission/proclamation-request" aria-label="Proclamation Request" data-navid="855" target="_self" >Proclamation Request</a></li></ul></li></ul><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/government/city-manager" aria-label="City Manager" data-navid="107" target="_self" >City Manager</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-manager/city-charter" aria-label="City Charter" data-navid="500" target="_self" >City Charter</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-manager/duties-of-the-city-manager" aria-label="Duties of the City Manager" data-navid="150" target="_self" >Duties of the City Manager</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-manager/current-fiscal-year-budget" aria-label="Current Fiscal Year Budget" data-navid="151" target="_blank" rel="noopener">Current Fiscal Year Budget</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/city-manager/reporting-fraud-unethical-conduct" aria-label="Reporting Fraud / Unethical Conduct" data-navid="883" target="_self" >Reporting Fraud / Unethical Conduct</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/capital-improvement-projects-city-projects" aria-label="Capital Improvement Projects / City Projects" data-navid="308" target="_self" >Capital Improvement Projects / City Projects</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/capital-improvement-projects-city-projects/interactive-map-of-city-projects" aria-label="Interactive Map of City Projects" data-navid="328" target="_blank" rel="noopener">Interactive Map of City Projects</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/capital-improvement-projects-city-projects/tequesta-park-artificial-turf" aria-label="Tequesta Park Artificial Turf" data-navid="983" target="_self" >Tequesta Park Artificial Turf</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/capital-improvement-projects-city-projects/weston-road-corridor-improvements-construction" aria-label="Weston Road Corridor Improvements - Construction" data-navid="963" target="_self" >Weston Road Corridor Improvements - Construction</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/code-enforcement" aria-label="Code Enforcement" data-navid="108" target="_self" >Code Enforcement</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/code-enforcement/code-citations" aria-label="Code Citations" data-navid="156" target="_self" >Code Citations</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/code-enforcement/code-lien-search" aria-label="Code Lien Search" data-navid="157" target="_self" >Code Lien Search</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/code-enforcement/code-complaints-and-case-search" aria-label="Code Complaints and Case Search" data-navid="159" target="_self" >Code Complaints and Case Search</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/code-enforcement/code-enforcement-fees-fines" aria-label="Code Enforcement Fees &amp; Fines" data-navid="775" target="_blank" rel="noopener">Code Enforcement Fees &amp; Fines</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/code-enforcement/sign-permits" aria-label="Sign Permits" data-navid="492" target="_self" >Sign Permits</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/code-of-ordinances" aria-label="Code of Ordinances" data-navid="109" target="_blank" rel="noopener">Code of Ordinances</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/engineering" aria-label="Engineering" data-navid="683" target="_self" >Engineering</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/engineering/code-of-ordinances" aria-label="Code of Ordinances" data-navid="824" target="_blank" rel="noopener">Code of Ordinances</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/engineering/epermits" aria-label="ePermits" data-navid="825" target="_blank" rel="noopener">ePermits</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/engineering/forms-for-download" aria-label="Forms for Download" data-navid="826" target="_self" >Forms for Download</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/engineering/how-to-apply-for-an-engineering-permit" aria-label="How to Apply for an Engineering Permit" data-navid="704" target="_self" >How to Apply for an Engineering Permit</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/engineering/how-to-apply-for-a-water-meter-permit" aria-label="How to Apply for a Water Meter Permit" data-navid="650" target="_self" >How to Apply for a Water Meter Permit</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/engineering/schedule-of-fees" aria-label="Schedule of Fees" data-navid="827" target="_blank" rel="noopener">Schedule of Fees</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/employment" aria-label="Employment" data-navid="110" target="_self" >Employment</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/employment/contracted-services-and-providers" aria-label="Contracted Services and Providers" data-navid="154" target="_self" >Contracted Services and Providers</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/finance" aria-label="Finance" data-navid="75" target="_self" >Finance</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/finance/city-budget" aria-label="City Budget" data-navid="81" target="_self" >City Budget</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/finance/estoppels-and-lien-search" aria-label="Estoppels and Lien Search" data-navid="82" target="_self" >Estoppels and Lien Search</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/finance/financial-transparency" aria-label="Financial Transparency" data-navid="897" target="_blank" rel="noopener">Financial Transparency</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/finance/financial-reports" aria-label="Financial Reports" data-navid="562" target="_self" >Financial Reports</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/finance/housing-assistance-programs" aria-label="Housing Assistance Programs" data-navid="535" target="_self" >Housing Assistance Programs</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/finance/how-property-taxes-fund-services" aria-label="How Property Taxes Fund Services" data-navid="956" target="_self" >How Property Taxes Fund Services</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/finance/proposed-property-tax-reform" aria-label="Proposed Property Tax Reform" data-navid="972" target="_self" >Proposed Property Tax Reform</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/finance/local-business-tax-receipt" aria-label="Local Business Tax Receipt" data-navid="76" target="_self" >Local Business Tax Receipt</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/fire-rescue-and-emergency-medical-services" aria-label="Fire Rescue and Emergency Medical Services" data-navid="111" target="_self" >Fire Rescue and Emergency Medical Services</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/fire-rescue-and-emergency-medical-services/community-emergency-response-team" aria-label="Community Emergency Response Team" data-navid="189" target="_self" >Community Emergency Response Team</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/fire-rescue-and-emergency-medical-services/community-programs" aria-label="Community Programs" data-navid="190" target="_self" >Community Programs</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/fire-rescue-and-emergency-medical-services/fire-inspections" aria-label="Fire Inspections" data-navid="192" target="_self" >Fire Inspections</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/fire-rescue-and-emergency-medical-services/click2enter-electronic-universal-gate-access-system" aria-label="Click2Enter Electronic Universal Gate Access System" data-navid="900" target="_self" >Click2Enter Electronic Universal Gate Access System</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/fire-rescue-and-emergency-medical-services/fire-safety-education" aria-label="Fire Safety Education" data-navid="193" target="_self" >Fire Safety Education</a></li></ul></li></ul><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/government/forms-for-download" aria-label="Forms for Download" data-navid="506" target="_self" >Forms for Download</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/indian-trace-development-district" aria-label="Indian Trace Development District" data-navid="93" target="_self" >Indian Trace Development District</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/landscaping" aria-label="Landscaping" data-navid="112" target="_self" >Landscaping</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/landscaping/tree-service-certified-arborist-registrations" aria-label="Tree Service/Certified Arborist Registrations" data-navid="642" target="_blank" rel="noopener">Tree Service/Certified Arborist Registrations</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/landscaping/tree-permits-registration" aria-label="Tree Permits &amp; Registration" data-navid="209" target="_self" >Tree Permits &amp; Registration</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/landscaping/safeguarding-your-landscape-from-pests" aria-label="Safeguarding Your Landscape from Pests" data-navid="211" target="_self" >Safeguarding Your Landscape from Pests</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/landscaping/wildlife" aria-label="Wildlife" data-navid="629" target="_self" >Wildlife</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/open-government-ethics" aria-label="Open Government / Ethics" data-navid="512" target="_self" >Open Government / Ethics</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/open-government-ethics/disclosure-documents" aria-label="Disclosure Documents" data-navid="513" target="_self" >Disclosure Documents</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/open-government-ethics/disclosure-forms" aria-label="Disclosure Forms" data-navid="939" target="_self" >Disclosure Forms</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/open-government-ethics/lobbyist" aria-label="Lobbyist Information" data-navid="931" target="_self" >Lobbyist Information</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/open-government-ethics/public-records-requests" aria-label="Public Records Requests" data-navid="520" target="_self" >Public Records Requests</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/open-government-ethics/reporting-fraud-unethical-conduct" aria-label="Reporting Fraud / Unethical Conduct" data-navid="882" target="_self" >Reporting Fraud / Unethical Conduct</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/open-government-ethics/responses-to-competitive-solicitation" aria-label="Responses to Competitive Solicitation" data-navid="518" target="_blank" rel="noopener">Responses to Competitive Solicitation</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/open-government-ethics/vendor-search" aria-label="Vendor Search" data-navid="516" target="_blank" rel="noopener">Vendor Search</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/parks-and-recreation" aria-label="Parks and Recreation" data-navid="113" target="_self" >Parks and Recreation</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/parks-and-recreation/arts-council-of-greater-weston" aria-label="Arts Council of Greater Weston" data-navid="222" target="_self" >Arts Council of Greater Weston</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/parks-and-recreation/city-parks" aria-label="City Parks" data-navid="239" target="_self" >City Parks</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/parks-and-recreation/community-center" aria-label="Community Center" data-navid="225" target="_self" >Community Center</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/parks-and-recreation/discover-weston" aria-label="Discover Weston" data-navid="905" target="_blank" rel="noopener">Discover Weston</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/parks-and-recreation/online-registration" aria-label="Online Registration" data-navid="854" target="_self" >Online Registration</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/parks-and-recreation/park-field-closures" aria-label="Park / Field Closures" data-navid="226" target="_self" >Park / Field Closures</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/parks-and-recreation/parks-master-plan" aria-label="Parks Master Plan" data-navid="926" target="_self" >Parks Master Plan</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/parks-and-recreation/park-rules-regulations-ordinances" aria-label="Park Rules, Regulations &amp; Ordinances" data-navid="953" target="_self" >Park Rules, Regulations &amp; Ordinances</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/parks-and-recreation/shelter-room-and-field-rentals" aria-label="Shelter, Room and Field Rentals" data-navid="227" target="_self" >Shelter, Room and Field Rentals</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/parks-and-recreation/special-events" aria-label="Special Events" data-navid="228" target="_self" >Special Events</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/parks-and-recreation/sports-leagues" aria-label="Sports Leagues" data-navid="229" target="_self" >Sports Leagues</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/parks-and-recreation/weston-racquet-club" aria-label="Weston Racquet Club" data-navid="572" target="_self" >Weston Racquet Club</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/parks-and-recreation/weston-ymca-family-center" aria-label="Weston YMCA Family Center" data-navid="564" target="_self" >Weston YMCA Family Center</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/permitting-services" aria-label="Permitting Services" data-navid="710" target="_self" >Permitting Services</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/planning-and-zoning" aria-label="Planning and Zoning" data-navid="709" target="_self" >Planning and Zoning</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/planning-and-zoning/affordable-housing" aria-label="Affordable Housing" data-navid="892" target="_blank" rel="noopener">Affordable Housing</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/planning-and-zoning/application-process" aria-label="Application Process" data-navid="755" target="_self" >Application Process</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/planning-and-zoning/city-maps-for-planning-and-zoning" aria-label="City Maps for Planning and Zoning" data-navid="750" target="_self" >City Maps for Planning and Zoning</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/planning-and-zoning/comprehensive-plan" aria-label="Comprehensive Plan" data-navid="752" target="_blank" rel="noopener">Comprehensive Plan</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/planning-and-zoning/forms-for-download" aria-label="Forms for Download" data-navid="792" target="_self" >Forms for Download</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/planning-and-zoning/requirements-for-weston-businesses" aria-label="Requirements for Weston Businesses" data-navid="762" target="_self" >Requirements for Weston Businesses</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/planning-and-zoning/sign-permits" aria-label="Sign Permits" data-navid="756" target="_self" >Sign Permits</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/planning-and-zoning/special-event-permits" aria-label="Special Event Permits" data-navid="757" target="_self" >Special Event Permits</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/planning-and-zoning/vacation-rental-registration" aria-label="Vacation Rental Registration" data-navid="759" target="_self" >Vacation Rental Registration</a></li></ul></li></ul><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/government/police-services" aria-label="Police Services" data-navid="115" target="_self" >Police Services</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/police-services/adult-youth-programs" aria-label="Adult / Youth Programs" data-navid="259" target="_self" >Adult / Youth Programs</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/police-services/bicycle-traffic-safety" aria-label="Bicycle / Traffic Safety" data-navid="253" target="_self" >Bicycle / Traffic Safety</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/police-services/crime-prevention-programs" aria-label="Crime Prevention Programs" data-navid="257" target="_self" >Crime Prevention Programs</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/police-services/keep-children-safe-from-firearms" aria-label="Keep Children Safe from Firearms" data-navid="812" target="_self" >Keep Children Safe from Firearms</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/police-services/links-and-resources" aria-label="Links and Resources" data-navid="880" target="_self" >Links and Resources</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/police-services/reports-background-checks-fingerprinting" aria-label="Reports / Background Checks / Fingerprinting" data-navid="256" target="_self" >Reports / Background Checks / Fingerprinting</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/procurement" aria-label="Procurement" data-navid="630" target="_self" >Procurement</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/procurement/bid-solicitation-notices" aria-label="Bid/Solicitation Notices" data-navid="141" target="_self" >Bid/Solicitation Notices</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/procurement/doing-business-with-the-city" aria-label="Doing Business with the City" data-navid="949" target="_self" >Doing Business with the City</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/procurement/procurement-ethics-policy" aria-label="Procurement Ethics Policy" data-navid="923" target="_blank" rel="noopener">Procurement Ethics Policy</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/procurement/reporting-fraud-unethical-conduct" aria-label="Reporting Fraud / Unethical Conduct" data-navid="884" target="_self" >Reporting Fraud / Unethical Conduct</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/procurement/vendor-search" aria-label="Vendor Search" data-navid="561" target="_blank" rel="noopener">Vendor Search</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/public-information" aria-label="Public Information" data-navid="116" target="_self" >Public Information</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-information/alert-weston-emergency-notification" aria-label="ALERT Weston Emergency Notification" data-navid="975" target="_self" >ALERT Weston Emergency Notification</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-information/civic-engagement" aria-label="Civic Engagement" data-navid="273" target="_self" >Civic Engagement</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-information/city-media" aria-label="City Media" data-navid="274" target="_self" >City Media</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-information/city-surveys" aria-label="City Surveys" data-navid="876" target="_self" >City Surveys</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-information/connect-with-your-city" aria-label="Connect with Your City" data-navid="538" target="_self" >Connect with Your City</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-information/discover-weston" aria-label="Discover Weston" data-navid="901" target="_blank" rel="noopener">Discover Weston</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-information/news" aria-label="News" data-navid="278" target="_self" >News</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-information/newsday-tuesday-enewsletter" aria-label="Newsday Tuesday eNewsletter" data-navid="544" target="_self" >Newsday Tuesday eNewsletter</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-information/podcast" aria-label="Podcast" data-navid="946" target="_self" >Podcast</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-information/publications" aria-label="Publications" data-navid="279" target="_self" >Publications</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-information/social-media" aria-label="Social Media" data-navid="835" target="_self" >Social Media</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-information/mythbusters" aria-label="MythBusters" data-navid="887" target="_self" >MythBusters</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/public-works-and-utilities" aria-label="Public Works and Utilities" data-navid="117" target="_self" >Public Works and Utilities</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-works-and-utilities/capital-improvement-projects" aria-label="Capital Improvement Projects" data-navid="869" target="_self" >Capital Improvement Projects</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-works-and-utilities/emergency-management" aria-label="Emergency Management" data-navid="305" target="_blank" rel="noopener">Emergency Management</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-works-and-utilities/environmental-information" aria-label="Environmental Information" data-navid="304" target="_self" >Environmental Information</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-works-and-utilities/flood-and-stormwater-information" aria-label="Flood and Stormwater Information" data-navid="306" target="_self" >Flood and Stormwater Information</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-works-and-utilities/garbage-service" aria-label="Garbage Service" data-navid="307" target="_self" >Garbage Service</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-works-and-utilities/smart-meters" aria-label="Smart Meters" data-navid="961" target="_self" >Smart Meters</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-works-and-utilities/solid-waste-authority-of-broward-county" aria-label="Solid Waste Authority of Broward County" data-navid="957" target="_self" >Solid Waste Authority of Broward County</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-works-and-utilities/wildlife" aria-label="Wildlife" data-navid="628" target="_self" >Wildlife</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/government/public-works-and-utilities/water-and-sewer-utility" aria-label="Water and Sewer Utility" data-navid="310" target="_self" >Water and Sewer Utility</a></li></ul></li><li class="megamenu_level1"><a class="megamenu_level1" href="/government/technology-services" aria-label="Technology Services" data-navid="118" target="_self" >Technology Services</a></li></ul>
+</div></div></li><li class="megamenu_first" id="dropdownrootitem6"><a class="dropdownrootitem6" link-disabled href="javascript:void(0)" tabindex="0" aria-label="About" data-navid="6" target="_self" >About</a><div class="megamenu_container widthcontainer4col fullwidthdisplay"><div class="inner_container"><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/about/about-weston" aria-label="About Weston" data-navid="776" target="_self" >About Weston</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/about/awards-and-recognition" aria-label="Awards and Recognition" data-navid="477" target="_self" >Awards and Recognition</a></li></ul><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/about/city-history" aria-label="City History" data-navid="478" target="_self" >City History</a><ul class="megamenu_level1"><li class="megamenu_level2"><a class="megamenu_level2" href="/about/city-history/archived-publications" aria-label="Archived Publications" data-navid="487" target="_self" >Archived Publications</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/about/city-history/city-commissions" aria-label="City Commissions" data-navid="480" target="_self" >City Commissions</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/about/city-history/city-seal" aria-label="City Seal" data-navid="865" target="_self" >City Seal</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/about/city-history/historical-photos" aria-label="Historical Photos" data-navid="488" target="_self" >Historical Photos</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/about/city-history/incorporation" aria-label="Incorporation" data-navid="479" target="_self" >Incorporation</a></li><li class="megamenu_level2"><a class="megamenu_level2" href="/about/city-history/master-plan-for-the-weston-community" aria-label="Master Plan for the (Weston) community" data-navid="978" target="_self" >Master Plan for the (Weston) community</a></li></ul></li></ul><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/about/capital-improvement-projects-city-projects" aria-label="Capital Improvement Projects / City Projects" data-navid="541" target="_self" >Capital Improvement Projects / City Projects</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/about/demographics" aria-label="Demographics" data-navid="243" target="_self" >Demographics</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/about/discover-weston" aria-label="Discover Weston" data-navid="904" target="_blank" rel="noopener">Discover Weston</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/about/events-calendar" aria-label="Events Calendar" data-navid="20" target="_self" rel="noopener">Events Calendar</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/about/geography" aria-label="Geography" data-navid="482" target="_self" >Geography</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/about/news" aria-label="News" data-navid="18" target="_self" >News</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/about/publications" aria-label="Publications" data-navid="483" target="_self" >Publications</a></li></ul><ul class="megamenu_column"><li class="megamenu_level1"><a class="megamenu_level1" href="/about/public-information" aria-label="Public Information" data-navid="484" target="_self" >Public Information</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/about/schools" aria-label="Schools" data-navid="485" target="_self" >Schools</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/about/wildlife" aria-label="Wildlife" data-navid="626" target="_self" >Wildlife</a></li><li class="megamenu_level1"><a class="megamenu_level1" href="/about/contact-us" aria-label="Contact Us" data-navid="486" target="_self" >Contact Us</a></li></ul>
+</div></div></li></ul>
+
+<script>
+    $(function () {
+        /**load the Advance Mega Menu which is set to async load**/
+        $(".async_widget_container.custominvoke").loadAsyncContainer();
+    });
+</script>
+<script>
+$(function () {
+ var menuContainer = $('#menuContainer_2215_0_456');
+ menuContainer.find('.dropdownmenu>li>a[data-navid="5"]').closest('li').addClass('active _visionMenuSelected');
+});
+</script></nav><!--startindex--></div>
+
+
+<script>
+    /**********************************************************
+    Dropdown Menu delay disappearance on mouse out
+    *********************************************************/
+    /*javascript to delay the disappearance of the menu when the user mouses out.  Uses jquery library.*/
+    $(function () {
+        
+
+        var timer = null;
+        var delay = 800; //change this number for shorter or longer delay
+        
+        
+        //using megamenu
+        var dropdowncontainer = '>.megamenu_container';        
+        var activePage = $(".mainnav .dropdownmenu > li.active");
+        $('.mainnav > .dropdownmenu>li > a').css('overflow', 'visible');
+        $(".mainnav > .dropdownmenu > li").hoverIntent(
+        
+            //what happens on hover over
+            function () {
+                 //end timer and stop hiding if they are mousing back in.
+                 if (timer != null) {
+                     clearTimeout(timer);
+                     timer = null;
+                 }
+                 // Find the hovered menu's sub-menu
+                 var $menu = $(this);
+                 var $submenu = $(this).find(dropdowncontainer);
+
+                 // hide any other submenus that are open
+                 $('.mainnav > .dropdownmenu>li' + dropdowncontainer).not($submenu).css('display', 'none');
+                 $('.mainnav > .dropdownmenu li.active').not($menu).not(activePage).removeClass('active');
+                 $('.mainnav > .dropdownmenu li._visionMenuHovered').not($menu).removeClass('_visionMenuHovered');
+                 // show current menu
+                 $submenu.css('display', 'block');
+                 $menu.addClass('active');
+                 $menu.addClass('_visionMenuHovered');
+             },
+
+            //what happens on mouse out
+            function () {
+                var $submenu = $(this).find(dropdowncontainer);
+                var $menu = $(this);
+                // delay disappearance
+                var mouseDelay = $(this).data("mouseDelay") || delay;
+                clearTimeout(timer);
+                timer = setTimeout(function () {
+                    $submenu.css('display', 'none'); $menu.not(activePage).removeClass('active');
+                    $menu.removeClass('_visionMenuHovered');
+                    clearTimeout(timer); timer = null;
+                }, mouseDelay);
+            }
+        );
+
+        function hideRootMegaMenu($menu) {
+            $menu.children(dropdowncontainer).css('display', 'none');
+            $menu.not(activePage).removeClass('active');
+            $menu.removeClass('_visionMenuHovered');
+        }
+
+        function showRootMegaMenu($menu) {
+            var $submenu = $menu.children(dropdowncontainer);    
+            $('.mainnav > .dropdownmenu > li').not($menu).each(function () {
+                hideRootMegaMenu($(this));
+            });
+            if ($submenu.length > 0) {
+                $submenu.css('display', 'block');
+            }
+            $menu.addClass('active');
+            $menu.addClass('_visionMenuHovered');
+        }
+        
+        $('.mainnav > .dropdownmenu > li.megamenu_first > a:not([href])').on('keydown', function (event) {
+            var keyCode = event.which || event.keyCode;
+            var $menu = $(this).closest('li');
+
+            if (keyCode == 13 || keyCode == 32) {
+                event.preventDefault();
+                clearTimeout(timer);
+                if ($menu.children(dropdowncontainer).is(':visible')) {
+                    hideRootMegaMenu($menu);
+                }
+                else {
+                    showRootMegaMenu($menu);
+                }
+            }
+            else if (keyCode == 27) {
+                event.preventDefault();
+                hideRootMegaMenu($menu);
+                $(this).focus();
+            }
+        });
+
+        $('body').bind('keyup', function (event) {
+            if (event.keyCode == 9) {
+                // Find the hovered menu's sub-menu
+                var $menu = $(event.target).closest('li');                
+                 $menu.addClass("_visionMenuHovered");
+                $menu.on('focusout', function () {
+                $(this).removeClass("_visionMenuHovered");
+ });
+                let isJPanelMenuVisible = $("#jPanelMenu-menu").length > 0 ? true : false;
+                if ($menu.hasClass('megamenu_first')) {
+                    if (isJPanelMenuVisible) {
+                        HideMainMenuChild($menu.prev().find('li'));
+                    }
+                    var $submenu = $menu.find(dropdowncontainer);
+
+                    // hide any other submenus that are open
+                    $('.mainnav > .dropdownmenu>li' + dropdowncontainer).not($submenu).css('display', 'none');
+                    $('.mainnav > .dropdownmenu li.active').not($menu).not(activePage).removeClass('active');
+                    // show current menu
+                    $submenu.css('display', 'block');
+                    $menu.addClass('active');
+                }
+                else {
+                    if (isJPanelMenuVisible) {
+                        //sub-menu has children
+                        if ($menu.children('ul').length > 0) {
+                            var subMenuContainer = '>li > ul';
+                            var $submenuChild = $menu.find('>ul');
+                            $submenuChild.css('display', 'block');
+                            $menu.addClass('megamenulevelchildmenu');
+                        }
+
+                        var isSideNav = $menu.hasClass('sidenav_haschildren');
+                        if (isSideNav) {
+                            $menu.removeClass('megamenulevelchildmenu');
+                            $menu.addClass('sidenav_expanded');
+                            var $item = $menu.children('.vi-sidenav-toggle');
+                            $item.html("-");
+                            $item.attr('aria-expanded', true);
+                            $item.on('keydown', function (e) {
+                                if (e.code.toLowerCase() == "enter" || e.code.toLowerCase() == "numpadenter") {
+                                    var isSideNavExpanded = $menu.hasClass('sidenav_expanded');
+                                    if (isSideNavExpanded) {
+                                        $item.html("-");
+                                        $item.attr('aria-expanded', false);
+                                        $menu.children('ul').css('display', 'none');
+                                    }
+                                    else {
+                                        var isItemExpand = $item.html() == "-";
+                                        if (!isItemExpand) {
+                                            $item.html("+");
+                                        }
+                                        $item.attr('aria-expanded', !isItemExpand);
+                                        $menu.children('ul').css('display', isItemExpand ? 'none' : 'block');
+                                        $menu.removeClass('sidenav_expanded');
+                                    }
+                                }
+                            });
+                        }
+                        if ($menu.prev().hasClass('megamenulevelchildmenu')) {
+                            HideMainMenuChild($menu.prev());
+                        }
+                        else if ($menu.parent().prev().children('li').hasClass('megamenulevelchildmenu')) {
+                            HideMainMenuChild($menu.parent().prev().children('li'));
+                        }
+                    }
+
+                }
+            }
+        });
+
+        function HideMainMenuChild(e) {
+            $(e).each(function (index,child) {
+                
+                if ($(child).children('ul').each(function (subIndex,subChild) {
+                    HideMainMenuChild($(subChild).children('li'));
+                }));  
+            });
+            $(e).children('ul').css('display', 'none');
+            $(e).removeClass('megamenulevelchildmenu');
+        }
+
+        
+        $(document).click(function(e){
+            if($(e.target).closest('li.active').hasClass('megamenu_first') === false &&
+                $(e.target).closest(".megamenu_first>a").length <= 0){
+                $('.megamenu_first>div.megamenu_container').css('display', 'none');                
+            }               
+        });
+
+    });
+</script>
+
+<script>
+    //$(function () 
+    {
+        var menuContainerID = "menuContainer_2215_0_456";
+        var menuContainer = $("#" + menuContainerID);
+        
+        function isIE(userAgent) {
+            userAgent = userAgent || navigator.userAgent;
+            return userAgent.indexOf("MSIE ") > -1 || userAgent.indexOf("Trident/") > -1;
+        }
+
+        function isIE9(userAgent) {
+            userAgent = userAgent || navigator.userAgent;
+            return userAgent.indexOf("MSIE 9") > -1;
+        }
+
+        function isTouchScreenEvent(event) {
+            var _isTouchScreen = false;
+            if ("ontouchstart" in window) {
+                _isTouchScreen = true;
+            } else if ("onpointerdown" in window) {
+                _isTouchScreen = event.originalEvent.pointerType == "touch";
+            } else if (window.MSPointerEvent) {
+                _isTouchScreen = event.originalEvent.pointerType == event.originalEvent.MSPOINTER_TYPE_TOUCH; // 2 ; http://blogs.msdn.com/b/ie/archive/2011/09/20/touch-input-for-ie10-and-metro-style-apps.aspx
+            } else {
+            }
+            return _isTouchScreen;
+        }
+
+        var _isIE = isIE();
+        var _isIE9 = isIE9();
+        var isMegaMenu = $('.megamenu_first', menuContainer).length > 0;
+        var currentMenu = $('> ul.dropdownmenu > li.active', menuContainer);
+
+        $(function () {
+            if (currentMenu.length == 0)
+                currentMenu = $('> ul.dropdownmenu > li.active', menuContainer);
+        });
+
+        if (("ontouchstart" in window   // Chrome & Safari (IOS) && Firefox
+         || "onpointerdown" in window   // IE 11 
+         || window.MSPointerEvent       // IE 10
+         ) && ($(window).width() > 648)) {
+            var eventName = "ontouchstart" in window ? "touchstart"
+                          : "onpointerdown" in window ? "pointerdown"
+                          : window.MSPointerEvent ? "MSPointerDown"
+                          : "";
+            if (eventName.length > 0) {
+                $('> ul.dropdownmenu  li>a[data-navid]', menuContainer).bind(eventName, function (event) {
+
+                    if (isTouchScreenEvent(event) == false) {
+                        return true;
+                    }
+
+                    var currentLevelAnchor = $(this);
+                    var currentLeveLi = currentLevelAnchor.closest("li");
+                    var firstLevelLi = currentLevelAnchor.closest("li[id^='dropdownrootitem']");
+                    var firstLevelAnchor = firstLevelLi.find(">a[data-navid]");
+                    var inFirstLevel = currentLevelAnchor[0] == firstLevelAnchor[0];
+
+                    var hasSubMenu = currentLevelAnchor.next("ul,div").length > 0;
+                    if (hasSubMenu) {
+                        $(this).closest("li").data("mouseDelay", 1);
+
+                        // Menu is not selected
+                        if (!firstLevelLi.hasClass('touch-active')) {
+                            if ($(this).attr("href")) {
+                                $(this).attr("data-href", $(this).attr("href"));
+                                $(this).attr("href", "javascript:void(0);");
+                            }
+                            $(menuContainer).find('.touch-active').removeClass('touch-active').not(currentMenu).removeClass('active');
+
+                            firstLevelLi.addClass('touch-active active');
+                            currentLevelAnchor.addClass('touch-active active');
+                            currentMenu.addClass("active");
+
+                            $(' li:not(.touch-active)', menuContainer).not(firstLevelLi).removeClass('_current');
+                            $(' li:not(.touch-active) li', menuContainer).not(currentLeveLi).removeClass('_current');
+
+                            $('> ul.dropdownmenu > li:not(.touch-active) > a[data-navid]', menuContainer).next().css('display', 'none');
+                            $('> ul.dropdownmenu > li.touch-active > a[data-navid]', menuContainer).next().css('display', 'block');
+
+                            event.preventDefault();
+                        }
+                            // Menu is selected
+                        else {
+                            if (inFirstLevel) {
+                                // non clickable
+                                if (currentLevelAnchor.attr('href') == undefined) {
+                                    //has class touch-active and no link
+                                    removeClassAndHideMenu();
+                                    event.preventDefault();
+                                } else if ($(this).attr("data-href")) { //clickable, but href have been moved to data.
+                                    $(this).attr("href", $(this).attr("data-href"));
+                                }
+                            }
+                            else {
+                                if (isMegaMenu)
+                                    return true;
+
+                                if (!currentLeveLi.hasClass('touch-active')) {
+                                    if ($(this).attr("href")) {
+                                        $(this).attr("data-href", $(this).attr("href"));
+                                        $(this).attr("href", "javascript:void(0);");
+                                    }
+                                    $(firstLevelLi).find('.touch-active').removeClass('touch-active').not(currentMenu).removeClass('active');
+                                    currentLeveLi.parent().children("li._current").removeClass("_current");
+                                    currentLeveLi.addClass('touch-active active _current');
+
+                                    currentLevelAnchor.addClass('touch-active active');
+
+                                    //$(' li:not(.touch-active)', menuContainer).not(firstLevelLi).removeClass('_current');    
+                                    //$(' li:not(.touch-active) li', menuContainer).not(currentLeveLi).removeClass('_current');
+
+                                    $(' li:not(.touch-active) > a[data-navid]', currentLeveLi.parent()).next().css('display', 'none');
+                                    $('> li.touch-active > a[data-navid]', currentLeveLi.parent()).next().css('display', 'block');
+
+                                    event.preventDefault();
+                                } else {
+                                    if (currentLevelAnchor.attr('href') == undefined) {
+                                        //has class touch-active and no link
+                                        removeClassAndHideMenu();
+                                        event.preventDefault();
+                                    } else if ($(this).attr("data-href")) {
+                                        $(this).attr("href", $(this).attr("data-href"));
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                });
+            }
+        }
+
+
+
+        function removeClassAndHideMenu() {
+            $(menuContainer).find('a.touch-active, li.touch-active').removeClass('touch-active active');
+            $('> ul.dropdownmenu > li > a[data-navid]', menuContainer).next().css('display', 'none');
+            // If we don't change the menu item, we should keep the old one.
+            if ($('> ul.dropdownmenu > li.active', menuContainer).length == 0) {
+                currentMenu.addClass("active");
+            }
+        }
+
+        $('body').bind(eventName, function (event) {
+            if (isTouchScreenEvent(event) == false) {
+                return true;
+            }
+            if (!$(event.target).closest('li.touch-active').length) {
+                removeClassAndHideMenu();
+            }
+        });
+    }
+    //);
+</script>
+
+                
+                <!--startindex-->
+                <!--!!WidgetEnd-->
+
+    <!--!!WidgetStart, vi-orderdata="0"  vi-hideonmobile="false" vi-widgetinstancedata="2216"WidgetStart!!-->    
+<div class="no_image  image_widget" id="widget_2216_0_456" tabindex="0"></div> 
+            <!--!!WidgetEnd-->
+
+    
+</div>
+
+
+    
+<div id="ColumnUserControl2" class="column   left_col  ">
+    <!--!!WidgetStart, vi-orderdata="0"  vi-hideonmobile="false" vi-widgetinstancedata="2217"WidgetStart!!-->    
+
+                <!--stopindex-->
+                
+
+<nav id='leftNav_2217_0_456' aria-label="Side Navigation" class='nocontent sidenav mobile_list vi-sidenav-desktop   '>
+    <!--stopindex--><h2 class="mobile_only mobile_header" role="button" tabindex="0" aria-controls="leftNav_2217_0_456" aria-label="Toggle Menu">Menu</h2>
+    <ul><li class="sidenav_expanded sidenav_haschildren"><a href='https://www.westonfl.org/government/parks-and-recreation' target='_self' aria-label='Parks and Recreation'>Parks and Recreation</a><a href="javascript:void(0)" title="Expand/Collapse subpages under Parks and Recreation" class="vi-sidenav-toggle" aria-expanded=true aria-label="Expand/Collapse subpages under Parks and Recreation">-</a><ul><li><a href='https://www.westonfl.org/government/parks-and-recreation/arts-council-of-greater-weston' target='_self' aria-label='Arts Council of Greater Weston'>Arts Council of Greater Weston</a></li><li><a href='https://www.westonfl.org/government/parks-and-recreation/biking-traffic-safety' target='_self' aria-label='Biking / Traffic Safety'>Biking / Traffic Safety</a></li><li><a href='https://www.westonfl.org/government/parks-and-recreation/city-parks' target='_self' aria-label='City Parks'>City Parks</a></li><li class="sidenav_haschildren"><a href='https://www.westonfl.org/government/parks-and-recreation/community-center' target='_self' aria-label='Community Center'>Community Center</a><a href="javascript:void(0)" title="Expand/Collapse subpages under Community Center" class="vi-sidenav-toggle" aria-expanded=false aria-label="Expand/Collapse subpages under Community Center">+</a><ul><li><a href='https://www.westonfl.org/government/parks-and-recreation/community-center/classes' target='_self' aria-label='Classes'>Classes</a></li><li><a href='https://www.westonfl.org/government/parks-and-recreation/community-center/room-rentals' target='_self' aria-label='Room Rentals'>Room Rentals</a></li><li><a href='https://www.westonfl.org/government/parks-and-recreation/community-center/weston-friends-club' target='_self' aria-label='Weston Friends Club'>Weston Friends Club</a></li></ul></li><li><a href='https://www.westonfl.org/government/parks-and-recreation/discover-weston' target='_blank' aria-label='Discover Weston'>Discover Weston</a></li><li><a href='https://www.westonfl.org/government/parks-and-recreation/online-registration' target='_self' aria-label='Online Registration'>Online Registration</a></li><li><a href='https://www.westonfl.org/government/parks-and-recreation/park-field-closures' target='_self' aria-label='Park / Field Closures'>Park / Field Closures</a></li><li><a href='https://www.westonfl.org/government/parks-and-recreation/parks-master-plan' target='_self' aria-label='Parks Master Plan'>Parks Master Plan</a></li><li><a href='https://www.westonfl.org/government/parks-and-recreation/park-rules-regulations-ordinances' target='_self' aria-label='Park Rules, Regulations &amp; Ordinances'>Park Rules, Regulations &amp; Ordinances</a></li><li><a href='https://www.westonfl.org/government/parks-and-recreation/shelter-room-and-field-rentals' target='_self' aria-label='Shelter, Room and Field Rentals'>Shelter, Room and Field Rentals</a></li><li class="sidenav_current"><a href='https://www.westonfl.org/government/parks-and-recreation/special-events' target='_self' aria-label='Special Events'>Special Events</a></li><li><a href='https://www.westonfl.org/government/parks-and-recreation/sports-leagues' target='_self' aria-label='Sports Leagues'>Sports Leagues</a></li><li class="sidenav_haschildren"><a href='https://www.westonfl.org/government/parks-and-recreation/weston-racquet-club' target='_self' aria-label='Weston Racquet Club'>Weston Racquet Club</a><a href="javascript:void(0)" title="Expand/Collapse subpages under Weston Racquet Club" class="vi-sidenav-toggle" aria-expanded=false aria-label="Expand/Collapse subpages under Weston Racquet Club">+</a><ul><li><a href='https://www.westonfl.org/government/parks-and-recreation/weston-racquet-club/programs-and-events' target='_self' aria-label='Programs and Events'>Programs and Events</a></li></ul></li><li><a href='https://www.westonfl.org/government/parks-and-recreation/weston-ymca-family-center' target='_self' aria-label='Weston YMCA Family Center'>Weston YMCA Family Center</a></li><li><a href='https://www.westonfl.org/government/parks-and-recreation/contact-us' target='_self' aria-label='Contact Us'>Contact Us</a></li><li><a href='https://www.westonfl.org/government/parks-and-recreation/faqs' target='_self' aria-label='FAQs'>FAQs</a></li></ul></li></ul><!--startindex-->
+</nav>
+<script>
+    $(function () {
+        //test if it is mobile view or not and add classes accordingly. Needed because different sites use different breakpoints for mobile
+        if ($('.sidenav .mobile_only').is(':visible')) {
+            $('.sidenav').addClass('vi-sidenav-mobile');
+        } else {
+            $('.sidenav').addClass('vi-sidenav-desktop');
+        }
+        //need to also check for mobile view on resize and change classes if needed
+        var sidenavResizeTimer;
+
+        $(window).on('resize', function (e) {
+
+            clearTimeout(sidenavResizeTimer);
+            sidenavResizeTimer = setTimeout(function () {
+
+                if ($('.sidenav .mobile_only').is(':visible')) {
+                    $('.vi-sidenav-desktop').addClass('vi-sidenav-mobile').removeClass('vi-sidenav-desktop');
+                } else {
+                    $('.vi-sidenav-mobile').addClass('vi-sidenav-desktop').removeClass('vi-sidenav-mobile');
+                }
+            }, 250);
+
+        });
+
+        //expand/collapse function
+        $("#leftNav_2217_0_456 .vi-sidenav-toggle").click(function () {
+            var item = $(this),
+                parent = item.parent("li");
+
+            if (parent.length) {
+                var hasSubMenu = parent.hasClass("sidenav_expanded");
+                var isMobileSideNav = parent.hasClass("megamenulevelchildmenu");
+                if (hasSubMenu) {
+                    parent.removeClass("sidenav_expanded");
+                } else {
+                    parent.addClass("sidenav_expanded");
+                }
+                item.attr("aria-expanded", hasSubMenu ? false : true);
+                if (isMobileSideNav) {
+                    item.siblings("ul").css('display', hasSubMenu ? 'none' : 'block');
+                }
+            }
+
+            if (item.html() === "+") {
+                item.html('-');
+            } else {
+                item.html('+');
+            }
+        });
+    });
+</script>
+                
+                <!--startindex-->
+                <!--!!WidgetEnd-->
+
+    
+</div>
+
+
+    <div class="column right_col">
+        
+<div id="ColumnUserControl3" class="column   banner_col clearfix  ">
+    <!--!!WidgetStart, vi-orderdata="0"  vi-hideonmobile="false" vi-widgetinstancedata="2224"WidgetStart!!-->    
+<div class=" image_widget" id="widget_2224_3299_456" tabindex="0">
+<a href="javascript:void(0);" title="Special Event Banner" target="_self">
+	<img class="img_item" src="/home/showpublishedimage/6478/637655113777870000" alt="" />
+</a></div> 
+            <!--!!WidgetEnd-->
+
+    <!--!!WidgetStart, vi-orderdata="0"  vi-hideonmobile="false" vi-widgetinstancedata="2218"WidgetStart!!-->    
+
+<header id="widget_2218_4497_456" class="title_widget clearfix on_page " >
+    
+    <!--stopindex-->
+    
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="/government">Government</a><span class="breadcrumb-separator" aria-hidden="true">&#187;</span></li><li><a href="/government/parks-and-recreation">Parks and Recreation</a></li>
+            </ol>
+        </nav>
+    
+    <!--startindex-->
+    
+    <h1 class="titlewidget-title"><span>Special Events</span></h1>
+    
+    <!--stopindex-->
+                
+                <div class="title_right">
+                    <div class="title_row">
+                
+            <div class="font_size">
+                <a role="button" href="javascript:void(0);" title="default font size" class="text_size">Font Size:</a>
+                <a role="button" href="javascript:void(0);" title="larger font size" class="font_larger">+</a>
+                <a role="button" href="javascript:void(0);" title="smaller font size" class="font_smaller">-</a>
+            </div>
+            
+            <script type="text/javascript">
+            function shareLink(shareType) {
+                var shareUrl = "";
+                var shareTitle = document.itemTitle ? encodeURIComponent(document.itemTitle.trim()).replace(/[!'()*]/g, escape) : "Special+Events";
+                switch (shareType) {
+                    case "facebook":
+                        shareUrl = "http://www.facebook.com/sharer.php?u=https%3a%2f%2fwww.westonfl.org%2fgovernment%2fparks-and-recreation%2fspecial-events&t=" + shareTitle;
+                        break;
+                    case "linkedin":
+                        shareUrl = "http://www.linkedin.com/shareArticle?mini=true&url=https%3a%2f%2fwww.westonfl.org%2fgovernment%2fparks-and-recreation%2fspecial-events&title=" + shareTitle;
+                        break;
+                    case "twitter":
+                        //Below link works in iOS and other OS
+                        shareUrl = "https://twitter.com/intent/tweet?url=https%3a%2f%2fwww.westonfl.org%2fgovernment%2fparks-and-recreation%2fspecial-events&text=Special+Events+%7c+";
+                        break;
+                    case "delicious":
+                        shareUrl = "https://secure.delicious.com/login?noui=yes&v=4&jump=https%3a%2f%2fwww.westonfl.org%2fgovernment%2fparks-and-recreation%2fspecial-events%26title%3D" + shareTitle + "%26notes%3D%26tags%3D%26v%3D4%26noui%3D%26share%3Dyes%26jump%3Dclose%26time%3D1239993443";
+                        break;
+                    case "myspace":
+                        shareUrl = "http://www.myspace.com/Modules/PostTo/Pages/?u=https%3a%2f%2fwww.westonfl.org%2fgovernment%2fparks-and-recreation%2fspecial-events&t=" + shareTitle + "&c=";
+                        break;
+                    case "googlebookmark":
+                        shareUrl = "http://www.google.com/bookmarks/mark?op=add&bkmk=https%3a%2f%2fwww.westonfl.org%2fgovernment%2fparks-and-recreation%2fspecial-events&title=" + shareTitle;
+                        break;
+                    case "stumbleupon":
+                        shareUrl = "http://www.stumbleupon.com/submit?url=https%3a%2f%2fwww.westonfl.org%2fgovernment%2fparks-and-recreation%2fspecial-events&title=" + shareTitle;
+                        break;
+                    case "digg":
+                        shareUrl = "http://digg.com/submit/?url=https%3a%2f%2fwww.westonfl.org%2fgovernment%2fparks-and-recreation%2fspecial-events";
+                        break;
+                    case "tumblr":
+                        shareUrl = "https://www.tumblr.com/share/link?url=https%3a%2f%2fwww.westonfl.org%2fgovernment%2fparks-and-recreation%2fspecial-events&name=" + shareTitle;
+                        break;
+                    case "reddit":
+                        shareUrl = "http://www.reddit.com/submit?url=https%3a%2f%2fwww.westonfl.org%2fgovernment%2fparks-and-recreation%2fspecial-events&title=" + shareTitle;
+                        break;
+                }
+                if (shareUrl.length > 0) window.open(shareUrl, "_blank", "noopener");
+            }
+            </script>
+            <div id="share">
+                <a role="button" class="sharelink" href="javascript:void(0);" title="Click to expand Share & Bookmark options" aria-haspopup="true" aria-expanded="false" aria-labelledby="share-desciption">Share & Bookmark</a>
+                <span id="share-desciption" class="wcag_only">Share & Bookmark, Press Enter to show all options, press Tab go to next option</span>
+                <ul class="no_external_url_indication">
+                    <li>
+                        <a title="Click to submit an email online" href="mailto:?subject=Social%20Share&amp;body=https%3A%2F%2Fwww.westonfl.org%2Fgovernment%2Fparks-and-recreation%2Fspecial-events" class="shareemail send_share_email">Email</a>
+                    </li>
+                    <li><a title="Click to share with Facebook" href="javascript:shareLink('facebook')" class="sharefacebook">Facebook</a></li>
+                    
+                    <li><a title="Click to share with LinkedIn" href="javascript:shareLink('linkedin')" class="sharelinkedin">LinkedIn</a></li>
+                    <li><a title="Click to share with Twitter" href="javascript:shareLink('twitter')" class="sharetwitter">Twitter</a></li>
+                    
+                    
+                    
+                    
+                    
+                    
+                    <li><a title="Click to share with Reddit" href="javascript:shareLink('reddit')" class="sharereddit">Reddit</a></li>
+                </ul>
+            </div>
+            
+            <a role="button" class="thickbox feedback_link" title="Click to submit an email to feedback" href="javascript:void(0);">Feedback</a>
+            
+            <a role="button" class="printer_friendly" href="javascript:window.print();" title="Click to print this page">Print</a>
+            
+            <div class="facebook_like_btn">
+                <div id="fb-root"></div>
+                <script>
+                window.fbAsyncInit = function () {
+                    FB.init({
+                        appId: '538161656268226',
+                        xfbml: true,
+                        version: 'v2.3'
+                    });
+                };
+
+                (function (d, s, id) {
+                    var js, fjs = d.getElementsByTagName(s)[0];
+                    if (d.getElementById(id)) { return; }
+                    js = d.createElement(s); js.id = id;
+                    js.src = "//connect.facebook.net/en_US/sdk.js";
+                    fjs.parentNode.insertBefore(js, fjs);
+                }(document, 'script', 'facebook-jssdk'));
+                </script>
+
+                <div class="fb-like" data-href="https://www.westonfl.org/government/parks-and-recreation/special-events" data-width="95" data-layout="button_count" data-action="like" data-show-faces="true" data-share="false"></div>
+            </div>
+            
+            <div class="twitter_tweet_btn">
+                <a href="https://twitter.com/intent/tweet?url=https://www.westonfl.org/government/parks-and-recreation/special-events&text=Special Events | " class="twitter-share-button">Tweet</a>
+                
+
+                <script>window.twttr = (function(d, s, id) {
+  var js, fjs = d.getElementsByTagName(s)[0],
+    t = window.twttr || {};
+  if (d.getElementById(id)) return t;
+  js = d.createElement(s);
+  js.id = id;
+  js.src = "https://platform.twitter.com/widgets.js";
+  fjs.parentNode.insertBefore(js, fjs);
+
+  t._e = [];
+  t.ready = function(f) {
+    t._e.push(f);
+  };
+
+  return t;
+}(document, "script", "twitter-wjs"));</script>
+                <script type="text/javascript">$(".twitter-share-button").attr("data-url", document.itemTitle ? encodeURIComponent(document.itemTitle).replace(/[!'()*]/g, escape) : "Special+Events")</script>
+            </div>
+            
+                </div>
+            </div>
+                       
+    <!--startindex-->
+
+    
+</header>
+<script type="text/javascript">
+    $(function () {
+        var widgetContext = "widget_2218_4497_456";
+
+        //start VISPP-4466
+        var useDesignThemFontSizeCss = window.visionOptions.useDesignThemFontSizeCss;
+        var folderPath = useDesignThemFontSizeCss == true ? window.visionOptions.currentDesignFolderPath : window.visionOptions.mainFolderPath;
+        if (!folderPath)
+            folderPath = window.visionOptions.mainFolderPath;
+        var allowedFontSizes = ["xx-small.css", "x-small.css", "small.css", "medium.css", "large.css"];
+        var fontSizeStorageKey = (window.visionOptions.virtualApplicationPath || "/").replace(/\//g, "_") + "FontSize";
+        var resizeTimer;
+        var resizeFaqTabs = function () {
+            $(".faq_widget").each(function () {
+                var tabheight = $(this).find(".faq_tab_nav").height();
+                $(this).find(".faqtab_section").attr("style", "min-height: " + (tabheight - 42) + "px");
+            });
+        };
+        var SetFontSize = function (fontsize) {
+            $("#active_font").attr("href", folderPath + fontsize).attr("data-css", fontsize);
+            var url = window.location.origin + visionOptions.virtualApplicationPath + "Shared/ChangeFontSizeCookie";
+            var cookieValue = fontsize ? fontsize : "small.css";
+            var cookieInt;
+            switch(cookieValue){
+                case("xx-small.css"): cookieInt=1; break;
+                case ("x-small.css"): cookieInt = 2; break;
+                case ("small.css"): default: cookieInt = 3; break;
+                case("medium.css"): cookieInt=4; break;
+                case ("large.css"): cookieInt = 5; break;
+                }
+            $.frontendAjax({
+                url: url,
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ cookieValue: cookieInt}),
+                success: function (data, textStatus, jqXHR) {
+                    if (data && data.success) {
+                        $("#active_font").attr("href", window.visionOptions.mainFolderPath + cookieValue).attr("data-css", cookieValue);
+                        // Write localStorage only after cookie POST succeeds (allowlisted; same key shape as cookie name).
+                        if (allowedFontSizes.indexOf(cookieValue) !== -1) {
+                            try {
+                                window.localStorage.setItem(fontSizeStorageKey, cookieValue);
+                            } catch (e) { }
+                        }
+                    }
+                }
+            });
+            if ($(".faq_tab_nav").length > 0) {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function () {
+                    resizeFaqTabs();
+                }, 200);
+            }
+        };
+
+        $(".font_larger").on("click", function () {
+            switch ($("#active_font").attr("data-css")) {
+                case "medium.css": SetFontSize("large.css"); break;
+                case "small.css": SetFontSize("medium.css"); break;
+                case "x-small.css": SetFontSize("small.css"); break;
+                case "xx-small.css": SetFontSize("x-small.css"); break;
+            }
+            return false;
+        });
+
+        $(".font_smaller").on("click", function () {
+            switch ($("#active_font").attr("data-css")) {
+                case "large.css": SetFontSize("medium.css"); break;
+                case "medium.css": SetFontSize("small.css"); break;
+                case "small.css": SetFontSize("x-small.css"); break;
+                case "x-small.css": SetFontSize("xx-small.css"); break;
+            }
+            return false;
+        });
+        $(".text_size").on("click", function () {
+            SetFontSize("x-small.css");
+            return false;
+        });
+            //end VISPP-4466
+
+        var $shareContainer = $("#" + widgetContext + " div#share");
+        var $shareMenu = $shareContainer.find("ul");
+        var $shareTrigger = $shareContainer.find("a.sharelink");
+        var shareMenuId = widgetContext + "_share_menu";
+
+        $shareMenu.attr("id", shareMenuId);
+        $shareTrigger.attr("aria-controls", shareMenuId);
+
+        var openShareMenu = function (setActiveByClick) {
+            if (setActiveByClick) {
+                $shareContainer.addClass("click-active");
+            }
+            $shareMenu.show();
+            $shareTrigger.attr("aria-expanded", "true");
+        };
+
+        var closeShareMenu = function (restoreFocusToTrigger) {
+            $shareContainer.removeClass("click-active");
+            $shareMenu.hide();
+            $shareTrigger.attr("aria-expanded", "false");
+            if (restoreFocusToTrigger) {
+                $shareTrigger.focus();
+            }
+        };
+
+        $("#" + widgetContext + " #share").click(function (e) {
+            if ($(e.target).closest("ul").length > 0) {
+                return;
+            }
+
+            if (!$shareContainer.hasClass("click-active")) {
+                openShareMenu(true);
+            } else {
+                closeShareMenu(false);
+            }
+        });
+
+        $(document).click(function (e) {
+            if (!$(e.target).closest("#share").length > 0) {
+                closeShareMenu(false);
+            }
+        });
+
+        var shareContainerTimeout = null;
+        $("#" + widgetContext + " #share").bind('mouseover', function () {
+            //If not relate to click event
+            if (shareContainerTimeout) {
+                clearTimeout(shareContainerTimeout);
+                shareContainerTimeout = null;
+            }
+            shareContainerTimeout = setTimeout(function () {
+                if (!$shareContainer.hasClass("click-active")) {
+                    openShareMenu(false);
+                }
+            }, 100);
+        });
+
+        $("#" + widgetContext + " #share").bind('mouseleave', function () {            
+            //If not relate to click event     
+            if (shareContainerTimeout) {
+                clearTimeout(shareContainerTimeout);
+                shareContainerTimeout = null;
+            }
+            shareContainerTimeout = setTimeout(function () {
+                if (!$shareContainer.hasClass("click-active")) {
+                    closeShareMenu(false);
+                }
+            }, 200);
+        });
+
+        $shareContainer.on("keydown", function (e) {
+            if (e.key === "Escape" || e.key === "Esc" || e.keyCode === 27) {
+                if ($shareMenu.is(":visible")) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closeShareMenu(true);
+                }
+            }
+        });
+
+        $shareTrigger.on("keydown", function (e) {
+            if (e.key === " " || e.keyCode === 32) {
+                e.preventDefault();
+                if ($shareContainer.hasClass("click-active")) {
+                    closeShareMenu(false);
+                } else {
+                    openShareMenu(true);
+                }
+            }
+        });
+
+        $shareContainer.on("focusout", function (e) {
+            if (!$shareMenu.is(":visible")) {
+                return;
+            }
+
+            var relatedTarget = e.relatedTarget;
+            if (relatedTarget && ($shareContainer.is(relatedTarget) || $shareContainer.has(relatedTarget).length > 0)) {
+                return;
+            }
+
+            setTimeout(function () {
+                var activeElement = document.activeElement;
+                if (!activeElement || (!$shareContainer.is(activeElement) && $shareContainer.has(activeElement).length === 0)) {
+                    closeShareMenu(false);
+                }
+            }, 0);
+        });
+
+        $("header#" + widgetContext + " a.feedback_link").click(function () {
+            var windowHeight = 485;
+            if (window.innerWidth <= 648) {
+                windowHeight = 545;
+            }
+            var opts = {
+                title: "Feedback",
+                url: "/Template/GetFeedbackPartial?feedbackUrl=https%3a%2f%2fwww.westonfl.org%2fgovernment%2fparks-and-recreation%2fspecial-events",
+                useFrame: true,
+                height: windowHeight,
+                onClosed: function (result) {
+                    if (result != undefined && result.IsOk == true) {
+                        $.refreshTempMessage(result.Message);
+                    }
+                    $("header#" + widgetContext + " a.feedback_link").focus();
+                },
+                skin: 'viClientDialog feedback_lightbox',
+                fixed: false
+            };
+            $.viClientDialog(opts).open();
+        });
+
+        
+        
+    });
+</script>
+
+            <!--!!WidgetEnd-->
+
+    
+</div>
+
+    
+        
+<div id="ColumnUserControl4" class="column   has_small_col  " role="main" aria-label="Special Events">
+    <!--!!WidgetStart, vi-orderdata="0"  vi-hideonmobile="false" vi-widgetinstancedata="2219"WidgetStart!!-->    
+<div id='widget_2219_3296_456' class='content_area normal_content_area clearfix  '><p style="text-align: justify;">The City of Weston offers wonderful events, concerts, art and cultural celebrations and more! Most of our events are free for the community, while some are ticketed events. </p>
+<p style="text-align: justify;">For details on Weston’s events, call the Weston Community Center at 954-389-4321&nbsp;<span style="background-color: transparent; color: inherit; font-size: inherit;">or contact us at&nbsp;</span><a href="mailto:specialevents@westonfl.org" style="font-size: inherit;">specialevents@westonfl.org</a><span style="background-color: transparent; color: inherit; font-size: inherit;">.&nbsp;</span></p>
+<b>
+</b>
+<p style="text-align: justify;"><strong>
+</strong></p></div>
+            <!--!!WidgetEnd-->
+
+    <!--!!WidgetStart, vi-orderdata="0"  vi-hideonmobile="false" vi-widgetinstancedata="2223"WidgetStart!!-->    
+<div id='widget_2223_3298_456' class='content_area normal_content_area clearfix  '><hr>
+<h2><strong>Upcoming Events</strong></h2></div>
+            <!--!!WidgetEnd-->
+
+    <!--!!WidgetStart, vi-orderdata="0"  vi-hideonmobile="false" vi-widgetinstancedata="2228"WidgetStart!!-->    
+<div aria-label="Calendar" class="events_widget calendar-tile-view content_area clearfix" id="events_widget_2228_3303_456" role="region"><ul class='toggle_filter clearfix'><li><a class="" href="/government/parks-and-recreation/special-events/-toggle-today">Today</a></li><li><a class="" href="/government/parks-and-recreation/special-events/-toggle-next7days">Next 7 days</a></li><li><a class="" href="/government/parks-and-recreation/special-events/-toggle-next30days">Next 30 days</a></li><li><a class="current" href="javascript:void(0);">All Upcoming</a></li><li><a class="" href="/government/parks-and-recreation/special-events/-toggle-allpast">All Past</a></li><li><a class="" href="/government/parks-and-recreation/special-events/-toggle-all">All</a></li></ul><div class="vi-event-tiles-container" itemscope="" itemtype="http://data-vocabulary.org/Event"><ul class="vi-events-tiles-list"><li class="vi-events-tiles-item"><div class="vi-events-tiles-img-frame" aria-hidden="true" style="background-image: url(/home/showpublishedimage/8476/638506951128200000);"></div><div class="vi-events-tiles-date"><div class="vi-events-tiles-month">Dec</div><div class="vi-events-tiles-day">06</div></div><div class="vi-events-tiles-info"><span class="vi-events-tiles-time">6:00 AM - 12:00 PM <time style='display:none;' itemprop='startDate' datetime='2026-12-06T11:00+00:00'>12/06/2026 6:00 AM</time> <time style='display:none;' itemprop='endDate' datetime='2026-12-06T17:00+00:00'>12/06/2026 12:00 PM</time></span><h2 class="vi-events-tiles-title"><a itemprop="url" href="/Home/Components/Calendar/Event/3732/228" class="vi-events-tiles-link" target="_self" ><span itemprop="summary">29th Annual Rotary Run for Tomorrow</span></a></h2><p class="vi-events-tiles-desc">A festive race day and fitness festival open to the entire community</p></div></li><li class="vi-events-tiles-item"><div class="vi-events-tiles-img-frame" aria-hidden="true" style="background-image: url(/home/showpublishedimage/10437/639217086315600000);"></div><div class="vi-events-tiles-date"><div class="vi-events-tiles-month">Dec</div><div class="vi-events-tiles-day">06</div></div><div class="vi-events-tiles-info"><span class="vi-events-tiles-time">9:00 AM - 12:00 PM <time style='display:none;' itemprop='startDate' datetime='2026-12-06T14:00+00:00'>12/06/2026 9:00 AM</time> <time style='display:none;' itemprop='endDate' datetime='2026-12-06T17:00+00:00'>12/06/2026 12:00 PM</time></span><h2 class="vi-events-tiles-title"><a itemprop="url" href="/Home/Components/Calendar/Event/3816/228" class="vi-events-tiles-link" target="_self" ><span itemprop="summary">The Commission Cup 1-Mile Health Walk</span></a></h2><p class="vi-events-tiles-desc">Students and their families from elementary schools in Weston are invited to participate</p></div></li><li class="vi-events-tiles-item"><div class="vi-events-tiles-img-frame" aria-hidden="true" style="background-image: url(/home/showpublishedimage/9844/638966650840170000);"></div><div class="vi-events-tiles-date"><div class="vi-events-tiles-month">Dec</div><div class="vi-events-tiles-day">06</div></div><div class="vi-events-tiles-info"><span class="vi-events-tiles-time">9:00 AM - 12:00 PM <time style='display:none;' itemprop='startDate' datetime='2026-12-06T14:00+00:00'>12/06/2026 9:00 AM</time> <time style='display:none;' itemprop='endDate' datetime='2026-12-06T17:00+00:00'>12/06/2026 12:00 PM</time></span><h2 class="vi-events-tiles-title"><a itemprop="url" href="/Home/Components/Calendar/Event/4079/228" class="vi-events-tiles-link" target="_self" ><span itemprop="summary">Health & Fitness Festival</span></a></h2><p class="vi-events-tiles-desc">Enjoy a free fitness festival open to the entire community!</p></div></li><li class="vi-events-tiles-item"><div class="vi-events-tiles-img-frame" aria-hidden="true" style="background-image: url(/home/showpublishedimage/8786/638629679341730000);"></div><div class="vi-events-tiles-date"><div class="vi-events-tiles-month">Dec</div><div class="vi-events-tiles-day">12</div></div><div class="vi-events-tiles-info"><span class="vi-events-tiles-time">5:00 PM - 6:15 PM <time style='display:none;' itemprop='startDate' datetime='2026-12-12T22:00+00:00'>12/12/2026 5:00 PM</time> <time style='display:none;' itemprop='endDate' datetime='2026-12-12T23:15+00:00'>12/12/2026 6:15 PM</time></span><h2 class="vi-events-tiles-title"><a itemprop="url" href="/Home/Components/Calendar/Event/3764/228" class="vi-events-tiles-link" target="_self" ><span itemprop="summary">Symphony in the Park: Holiday Favorites</span></a></h2><p class="vi-events-tiles-desc">Enjoy a holiday concert al fresco. NEW LOCATION</p></div></li><li class="vi-events-tiles-item"><div class="vi-events-tiles-img-frame" aria-hidden="true" style="background-image: url(/home/showpublishedimage/10555/639237928852200000);"></div><div class="vi-events-tiles-date"><div class="vi-events-tiles-month">Dec</div><div class="vi-events-tiles-day">14</div></div><div class="vi-events-tiles-info"><span class="vi-events-tiles-time">4:45 PM - 7:00 PM <time style='display:none;' itemprop='startDate' datetime='2026-12-14T21:45+00:00'>12/14/2026 4:45 PM</time> <time style='display:none;' itemprop='endDate' datetime='2026-12-15T00:00+00:00'>12/14/2026 7:00 PM</time></span><h2 class="vi-events-tiles-title"><a itemprop="url" href="/Home/Components/Calendar/Event/4051/228" class="vi-events-tiles-link" target="_self" ><span itemprop="summary">Foreign Film: The President’s Cake (Iraq)</span></a></h2><p class="vi-events-tiles-desc">Showtimes at 4:45 and 7:30 p.m.</p></div></li><li class="vi-events-tiles-item"><div class="vi-events-tiles-img-frame" aria-hidden="true" style="background-image: url(/home/showpublishedimage/10695/639294904762830000);"></div><div class="vi-events-tiles-date"><div class="vi-events-tiles-month">Jan</div><div class="vi-events-tiles-day">09</div></div><div class="vi-events-tiles-info"><span class="vi-events-tiles-time">1:30 PM - 2:00 PM <time style='display:none;' itemprop='startDate' datetime='2027-01-09T18:30+00:00'>01/09/2027 1:30 PM</time> <time style='display:none;' itemprop='endDate' datetime='2027-01-09T19:00+00:00'>01/09/2027 2:00 PM</time></span><h2 class="vi-events-tiles-title"><a itemprop="url" href="/Home/Components/Calendar/Event/4112/228" class="vi-events-tiles-link" target="_self" ><span itemprop="summary">Kid-tacular Show Series</span></a></h2><p class="vi-events-tiles-desc">The Amazing Mr. A Mad Scientist Show. Showings at 1:30 & 3 p.m.</p></div></li><li class="vi-events-tiles-item"><div class="vi-events-tiles-img-frame" aria-hidden="true" style="background-image: url(/home/showpublishedimage/9500/638900093667130000);"></div><div class="vi-events-tiles-date"><div class="vi-events-tiles-month">Jan</div><div class="vi-events-tiles-day">09</div></div><div class="vi-events-tiles-info"><span class="vi-events-tiles-time">7:30 PM - 9:30 PM <time style='display:none;' itemprop='startDate' datetime='2027-01-10T00:30+00:00'>01/09/2027 7:30 PM</time> <time style='display:none;' itemprop='endDate' datetime='2027-01-10T02:30+00:00'>01/09/2027 9:30 PM</time></span><h2 class="vi-events-tiles-title"><a itemprop="url" href="/Home/Components/Calendar/Event/4116/228" class="vi-events-tiles-link" target="_self" ><span itemprop="summary">Moonlight Movie in the Park: Minions and Monsters</span></a></h2><p class="vi-events-tiles-desc">Get ready for a monster-sized adventure filled with mischief, laughter and unexpected surprises!</p></div></li><li class="vi-events-tiles-item"><div class="vi-events-tiles-img-frame" aria-hidden="true" style="background-image: url(/home/showpublishedimage/10559/639237928857370000);"></div><div class="vi-events-tiles-date"><div class="vi-events-tiles-month">Jan</div><div class="vi-events-tiles-day">11</div></div><div class="vi-events-tiles-info"><span class="vi-events-tiles-time">4:45 PM - 7:00 PM <time style='display:none;' itemprop='startDate' datetime='2027-01-11T21:45+00:00'>01/11/2027 4:45 PM</time> <time style='display:none;' itemprop='endDate' datetime='2027-01-12T00:00+00:00'>01/11/2027 7:00 PM</time></span><h2 class="vi-events-tiles-title"><a itemprop="url" href="/Home/Components/Calendar/Event/4057/228" class="vi-events-tiles-link" target="_self" ><span itemprop="summary">Foreign Film: Life is life (Italy)</span></a></h2><p class="vi-events-tiles-desc">Showtimes at 4:45 and 7:30 p.m.</p></div></li><li class="vi-events-tiles-item"><div class="vi-events-tiles-img-frame" aria-hidden="true" style="background-image: url(/home/showpublishedimage/9949/639009545791830000);"></div><div class="vi-events-tiles-date"><div class="vi-events-tiles-month">Jan</div><div class="vi-events-tiles-day">22</div></div><div class="vi-events-tiles-info"><span class="vi-events-tiles-time">6:00 PM - 8:30 PM <time style='display:none;' itemprop='startDate' datetime='2027-01-22T23:00+00:00'>01/22/2027 6:00 PM</time> <time style='display:none;' itemprop='endDate' datetime='2027-01-23T01:30+00:00'>01/22/2027 8:30 PM</time></span><h2 class="vi-events-tiles-title"><a itemprop="url" href="/Home/Components/Calendar/Event/4118/228" class="vi-events-tiles-link" target="_self" ><span itemprop="summary">Winter Safety Expo</span></a></h2><p class="vi-events-tiles-desc">Enjoy free admission to this popular public safety showcase</p></div></li><li class="vi-events-tiles-item"><div class="vi-events-tiles-img-frame" aria-hidden="true" style="background-image: url(/home/showpublishedimage/10705/639299147081130000);"></div><div class="vi-events-tiles-date"><div class="vi-events-tiles-month">Jan</div><div class="vi-events-tiles-day">31</div></div><div class="vi-events-tiles-info"><span class="vi-events-tiles-time">12:00 PM - 4:00 PM <time style='display:none;' itemprop='startDate' datetime='2027-01-31T17:00+00:00'>01/31/2027 12:00 PM</time> <time style='display:none;' itemprop='endDate' datetime='2027-01-31T21:00+00:00'>01/31/2027 4:00 PM</time></span><h2 class="vi-events-tiles-title"><a itemprop="url" href="/Home/Components/Calendar/Event/4122/228" class="vi-events-tiles-link" target="_self" ><span itemprop="summary">Celebrate the Arts Day</span></a></h2><p class="vi-events-tiles-desc">Join us for this annual celebration of the arts at the NEW LOCATION!</p></div></li><li class="vi-events-tiles-item"><div class="vi-events-tiles-img-frame" aria-hidden="true" style="background-image: url(/home/showpublishedimage/10557/639237928854670000);"></div><div class="vi-events-tiles-date"><div class="vi-events-tiles-month">Feb</div><div class="vi-events-tiles-day">08</div></div><div class="vi-events-tiles-info"><span class="vi-events-tiles-time">4:45 PM - 7:00 PM <time style='display:none;' itemprop='startDate' datetime='2027-02-08T21:45+00:00'>02/08/2027 4:45 PM</time> <time style='display:none;' itemprop='endDate' datetime='2027-02-09T00:00+00:00'>02/08/2027 7:00 PM</time></span><h2 class="vi-events-tiles-title"><a itemprop="url" href="/Home/Components/Calendar/Event/4069/228" class="vi-events-tiles-link" target="_self" ><span itemprop="summary">Foreign Film: The Women's Balcony (Israel)</span></a></h2><p class="vi-events-tiles-desc">Showtimes at 4:45 and 7:30 p.m.</p></div></li><li class="vi-events-tiles-item"><div class="vi-events-tiles-img-frame" aria-hidden="true" style="background-image: url(/home/showpublishedimage/10561/639237928859570000);"></div><div class="vi-events-tiles-date"><div class="vi-events-tiles-month">Mar</div><div class="vi-events-tiles-day">08</div></div><div class="vi-events-tiles-info"><span class="vi-events-tiles-time">4:45 PM - 7:00 PM <time style='display:none;' itemprop='startDate' datetime='2027-03-08T21:45+00:00'>03/08/2027 4:45 PM</time> <time style='display:none;' itemprop='endDate' datetime='2027-03-09T00:00+00:00'>03/08/2027 7:00 PM</time></span><h2 class="vi-events-tiles-title"><a itemprop="url" href="/Home/Components/Calendar/Event/4066/228" class="vi-events-tiles-link" target="_self" ><span itemprop="summary">Foreign Film: Broker (Korea)</span></a></h2><p class="vi-events-tiles-desc">Showtimes at 4:45 and 7:30 p.m.</p></div></li><li class="vi-events-tiles-item"><div class="vi-events-tiles-img-frame" aria-hidden="true" style="background-image: url(/home/showpublishedimage/10553/639237928849830000);"></div><div class="vi-events-tiles-date"><div class="vi-events-tiles-month">Apr</div><div class="vi-events-tiles-day">12</div></div><div class="vi-events-tiles-info"><span class="vi-events-tiles-time">4:45 PM - 7:00 PM <time style='display:none;' itemprop='startDate' datetime='2027-04-12T20:45+00:00'>04/12/2027 4:45 PM</time> <time style='display:none;' itemprop='endDate' datetime='2027-04-12T23:00+00:00'>04/12/2027 7:00 PM</time></span><h2 class="vi-events-tiles-title"><a itemprop="url" href="/Home/Components/Calendar/Event/4065/228" class="vi-events-tiles-link" target="_self" ><span itemprop="summary">Foreign Film: The Ties That Bind Us (France)</span></a></h2><p class="vi-events-tiles-desc">Showtimes at 4:45 and 7:30 p.m.</p></div></li><li class="vi-events-tiles-item"></li><li class="vi-events-tiles-item"></li><li class="vi-events-tiles-item"></li><li class="vi-events-tiles-item"></li></ul></div></div>
+
+<script type="text/javascript">
+    $(function() {
+        
+
+        // Tile activation is native on <a.vi-events-tiles-link> (VISPP-5967 / VISPP-11877).
+    })
+</script>
+            <!--!!WidgetEnd-->
+
+    
+</div>
+
+
+        
+<aside id="ColumnUserControl5" class="column   small_col  ">
+    <!--!!WidgetStart, vi-orderdata="0"  vi-hideonmobile="false" vi-widgetinstancedata="2220"WidgetStart!!-->    
+<div id='widget_2220_3297_456' class='content_area normal_content_area clearfix  '><table style="" data-vid="table_fb2" class="tableData" width="270px" height="200" align="center">
+    <thead>
+        <tr>
+            <th style="text-align: center; vertical-align: top;" id="table_fb2_heading_2">SPECIAL EVENT PERMITS<br>
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td data-th="SPECIAL EVENT PERMITS ">
+            <div align="center"><a href="https://www.westonfl.org/government/planning-and-zoning/special-event-permits" target="_self"><img src="https://www.westonfl.org/home/showpublishedimage/967/636656398829700000" alt="rubber stamp" style="margin: 15px 5px;"></a></div>
+            </td>
+        </tr>
+        <tr>
+            <td headers="table_fb2_heading_2" data-th="SPECIAL EVENT PERMITS ">
+            <p style="text-align: center;"><strong>Having an EVENT? <br>
+            Need a PERMIT?</strong></p>
+            <p style="text-align: center;">Click here to<a href="https://www.westonfl.org/government/planning-and-zoning/special-event-permits" target="_self"> learn more</a> <br>
+            about the requirements and to apply for your permit online. </p>
+            </td>
+        </tr>
+    </tbody>
+</table>
+<br></div>
+            <!--!!WidgetEnd-->
+
+    
+</aside>
+
+
+    </div>
+</div>
+
+
+        <footer id="page_footer" class="">
+            <!--stopindex-->
+            
+<div id="footercolumn" class="site_template_column  footer_column   " >
+
+                <!--stopindex-->
+                
+<div class="col-sm-4">
+	<div class="footer_nav">
+	    <h2>More Links</h2>
+    			<a href="/about/accessibility" target="_self" >Accessibility</a>
+    			<a href="/about/legal" target="_self" >Legal</a>
+    			<a href="/about/site-map" target="_self" >Sitemap</a>
+    			<a href="/government/technology-services/contact-us" target="_self" >Technical Contact</a>
+    			<a href="https://www.westonfl.org/home/showdocument?id=6063" target="_self" >Title VI / Nondiscrimination Policy</a>
+    			<a href="https://www.westonfl.org/home/showdocument?id=6065" target="_self" >Title VI / Nondiscrimination Assurance</a>
+    			<a href="https://www.westonfl.org/home/showdocument?id=6099" target="_self" >ADA Transition Plan</a>
+	</div>
+</div>
+                <!--startindex-->
+            
+
+                <!--stopindex-->
+                
+<div class="col-sm-4">
+    <div class="footer_img">
+			<a href="" target="_self" title="City of Weston, FL"> 
+				<img src="/home/showpublishedimage/286/636831580800500000" alt="" /> 
+			</a>
+    </div>
+</div>
+                <!--startindex-->
+            
+
+                <!--stopindex-->
+                
+<div class="col-sm-4">
+    <div class="footer_detail">
+        <h2>Contact Us</h2>
+		<div class="social_icons">
+				<a href="/?splash=https%3a%2f%2fwww.facebook.com%2fCityofWestonFL&____isexternal=true" target="_blank" title="Facebook"> 
+					<img src="/home/showpublishedimage/4816/638804203326870000" alt="" /> 
+				</a>
+				<a href="/?splash=https%3a%2f%2fwww.instagram.com%2fCityofWestonFL%2f&____isexternal=true" target="_blank" title="Instagram"> 
+					<img src="/home/showpublishedimage/4818/638804203151670000" alt="" /> 
+				</a>
+				<a href="http://www.twitter.com/cityofweston" target="_blank" title="X"> 
+					<img src="/home/showpublishedimage/8074/638313321571930000" alt="" /> 
+				</a>
+				<a href="/?splash=https%3a%2f%2fnextdoor.com%2fagency%2fcity-of-weston-1%2f%3fi%3dnpxttbltqzrwywpxjcnn&____isexternal=true" target="_blank" title="Nextdoor"> 
+					<img src="/home/showpublishedimage/1734/638894906955530000" alt="" /> 
+				</a>
+				<a href="mailto:cityhall@westonfl.org" target="_blank" title="eMail"> 
+					<img src="/home/showpublishedimage/274/638821508813100000" alt="" /> 
+				</a>
+				<a href="/residents/emergency-preparedness/alert-weston-emergency-notification" target="_self" title="ALERT  Weston "> 
+					<img src="/home/showpublishedimage/10213/639307011019670000" alt="" /> 
+				</a>
+				<a href="/?splash=http%3a%2f%2fwww.youtube.com%2fcityofweston&____isexternal=true" target="_blank" title="YouTube"> 
+					<img src="/home/showpublishedimage/278/638804203639230000" alt="" /> 
+				</a>
+				<a href="http://www.flickr.com/cityofweston" target="_blank" title="Flickr"> 
+					<img src="/home/showpublishedimage/272/638804204006830000" alt="" /> 
+				</a>
+				<a href="/?splash=https%3a%2f%2fvimeo.com%2fcityofweston&____isexternal=true" target="_blank" title="Vimeo"> 
+					<img src="/home/showpublishedimage/4874/638804202474170000" alt="" /> 
+				</a>
+				<a href="/?splash=https%3a%2f%2fwww.linkedin.com%2fcompany%2fcityofwestonfl%2f&____isexternal=true" target="_blank" title="Linkedin"> 
+					<img src="/home/showpublishedimage/9665/638919991480100000" alt="" /> 
+				</a>
+		</div>
+                <!--startindex-->
+            
+
+                <!--stopindex-->
+                		<div class="footer_info">
+				<a href="/?splash=https%3a%2f%2fgoo.gl%2fmaps%2fjQv41od6t5k&____isexternal=true" target="_blank" alt="City of Weston - Mailing Address" class="footer_address">17200 Royal Palm Boulevard<br>
+Weston, FL 33326</a>
+                <!--startindex-->
+            
+
+                <!--stopindex-->
+                
+			<a href="tel:9543852000" class="footer_phone">
+				954.385.2000
+			</a>
+        </div>
+    </div>
+</div>
+<p class="footer_copyright">Copyright © 2026 The City of Weston, FL  |  <a href="https://granicus.com/government-website-design?utm_source=customer&utm_medium=footer&utm_campaign=govAccesswebsite">Website Design by Granicus</a> - Connecting People and Government</p>
+
+
+                <!--startindex-->
+            
+
+</div>
+
+            <!--startindex-->
+        </footer>
+        <div id="view-options"><a href="javascript:void(0);" id="view-full" onclick="viewfullsite()" class="mobile_only">View Full Site</a></div>
+    </div>
+</div>
+
+<script src="/Project/Contents/Main/mobile_nav_scripts.js" type="text/javascript"></script>
+
+<script src="/Project/Contents/Main/sitelayout_scripts.js" type="text/javascript"></script>
+<script src="/Project/Contents/Main/scripts/jquery.simple-text-rotator.min.js" type="text/javascript"></script>
+    
+    <script>
+        $(function () {
+            $(".reComment[comment]").removeClass("reComment")
+                                    .removeAttr("comment")
+                                    .removeAttr("author")
+                                    .removeAttr("title")
+                                    .removeAttr("timestamp");
+        })
+    </script>
+    
+
+    
+
+    <script src="/Scripts/ScriptBundleVisionFrontend.jsbnd?v=kOLvJxvaRqW88i7Euh3j82_cGDlZ7Nxl6nFvJUmoiz41"></script>
+
+
+    <!-- AudioEye Code -->
+<script type="text/javascript">!function(){var b=function(){window.__AudioEyeSiteHash = "bf7880fecb2189af73e3abae1cc82204"; var a=document.createElement("script");a.src="https://wsv3cdn.audioeye-services.com/aem.js?h=bf7880fecb2189af73e3abae1cc82204";a.type="text/javascript"; a.crossOrigin="anonymous";a.setAttribute("async","");document.getElementsByTagNa me("body")[0].appendChild(a)};"complete"!==document.readyState?window.addEventL istener?window.addEventListener("load",b):window.attachEvent&&window.attachEven t("onload",b):b()}();</script>
+<!-- End AudioEye Code -->
+
+<!-- Siteimprov Analytics code added on 09-04-2026 -->
+
+<script async src=https://siteimproveanalytics.com/js/siteanalyze_4788.js></script>
+
+<!-- Siteimprov code ended -->
+    
+    <script>
+        try { manualRenderMobile(); } catch (err) {}
+    </script>
+    
+    
+    <script src="/Scripts/Components/ScriptsFEBundle.jsbnd?v=l8UTOcxy3OwKH7GrKOWKTbkwf3LhHKKLotfyojMtSYk1"></script>
+
+
+    <script>
+        $(function() {
+            var sitewrapper = $(".sitewrapper");
+            if (sitewrapper.length && !sitewrapper.hasClass("")) {
+                sitewrapper.addClass("");
+            }     
+            //VISPP-4466 - we get the cookie value and set the correct stylesheet path for pages without the Page Title widget.
+            // Prefer localStorage (same allowlist as Shared/GetFontSizeCookie); AJAX fallback seeds storage for later pageviews.
+            var useDesignThemFontSizeCss = window.visionOptions.useDesignThemFontSizeCss;
+            var folderPath = useDesignThemFontSizeCss == true ? window.visionOptions.currentDesignFolderPath : window.visionOptions.mainFolderPath;
+            if (!folderPath)
+                folderPath = window.visionOptions.mainFolderPath;
+
+            var allowedFontSizes = ["xx-small.css", "x-small.css", "small.css", "medium.css", "large.css"];
+            var fontSizeStorageKey = (window.visionOptions.virtualApplicationPath || "/").replace(/\//g, "_") + "FontSize";
+            var applyFontSize = function (fontSize) {
+                $("#active_font").attr("href", folderPath + fontSize).attr("data-css", fontSize);
+            };
+            var writeFontSizeStorage = function (fontSize) {
+                if (allowedFontSizes.indexOf(fontSize) === -1) {
+                    return;
+                }
+                try {
+                    window.localStorage.setItem(fontSizeStorageKey, fontSize);
+                } catch (e) { }
+            };
+            var readFontSizeStorage = function () {
+                try {
+                    var stored = window.localStorage.getItem(fontSizeStorageKey);
+                    if (stored && allowedFontSizes.indexOf(stored) !== -1) {
+                        return stored;
+                    }
+                } catch (e) { }
+                return null;
+            };
+            var fetchFontSizeFromCookie = function () {
+                var getFontSizeUrl = window.location.origin + window.visionOptions.virtualApplicationPath + "Shared/GetFontSizeCookie";
+                var fontSize = "x-small.css";
+                $.frontendAjax({
+                    url: getFontSizeUrl,
+                    type: 'GET',
+                    success: function (data) {
+                        if (data && data.fontSizeCookie && data.fontSizeCookie != "" && allowedFontSizes.indexOf(data.fontSizeCookie) !== -1) {
+                            fontSize = data.fontSizeCookie;
+                        }
+                        writeFontSizeStorage(fontSize);
+                        applyFontSize(fontSize);
+                    }
+                });
+            };
+
+            var storedFontSize = readFontSizeStorage();
+            if (storedFontSize) {
+                applyFontSize(storedFontSize);
+                // Skipping GetFontSizeCookie removes $.frontendAjax ExtendSession side-effect; keep-alive for logged-in FE users.
+                var sessionManager = $.frontendSessionManager && $.frontendSessionManager();
+                if (sessionManager && sessionManager.opts && sessionManager.opts.frontendUserLogin === true) {
+                    sessionManager.extendSessionTimeout(function () { });
+                }
+            } else {
+                fetchFontSizeFromCookie();
+            }
+        });
+    </script>   
+
+
+    
+</body>
+</html>
