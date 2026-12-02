@@ -32,3 +32,14 @@ test("college calendar keeps public performances, drops info sessions, procureme
   assert.equal(n.venue,"Bailey Hall");assert.equal(n.date,"2026-12-13");assert.equal(n.time,"17:00:00");assert.equal(n.city,"Davie, FL");
   const p=r.find(e=>e.venue==="Buehler Planetarium");if(p)assert.equal(p.category,"Family");
 });
+
+test("event pages name the real place behind a city's placeholder venue", async () => {
+  const {microPlace,microDescription,placeholderVenue}=await import("../lib/sources/pageCost");
+  const h=`<li><span class="detail-list-label">Location: </span><span class="detail-list-value"><span itemprop="location" itemscope=""><span itemprop="name">Cypress Bay High School </span><br><a href="#"><span itemprop="address" itemscope=""><span itemprop="street-address">18600 Vista Park Boulevard</span><br><span itemprop="locality">Weston</span>, <span itemprop="region">Florida</span> 33332</span></a></span></span></li>
+  <div class="detail-content"><span itemprop="description"><p>The Rotary Club of Weston's Annual Run for Tomorrow events have generated well over $2 million.</p></span></div>`;
+  assert.deepEqual(microPlace(h),{venue:"Cypress Bay High School",address:"18600 Vista Park Boulevard, Weston, Florida 33332"});
+  assert.match(microDescription(h)||"",/Run for Tomorrow/);
+  assert.equal(placeholderVenue({venue:"City of Weston",source:"City of Weston"}),true);
+  assert.equal(placeholderVenue({venue:"Weston Regional Park",source:"City of Weston"}),false);
+  assert.equal(placeholderVenue({venue:"City of Weston",source:"City of Weston",address:"20200 Saddle Club Rd"}),false);
+});

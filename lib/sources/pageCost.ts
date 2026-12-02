@@ -19,9 +19,9 @@ export async function addCostsFromPages(events:EventRecord[],limit=40,days=14):P
  const thin=(e:EventRecord)=>!e.desc||e.desc.length<40||/^official .* event\.$/i.test(e.desc);
  const soon=events.filter(e=>(!e.priceText||!e.image||thin(e))&&/^https?:/.test(e.url||"")&&e.date<=until).sort((a,b)=>a.date.localeCompare(b.date));
  const urls=[...new Set(soon.map(e=>e.url))].slice(0,limit);
- const cost=new Map<string,string>(),pic=new Map<string,string>(),about=new Map<string,string>();let next=0;
+ const cost=new Map<string,string>(),pic=new Map<string,string>(),about=new Map<string,string>(),place=new Map<string,{venue:string;address?:string}>();let next=0;
  await Promise.all(Array.from({length:4},async()=>{while(next<urls.length){const u=urls[next++];
-  try{const r=await fetchRetry(u,{headers:HEADERS,cache:"no-store"},1);if(r.ok){const h=await r.text(),c=costFromPage(h),p=pictureFromPage(h,u),a=aboutFromPage(h);if(c)cost.set(u,c);if(p)pic.set(u,p);if(a)about.set(u,a)}}catch{}
+  try{const r=await fetchRetry(u,{headers:HEADERS,cache:"no-store"},1);if(r.ok){const h=await r.text(),c=costFromPage(h),p=pictureFromPage(h,u),a=aboutFromPage(h)||microDescription(h),pl=microPlace(h);if(pl)place.set(u,pl);if(c)cost.set(u,c);if(p)pic.set(u,p);if(a)about.set(u,a)}}catch{}
  }}));
  // The same picture on pages of DIFFERENTLY named events is the site's banner, not an event photo. (One show's
  // flyer on its Saturday and Sunday pages is still that show's flyer.)
@@ -31,6 +31,8 @@ export async function addCostsFromPages(events:EventRecord[],limit=40,days=14):P
   const p=pic.get(e.url),a=about.get(e.url);
   if(!e.image&&p&&(titlesOf.get(p)?.size||0)<2)e={...e,image:p};
   if(thin(e)&&a&&(sharedAbout.get(a)||0)<3)e={...e,desc:a};
+  // The list only said "City of Weston"; the event's page names the place ("Cypress Bay High School, 18600 Vista Park Blvd").
+  const pl=place.get(e.url);if(pl&&placeholderVenue(e))e={...e,venue:pl.venue,address:pl.address||e.address};
   const c=e.priceText?undefined:cost.get(e.url);if(!c)return e;
   const paid=/\$\s?[1-9]/.test(c),free=!paid&&/\bfree\b|no (cost|charge)/i.test(c);
   return{...e,priceText:c,isFree:free,tags:[...(e.tags||[]).filter(t=>t!=="Free"&&t!=="Paid"),...(free?["Free"]:paid?["Paid"]:[])]};
@@ -42,4 +44,25 @@ function aboutFromPage(html:string):string|undefined{
  const m=html.match(/<meta[^>]+(?:property|name)="(?:og:description|description)"[^>]+content="([^"]{40,})"/i)||html.match(/<meta[^>]+content="([^"]{40,})"[^>]+(?:property|name)="(?:og:description|description)"/i);
  const t=m?richText(m[1]).trim():"";
  return t.length>=40?t.slice(0,1500):undefined;
+}
+
+/** The source's own name (or "City of X") standing in for a venue, with no address. */
+export function placeholderVenue(e:{venue?:string;source?:string;address?:string}){const v=String(e.venue||"").trim().toLowerCase(),src=String(e.source||"").replace(/ · instagram$/i,"").trim().toLowerCase();
+ return !String(e.address||"").trim()&&(!v||v===src||/^(city|town|village|county|township|borough) of [\w .'-]+$/.test(v))}
+
+const txt=(s?:string)=>richText(s||"").replace(/\s+/g," ").trim();
+/** schema.org microdata on event pages (govAccess city sites and others): itemprop="location" with a name and address. */
+export function microPlace(html:string):{venue:string;address?:string}|undefined{
+ const i=html.search(/itemprop="location"/i);if(i<0)return;
+ const blk=html.slice(i,i+2500);
+ const name=txt(blk.match(/itemprop="name"[^>]*>([\s\S]*?)<\/span>/i)?.[1]);if(!name||name.length<3||name.length>120)return;
+ const street=txt(blk.match(/itemprop="street-?address"[^>]*>([\s\S]*?)<\/span>/i)?.[1]),city=txt(blk.match(/itemprop="(?:address)?locality"[^>]*>([\s\S]*?)<\/span>/i)?.[1]);
+ const region=txt(blk.match(/itemprop="(?:address)?region"[^>]*>([\s\S]*?)<\/span>/i)?.[1]),zip=blk.match(/itemprop="(?:address)?region"[^>]*>[\s\S]*?<\/span>\s*(\d{5})/i)?.[1]||txt(blk.match(/itemprop="postal-?code"[^>]*>([\s\S]*?)<\/span>/i)?.[1]);
+ const address=street?[street,city,[region,zip].filter(Boolean).join(" ")].filter(Boolean).join(", "):undefined;
+ return{venue:name,address};
+}
+/** The event's own write-up in microdata (itemprop="description"), when the page has no meta description. */
+export function microDescription(html:string):string|undefined{
+ const m=html.match(/itemprop="description"[^>]*>([\s\S]{40,8000}?)<\/span>\s*<\/div>/i);if(!m)return;
+ const t=richText(m[1]).trim();return t.length>=40?t.slice(0,1500):undefined;
 }
