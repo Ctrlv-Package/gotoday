@@ -93,6 +93,11 @@ export function sameEventCard(a:CardLike,b:CardLike,W:(e:CardLike)=>Set<string>=
  const samePlace=(!!place(a.venue)&&place(a.venue)===place(b.venue))||(miles!=null&&miles<0.25);
  if((isIg(a)||isIg(b))&&samePlace){for(const x of wa)if(wb.has(x)&&x.length>=6&&!COMMON.has(x)&&!PLACE_WORDS.has(x))return true}
  const twoListers=organizer(a)!==organizer(b)||isIg(a)!==isIg(b);
+ // (h) Two listers, same town, same start time, one title inside the other, and one venue name inside the other (the
+ // building vs its hall): "HAMILTON" at "Jacksonville Center for the Performing Arts" and Ticketmaster's "Hamilton
+ // (Touring)" at "…Performing Arts - Moran Theater", both 7:30 PM.
+ {const pa=place(a.venue),pb=place(b.venue);
+  if(sameTown&&sameTime&&twoListers&&contains&&Math.min(fa.length,fb.length)>=6&&pa.length>=6&&pb.length>=6&&(pa.includes(pb)||pb.includes(pa)))return true}
  const loose=isIg(a)||isIg(b)||isGenericVenue(a.venue,a.city,a.source)||isGenericVenue(b.venue,b.city,b.source);
  if(sameTown&&sameTime&&hit>=2&&twoListers&&loose)return true;
  return false;

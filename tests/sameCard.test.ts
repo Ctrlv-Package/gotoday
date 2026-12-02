@@ -84,3 +84,8 @@ test("a theater company's post with no place merges with the venue's listing of 
   // A short common title in two towns stays two events.
   assert.equal(same(ev("Bingo Night",{source:"VFW Post 1 · Instagram",venue:"VFW Post 1",city:"Davie, FL"}),ev("Bingo Night",{source:"City of Boca Raton",venue:"Library",city:"Boca Raton, FL"})),false);
 });
+
+test("a show listed by downtown and by Ticketmaster (building vs its hall, same time) is one card", () => {
+  assert.equal(same(ev("HAMILTON",{source:"Downtown Vision Jacksonville",venue:"Jacksonville Center for the Performing Arts",city:"Jacksonville, FL",time:"19:30:00"}),
+    ev("Hamilton (Touring)",{source:"Ticketmaster",venue:"Jacksonville Center for the Performing Arts - Moran Theater",city:"Jacksonville, FL",time:"19:30:00"})),true);
+});
