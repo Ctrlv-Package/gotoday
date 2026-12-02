@@ -3,6 +3,7 @@
 import {chromium,type Browser,type BrowserContext} from "playwright";
 
 const UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
+const CHALLENGE=/bm-verify=|\/_sec\/akamai|<title>Just a moment|challenge-platform|cf-chl-/i;
 let browser:Browser|null=null,ctx:BrowserContext|null=null;
 
 export async function installBrowserFetch(){
@@ -51,7 +52,15 @@ export async function installBrowserFetch(){
     status=resp?.status()??status;final=resp;
    }
    // Raw response body (JSON feeds stay JSON); fall back to the rendered DOM.
-   const body=(final?await final.text().catch(()=>""):"")||await page.content();
+   let body=(final?await final.text().catch(()=>""):"")||await page.content();
+   // Bot-check pages that answer 200 (Akamai's "Powered and protected by" page with bm-verify, Cloudflare's "Just a
+   // moment…") solve themselves in a few seconds and reload the real page: wait for it instead of reading the
+   // check page as the site's content (Weston's event tiles and event pages came back empty this way).
+   for(let k=0;k<5&&CHALLENGE.test(body.slice(0,8000));k++){
+    await page.waitForTimeout(3000);await page.waitForLoadState("domcontentloaded",{timeout:15000}).catch(()=>{});
+    body=await page.content().catch(()=>body);
+    if(!CHALLENGE.test(body.slice(0,8000))){status=200;final=null;break}
+   }
    const type=final?.headers()["content-type"]||"text/html; charset=utf-8";
    const server=resp?.headers()["server"]||"";
    if(status>=400)console.log(`   browser GET ${status} ${url} (server: ${server||"?"}; title: ${(await page.title()).slice(0,80)})`);

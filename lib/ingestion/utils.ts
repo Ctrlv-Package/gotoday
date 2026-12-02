@@ -156,7 +156,9 @@ export function discoveryRejection(e:EventRecord):DiscoveryReason|null{
   if(/\b(pre-?)?registration (opens|begins|starts|is (now )?open)\b|\bticket distribution (begins|starts|opens)\b|\btickets? (go|goes|are going) on sale\b|\bsign-?ups? (open|begin)\b/i.test(t))return"announcement";}
  // Ticket products and bookings listed as if they were events: daily admission, birthday-party packages, rentals.
  if(/^(general |museum |daily |timed[- ]entry |online )?(admission|tickets?)$|^birthday part(y|ies)( packages?| booking)?$|^(private|facility|room) (event|rental|booking)s?\b|^(closed|museum closed)\b/i.test(title.trim()))return"announcement";
- if(MEETING.test(title))return"meeting";
+ // A government word in an event's name isn't a meeting: "The Commission Cup 1-Mile Health Walk", "Council on Aging
+ // Health Fair", "Board Game Night".
+ if(MEETING.test(title)&&!/\b(walk(?!-in)|run|race|5k|10k|mile|cup|tournament|festival|fest|parade|concert|fair|celebration|party|gala|picnic|movie|fun day|fireworks|games?)\b/i.test(title))return"meeting";
  // Election notices ("West Regional Library serves as a general election site") aren't events.
  if(/\b(general|primary|special|municipal|presidential|midterm|run-?off) election\b|\bearly voting\b|\bpolling (place|site|location)\b|\belection day\b|\bvote here\b/i.test(`${title} ${String(e.desc||"").slice(0,200)}`)&&!/\b(watch party|forum|debate|candidate|registration drive)\b/i.test(title))return"announcement";
  // A "meeting" is administrative (negotiation, staff, general meeting) unless it's a club or group people join.

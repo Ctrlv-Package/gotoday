@@ -1,0 +1,311 @@
+{
+"events": [
+{
+"id": "df78ce51ac1e00b86c5fdd79f4c78cd0",
+"title": "The Nutcracker Unleashed",
+"url": "https://calendar.broward.edu/2026/12/2026-12-13-nutcracker.html",
+"startDate": "2026-12-13T17:00-0500",
+"endDate": "2026-12-13T19:00-0500",
+"description": "The Nutcracker Unleashed is a bold, electrifying twist on the timeless holiday classic. ",
+"allDay": "false",
+"featured": "false",
+"recurringEvent": "false",
+"image": {
+"url": "https://calendar.broward.edu/_images/12-13-26-nutcracker-unleashed.jpg",
+"alt": ""
+},
+"additionDetails": [
+{
+"icon": "None",
+"text": "",
+"link": ""
+}
+],
+"filter1": [
+"Community"
+],
+"filter2": [
+"Cultural"
+],
+"filter3": [
+"Central Campus"
+],
+"filter4": [
+"Bailey Hall"
+]
+},
+{
+"id": "f184ab67ac1e040b0ee2a799dd673269",
+"title": "Fall Jazz Concert",
+"url": "https://calendar.broward.edu/2026/12/12-2-2026-fall-jazz-concert.html",
+"startDate": "2026-12-02T19:30-0500",
+"endDate": "2026-12-02T21:00-0500",
+"description": "The Broward College Jazz Department Showcase featuring the Tuesday night Broward College Jazz Orchestra, and the Wednesday night Broward College Jazz Ensemble.",
+"allDay": "false",
+"featured": "false",
+"recurringEvent": "false",
+"image": {
+"url": "https://calendar.broward.edu/_images/12-2-26-fall-jazz-concert-thumbnail.jpg",
+"alt": ""
+},
+"additionDetails": [
+{
+"icon": "None",
+"text": "",
+"link": ""
+}
+],
+"filter1": [
+"Alumni",
+"Community",
+"Faculty",
+"International",
+"Staff",
+"Students"
+],
+"filter2": [
+"Cultural",
+"Social"
+],
+"filter3": [
+"Central Campus"
+],
+"filter4": [
+"AHCD",
+"Bailey Hall",
+"Music",
+"Visual and Performing Arts"
+]
+},
+{
+"id": "00d4a129ac1e00b871f50650c9590f41",
+"title": "Paramedic Pinning Ceremony",
+"url": "https://calendar.broward.edu/2026/12/12-15-26-ems-pinning.html",
+"startDate": "2026-12-15T14:00-0500",
+"endDate": "2026-12-15T16:00-0500",
+"description": "Recent graduates of the Emergency Medical Services program celebrate their accomplishments.",
+"allDay": "false",
+"featured": "false",
+"recurringEvent": "false",
+"image": {
+"url": "https://calendar.broward.edu/_images/08-03-26-ems-pinning.jpg",
+"alt": ""
+},
+"additionDetails": [
+{
+"icon": "None",
+"text": "",
+"link": ""
+}
+],
+"filter1": [
+"Alumni",
+"Community",
+"Faculty",
+"Staff",
+"Students"
+],
+"filter3": [
+"Central Campus"
+],
+"filter4": [
+"Bailey Hall"
+]
+},
+{
+"id": "eaf6461aac1e00b8362c31f392a4f01e",
+"title": "Fall 2026 Commencement",
+"url": "https://calendar.broward.edu/2026/12/fall-commencement.html",
+"startDate": "2026-12-17T13:30-0500",
+"endDate": "2026-12-17T17:00-0500",
+"description": "Fall 2026 Commencement",
+"allDay": "false",
+"featured": "true",
+"recurringEvent": "false",
+"image": {
+"url": "https://calendar.broward.edu/_images/fall-2026-commencement-calendar.webp",
+"alt": ""
+},
+"additionDetails": [
+{
+"icon": "cavier-Building",
+"text": "Amerant Bank Arena",
+"link": ""
+},
+{
+"icon": "None",
+"text": "1 Panther Pkwy",
+"link": ""
+},
+{
+"icon": "None",
+"text": "Sunrise, FL 33323",
+"link": ""
+}
+],
+"filter1": [
+"Alumni",
+"Community",
+"Faculty",
+"Staff",
+"Students"
+],
+"filter2": [
+"Academic",
+"Student Life"
+],
+"filter3": [
+"Other"
+],
+"filter4": [
+"Institutional Events"
+]
+},
+{
+"id": "3335c3a7ac1e00b857051b9abaccfc32",
+"title": "Meet Moki, the Therapy Dog",
+"url": "https://calendar.broward.edu/2026/12/lib-moki1-central.html",
+"startDate": "2026-12-15T13:30-0500",
+"endDate": "2026-12-15T14:30-0500",
+"description": "Library Wellness",
+"allDay": "false",
+"featured": "false",
+"recurringEvent": "false",
+"image": {
+"url": "https://calendar.broward.edu/_images/moki-2026-new-flyer2.png",
+"alt": ""
+},
+"additionDetails": [
+{
+"icon": "None",
+"text": "",
+"link": ""
+}
+],
+"filter1": [
+"Community",
+"Faculty",
+"Staff",
+"Students"
+],
+"filter2": [
+"Meeting",
+"Social"
+],
+"filter3": [
+"Central Campus"
+],
+"filter4": [
+"Library"
+]
+},
+{
+"id": "37609905ac1e00b857051b9a35659881",
+"title": "Vision Care Information Session",
+"url": "https://calendar.broward.edu/2027/03/vision-care-information-session.html",
+"startDate": "2027-03-23T10:30-0400",
+"endDate": "2027-03-23T11:00-0400",
+"description": "Sign Up for the Session",
+"allDay": "false",
+"featured": "true",
+"recurringEvent": "false",
+"additionDetails": [
+{
+"icon": "None",
+"text": "",
+"link": ""
+}
+],
+"contactDetails": {
+"name": "Minina Mckie",
+"phone": "",
+"email": "mmckie@broward.edu"
+},
+"filter1": [
+"Community",
+"Staff",
+"Students"
+],
+"filter2": [
+"Information Session"
+],
+"filter3": [
+"Virtual"
+],
+"filter4": [
+"Health Science",
+"Vision Care"
+]
+},
+{
+"id": "f492ee44ac1e00b871f506504a35b8c7",
+"title": "Contract Negotiations Meeting for RFP-2026-287-OA - HVAC CHILLER SERVICES AND REPAIRS",
+"url": "https://calendar.broward.edu/2026/12/contract-negotiations-rfp-2026-287-oa.html",
+"startDate": "2026-12-08T14:00-0500",
+"endDate": "2026-12-08T15:00-0500",
+"description": "Contract Negotiations Meeting for RFP-2026-287-OA - HVAC CHILLER SERVICES AND REPAIRS",
+"allDay": "false",
+"featured": "false",
+"recurringEvent": "false",
+"additionDetails": [
+{
+"icon": "None",
+"text": "",
+"link": ""
+}
+],
+"filter1": [
+"Community"
+],
+"filter2": [
+"Meeting"
+],
+"filter3": [
+"Virtual"
+],
+"filter4": [
+"Procurement"
+]
+},
+{
+"id": "eeaa07b8ac1e00b826ed766bdd63bc31",
+"title": "Live night sky update &amp; film: Dark Biosphere",
+"url": "https://calendar.broward.edu/2026/12/12-18-2026-planet-830.html",
+"startDate": "2026-12-18T20:30-0500",
+"endDate": "2026-12-18T21:15-0500",
+"description": "Join us as we explore what Stars and Planets you can see in tonight&#8217;s sky. Then enjoy the film: Dark Biosphere",
+"allDay": "false",
+"featured": "true",
+"recurringEvent": "false",
+"image": {
+"url": "https://calendar.broward.edu/_images/images-db.jpg",
+"alt": ""
+},
+"additionDetails": [
+{
+"icon": "None",
+"text": "",
+"link": ""
+}
+],
+"filter1": [
+"Alumni",
+"Community",
+"Faculty",
+"Staff",
+"Students"
+],
+"filter2": [
+"Cultural",
+"Information Session",
+"Meeting"
+],
+"filter3": [
+"Central Campus"
+],
+"filter4": [
+"Buehler Planetarium"
+]
+}
+]
+}

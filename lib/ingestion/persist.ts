@@ -1,3 +1,4 @@
+import {sourceEnd} from "./horizon";
 import {db} from "../db";
 import {activeSources} from "./registry";
 import {normalize,discoveryRejection,classifyEventType,dedupeKey} from "./utils";
@@ -93,7 +94,7 @@ export async function persistIngestion(startDate:string,endDate:string,only?:str
  const list=(await activeSources()).filter(s=>!only||s.name.toLowerCase()===only.toLowerCase());
  if(only&&list.length===0)throw new Error(`Unknown, paused, or remote-only source: ${only}`);
  const summary:SourceSummary[]=[];
- for(const s of list)summary.push(await runSource(s,()=>s.fetch(startDate,endDate)));
+ for(const s of list)summary.push(await runSource(s,()=>s.fetch(startDate,sourceEnd(s,endDate))));
  return summary;
 }
 

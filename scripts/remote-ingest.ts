@@ -5,6 +5,7 @@
 //   GOTODAY_URL=https://mygotoday.com INGESTION_SECRET=... npx tsx scripts/remote-ingest.ts
 import {sourceFromConfig,type SourceConfig} from "../lib/ingestion/registry";
 import {appendFileSync} from "node:fs";
+import {sourceEnd} from "../lib/ingestion/horizon";
 import {installBrowserFetch,closeBrowserFetch,resetBrowserContext} from "./browser-fetch";
 
 let base=(process.env.GOTODAY_URL||"").replace(/\/$/,"");const secret=process.env.INGESTION_SECRET||"";
@@ -67,7 +68,7 @@ for(let i=0;i<queue.length;i++){
  if(retry&&!queue[i-1]?.retry){console.log(`Retrying ${deferred.length} blocked source(s) after a pause…`);await new Promise(r=>setTimeout(r,90000));await resetBrowserContext()}
  await new Promise(r=>setTimeout(r,retry?10000:3000));
  let payload:any;
- try{const events=await s.fetch(ymd(now),ymd(end));payload={source:s.name,events};console.log(`${s.name}: fetched ${events.length}${retry?" (retry)":""}`)}
+ try{const events=await s.fetch(ymd(now),sourceEnd(s,ymd(end)));payload={source:s.name,events};console.log(`${s.name}: fetched ${events.length}${retry?" (retry)":""}`)}
  catch(e:any){
   const msg=e?.message||String(e);
   if(!retry&&isBlock(msg)){console.log(`${s.name}: blocked (${msg.slice(0,120)}) — will retry at the end`);deferred.push({s,error:msg});queue.push({s,retry:true});continue}
@@ -97,7 +98,7 @@ console.log(failures?`${failures} source(s) did not succeed`:"All remote sources
    for(const s of cfgs.map(sourceFromConfig)){
     await new Promise(r=>setTimeout(r,2000));
     let payload:any;
-    try{payload={source:s.name,fallback:true,events:await s.fetch(ymd(now),ymd(end))}}catch(e:any){payload={source:s.name,fallback:true,error:e?.message||String(e)}}
+    try{payload={source:s.name,fallback:true,events:await s.fetch(ymd(now),sourceEnd(s,ymd(end)))}}catch(e:any){payload={source:s.name,fallback:true,error:e?.message||String(e)}}
     const {r,out}=await push(payload);const sm=out.summary||{},ok=r.ok&&sm.status==="success";fbTried++;if(!ok)fbFailed++;if(!ok)problems.push(`${s.name}: ${String(sm.error||out.error||"failed").slice(0,140)}`);
     console.log(`${s.name} (retry): ${ok?`${sm.accepted} events`:`failed — ${sm.error||out.error}`}`);
     fbRows.push(`| ${s.name} | ${ok?"✅":"❌"} | ${sm.accepted??0} | ${String(sm.error||out.error||"").replace(/\|/g,"/").slice(0,160)} |`);
