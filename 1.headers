@@ -1,0 +1,10 @@
+HTTP/2 200 
+cache-control: public, max-age=0, must-revalidate
+content-type: application/json
+date: Sat, 05 Dec 2026 15:45:14 GMT
+server: Vercel
+strict-transport-security: max-age=63072000
+x-matched-path: /api/admin/sources
+x-vercel-cache: MISS
+x-vercel-id: pdx1::iad1::w9rm5-1796485514210-75563169877f
+
