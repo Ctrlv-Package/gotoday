@@ -61,16 +61,26 @@ export function kidAgeRange(e:In):[number,number]|null{
 /** Indoors or outdoors, from what the event is (a 5K, a festival) first, then where it is. undefined = can't tell. */
 const OUT_WHAT=/\b(5k|10k|fun run|run(ning)?|walk(athon)?|race|trot|dash|marathon|triathlon|parade|fireworks|festival|fest|fair|carnival|farmers market|market|pumpkin patch|hayrides?|trunk[- ]or[- ]treat|block party|egg hunt|food trucks?|movie (in|at) the park|moonlight movie|kayak\w*|paddle\w*|bike ride|fishing|camping|hike|hiking|nature walk|outdoors?|picnic|beach clean ?up|car show|golf|soccer|baseball|softball|flag football|regatta|boat parade)\b/i;
 const OUT_WHERE=/\b(park|parks|beach|trail|garden|gardens|farm|stables|lake|nature (area|center|preserve)|natural area|preserve|amphithea\w*|pier|marina|campground|field|fields|plaza|promenade|boulevard|blvd|street|stadium|ranch|ranches|sanctuary|pool|splash pad|zoo|outdoors?)\b/i;
-const IN_WHERE=/\b(library|branch|museum|theat(re|er)|gallery|auditorium|room|indoors?|studio|mall|arena|hall|center|centre|church|school|cinema|bowling|skating rink|ice rink)\b/i;
+const IN_WHERE=/\b(building|level \d\w*|floor|library|branch|museum|theat(re|er)|gallery|auditorium|room|indoors?|studio|mall|arena|hall|center|centre|church|school|cinema|bowling|skating rink|ice rink)\b/i;
 export function settingFor(e:{title?:string;venue?:string;source?:string;desc?:string}):"Indoor"|"Outdoor"|undefined{
  const t=e.title||"",v=e.venue||"";
  if(/\bindoors?\b/i.test(t))return"Indoor";
  if(/\b(in the park|at the park|outdoors?)\b/i.test(t))return"Outdoor";
- const lib=!/\bpark\b/i.test(v)&&(/library/i.test(e.source||"")||/\b(library|branch)\b/i.test(v));
+ // "The Polar Express: Interactive Storytime @ Duke Park": the title puts it in a park.
+ if(/(@|\bat)\s+[\w'’ .-]{0,30}\bpark\b(?!\s*(branch|library|community center|recreation center|rec center))/i.test(t))return"Outdoor";
+ // The write-up says so: "Outdoor movie screening", "under the stars", "bring lawn chairs".
+ if(/\boutdoor (movie|screening|concert|event|festival|market|show)|\bunder the stars\b|\bbring (your )?(lawn )?chairs\b|\bbring (a )?blankets?\b/i.test(e.desc||""))return"Outdoor";
+ // A library's branch named for its neighborhood ("Roland Park", "Highlands") is the library building; only a lawn,
+ // garden, courtyard or pavilion puts a library program outside.
+ const libSrc=/library|libraries/i.test(e.source||"");
+ const lib=libSrc?!/\b(lawn|garden|courtyard|patio|pavilion|amphithea\w*|outdoors?|outside|trail|beach)\b/i.test(v):!/\bpark\b/i.test(v)&&/\b(library|branch)\b/i.test(v);
  if(OUT_WHAT.test(t)&&!(lib&&!/\b(outdoors?|garden|nature walk|in the park)\b/i.test(t)))return"Outdoor";
  if(lib)return"Indoor";
+ if(libSrc&&/\b(lawn|garden|courtyard|patio|pavilion|amphithea\w*|outdoors?|outside|trail|beach)\b/i.test(v))return"Outdoor";
  // A street address as the venue ("835 NE 132 Street") says nothing about indoors or out.
- if(OUT_WHERE.test(/^\d+\s/.test(v)?v.replace(/\b(street|st|boulevard|blvd|avenue|ave|road|rd|drive|dr|way|lane|ln|court|ct|place|pl|plaza|parkway|pkwy)\b\.?/gi,""):v)&&!/\b(arena|theat(re|er)|museum|mall)\b/i.test(v))return"Outdoor";
+ // (A street address as the venue — "835 NE 132 Street", "900 Bass Lake Road" — says nothing either way; a building,
+ // level or room inside one is indoors: "Charles Street Building, Level 2A".)
+ if(!/^\d+\s/.test(v)&&OUT_WHERE.test(v)&&!/\b(arena|theat(re|er)|museum|mall|building|level|floor|room|suite|lobby)\b/i.test(v))return"Outdoor";
  if(/\b(in the park|at the park|outdoors?)\b/i.test(t))return"Outdoor";
  if(IN_WHERE.test(v)||IN_WHERE.test(t))return"Indoor";
  return undefined;
@@ -92,6 +102,10 @@ const POLICY=/\b(tickets?|admission|admitted|on (a|an adult'?s?|their parent'?s?
 const noKids=(d:string)=>/\badults only\b|\b(guests|attendees|patrons|everyone) must be (18|21)\b/i.test(d)||
  [...d.matchAll(/\b(?:no (?:one|children|kids|minors) under (?:the age of )?(\d+)|(?:children|kids|minors|guests|patrons)[^.]{0,30}under (?:the age of )?(\d+)[^.]{0,20}(?:not|won'?t be) (?:be )?(?:admitted|allowed|permitted))/gi)].some(m=>Number(m[1]||m[2])>=13);
 const aboutText=(d:string)=>d.split(/(?<=[.!?])\s+/).filter(x=>!(POLICY.test(x)&&/\b(child(ren)?|kids?|infants?|bab(y|ies)|ages?|minors?|everyone|all patrons)\b/i.test(x))).join(" ");
+/** The write-up names a charge ("requires a $5 entry fee", "$10 per person") and the title doesn't say free. */
+export function feeInText(e:{title?:string;desc?:string;priceText?:string}){
+ return !/(^|[\s:–-])free\b/i.test(e.title||"")&&/\$\s?[1-9]\d*[^.]{0,25}\b(per (person|child|adult|car|family)|admission|entry|tickets?|wristband|each|pp)\b/i.test(`${e.desc||""} ${e.priceText||""}`);
+}
 export function facetsFor(e:In):Facet[]{
  // Ticketmaster's text is the venue's notes (parking, memberships, ticket rules), not about the show: its own
  // category, the title and stated ages decide there.
@@ -170,7 +184,7 @@ export function facetsFor(e:In):Facet[]{
  const pt=(e.priceText||"").trim(),costNotFree=!!pt&&!/\bfree\b|no (cost|charge)/i.test(pt)&&!/(^|[\s:–-])free\b/i.test(t);
  // The write-up names a charge ("This fundraising event requires a $5 entry fee", "$10 per person"): not Free, even when
  // the feed marks it free (unless the title itself says free).
- const feeSaid=!/(^|[\s:–-])free\b/i.test(t)&&/\$\s?[1-9]\d*[^.]{0,25}\b(per (person|child|adult|car|family)|admission|entry|tickets?|wristband|each|pp)\b/i.test(`${e.desc||""} ${e.priceText||""}`);
+ const feeSaid=feeInText(e);
  const paid=isPaid(e)||costNotFree||feeSaid;
  const freeSaid=/\bfree (admission|entry|to attend|and open to (the|all)|for (all|everyone|the public|families|kids|children))\b|\b(admission|entry) is free\b|\bno (cost|charge|admission)\b|\bat no cost\b/i.test(`${t} ${e.desc||""}`);
  // Shows at a city theater or civic center (musicals, plays, concerts, galas) are usually ticketed: no "free" guess for them.

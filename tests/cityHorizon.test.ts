@@ -57,3 +57,15 @@ test("Dec 5 review: notices, fees, thumbnails, settings", async () => {
   assert.equal(settingFor({title:"Holiday Market",venue:"Las Olas Boulevard",source:"x"}),"Outdoor");
   assert.equal(cleanTitle("Library Outreach Event: Tides and Tidings: Holiday by the Bay"),"Tides and Tidings: Holiday by the Bay");
 });
+
+test("indoor/outdoor: branch names, addresses, buildings, write-ups", async () => {
+  const {settingFor}=await import("../lib/facets");
+  const s=(title:string,venue:string,source:string,desc="")=>settingFor({title,venue,source,desc});
+  assert.equal(s("Stories Together","Roland Park","Enoch Pratt Free Library"),"Indoor");
+  assert.equal(s("The Polar Express: Interactive Storytime @ Duke Park","Duke Park","Durham County Library"),"Outdoor");
+  assert.equal(s("Storytime on the Lawn","Main Library Lawn","Durham County Library"),"Outdoor");
+  assert.equal(s("Drop-in Art Making","Charles Street Building, Level 2A, Sculpture Court","Walters Art Museum"),"Indoor");
+  assert.notEqual(s("Camp Branch Greenway Public Engagement Event","900 Bass Lake Road, Holly Springs","Town of Holly Springs"),"Outdoor");
+  assert.equal(s("Downtown Doral Cinema Movie Night","Downtown Doral","To Do with Kids Miami · Instagram","Outdoor movie screening of holiday classics."),"Outdoor");
+  assert.equal(s("Fall Festival","Tradewinds Park","City of Coconut Creek"),"Outdoor");
+});

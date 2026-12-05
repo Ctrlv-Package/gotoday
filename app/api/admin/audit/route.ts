@@ -79,7 +79,7 @@ export async function GET(req:NextRequest){
    if(f.includes("Free")&&/\$\s?[1-9]\d*[^.]{0,25}\b(per (person|child|adult|car|family)|admission|entry|tickets?|wristband|each|pp)\b/i.test(`${t} ${e.desc||""} ${e.priceText||""}`))add("freeButPriced",{...h,note:(e.desc||"").slice(0,120)});
    if(/\b(21\+|18\+|wine|beer|brewery|cocktails?|happy hour|bar crawl|burlesque)\b/i.test(t)&&f.includes("Family"))add("adultTitleFamily",h);
    const st=(e.tags||[]).find((x:string)=>x==="Indoor"||x==="Outdoor");
-   if(st==="Indoor"&&settingFor({title:t,venue:e.venue,source:e.source})==="Outdoor")add("outdoorTitleIndoor",h);
+   if(st==="Indoor"&&settingFor({title:t,venue:e.venue,source:e.source,desc:e.desc})==="Outdoor")add("outdoorTitleIndoor",h);
    if(!st)add("noSetting",{...h,note:e.venue});
    if(/^(dear |we hope|join us (tomorrow|today|this)|don'?t (miss|forget)|have you|did you know|reminder|save the date|thank you|mark your|calling all|just \d+ days?|maintenance alert|why i love)/i.test(t)||(/ · Instagram$/.test(e.source||"")&&(/\?\s*$/.test(t)||t.length>80&&captionLike(t))))add("captionTitle",h);
    if(/ · Instagram$/.test(e.source||"")&&String(e.venue||"").toLowerCase()===String(e.source).replace(/ · Instagram$/,"").toLowerCase())add("venueIsAccount",{...h,note:e.venue});

@@ -1,6 +1,6 @@
 import {decodeEntities} from "../../../lib/html";
 import { db } from "../../../lib/db";
-import { facetsFor, cleanAges, displayTags, settingFor, isPaid, BIG_SQL, diningNotFree } from "../../../lib/facets";
+import { facetsFor, cleanAges, displayTags, settingFor, isPaid, BIG_SQL, diningNotFree, feeInText } from "../../../lib/facets";
 import { NextRequest, NextResponse } from "next/server";
 import { ensureSchemaSoft } from "../../../lib/schema";
 import { cityCoords } from "../../../lib/ingestion/geocode";
@@ -129,7 +129,7 @@ export async function GET(request:NextRequest){
   e._places=[{id:r.id,venue:e.venue,address:e.address,city:e.city,source:e.source}];
   {const st=settingFor(e);e.tags=[...e.tags.filter((t:string)=>t!=="Indoor"&&t!=="Outdoor"),...(st?[st]:[])];
    // A cost the organizer states in its own event page's cost field is the strongest evidence: "$65" or "Free".
-   const pt=String(e.priceText||"");e.statedCost=/\$\s?[1-9]/.test(pt)?"paid":/\bfree\b|no (cost|charge)/i.test(pt)?"free":null;
+   const pt=String(e.priceText||"");e.statedCost=/\$\s?[1-9]/.test(pt)||feeInText(e)?"paid":/\bfree\b|no (cost|charge)/i.test(pt)?"free":null;   // a feed's "Free" loses to a fee named in the write-up
    // A title that says FREE outweighs a ticketing site's fee field (Ticketmaster lists small fees on free shows).
    if(e.statedCost==="paid"&&/(^|[\s:–-])free\b/i.test(e.title)&&!/\$\s?[1-9]/.test(`${e.title} ${e.desc||""}`))e.statedCost=null;
    // …unless the description names a ticket price ("Tickets are on sale for $13 each"): some feeds fill in "Free" by default.
@@ -204,7 +204,9 @@ export async function GET(request:NextRequest){
  for(const e of kept){e.image=bestPicture(e.title,e._pics||[]);delete e._pics;delete e.lat;delete e.lng
   // The place: same shared choice as the event page (lib/places).
   e._ids=[...new Set([Number(String(e.id).replace(/^db-/,"")),...(e._places||[]).map((x:any)=>Number(x.id))])].filter(Number.isFinite);e._sources=new Set((e._places||[]).map((x:any)=>x.source)).size||1;
-  const pl=choosePlace(e._places||[]);if(pl){e.venue=pl.venue||"";e.address=pl.address||""}delete e._places}
+  const pl=choosePlace(e._places||[]);if(pl){e.venue=pl.venue||"";e.address=pl.address||""}delete e._places
+  // Indoor/Outdoor from the place the card finally shows (the same call the quality check makes).
+  {const st=settingFor(e);e.tags=[...(e.tags||[]).filter((t:string)=>t!=="Indoor"&&t!=="Outdoor"),...(st?[st]:[])]}}
  // No picture from any copy: the same event's picture from another date (recurring events), same rule as event pages.
  {const need=kept.filter((e:any)=>!e.image&&e.id?.startsWith("db-"));
   if(need.length){const fam=await familyPictures(need.map((e:any)=>({title:e.title,city:e.city})));for(const e of need)e.image=fam.get(familyKey(e.title,e.city))||""}}

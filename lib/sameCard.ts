@@ -122,7 +122,7 @@ export function sameEventCard(a:CardLike,b:CardLike,W:(e:CardLike)=>Set<string>=
  const loose=isIg(a)||isIg(b)||isGenericVenue(a.venue,a.city,a.source)||isGenericVenue(b.venue,b.city,b.source);
  // (k) One organizer posting one event twice under two names, same start time, one of them without a real place:
  // "City of Lake Worth Beach Holiday Parade" (no place) and "Holiday Parade: A Sweet 60th Celebration in Candyland".
- if(sameTown&&sameTime&&!twoListers&&hit>=2&&(isGenericVenue(a.venue,a.city,a.source)||isGenericVenue(b.venue,b.city,b.source)))return true;
+ if(near&&sameTime&&!twoListers&&hit>=2&&(isGenericVenue(a.venue,a.city,a.source)||isGenericVenue(b.venue,b.city,b.source)))return true;
  if(sameTown&&sameTime&&hit>=2&&twoListers&&loose)return true;
  return false;
 }
