@@ -8,7 +8,7 @@ import {slug} from "../ingestion/utils";
 // description. Each event is looked up once (results are cached in event_details), and only a few per
 // account per run, so the cost stays small.
 
-export type Details={url?:string;summary?:string;start?:string;end?:string;place?:string;address?:string;free?:boolean|null;kids?:boolean|null};
+export type Details={url?:string;summary?:string;goodToKnow?:string;start?:string;end?:string;place?:string;address?:string;free?:boolean|null;kids?:boolean|null};
 type Ask={title:string;date:string;city:string;place?:string;account:string};
 
 const MODEL=process.env.EVENT_DETAILS_MODEL||process.env.EVENT_EXTRACT_MODEL||"claude-haiku-4-5-20251001";
@@ -22,7 +22,7 @@ Seen on Instagram: @${a.account}
 
 Search the web. Only use a page that is clearly about THIS event on THIS date (the organizer's site, the venue's site, the city's calendar, Eventbrite, etc.). Prefer the organizer's own page. If you can't find one, say so — never guess.
 Reply with JSON only:
-{"found":true|false,"url":"https://...","summary":"2–3 plain sentences: what it is and what there is to do","start":"HH:MM","end":"HH:MM","place":"venue name","address":"street, city","free":true|false|null,"kids":true|false|null}
+{"found":true|false,"url":"https://...","summary":"2–3 plain sentences: what it is and what there is to do","goodToKnow":"one or two sentences, only when the official page states a requirement for attending (proof of residency, ID, age limit, tickets/registration required)","start":"HH:MM","end":"HH:MM","place":"venue name","address":"street, city","free":true|false|null,"kids":true|false|null}
 Omit fields you don't know.`;
 
 export async function lookupDetails(a:Ask,cacheOnly=false):Promise<Details|null>{

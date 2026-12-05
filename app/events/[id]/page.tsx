@@ -135,6 +135,8 @@ export default async function EventPage({params}:{params:Promise<{id:string}>}){
      </div>
      <p className="ctaHelp">♡ <b>{t("Save")}</b> {calConnected?t("keeps it in My GoToday and adds it to your GoToday calendar (Google Calendar can take up to a day to show new events)"):t("keeps it in My GoToday")}{!ended&&!calConnected?<> · 📅 <b>{t("Calendar")}</b> {t("adds this date to your calendar")}</>:null}{canFollow?<> · 🔔 <b>{t("Remind me next year")}</b> {t("gets you next year's date as soon as it's announced")}</>:null}{<> · ♥ <b>{t("Loved it")}</b> {t("says you've been and it was great — it counts toward the event's \"Worth going\" tag")}</>}</p>
 
+     {e.goodToKnow&&<div className="goodToKnow" role="note"><span className="gtkIcon" aria-hidden="true">⚠️</span><div><b>{t("Good to know")}</b><p>{e.goodToKnow}</p></div></div>}
+
      {paras.length>0&&<section className="about"><h2>{t("About this event")}</h2>{paras.map((p,i)=><p key={i}>{p}</p>)}</section>}
      {tags.length>0&&<div className="tagRow">{tags.map(x=><span key={x}>{t(x)}</span>)}</div>}
 
