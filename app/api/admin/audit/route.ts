@@ -17,6 +17,10 @@ const words=(t:string)=>new Set(t.toLowerCase().replace(/&/g," and ").replace(/[
 const town=(x:string)=>String(x||"").toLowerCase().replace(/^ft\.?\s/,"fort ").replace(/,.*$/,"").trim();
 type Hit={area:string;date:string;title:string;source:string;note?:string;id?:string};
 
+/** A long title that reads like a sentence (several lowercase content words: "join us as we celebrate the season with
+ *  our friends"), not a long proper name ("It's a Beautiful Day to Be You: Inspired by Mister Rogers, Daniel Tiger…"). */
+const SMALL=new Set("a an and the of in on at to for with by from or as is be are be our your we you it its this that".split(" "));
+function captionLike(t:string){return t.split(/\s+/).filter(w=>/^[a-z]{3,}$/.test(w)&&!SMALL.has(w)).length>=4}
 export async function GET(req:NextRequest){
  const s=process.env.INGESTION_SECRET;
  if(!s||req.headers.get("authorization")!==`Bearer ${s}`)return NextResponse.json({ok:false,error:"Unauthorized"},{status:401});
@@ -67,7 +71,9 @@ export async function GET(req:NextRequest){
    const t=e.title||"",f:string[]=e.facets||[],h={area,date:day,title:t,source:e.source,id:e.id};
    // Library photos are shared on purpose (one per kind of event); only events' own photos count here.
    if(e.image&&!e.stockImage&&!/static\.libnet\.info/.test(e.image)){const k=String(e.image).split("?")[0];pics.set(k,[...(pics.get(k)||[]),t])}
-   if(/\b(kids?|children'?s?|toddlers?|bab(y|ies)|preschool|storytime|tweens?|teens?|youth|family|families)\b/i.test(e.source==="Ticketmaster"?t.replace(/\bbab(y|ies)\b/gi,""):t)&&!f.includes("Kids")&&!f.includes("Family")&&!((e.ageMin??0)>=18))add("kidsTitleNotKids",h);
+   // A kids' word that's only part of the venue's or organizer's name ("Wheelock Family Theatre Alumni Night") doesn't count.
+   const tk=t.replace(new RegExp(String(e.venue||"").replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"),"").replace(new RegExp(String(e.source||"").replace(/ · Instagram$/,"").replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"),"");
+   if(/\b(kids?|children'?s?|toddlers?|bab(y|ies)|preschool|storytime|tweens?|teens?|youth|family|families)\b/i.test(e.source==="Ticketmaster"?tk.replace(/\bbab(y|ies)\b/gi,""):tk)&&!f.includes("Kids")&&!f.includes("Family")&&!((e.ageMin??0)>=18))add("kidsTitleNotKids",h);
    if(/\bfree\b/i.test(t)&&!/\b(gluten|sugar|alcohol|dairy)[- ]free|free ?style|\beats? free\b|\bfree (play|time|throw|skate|write|writing|form|verse|dance|range|agent)\b/i.test(t)&&!f.includes("Free"))add("freeTitleNotFree",h);
    // Labeled Free while the listing names a ticket price ("$5 per person", "$10 admission").
    if(f.includes("Free")&&/\$\s?[1-9]\d*[^.]{0,25}\b(per (person|child|adult|car|family)|admission|entry|tickets?|wristband|each|pp)\b/i.test(`${t} ${e.desc||""} ${e.priceText||""}`))add("freeButPriced",{...h,note:(e.desc||"").slice(0,120)});
@@ -75,7 +81,7 @@ export async function GET(req:NextRequest){
    const st=(e.tags||[]).find((x:string)=>x==="Indoor"||x==="Outdoor");
    if(st==="Indoor"&&settingFor({title:t,venue:e.venue,source:e.source})==="Outdoor")add("outdoorTitleIndoor",h);
    if(!st)add("noSetting",{...h,note:e.venue});
-   if(/^(dear |we hope|join us (tomorrow|today|this)|don'?t (miss|forget)|have you|did you know|reminder|save the date|thank you|mark your|calling all|just \d+ days?|maintenance alert|why i love)/i.test(t)||(/ · Instagram$/.test(e.source||"")&&(t.length>80||/\?\s*$/.test(t))))add("captionTitle",h);
+   if(/^(dear |we hope|join us (tomorrow|today|this)|don'?t (miss|forget)|have you|did you know|reminder|save the date|thank you|mark your|calling all|just \d+ days?|maintenance alert|why i love)/i.test(t)||(/ · Instagram$/.test(e.source||"")&&(/\?\s*$/.test(t)||t.length>80&&captionLike(t))))add("captionTitle",h);
    if(/ · Instagram$/.test(e.source||"")&&String(e.venue||"").toLowerCase()===String(e.source).replace(/ · Instagram$/,"").toLowerCase())add("venueIsAccount",{...h,note:e.venue});
    // In the Kids filter but nothing says it's for children (no kids' words, no child age range): e.g. a plant sale.
    if(f.includes("Kids")&&!/\b(kids?|children'?s?|child|toddlers?|bab(y|ies)|preschool\w*|pre-?k|story ?time|storytelling|tots?|tweens?|teens?|youth|junior|jr|little ones|camp|trick[- ]or[- ]treat\w*|trunk[- ]or[- ]treat|egg hunt|santa|puppet\w*|lego|homework|grades?|ages? \d|\d+\s*(months|mos|yrs))\b/i.test(`${t} ${e.desc||""} ${(e.labels||[]).join(" ")}`)&&!((e.ageMax??99)<=18&&e.ageMin!=null))add("kidsButGeneral",{...h,note:(e.desc||"").slice(0,100)});

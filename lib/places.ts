@@ -2,7 +2,7 @@
 // Listings of the same event disagree: an Instagram post may name the park and its street address, a round-up only the
 // park, and another post nothing at all (then it falls back to the account's own default, often its town hall).
 // The most specific wins: a street address, then a named place, then just the town / the account itself.
-const TOWNISH=/^(the\s+)?(town|city|village)\s+of\s+|^downtown\s*$|^(online|tba|tbd|various locations?|multiple locations)$/i;
+const TOWNISH=/^(the\s+)?(town|city|village)\s+of\s+|^downtown\s*$|^(online|tba|tbd|various locations?|multiple locations|citywide|city-wide|town-wide|townwide)$|\b(neighborhoods|various neighborhoods|throughout (the )?(city|town|village|county)|around town)\b|^throughout\b/i;
 const norm=(x:string)=>String(x||"").toLowerCase().replace(/&/g,"and").replace(/,.*$/,"").replace(/[^a-z0-9]+/g," ").trim();
 export function isGenericVenue(venue:string|null|undefined,city:string|null|undefined,source?:string|null){
  // The account's own name only counts as "no place" for town/city/parks accounts (a venue's own account is a place).

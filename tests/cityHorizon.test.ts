@@ -43,3 +43,17 @@ test("event pages name the real place behind a city's placeholder venue", async 
   assert.equal(placeholderVenue({venue:"Weston Regional Park",source:"City of Weston"}),false);
   assert.equal(placeholderVenue({venue:"City of Weston",source:"City of Weston",address:"20200 Saddle Club Rd"}),false);
 });
+
+test("Dec 5 review: notices, fees, thumbnails, settings", async () => {
+  const {facetsFor,settingFor}=await import("../lib/facets");
+  const {isGenericPicture}=await import("../lib/pictures");
+  const {cleanTitle}=await import("../lib/ingestion/utils");
+  for(const t of ["King Tides","High Tide Alert","’s Program Theme: Holiday Magic","Children's Program Theme: Holiday Magic"])assert.equal(discoveryRejection(ev(t)),"announcement",t);
+  const bingo={title:"Bingo for Books",desc:"Have a great time playing Bingo while supporting library programming. This fundraising event requires a $5 entry fee.",isFree:true,tags:["Free","Library"],source:"Broward County Library",venue:"Hallandale Beach Branch",date:"2026-12-05"} as any;
+  assert.ok(!facetsFor(bingo).includes("Free"));
+  assert.ok(facetsFor({...bingo,desc:"All ages welcome! Bingo with books as prizes."}).includes("Free"));
+  assert.equal(isGenericPicture("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTggCvF"),true);
+  assert.equal(settingFor({title:"Moca @ the Library - Middleschool",venue:"835 NE 132 Street",source:"City of North Miami"}),"Indoor");
+  assert.equal(settingFor({title:"Holiday Market",venue:"Las Olas Boulevard",source:"x"}),"Outdoor");
+  assert.equal(cleanTitle("Library Outreach Event: Tides and Tidings: Holiday by the Bay"),"Tides and Tidings: Holiday by the Bay");
+});

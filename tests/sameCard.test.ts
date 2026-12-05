@@ -89,3 +89,26 @@ test("a show listed by downtown and by Ticketmaster (building vs its hall, same 
   assert.equal(same(ev("HAMILTON",{source:"Downtown Vision Jacksonville",venue:"Jacksonville Center for the Performing Arts",city:"Jacksonville, FL",time:"19:30:00"}),
     ev("Hamilton (Touring)",{source:"Ticketmaster",venue:"Jacksonville Center for the Performing Arts - Moran Theater",city:"Jacksonville, FL",time:"19:30:00"})),true);
 });
+
+test("Dec 5 duplicates", () => {
+  const sameEventCard=same;
+  const c=(o:any)=>({date:"2026-12-05",...o});
+  // Santa ride: the city's post says "Tamarac neighborhoods", a round-up names the starting park
+  assert.ok(sameEventCard(c({title:"Santa's Community Ride",time:"14:00:00",venue:"Tamarac neighborhoods",city:"Tamarac, FL",source:"City of Tamarac · Instagram"}),c({title:"Santa’s Community Ride and Holiday Lighting",time:"14:00:00",venue:"Caporella Park",city:"Tamarac, FL",source:"Weekend Broward · Instagram"})));
+  // A downtown account's post naming Bonnet House, next to Bonnet House's own listing
+  assert.ok(sameEventCard(c({title:"Celebrate Holiday Magic at the Whimsical and Historic bonnethouse Museum & Garde",time:"",venue:"Downtown Fort Lauderdale",city:"Fort Lauderdale, FL",source:"Downtown Fort Lauderdale · Instagram"}),c({title:"Holiday Magic Whimsical Wonderland",time:"17:30:00",venue:"Bonnet House Museum & Gardens",city:"Fort Lauderdale, FL",source:"Bonnet House Museum & Gardens"})));
+  // One account, one parade, two names, one without a place
+  assert.ok(sameEventCard(c({title:"City of Lake Worth Beach Holiday Parade",time:"18:00:00",venue:"City of Lake Worth Beach",city:"Lake Worth Beach, FL",source:"City of Lake Worth Beach · Instagram"}),c({title:"Holiday Parade: A Sweet 60th Celebration in Candyland",time:"18:00:00",venue:"Downtown Lake Worth Beach",city:"Lake Worth Beach, FL",source:"City of Lake Worth Beach · Instagram"})));
+  // Same words, other order / punctuation, two listers, two building names
+  assert.ok(sameEventCard(c({title:"Elf Jr. Youth Theater Production",time:"19:00:00",venue:"Alexis & Jim Pugh Theater",city:"Orlando, FL",source:"Dr. Phillips Center for the Performing Arts"}),c({title:"Youth Theater Production of Elf Jr",time:"19:00:00",venue:"Lake Eola Park",city:"Orlando, FL",source:"Lake Eola Park / Downtown Orlando"})));
+  assert.ok(sameEventCard(c({title:"Dr. Seuss's How the Grinch Stole Christmas! The Musical",time:"",venue:"Children's Theatre of Charlotte",city:"Charlotte, NC",source:"Children's Theatre of Charlotte · Instagram"}),c({title:"Dr. Seuss' How the Grinch Stole Christmas! The Musical",time:"11:00:00",venue:"ImaginOn",city:"Charlotte, NC",source:"Charlotte Mecklenburg Library"})));
+  // One game, two Ticketmaster listings
+  assert.ok(sameEventCard(c({title:"Providence College Friars Mens Basketball vs. Fairfield University Stags Mens Basketball",time:"",venue:"Amica Mutual Pavilion",city:"Providence, RI",source:"Ticketmaster"}),c({title:"Providence College Men's Basketball vs. Fairfield Stags Men's Basketball",time:"19:00:00",venue:"Amica Mutual Pavilion",city:"Providence, RI",source:"Ticketmaster"})));
+  assert.ok(!sameEventCard(c({title:"Providence College Women's Basketball vs. Fairfield Stags Women's Basketball",time:"",venue:"Amica Mutual Pavilion",city:"Providence, RI",source:"Ticketmaster"}),c({title:"Providence College Men's Basketball vs. Fairfield Stags Men's Basketball",time:"19:00:00",venue:"Amica Mutual Pavilion",city:"Providence, RI",source:"Ticketmaster"})));
+  // Same main title before the colon
+  assert.ok(sameEventCard(c({title:"Tides & Tidings: A Family Holiday Celebration on Biscayne Bay",time:"10:00:00",venue:"Deering Estate",city:"Miami, FL",source:"Deering Estate"}),c({title:"Tides and Tidings: Holiday by the Bay",time:"10:00:00",venue:"Deering Estate",city:"Miami, FL",source:"Miami-Dade Public Library"})));
+  // Still apart: two branches of one library, same program, same time; different events with a shared word
+  assert.ok(!sameEventCard(c({title:"Lego Robotics Club",time:"16:00:00",venue:"Main Library",city:"Miami, FL",source:"Miami-Dade Public Library"}),c({title:"Robotics Club Lego",time:"16:00:00",venue:"Coral Reef Branch",city:"Miami, FL",source:"Miami-Dade Public Library"})));
+  assert.ok(!sameEventCard(c({title:"Winter Tree Market",time:"10:00:00",venue:"Brooklyn Botanic Garden",city:"Brooklyn, NY",source:"Brooklyn Botanic Garden · Instagram"}),c({title:"Winter Tree ID",time:"10:00:00",venue:"Prospect Park",city:"Brooklyn, NY",source:"NYC Parks"})));
+  assert.ok(!sameEventCard(c({title:"A Christmas Carol",time:"",venue:"Virginia Repertory Theatre",city:"Richmond, VA",source:"Virginia Repertory Theatre · Instagram"}),c({title:"\"The Muppet Christmas Carol\" Movie and Crafting Event",time:"14:00:00",venue:"Main Library",city:"Richmond, VA",source:"Richmond Public Library"})));
+});

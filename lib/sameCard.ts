@@ -31,6 +31,11 @@ function placesConflict(a:CardLike,b:CardLike,miles?:number|null){
  // "Dr. Phillips Center for the Performing Arts". A venue that is the other listing's organizer is the same place.
  {const oa=place(organizer(a)),ob=place(organizer(b)),va=place(a.venue),vb=place(b.venue);
   if((oa.length>=6&&vb&&(vb.includes(oa)||oa.includes(vb)))||(ob.length>=6&&va&&(va.includes(ob)||ob.includes(va))))return false}
+ // A post whose title names the other listing's venue ("…at the Whimsical and Historic Bonnethouse Museum" posted by
+ // Downtown Fort Lauderdale, next to Bonnet House's own "Holiday Magic Whimsical Wonderland") is at that venue.
+ {const names=(v?:string)=>place(v).split(" ").filter(w=>w.length>=5&&!PLACE_WORDS.has(w));
+  const says=(x:CardLike,y:CardLike)=>{const n=names(y.venue),ft=flat(x.title);return n.length>0&&n.every(w=>ft.includes(w))};
+  if(says(a,b)||says(b,a))return false}
  const ga=isGenericVenue(a.venue,a.city,a.source),gb=isGenericVenue(b.venue,b.city,b.source);
  if(ga||gb)return false;
  // A street ("SW 2nd St", "Riverwalk SW 2nd St", "100 SE 3rd Ave") names an area, not a venue: a festival along a street
@@ -77,6 +82,22 @@ export function sameEventCard(a:CardLike,b:CardLike,W:(e:CardLike)=>Set<string>=
  // its run at Willow Theatre in Boca). The exact same distinctive title on the same day, within 40 miles, is that event.
  {const noPlace=(x:CardLike)=>isIg(x)&&(!x.venue||place(x.venue)===place(organizer(x)));
   if(!near&&fa===fb&&fa.length>=15&&(noPlace(a)!==noPlace(b))&&(miles==null||miles<40)&&timesOk)return true}
+ // (i) Two listers, same town, the very same title words in another order or punctuation ("Elf Jr. Youth Theater
+ // Production" / "Youth Theater Production of Elf Jr"; "Dr. Seuss's How the Grinch…" / "Dr. Seuss' How the Grinch…"
+ // at ImaginOn, the children's theatre's home): a distinctive title is one event, whichever building name each uses.
+ {const twoL=organizer(a)!==organizer(b)||isIg(a)!==isIg(b),rare=[...wa].filter(x=>!COMMON.has(x)&&!PLACE_WORDS.has(x)).length;
+  if(sameTown&&twoL&&wa.size>=3&&rare>=2&&wa.size===wb.size&&hit===wa.size)return true}
+ // (j) A game listed twice at one arena ("Providence College Friars Mens Basketball vs. Fairfield University Stags…" /
+ // "Providence College Men's Basketball vs. Fairfield Stags…"): same venue, each side shares a name, same gender.
+ {const sides=(t:string)=>{const m=t.split(/\s+(?:vs\.?|v\.|versus|at)\s+/i);return m.length===2?m.map(s=>words(s)):null};
+  const sa=sides(a.title),sb=sides(b.title),womens=(t:string)=>/\b(women'?s|womens|lady|ladies)\b/i.test(t);
+  const share=(x:Set<string>,y:Set<string>)=>[...x].some(w=>y.has(w)&&!COMMON.has(w)&&!["mens","men","basketball","football","hockey","soccer","baseball","volleyball","college","university"].includes(w));
+  if(sa&&sb&&place(a.venue)&&place(a.venue)===place(b.venue)&&womens(a.title)===womens(b.title)&&share(sa[0],sb[0])&&share(sa[1],sb[1]))return true}
+ // (l) Two listers, same area, the same main title before a colon ("Tides & Tidings: A Family Holiday Celebration on
+ // Biscayne Bay" / "Tides and Tidings: Holiday by the Bay"), at least two distinctive words in it.
+ {const head=(t:string)=>t.includes(":")?words(t.split(":")[0]):null,ha=head(a.title),hb=head(b.title);
+  const twoL=organizer(a)!==organizer(b)||isIg(a)!==isIg(b);
+  if(twoL&&near&&ha&&hb&&ha.size>=2&&ha.size===hb.size&&[...ha].every(w=>hb.has(w))&&[...ha].filter(w=>!COMMON.has(w)).length>=2&&!placesConflict(a,b,miles))return true}
  if(!near||placesConflict(a,b,miles))return false;
  // (c2) One listing cut the title off ("The Carpenters Songbook - A Live Celebrati") — any two listers, same area.
  if(fa.length>=15&&fb.length>=15&&(fa.startsWith(fb)||fb.startsWith(fa)))return true;
@@ -99,6 +120,9 @@ export function sameEventCard(a:CardLike,b:CardLike,W:(e:CardLike)=>Set<string>=
  {const pa=place(a.venue),pb=place(b.venue);
   if(sameTown&&sameTime&&twoListers&&contains&&Math.min(fa.length,fb.length)>=6&&pa.length>=6&&pb.length>=6&&(pa.includes(pb)||pb.includes(pa)))return true}
  const loose=isIg(a)||isIg(b)||isGenericVenue(a.venue,a.city,a.source)||isGenericVenue(b.venue,b.city,b.source);
+ // (k) One organizer posting one event twice under two names, same start time, one of them without a real place:
+ // "City of Lake Worth Beach Holiday Parade" (no place) and "Holiday Parade: A Sweet 60th Celebration in Candyland".
+ if(sameTown&&sameTime&&!twoListers&&hit>=2&&(isGenericVenue(a.venue,a.city,a.source)||isGenericVenue(b.venue,b.city,b.source)))return true;
  if(sameTown&&sameTime&&hit>=2&&twoListers&&loose)return true;
  return false;
 }

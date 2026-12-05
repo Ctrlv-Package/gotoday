@@ -69,7 +69,8 @@ export function settingFor(e:{title?:string;venue?:string;source?:string;desc?:s
  const lib=!/\bpark\b/i.test(v)&&(/library/i.test(e.source||"")||/\b(library|branch)\b/i.test(v));
  if(OUT_WHAT.test(t)&&!(lib&&!/\b(outdoors?|garden|nature walk|in the park)\b/i.test(t)))return"Outdoor";
  if(lib)return"Indoor";
- if(OUT_WHERE.test(v)&&!/\b(arena|theat(re|er)|museum|mall)\b/i.test(v))return"Outdoor";
+ // A street address as the venue ("835 NE 132 Street") says nothing about indoors or out.
+ if(OUT_WHERE.test(/^\d+\s/.test(v)?v.replace(/\b(street|st|boulevard|blvd|avenue|ave|road|rd|drive|dr|way|lane|ln|court|ct|place|pl|plaza|parkway|pkwy)\b\.?/gi,""):v)&&!/\b(arena|theat(re|er)|museum|mall)\b/i.test(v))return"Outdoor";
  if(/\b(in the park|at the park|outdoors?)\b/i.test(t))return"Outdoor";
  if(IN_WHERE.test(v)||IN_WHERE.test(t))return"Indoor";
  return undefined;
@@ -167,7 +168,10 @@ export function facetsFor(e:In):Facet[]{
  // A listing that shows a price isn't free, whatever a "no price mentioned" guess would say.
  // A stated cost that isn't "free" ("Varies", "Fees apply", "See website") means it isn't free, even without a $ amount.
  const pt=(e.priceText||"").trim(),costNotFree=!!pt&&!/\bfree\b|no (cost|charge)/i.test(pt)&&!/(^|[\s:–-])free\b/i.test(t);
- const paid=isPaid(e)||costNotFree;
+ // The write-up names a charge ("This fundraising event requires a $5 entry fee", "$10 per person"): not Free, even when
+ // the feed marks it free (unless the title itself says free).
+ const feeSaid=!/(^|[\s:–-])free\b/i.test(t)&&/\$\s?[1-9]\d*[^.]{0,25}\b(per (person|child|adult|car|family)|admission|entry|tickets?|wristband|each|pp)\b/i.test(`${e.desc||""} ${e.priceText||""}`);
+ const paid=isPaid(e)||costNotFree||feeSaid;
  const freeSaid=/\bfree (admission|entry|to attend|and open to (the|all)|for (all|everyone|the public|families|kids|children))\b|\b(admission|entry) is free\b|\bno (cost|charge|admission)\b|\bat no cost\b/i.test(`${t} ${e.desc||""}`);
  // Shows at a city theater or civic center (musicals, plays, concerts, galas) are usually ticketed: no "free" guess for them.
  const showLike=/\b(musical|the musical|play|theat(er|re)|broadway|concert|symphony|orchestra|ballet|opera|recital|comedy|comedian|gala|dinner|tribute|live in concert|performance|presents|on stage|productions?|tour)\b/i.test(t);

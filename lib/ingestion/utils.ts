@@ -103,6 +103,10 @@ export function discoveryRejection(e:EventRecord):DiscoveryReason|null{
  if(/^\W*(event (is )?full|(this )?(event|program|class) is full|no longer accepting|registration (is )?(closed|full)|sold out|waitlist (only|full)|full\b)\W*([.!]|$|no longer|\s*-)/i.test(title.trim()))return"announcement";
  if(ANNOUNCEMENT.test(title.trim())||CAPTION.test(title.trim()))return"announcement";
  if(DAY_AROUND_HOLIDAY.test(title.trim()))return"announcement";
+ // Tide and weather advisories ("King Tides", "High Tide Alert") and a museum's monthly theme ("Children's Program
+ // Theme: Holiday Magic" — "themes apply to museum programming"): notices, not events.
+ if(/^\W*(king tides?|(seasonal )?high tides?( alert| advisory| warning)?|tidal flooding|coastal flood (advisory|warning)|heat advisory|freeze warning)\b/i.test(title.trim()))return"announcement";
+ if(/\b(program|programming|monthly|weekly|month'?s|week'?s) theme\b/i.test(title))return"announcement";
  // The closure signal lives in the description (see CLOSURE_NOTICE): the title alone says nothing.
  // "Registration is closed" is stripped first: it is about a full class, not a closed venue.
  if(CLOSURE_NOTICE.test(`${title} ${String(e.desc||"").slice(0,400)}`.replace(REGISTRATION_CLOSED,"")))return"announcement";
@@ -228,6 +232,8 @@ export function cleanTitle(t:string):string{
  x=x.replace(/(\p{L}{2})-\s+(?=\p{Lu}\p{Ll})/gu,"$1 – ");
  // "PUBLIC NOTICE - Veterans Day Celebration at Veterans Park" (a town's notice that officials may attend): the event's name.
  x=x.replace(/^\W*public notice\s*[-–—:|]?\s*/i,"");
+ // "Library Outreach Event: Tides and Tidings: Holiday by the Bay" (the library is visiting someone else's event): the event's name.
+ x=x.replace(/^(?:library\s+)?outreach(?:\s+event)?\s*[:|–—-]\s*/i,"");
  // Room codes in front: "(SM) Rotary Club Pancake Breakfast", "(LG) …" (small / large room) — the same event.
  x=x.replace(/^\((?:[A-Z]{1,4}\d?|rm\.? ?\d+)\)\s+/i,"");
  // Ages in the name: "Scavenger Hunt, Ages 3-12 yo", "Lego Club (Ages 6–10)", "Storytime - Ages 0-5", "Art (Grades K-5)":
