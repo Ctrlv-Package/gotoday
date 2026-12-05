@@ -1,0 +1,6774 @@
+{
+  "generatedAt": "2026-12-05T19:29:57.893Z",
+  "totals": {
+    "events": 5385
+  },
+  "perSource": {
+    "City of Coral Springs": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 3,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "The Village at Gulfstream Park · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Sunrise · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Miami Gardens · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Cooper City · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Wynwood · Instagram": {
+      "events": 8,
+      "familyNoSignal": 0,
+      "stock": 8,
+      "missingImage": 0,
+      "missingTime": 5,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Tamarac · Instagram": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 4,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Plantation Parks & Rec · Instagram": {
+      "events": 8,
+      "familyNoSignal": 0,
+      "stock": 4,
+      "missingImage": 0,
+      "missingTime": 8,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Riverwalk Fort Lauderdale · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Miami Fun Events · Instagram": {
+      "events": 12,
+      "familyNoSignal": 0,
+      "stock": 7,
+      "missingImage": 0,
+      "missingTime": 7,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Hollywood Parks & Rec · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Coral Springs Museum of Art · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "St. Paul Lutheran Church & Pre-School · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 4,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Oakland Park · Instagram": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 5,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Downtown Fort Lauderdale · Instagram": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 5,
+      "missingImage": 0,
+      "missingTime": 3,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "History Fort Lauderdale · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Miami Springs Parks & Rec · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Coral Springs · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Broward Center for the Performing Arts · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "The Broward Scene · Instagram": {
+      "events": 14,
+      "familyNoSignal": 0,
+      "stock": 7,
+      "missingImage": 0,
+      "missingTime": 9,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Broward County Parks": {
+      "events": 34,
+      "familyNoSignal": 0,
+      "stock": 10,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Lauderdale Lakes": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Lauderhill · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Boca Raton": {
+      "events": 24,
+      "familyNoSignal": 0,
+      "stock": 17,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Hollywood": {
+      "events": 14,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Miramar": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Hollywood · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Town of Davie · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Pembroke Pines · Instagram": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 4,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Miami · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Doral · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Deerfield Beach · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Coconut Creek Parks & Rec · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Pompano Beach Parks & Rec · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Miami Residents · Instagram": {
+      "events": 9,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Parkland": {
+      "events": 14,
+      "familyNoSignal": 0,
+      "stock": 14,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Miami-Dade Public Library": {
+      "events": 362,
+      "familyNoSignal": 5,
+      "stock": 317,
+      "missingImage": 0,
+      "missingTime": 11,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "NSU Art Museum Fort Lauderdale": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Coral Springs Museum of Art": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Museum of Discovery and Science": {
+      "events": 12,
+      "familyNoSignal": 0,
+      "stock": 4,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Young At Art Museum · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Broward County Library": {
+      "events": 185,
+      "familyNoSignal": 0,
+      "stock": 89,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Palm Beach County Library": {
+      "events": 37,
+      "familyNoSignal": 0,
+      "stock": 34,
+      "missingImage": 0,
+      "missingTime": 4,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Broward County Parks · Instagram": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Ticketmaster": {
+      "events": 491,
+      "familyNoSignal": 4,
+      "stock": 60,
+      "missingImage": 0,
+      "missingTime": 8,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Broward College": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Wilton Manors": {
+      "events": 12,
+      "familyNoSignal": 0,
+      "stock": 9,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Pembroke Pines": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Fort Lauderdale": {
+      "events": 8,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Wynwood": {
+      "events": 14,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Pompano Beach Arts": {
+      "events": 11,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Sawgrass Mills · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Boca Raton Public Library": {
+      "events": 22,
+      "familyNoSignal": 0,
+      "stock": 16,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Hialeah": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Plantation": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Sunrise": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Doral": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Americas Community Center · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Bonnet House Museum & Gardens": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Oakland Park": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Flamingo Gardens · Instagram": {
+      "events": 8,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "CityPlace Doral · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Mizner Park Amphitheater · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "To Do with Kids Miami · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Weekend Broward · Instagram": {
+      "events": 15,
+      "familyNoSignal": 0,
+      "stock": 13,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Weston Town Center": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Town of Surfside · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Weston": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Weston · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Lauderdale-By-The-Sea · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Vizcaya Museum and Gardens": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "To Do with Kids Broward · Instagram": {
+      "events": 6,
+      "familyNoSignal": 0,
+      "stock": 4,
+      "missingImage": 0,
+      "missingTime": 3,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Downtown Hollywood · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Sunny Isles Beach · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Cultural Council for Palm Beach County · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Cooper City": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 6,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Miami Beach": {
+      "events": 13,
+      "familyNoSignal": 0,
+      "stock": 7,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Promenade at Coconut Creek · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Las Olas Boulevard · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Main Street Players · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of North Miami": {
+      "events": 12,
+      "familyNoSignal": 0,
+      "stock": 9,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Miami Gardens": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of North Miami Beach": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Boca Raton · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Town of Southwest Ranches · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Plantation · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Bonnet House Museum & Gardens · Instagram": {
+      "events": 10,
+      "familyNoSignal": 0,
+      "stock": 9,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "North Miami Beach Public Library": {
+      "events": 13,
+      "familyNoSignal": 0,
+      "stock": 5,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Hallandale Beach Parks & Rec · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Seminole Hard Rock Hollywood · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Broward County Public Schools": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Town of Davie": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of North Miami · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Island City Stage · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Aventura · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Pompano Beach · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Downtown Doral · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Hallandale Beach": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Coral Springs Center for the Arts · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Pérez Art Museum Miami · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Zoo Miami · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Miami Children's Museum · Instagram": {
+      "events": 6,
+      "familyNoSignal": 0,
+      "stock": 6,
+      "missingImage": 0,
+      "missingTime": 6,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Miami Beach · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 4,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Morikami Museum and Japanese Gardens · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Vizcaya Museum and Gardens · Instagram": {
+      "events": 6,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 6,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "HistoryMiami Museum · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Adrienne Arsht Center · Instagram": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 4,
+      "missingImage": 0,
+      "missingTime": 5,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Miami New Drama · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "The Bass Museum · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 3,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Deering Estate": {
+      "events": 9,
+      "familyNoSignal": 1,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "The Bass Museum": {
+      "events": 10,
+      "familyNoSignal": 2,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Phillip and Patricia Frost Museum of Science": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Gold Coast Railroad Museum · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Lowe Art Museum · Instagram": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 3,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Bayfront Park": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Delray Beach Public Library · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Downtown Delray Beach · Instagram": {
+      "events": 6,
+      "familyNoSignal": 1,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Boca Raton Public Library · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Deering Estate · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "New World Symphony · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Actors' Playhouse at the Miracle Theatre · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 4,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of South Miami · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Town of Cutler Bay · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "HistoryMiami Museum": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Coral Gables Museum · Instagram": {
+      "events": 8,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Hialeah · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Village of Palmetto Bay · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Key Biscayne Community Center · Instagram": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Pinecrest Gardens · Instagram": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 4,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Pinecrest Gardens": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Coral Gables Museum": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of South Miami": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Coral Gables Parks & Rec · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "GableStage · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "University of Georgia": {
+      "events": 6,
+      "familyNoSignal": 0,
+      "stock": 5,
+      "missingImage": 0,
+      "missingTime": 6,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Oldsmar · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Stageworks Theatre · Instagram": {
+      "events": 14,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 14,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "The Florida Aquarium · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of St. Petersburg · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Tampa · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 3,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "American Stage · Instagram": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 7,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Pinellas Park": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "MOSI · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Dunedin · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Oldsmar": {
+      "events": 51,
+      "familyNoSignal": 0,
+      "stock": 49,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Clearwater": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "The Dali Museum": {
+      "events": 6,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Safety Harbor": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Dunedin Public Library": {
+      "events": 16,
+      "familyNoSignal": 0,
+      "stock": 16,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "St. Pete Pier · Instagram": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Tampa-Hillsborough County Public Library": {
+      "events": 125,
+      "familyNoSignal": 0,
+      "stock": 24,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "St. Petersburg Public Library": {
+      "events": 12,
+      "familyNoSignal": 0,
+      "stock": 5,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Clearwater Public Library": {
+      "events": 13,
+      "familyNoSignal": 0,
+      "stock": 11,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Largo Recreation · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Temple Terrace": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "St. Petersburg Public Library · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Francis Wilson Playhouse · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Great Explorations Children's Museum": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Clearwater Public Library · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 3,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "ZooTampa at Lowry Park": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Pasco County Libraries": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Straz Center · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Pinellas Park · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Glazer Children's Museum · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Lake Eola Park / Downtown Orlando": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 5,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Orlando": {
+      "events": 70,
+      "familyNoSignal": 0,
+      "stock": 59,
+      "missingImage": 0,
+      "missingTime": 5,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Orange County Regional History Center · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Downtown Orlando · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 4,
+      "missingImage": 0,
+      "missingTime": 4,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Dr. Phillips Center for the Performing Arts · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Orlando Science Center · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Winter Park Chamber · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Winter Garden": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Apopka · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Altamonte Springs": {
+      "events": 11,
+      "familyNoSignal": 0,
+      "stock": 9,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Orange County Library System": {
+      "events": 339,
+      "familyNoSignal": 0,
+      "stock": 319,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Orlando Science Center": {
+      "events": 41,
+      "familyNoSignal": 0,
+      "stock": 10,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Harry P. Leu Gardens · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Orlando Museum of Art": {
+      "events": 6,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Osceola Library System": {
+      "events": 53,
+      "familyNoSignal": 0,
+      "stock": 51,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Winter Park Library": {
+      "events": 25,
+      "familyNoSignal": 0,
+      "stock": 19,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Oviedo": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Downtown Winter Garden · Instagram": {
+      "events": 6,
+      "familyNoSignal": 0,
+      "stock": 5,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Dr. Phillips Center for the Performing Arts": {
+      "events": 9,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Apopka": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Orange County Library System · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Orlando Shakes · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Ocoee": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Altamonte Springs · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Seminole County Public Library · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Kissimmee": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Downtown Vision Jacksonville": {
+      "events": 39,
+      "familyNoSignal": 1,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Visit Jacksonville · Instagram": {
+      "events": 13,
+      "familyNoSignal": 0,
+      "stock": 12,
+      "missingImage": 0,
+      "missingTime": 8,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Jacksonville · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Clay County Public Library · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Jacksonville Public Library": {
+      "events": 114,
+      "familyNoSignal": 0,
+      "stock": 111,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Jacksonville Beach": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Clay County Public Library": {
+      "events": 33,
+      "familyNoSignal": 0,
+      "stock": 6,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Cummer Museum": {
+      "events": 2,
+      "familyNoSignal": 1,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Cummer Museum · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "St. Johns County Public Library": {
+      "events": 13,
+      "familyNoSignal": 0,
+      "stock": 13,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Jacksonville Zoo and Gardens · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Downtown Vision Jacksonville · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 3,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Nassau County Public Library": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Jacksonville Public Library · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Douglasville": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Atlanta Botanical Garden": {
+      "events": 9,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 3,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Georgia Aquarium": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Smyrna · Instagram": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 5,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Marietta · Instagram": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 3,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Zoo Atlanta · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Dunwoody · Instagram": {
+      "events": 13,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 13,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Theatrical Outfit · Instagram": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 5,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Atlanta Botanical Garden · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Gwinnett County Public Library · Instagram": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 7,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Cobb County Public Library · Instagram": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 6,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Georgia Aquarium · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Kennesaw": {
+      "events": 18,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Brookhaven": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Piedmont Park Conservancy": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 5,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Chattahoochee Nature Center": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 4,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Woodstock · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "DeKalb County Public Library": {
+      "events": 92,
+      "familyNoSignal": 0,
+      "stock": 34,
+      "missingImage": 0,
+      "missingTime": 8,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Atlanta History Center": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Atlanta-Fulton Public Library": {
+      "events": 134,
+      "familyNoSignal": 0,
+      "stock": 7,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "High Museum of Art · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 4,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Roswell · Instagram": {
+      "events": 9,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Gwinnett County Public Library": {
+      "events": 36,
+      "familyNoSignal": 1,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Tucker": {
+      "events": 8,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Clayton County Library System": {
+      "events": 17,
+      "familyNoSignal": 0,
+      "stock": 4,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Duluth · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Chamblee · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Stonecrest · Instagram": {
+      "events": 8,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Fulton County · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Children's Museum of Atlanta · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Brookhaven · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Decatur · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Peachtree Corners · Instagram": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Clayton County Library System · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Marietta": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 4,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Johns Creek · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Douglasville · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Emory University · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Acworth · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of East Point": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Sequoyah Regional Library · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Atlanta BeltLine · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Horizon Theatre · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Aurora Theatre · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Fernbank Museum · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Georgia Tech · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Charlotte": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Charlotte Mecklenburg Library · Instagram": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 4,
+      "missingImage": 0,
+      "missingTime": 4,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Mint Museum · Instagram": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 7,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Town of Cornelius · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Gastonia · Instagram": {
+      "events": 10,
+      "familyNoSignal": 0,
+      "stock": 7,
+      "missingImage": 0,
+      "missingTime": 7,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Town of Mint Hill · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Children's Theatre of Charlotte · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Blumenthal Arts · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Charlotte Mecklenburg Library": {
+      "events": 159,
+      "familyNoSignal": 0,
+      "stock": 86,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "York County Library": {
+      "events": 64,
+      "familyNoSignal": 0,
+      "stock": 64,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Discovery Place · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Gaston County Public Library": {
+      "events": 36,
+      "familyNoSignal": 0,
+      "stock": 17,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Union County Public Library": {
+      "events": 17,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Town of Fort Mill": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Town of Davidson": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Mint Museum": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Gaston County Public Library · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Town of Matthews · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Town of Indian Trail": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 5,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Theatre Charlotte · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Fairfax": {
+      "events": 8,
+      "familyNoSignal": 0,
+      "stock": 5,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Bowie": {
+      "events": 6,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Wolf Trap · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 3,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Town of Vienna · Instagram": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "The Wharf DC · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Arlington Public Library · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Prince George's Parks · Instagram": {
+      "events": 9,
+      "familyNoSignal": 0,
+      "stock": 9,
+      "missingImage": 0,
+      "missingTime": 7,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Little Theatre of Alexandria · Instagram": {
+      "events": 12,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 12,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Fairfax County Park Authority · Instagram": {
+      "events": 8,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 5,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Imagination Stage · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "DC Department of Parks and Recreation · Instagram": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Falls Church": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Town of Vienna": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Arlington County": {
+      "events": 47,
+      "familyNoSignal": 0,
+      "stock": 43,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Capitol Riverfront · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of College Park": {
+      "events": 11,
+      "familyNoSignal": 0,
+      "stock": 10,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Rockville": {
+      "events": 11,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Bowie · Instagram": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Montgomery Parks · Instagram": {
+      "events": 10,
+      "familyNoSignal": 0,
+      "stock": 6,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Smithsonian": {
+      "events": 101,
+      "familyNoSignal": 0,
+      "stock": 7,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Prince George's Parks": {
+      "events": 22,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Loudoun County Public Library · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "DC Public Library": {
+      "events": 163,
+      "familyNoSignal": 2,
+      "stock": 32,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Anne Arundel County Public Library": {
+      "events": 31,
+      "familyNoSignal": 0,
+      "stock": 31,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Alexandria Library": {
+      "events": 49,
+      "familyNoSignal": 1,
+      "stock": 8,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Georgetown BID": {
+      "events": 16,
+      "familyNoSignal": 1,
+      "stock": 15,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Arlington Public Library": {
+      "events": 72,
+      "familyNoSignal": 0,
+      "stock": 22,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Howard County Library System": {
+      "events": 66,
+      "familyNoSignal": 0,
+      "stock": 66,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Loudoun County Public Library": {
+      "events": 32,
+      "familyNoSignal": 0,
+      "stock": 21,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Greenbelt · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Prince George's County Memorial Library System": {
+      "events": 95,
+      "familyNoSignal": 0,
+      "stock": 16,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Montgomery County Public Libraries": {
+      "events": 156,
+      "familyNoSignal": 1,
+      "stock": 72,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Alexandria": {
+      "events": 12,
+      "familyNoSignal": 0,
+      "stock": 9,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Prince William Public Libraries": {
+      "events": 12,
+      "familyNoSignal": 0,
+      "stock": 6,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Takoma Park": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Reston Association": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 4,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Glen Echo Park · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Georgetown BID · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Takoma Park · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Town of Herndon · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Olney Theatre Center · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Rockville · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "University of Delaware": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Smithsonian's National Zoo": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Falls Church · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Greenbelt": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "North Shore Music Theatre · Instagram": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 6,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Boston Children's Museum · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Wheelock Family Theatre · Instagram": {
+      "events": 8,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 7,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Salem Public Library · Instagram": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 7,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Lyric Stage Boston · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 4,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Cary Memorial Library · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "MIT": {
+      "events": 63,
+      "familyNoSignal": 0,
+      "stock": 17,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Memorial Hall Library": {
+      "events": 20,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Medford Public Library": {
+      "events": 32,
+      "familyNoSignal": 0,
+      "stock": 32,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Needham Free Public Library": {
+      "events": 8,
+      "familyNoSignal": 0,
+      "stock": 6,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Concord Free Public Library": {
+      "events": 33,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Cary Memorial Library": {
+      "events": 19,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Boston Public Library": {
+      "events": 159,
+      "familyNoSignal": 0,
+      "stock": 24,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Somerville Public Library": {
+      "events": 33,
+      "familyNoSignal": 1,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Winchester Public Library": {
+      "events": 20,
+      "familyNoSignal": 0,
+      "stock": 12,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Waltham Public Library": {
+      "events": 21,
+      "familyNoSignal": 0,
+      "stock": 13,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Framingham Public Library": {
+      "events": 25,
+      "familyNoSignal": 0,
+      "stock": 14,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Brookline Public Library": {
+      "events": 40,
+      "familyNoSignal": 0,
+      "stock": 15,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Goodnow Library": {
+      "events": 22,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Milton Public Library": {
+      "events": 23,
+      "familyNoSignal": 1,
+      "stock": 11,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Needham Free Public Library · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Salem Public Library": {
+      "events": 16,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Hingham Public Library": {
+      "events": 16,
+      "familyNoSignal": 1,
+      "stock": 13,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Beverly Public Library": {
+      "events": 14,
+      "familyNoSignal": 0,
+      "stock": 12,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Hingham Public Library · Instagram": {
+      "events": 3,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Woburn Public Library": {
+      "events": 24,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Newton Free Library": {
+      "events": 27,
+      "familyNoSignal": 0,
+      "stock": 4,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Wellesley Free Library": {
+      "events": 20,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Rose Kennedy Greenway · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Belmont Public Library": {
+      "events": 24,
+      "familyNoSignal": 0,
+      "stock": 16,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Acton Memorial Library": {
+      "events": 18,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Thomas Crane Public Library": {
+      "events": 20,
+      "familyNoSignal": 0,
+      "stock": 5,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Stoneham Theatre / Greater Boston Stage Company · Instagram": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 2,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Museum of Science · Instagram": {
+      "events": 7,
+      "familyNoSignal": 0,
+      "stock": 7,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Quincy · Instagram": {
+      "events": 4,
+      "familyNoSignal": 0,
+      "stock": 2,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Museum of Fine Arts Boston · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Cambridge · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "New England Aquarium": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Watertown Free Public Library · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Fulton Theatre · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Somerville · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Concord Free Public Library · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Morse Institute Library · Instagram": {
+      "events": 5,
+      "familyNoSignal": 0,
+      "stock": 3,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Melrose Public Library": {
+      "events": 13,
+      "familyNoSignal": 0,
+      "stock": 9,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Cambridge Public Library · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Waltham Public Library · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Lake Worth Beach City Library · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Wellesley Free Library · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Belmont Public Library · Instagram": {
+      "events": 2,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 1,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "City of Norwalk · Instagram": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 0,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    },
+    "Town of Lexington MA": {
+      "events": 1,
+      "familyNoSignal": 0,
+      "stock": 1,
+      "missingImage": 0,
+      "missingTime": 0,
+      "failsValidation": 0,
+      "brokenImage": 0,
+      "duplicateImage": 0
+    }
+  },
+  "findingsByType": {
+    "missing-time": 391,
+    "venue-is-address": 303,
+    "family-no-signal": 24
+  },
+  "examples": {
+    "City of Coral Springs": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7721443",
+          "title": "Downtown in December",
+          "source": "City of Coral Springs"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7721442",
+          "title": "Holiday Toy Drive",
+          "source": "City of Coral Springs"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-3454227",
+          "title": "Holiday Parade",
+          "source": "City of Coral Springs"
+        }
+      ]
+    },
+    "The Village at Gulfstream Park · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-4378128",
+          "title": "Selfies with Santa and Snow Showers",
+          "source": "The Village at Gulfstream Park · Instagram"
+        }
+      ]
+    },
+    "City of Sunrise · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7629753",
+          "title": "Can't make it to our Light Up the Holidays",
+          "source": "City of Sunrise · Instagram"
+        }
+      ]
+    },
+    "City of Miami Gardens · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7774461",
+          "title": "World AIDS Day Awareness Walk and Wellness Fair",
+          "source": "City of Miami Gardens · Instagram"
+        }
+      ],
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7479309",
+          "title": "Military Mondays",
+          "source": "City of Miami Gardens · Instagram",
+          "detail": "3000 NW 199th Street"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6449828",
+          "title": "Manhood Mondays",
+          "source": "City of Miami Gardens · Instagram",
+          "detail": "20601 NW 32nd Ave"
+        }
+      ]
+    },
+    "City of Cooper City · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7774400",
+          "title": "Light Up Cooper City",
+          "source": "City of Cooper City · Instagram"
+        }
+      ]
+    },
+    "Wynwood · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7773796",
+          "title": "25dollarartshow",
+          "source": "Wynwood · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6149373",
+          "title": "Me N U",
+          "source": "Wynwood · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6149382",
+          "title": "Turkish House",
+          "source": "Wynwood · Instagram"
+        }
+      ],
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7566571",
+          "title": "MoneyMon Immersive Exhibition",
+          "source": "Wynwood · Instagram",
+          "detail": "410 NW 25th St"
+        }
+      ]
+    },
+    "City of Tamarac · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7539416",
+          "title": "Neighborhood Holiday Lights Contest Display Submissions",
+          "source": "City of Tamarac · Instagram"
+        }
+      ]
+    },
+    "Plantation Parks & Rec · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6149711",
+          "title": "Winter Wonderland Exhibit and Activities",
+          "source": "Plantation Parks & Rec · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6149715",
+          "title": "The Great Elf Escape Scavenger Hunt",
+          "source": "Plantation Parks & Rec · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7169921",
+          "title": "The Great Elf Escape",
+          "source": "Plantation Parks & Rec · Instagram"
+        }
+      ]
+    },
+    "Riverwalk Fort Lauderdale · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7270054",
+          "title": "Winterfest Black Tie Ball",
+          "source": "Riverwalk Fort Lauderdale · Instagram"
+        }
+      ],
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5792372",
+          "title": "Riverwalk Holiday Lights Cruise",
+          "source": "Riverwalk Fort Lauderdale · Instagram",
+          "detail": "Water Taxi Stop #1 / Laura Ward Riverwalk Plaza"
+        }
+      ]
+    },
+    "Miami Fun Events · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7565734",
+          "title": "Family Style Food Festival",
+          "source": "Miami Fun Events · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7565736",
+          "title": "Independent Art Fairs",
+          "source": "Miami Fun Events · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7565738",
+          "title": "Art Week Block Parties & Nightlife",
+          "source": "Miami Fun Events · Instagram"
+        }
+      ],
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5851249",
+          "title": "Mercy Hospital Lights by the Bay",
+          "source": "Miami Fun Events · Instagram",
+          "detail": "3663 S. Miami Ave."
+        }
+      ]
+    },
+    "Hollywood Parks & Rec · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7478800",
+          "title": "Miami Hurricanes Football Game",
+          "source": "Hollywood Parks & Rec · Instagram"
+        }
+      ]
+    },
+    "Coral Springs Museum of Art · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-3068019",
+          "title": "Picasso: A Graphic Journey",
+          "source": "Coral Springs Museum of Art · Instagram"
+        }
+      ]
+    },
+    "St. Paul Lutheran Church & Pre-School · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7168856",
+          "title": "Reading of the Book of Luke",
+          "source": "St. Paul Lutheran Church & Pre-School · Instagram"
+        }
+      ]
+    },
+    "City of Oakland Park · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6686535",
+          "title": "Event Support",
+          "source": "City of Oakland Park · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6450559",
+          "title": "Holiday Toy Drive",
+          "source": "City of Oakland Park · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6686539",
+          "title": "Warm Wishes for Seniors",
+          "source": "City of Oakland Park · Instagram"
+        }
+      ],
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6686539",
+          "title": "Warm Wishes for Seniors",
+          "source": "City of Oakland Park · Instagram",
+          "detail": "4000 N Dixie Hwy"
+        }
+      ]
+    },
+    "Downtown Fort Lauderdale · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7029803",
+          "title": "Riverfront Holiday Village",
+          "source": "Downtown Fort Lauderdale · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7773921",
+          "title": "Holiday Choir Performance",
+          "source": "Downtown Fort Lauderdale · Instagram"
+        }
+      ],
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7029811",
+          "title": "Smorgasburg x FTL Free Movie Night Pajama Party",
+          "source": "Downtown Fort Lauderdale · Instagram",
+          "detail": "536 NE 2nd St"
+        }
+      ]
+    },
+    "History Fort Lauderdale · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7719267",
+          "title": "GARTEL: The Digital Art Revolution – 50 Years of Vision, Technology & Innovation",
+          "source": "History Fort Lauderdale · Instagram"
+        }
+      ]
+    },
+    "Miami Springs Parks & Rec · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7169953",
+          "title": "Take photos with Santa",
+          "source": "Miami Springs Parks & Rec · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7169952",
+          "title": "Holiday Movie Night",
+          "source": "Miami Springs Parks & Rec · Instagram"
+        }
+      ]
+    },
+    "City of Coral Springs · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7170185",
+          "title": "Sandy Ridge Tour",
+          "source": "City of Coral Springs · Instagram"
+        }
+      ]
+    },
+    "Broward Center for the Performing Arts · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-4666654",
+          "title": "A Merry Motown Christmas",
+          "source": "Broward Center for the Performing Arts · Instagram"
+        }
+      ]
+    },
+    "The Broward Scene · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7564085",
+          "title": "The Wharf Christmas Pop-up",
+          "source": "The Broward Scene · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7227330",
+          "title": "Holiday Vintage & Vine",
+          "source": "The Broward Scene · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6935417",
+          "title": "Christmas Lights in the Acres",
+          "source": "The Broward Scene · Instagram"
+        }
+      ],
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7227330",
+          "title": "Holiday Vintage & Vine",
+          "source": "The Broward Scene · Instagram",
+          "detail": "401 NE 5th Terr"
+        }
+      ]
+    },
+    "Broward County Parks": {},
+    "City of Lauderdale Lakes": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5710261",
+          "title": "Lauderdale Lakes Green Up Clean Up Campaign",
+          "source": "City of Lauderdale Lakes",
+          "detail": "4340 NW 36th Street"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6554911",
+          "title": "Holiday Food Giveaway",
+          "source": "City of Lauderdale Lakes",
+          "detail": "4340 NW 36th Street"
+        }
+      ]
+    },
+    "City of Lauderhill · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7170849",
+          "title": "HOA Holiday Christmas Party",
+          "source": "City of Lauderhill · Instagram"
+        }
+      ]
+    },
+    "City of Boca Raton": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5709317",
+          "title": "Lil Sluggers Baseball",
+          "source": "City of Boca Raton",
+          "detail": "300 S Military Trail"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5709319",
+          "title": "A Human Being Died that Night",
+          "source": "City of Boca Raton",
+          "detail": "300 S Military Trail"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5847149",
+          "title": "Soccer Shots",
+          "source": "City of Boca Raton",
+          "detail": "300 S Military Trail"
+        }
+      ]
+    },
+    "City of Hollywood": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6212749",
+          "title": "Rooted in Hollywood",
+          "source": "City of Hollywood",
+          "detail": "6770 Garfield Street"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5708262",
+          "title": "Live Music at Hollywood Beach Theatre",
+          "source": "City of Hollywood",
+          "detail": "200 Johnson St"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5917523",
+          "title": "Golden Connection",
+          "source": "City of Hollywood",
+          "detail": "6770 Garfield Street"
+        }
+      ]
+    },
+    "City of Miramar": {},
+    "City of Hollywood · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7170295",
+          "title": "Dream Car Classic Car Show",
+          "source": "City of Hollywood · Instagram",
+          "detail": "1900 Block of Hollywood Blvd"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7479221",
+          "title": "That business idea you've been thinking about",
+          "source": "City of Hollywood · Instagram",
+          "detail": "906 North Dixie Highway"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7479223",
+          "title": "Hollywood’s Small Business Assistance Center",
+          "source": "City of Hollywood · Instagram",
+          "detail": "City Hall – 2nd Floor Lobby – 2600 Hollywood Blvd"
+        }
+      ],
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7479221",
+          "title": "That business idea you've been thinking about",
+          "source": "City of Hollywood · Instagram"
+        }
+      ]
+    },
+    "Town of Davie · Instagram": {},
+    "City of Pembroke Pines · Instagram": {},
+    "City of Miami · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7567258",
+          "title": "Branching Out Initiative",
+          "source": "City of Miami · Instagram",
+          "detail": "NW 7 ST & NW 14 CT (across from Loan Depot Park / Marlins Stadium)"
+        }
+      ],
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7479355",
+          "title": "Celebrate art culture and creativity during Miami Art Week",
+          "source": "City of Miami · Instagram"
+        }
+      ]
+    },
+    "City of Doral · Instagram": {},
+    "City of Deerfield Beach · Instagram": {},
+    "Coconut Creek Parks & Rec · Instagram": {},
+    "Pompano Beach Parks & Rec · Instagram": {},
+    "Miami Residents · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6149653",
+          "title": "Sensory-friendly Santa",
+          "source": "Miami Residents · Instagram"
+        }
+      ]
+    },
+    "City of Parkland": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5708648",
+          "title": "Wedge Preserve Park Opening",
+          "source": "City of Parkland",
+          "detail": "8400 Nob Hill Road"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5708645",
+          "title": "Beyond the Books",
+          "source": "City of Parkland",
+          "detail": "6620 University Drive"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6183790",
+          "title": "Paper Crafts (Adults)",
+          "source": "City of Parkland",
+          "detail": "6620 University Drive"
+        }
+      ]
+    },
+    "Miami-Dade Public Library": {
+      "family-no-signal": [
+        {
+          "type": "family-no-signal",
+          "eventId": "db-6245733",
+          "title": "Beyond the Rectangle: An Artist Book as Vessels",
+          "source": "Miami-Dade Public Library"
+        }
+      ],
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6245733",
+          "title": "Beyond the Rectangle: An Artist Book as Vessels",
+          "source": "Miami-Dade Public Library"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7639155",
+          "title": "Energy, Chaos, & Transformation",
+          "source": "Miami-Dade Public Library"
+        }
+      ]
+    },
+    "NSU Art Museum Fort Lauderdale": {},
+    "Coral Springs Museum of Art": {},
+    "Museum of Discovery and Science": {},
+    "Young At Art Museum · Instagram": {},
+    "Broward County Library": {},
+    "Palm Beach County Library": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-2756685",
+          "title": "Be a Kid Librarian",
+          "source": "Palm Beach County Library"
+        }
+      ]
+    },
+    "Broward County Parks · Instagram": {},
+    "Ticketmaster": {
+      "family-no-signal": [
+        {
+          "type": "family-no-signal",
+          "eventId": "db-2765508",
+          "title": "Silvestre Dangond - El Baile de Todos",
+          "source": "Ticketmaster"
+        },
+        {
+          "type": "family-no-signal",
+          "eventId": "db-2765503",
+          "title": "Dovi Neuburger & Ami Kozak Hanukkah Comedy Show",
+          "source": "Ticketmaster"
+        },
+        {
+          "type": "family-no-signal",
+          "eventId": "db-2960384",
+          "title": "The Dean Martin Story - Christmas Special",
+          "source": "Ticketmaster"
+        }
+      ],
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7651282",
+          "title": "NBA Cup Semifinals: Hawks vs Celtics",
+          "source": "Ticketmaster"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-3486390",
+          "title": "Georgia Tech Yellow Jackets Mens Basketball vs. Citadel Bulldogs Basketball",
+          "source": "Ticketmaster"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-5395788",
+          "title": "Pop Warner Super Bowl",
+          "source": "Ticketmaster"
+        }
+      ]
+    },
+    "Broward College": {},
+    "City of Wilton Manors": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5711121",
+          "title": "Family Fun with Board Games (Drop-in Event)",
+          "source": "City of Wilton Manors",
+          "detail": "500 NE 26th St."
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5711127",
+          "title": "POW in The Park: Our Town by Thornton Wilder",
+          "source": "City of Wilton Manors",
+          "detail": "1937 Wilton Drive"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5711126",
+          "title": "Art Gallery 21: Gold Coast Watercolor Society",
+          "source": "City of Wilton Manors",
+          "detail": "600 NE 21st CT"
+        }
+      ]
+    },
+    "City of Pembroke Pines": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6213122",
+          "title": "Studio Saturday - From Form to Sculpture: Botanical Textures in Plaster",
+          "source": "City of Pembroke Pines",
+          "detail": "1101 Poinciana Drive"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6392065",
+          "title": "Weekly Public Education",
+          "source": "City of Pembroke Pines",
+          "detail": "301 NW 103rd Avenue"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6552929",
+          "title": "Veterans Assistance at SWFP",
+          "source": "City of Pembroke Pines",
+          "detail": "301 NW 103rd Avenue"
+        }
+      ]
+    },
+    "City of Fort Lauderdale": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-3850334",
+          "title": "Light Up Carter Park",
+          "source": "City of Fort Lauderdale",
+          "detail": "1450 W. Sunrise Blvd."
+        }
+      ]
+    },
+    "Wynwood": {},
+    "Pompano Beach Arts": {},
+    "Sawgrass Mills · Instagram": {},
+    "Boca Raton Public Library": {},
+    "City of Hialeah": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5710156",
+          "title": "Santa's Snow Blast",
+          "source": "City of Hialeah",
+          "detail": "4700 Palm Avenue"
+        }
+      ]
+    },
+    "City of Plantation": {},
+    "City of Sunrise": {},
+    "City of Doral": {},
+    "Americas Community Center · Instagram": {},
+    "Bonnet House Museum & Gardens": {},
+    "City of Oakland Park": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7168230",
+          "title": "Show and Tell",
+          "source": "City of Oakland Park",
+          "detail": "3900 NE 3rd Avenue"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7168229",
+          "title": "Storytime w/ BSO, Firefighters & Leashes for Literacy",
+          "source": "City of Oakland Park",
+          "detail": "3900 NE 3rd Avenue"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6429745",
+          "title": "Breathwork Workshop",
+          "source": "City of Oakland Park",
+          "detail": "3900 NE 3rd Avenue"
+        }
+      ]
+    },
+    "Flamingo Gardens · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7422117",
+          "title": "5th Annual 5k Walk in the Wild",
+          "source": "Flamingo Gardens · Instagram"
+        }
+      ]
+    },
+    "CityPlace Doral · Instagram": {},
+    "Mizner Park Amphitheater · Instagram": {},
+    "To Do with Kids Miami · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7169765",
+          "title": "Downtown Doral Cinema Movie Night: Miracle in 34 St & The Grinch",
+          "source": "To Do with Kids Miami · Instagram"
+        }
+      ]
+    },
+    "Weekend Broward · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7774136",
+          "title": "Rockin’ Roses",
+          "source": "Weekend Broward · Instagram",
+          "detail": "Marina-84"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7774139",
+          "title": "Krush Party Band",
+          "source": "Weekend Broward · Instagram",
+          "detail": "Fishtales on 33rd"
+        }
+      ]
+    },
+    "Weston Town Center": {},
+    "Town of Surfside · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7774017",
+          "title": "Great Surfside Holiday Treasure Hunt",
+          "source": "Town of Surfside · Instagram"
+        }
+      ]
+    },
+    "City of Weston": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7327349",
+          "title": "29th Annual Rotary Run for Tomorrow",
+          "source": "City of Weston"
+        }
+      ]
+    },
+    "City of Weston · Instagram": {},
+    "Lauderdale-By-The-Sea · Instagram": {},
+    "Vizcaya Museum and Gardens": {},
+    "To Do with Kids Broward · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7269960",
+          "title": "Crafty Kids South Regional Broward College Library",
+          "source": "To Do with Kids Broward · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7269957",
+          "title": "Farm Fables",
+          "source": "To Do with Kids Broward · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-5457151",
+          "title": "Free Breakfast with Santa",
+          "source": "To Do with Kids Broward · Instagram"
+        }
+      ]
+    },
+    "Downtown Hollywood · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7057152",
+          "title": "Historic Hammerstein Open House",
+          "source": "Downtown Hollywood · Instagram",
+          "detail": "1520 Polk Street"
+        }
+      ]
+    },
+    "City of Sunny Isles Beach · Instagram": {},
+    "Cultural Council for Palm Beach County · Instagram": {},
+    "City of Cooper City": {},
+    "City of Miami Beach": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7198637",
+          "title": "The Ocean Drive Promenade Music Series",
+          "source": "City of Miami Beach",
+          "detail": "Lummus Park – 14 Street & Ocean Drive"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7368646",
+          "title": "Sound Therapy for Seniors (UN)",
+          "source": "City of Miami Beach",
+          "detail": "UNIDAD – 7251 Collins Avenue"
+        }
+      ]
+    },
+    "Promenade at Coconut Creek · Instagram": {},
+    "Las Olas Boulevard · Instagram": {},
+    "Main Street Players · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7562529",
+          "title": "Romeo and Juliet Auditions",
+          "source": "Main Street Players · Instagram"
+        }
+      ]
+    },
+    "City of North Miami": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5919257",
+          "title": "Winter Zumbini",
+          "source": "City of North Miami",
+          "detail": "835 NE 132 Street"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5919256",
+          "title": "Moca @ the Library - Middleschool",
+          "source": "City of North Miami",
+          "detail": "835 NE 132 Street"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6184801",
+          "title": "NoMi Anime Society",
+          "source": "City of North Miami",
+          "detail": "835 NE 132 Street"
+        }
+      ],
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7274240",
+          "title": "NoMi Night Market",
+          "source": "City of North Miami"
+        }
+      ]
+    },
+    "City of Miami Gardens": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5919019",
+          "title": "Military Mondays",
+          "source": "City of Miami Gardens",
+          "detail": "3000 NW 199th Street"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5919018",
+          "title": "Manhood Mondays",
+          "source": "City of Miami Gardens",
+          "detail": "20601 NW 32nd Ave"
+        }
+      ]
+    },
+    "City of North Miami Beach": {},
+    "City of Boca Raton · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7170121",
+          "title": "CURE Auto Insurance Boca Raton Bowl",
+          "source": "City of Boca Raton · Instagram"
+        }
+      ]
+    },
+    "Town of Southwest Ranches · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7478781",
+          "title": "December Holiday Lights Contest Judging",
+          "source": "Town of Southwest Ranches · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7478780",
+          "title": "December Holiday Lights Contest Awards Presentation",
+          "source": "Town of Southwest Ranches · Instagram"
+        }
+      ],
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6209768",
+          "title": "WM Recycling Facility Tour",
+          "source": "Town of Southwest Ranches · Instagram",
+          "detail": "1285 SW 208th Avenue"
+        }
+      ]
+    },
+    "City of Plantation · Instagram": {},
+    "Bonnet House Museum & Gardens · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6091960",
+          "title": "Whimsical Wonderland",
+          "source": "Bonnet House Museum & Gardens · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-5108031",
+          "title": "Holiday Magic",
+          "source": "Bonnet House Museum & Gardens · Instagram"
+        }
+      ]
+    },
+    "North Miami Beach Public Library": {},
+    "Hallandale Beach Parks & Rec · Instagram": {},
+    "Seminole Hard Rock Hollywood · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7565559",
+          "title": "Lobster Thursdays",
+          "source": "Seminole Hard Rock Hollywood · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7165413",
+          "title": "Bare Knuckle Fighting Championship",
+          "source": "Seminole Hard Rock Hollywood · Instagram"
+        }
+      ]
+    },
+    "Broward County Public Schools": {},
+    "Town of Davie": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7059395",
+          "title": "Tax Collector DASH Event",
+          "source": "Town of Davie",
+          "detail": "3801 S Pine Island Road"
+        }
+      ]
+    },
+    "City of North Miami · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7269984",
+          "title": "Annual Book Sale - Preview Night",
+          "source": "City of North Miami · Instagram",
+          "detail": "835 NE 132 Street"
+        }
+      ]
+    },
+    "Island City Stage · Instagram": {},
+    "City of Aventura · Instagram": {},
+    "City of Pompano Beach · Instagram": {},
+    "Downtown Doral · Instagram": {},
+    "City of Hallandale Beach": {},
+    "Coral Springs Center for the Arts · Instagram": {},
+    "Pérez Art Museum Miami · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7268622",
+          "title": "Family Style Miami",
+          "source": "Pérez Art Museum Miami · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7720590",
+          "title": "Art Miami + CONTEXT",
+          "source": "Pérez Art Museum Miami · Instagram"
+        }
+      ]
+    },
+    "Zoo Miami · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7269728",
+          "title": "Holiday Movie Characters",
+          "source": "Zoo Miami · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7269729",
+          "title": "Galactic Nights",
+          "source": "Zoo Miami · Instagram"
+        }
+      ]
+    },
+    "Miami Children's Museum · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7427175",
+          "title": "Season of Wonder",
+          "source": "Miami Children's Museum · Instagram"
+        }
+      ]
+    },
+    "City of Miami Beach · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7774433",
+          "title": "Design Miami",
+          "source": "City of Miami Beach · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7056922",
+          "title": "Poor Teddy in Memoriam",
+          "source": "City of Miami Beach · Instagram"
+        }
+      ]
+    },
+    "Morikami Museum and Japanese Gardens · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6554290",
+          "title": "Kintsugi Art of Naoko Fukumaru Art Week Lobby Exhibit",
+          "source": "Morikami Museum and Japanese Gardens · Instagram"
+        }
+      ]
+    },
+    "Vizcaya Museum and Gardens · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7773611",
+          "title": "NADA Miami",
+          "source": "Vizcaya Museum and Gardens · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7773609",
+          "title": "Spectrum Miami",
+          "source": "Vizcaya Museum and Gardens · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7773608",
+          "title": "Red Dot Miami",
+          "source": "Vizcaya Museum and Gardens · Instagram"
+        }
+      ]
+    },
+    "HistoryMiami Museum · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7060191",
+          "title": "Cafecito Conversations at the Littlest Art Fair",
+          "source": "HistoryMiami Museum · Instagram"
+        }
+      ]
+    },
+    "Adrienne Arsht Center · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-5107991",
+          "title": "A Beautiful Noise: The Neil Diamond Musical",
+          "source": "Adrienne Arsht Center · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6934833",
+          "title": "Classical Music | Chamber Orchestra of Europe",
+          "source": "Adrienne Arsht Center · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6701701",
+          "title": "Toys for Tots Donation Drive",
+          "source": "Adrienne Arsht Center · Instagram"
+        }
+      ]
+    },
+    "Miami New Drama · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6210943",
+          "title": "Gandhi and the Jew",
+          "source": "Miami New Drama · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7681646",
+          "title": "There’s a whole story behind the story",
+          "source": "Miami New Drama · Instagram"
+        }
+      ]
+    },
+    "The Bass Museum · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7477853",
+          "title": "Amalia Pica: Lecturas Posibles",
+          "source": "The Bass Museum · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7269105",
+          "title": "Chairman's Dinner",
+          "source": "The Bass Museum · Instagram"
+        }
+      ]
+    },
+    "Deering Estate": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7482112",
+          "title": "Tides & Tidings: A Family Holiday Celebration on Biscayne Bay",
+          "source": "Deering Estate",
+          "detail": "16701 SW 72nd Avenue"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6214682",
+          "title": "Wool Sculpting Workshop with yomarie silva-o’neal",
+          "source": "Deering Estate",
+          "detail": "16701 SW 72nd Avenue"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-3909271",
+          "title": "Mistletoe & Martinis",
+          "source": "Deering Estate",
+          "detail": "16701 SW 72nd Avenue"
+        }
+      ],
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-3264072",
+          "title": "Holiday House Tour & Campfire",
+          "source": "Deering Estate"
+        }
+      ],
+      "family-no-signal": [
+        {
+          "type": "family-no-signal",
+          "eventId": "db-2997882",
+          "title": "Deering Contemporary Phase 1: Aquatics, Miniatures and Microscopics Exhibit Reception",
+          "source": "Deering Estate"
+        }
+      ]
+    },
+    "The Bass Museum": {
+      "family-no-signal": [
+        {
+          "type": "family-no-signal",
+          "eventId": "db-2781805",
+          "title": "Miami Art Week | Extended Museum Hours",
+          "source": "The Bass Museum"
+        },
+        {
+          "type": "family-no-signal",
+          "eventId": "db-7189526",
+          "title": "Art Pop Up at The Shop",
+          "source": "The Bass Museum"
+        }
+      ]
+    },
+    "Phillip and Patricia Frost Museum of Science": {},
+    "Gold Coast Railroad Museum · Instagram": {},
+    "Lowe Art Museum · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7719771",
+          "title": "Untitled Art",
+          "source": "Lowe Art Museum · Instagram",
+          "detail": "Ocean Drive and 12th Street"
+        }
+      ],
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7719771",
+          "title": "Untitled Art",
+          "source": "Lowe Art Museum · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7422709",
+          "title": "Design Miami",
+          "source": "Lowe Art Museum · Instagram"
+        }
+      ]
+    },
+    "Bayfront Park": {},
+    "Delray Beach Public Library · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7563377",
+          "title": "Holiday Gift Drive 2026",
+          "source": "Delray Beach Public Library · Instagram"
+        }
+      ]
+    },
+    "Downtown Delray Beach · Instagram": {
+      "family-no-signal": [
+        {
+          "type": "family-no-signal",
+          "eventId": "db-6389628",
+          "title": "Free Parking Wednesdays",
+          "source": "Downtown Delray Beach · Instagram"
+        }
+      ],
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6389628",
+          "title": "Free Parking Wednesdays",
+          "source": "Downtown Delray Beach · Instagram"
+        }
+      ]
+    },
+    "Boca Raton Public Library · Instagram": {},
+    "Deering Estate · Instagram": {},
+    "New World Symphony · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-5709625",
+          "title": "WALLCAST Concert",
+          "source": "New World Symphony · Instagram"
+        }
+      ]
+    },
+    "Actors' Playhouse at the Miracle Theatre · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7562201",
+          "title": "A Christmas Carol, The Musical",
+          "source": "Actors' Playhouse at the Miracle Theatre · Instagram"
+        }
+      ]
+    },
+    "City of South Miami · Instagram": {},
+    "Town of Cutler Bay · Instagram": {},
+    "HistoryMiami Museum": {},
+    "Coral Gables Museum · Instagram": {},
+    "City of Hialeah · Instagram": {},
+    "Village of Palmetto Bay · Instagram": {},
+    "Key Biscayne Community Center · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-4983696",
+          "title": "Winterfest Eve",
+          "source": "Key Biscayne Community Center · Instagram",
+          "detail": "530 Crandon Blvd."
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-4983697",
+          "title": "Winterfest",
+          "source": "Key Biscayne Community Center · Instagram",
+          "detail": "530 Crandon Blvd."
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6149449",
+          "title": "Orchestra Holiday Season Concert",
+          "source": "Key Biscayne Community Center · Instagram",
+          "detail": "530 Crandon Blvd."
+        }
+      ]
+    },
+    "Pinecrest Gardens · Instagram": {},
+    "Pinecrest Gardens": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-2998943",
+          "title": "Farmers Market",
+          "source": "Pinecrest Gardens",
+          "detail": "11000 Red Road"
+        }
+      ]
+    },
+    "Coral Gables Museum": {},
+    "City of South Miami": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7168743",
+          "title": "Santa's Parade of the Elves",
+          "source": "City of South Miami",
+          "detail": "Sunset Drive from US-1 to Red Road"
+        }
+      ]
+    },
+    "Coral Gables Parks & Rec · Instagram": {},
+    "GableStage · Instagram": {},
+    "University of Georgia": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6197183",
+          "title": "Tampa Chapter: Game Watching Party - SEC Championship",
+          "source": "University of Georgia"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6196886",
+          "title": "Orlando Chapter: Game Watching Party - SEC Championship",
+          "source": "University of Georgia"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6196461",
+          "title": "Atlanta Chapter: Game Watching Party - SEC Championship",
+          "source": "University of Georgia"
+        }
+      ]
+    },
+    "City of Oldsmar · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7629721",
+          "title": "Holiday Crafternoon",
+          "source": "City of Oldsmar · Instagram",
+          "detail": "400 St. Petersburg Drive East"
+        }
+      ],
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7629721",
+          "title": "Holiday Crafternoon",
+          "source": "City of Oldsmar · Instagram"
+        }
+      ]
+    },
+    "Stageworks Theatre · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7162812",
+          "title": "Mariboo",
+          "source": "Stageworks Theatre · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6211070",
+          "title": "Holiday Incorporated",
+          "source": "Stageworks Theatre · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6866751",
+          "title": "Holiday Inc",
+          "source": "Stageworks Theatre · Instagram"
+        }
+      ]
+    },
+    "The Florida Aquarium · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7721083",
+          "title": "Sea Squirts: Arctic Blast",
+          "source": "The Florida Aquarium · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7721084",
+          "title": "Christmas Tidings Member Night",
+          "source": "The Florida Aquarium · Instagram"
+        }
+      ]
+    },
+    "City of St. Petersburg · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6575944",
+          "title": "St. Pete's Holiday Biz Bingo",
+          "source": "City of St. Petersburg · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6450638",
+          "title": "Snowfest",
+          "source": "City of St. Petersburg · Instagram"
+        }
+      ]
+    },
+    "City of Tampa · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6991956",
+          "title": "Harbor Tree Holiday Display",
+          "source": "City of Tampa · Instagram"
+        }
+      ]
+    },
+    "American Stage · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6210545",
+          "title": "Home for the Holidays",
+          "source": "American Stage · Instagram"
+        }
+      ]
+    },
+    "City of Pinellas Park": {},
+    "MOSI · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6148062",
+          "title": "SkyWatch",
+          "source": "MOSI · Instagram"
+        }
+      ]
+    },
+    "City of Dunedin · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7270234",
+          "title": "Holiday Boat Parade",
+          "source": "City of Dunedin · Instagram",
+          "detail": "Edgewater Park (festivities) / Loggerhead Marker 1 Marina (launch) / Dunedin Marina"
+        }
+      ]
+    },
+    "City of Oldsmar": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7168297",
+          "title": "Pictures with Santa",
+          "source": "City of Oldsmar",
+          "detail": "423 Lafayette Blvd."
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5710816",
+          "title": "T'ai Chi Chih",
+          "source": "City of Oldsmar",
+          "detail": "650 Pine Avenue North"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7168301",
+          "title": "Family Holiday Craft Fair at the Library",
+          "source": "City of Oldsmar",
+          "detail": "400 St. Petersburg Drive East"
+        }
+      ]
+    },
+    "City of Clearwater": {},
+    "The Dali Museum": {},
+    "City of Safety Harbor": {},
+    "Dunedin Public Library": {},
+    "St. Pete Pier · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-5792357",
+          "title": "Putt the Pier: Holiday Edition",
+          "source": "St. Pete Pier · Instagram"
+        }
+      ]
+    },
+    "Tampa-Hillsborough County Public Library": {},
+    "St. Petersburg Public Library": {},
+    "Clearwater Public Library": {},
+    "Largo Recreation · Instagram": {},
+    "City of Temple Terrace": {},
+    "St. Petersburg Public Library · Instagram": {},
+    "Francis Wilson Playhouse · Instagram": {},
+    "Great Explorations Children's Museum": {},
+    "Clearwater Public Library · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6577432",
+          "title": "Clearwater Illuminations Lantern Festival Workshop",
+          "source": "Clearwater Public Library · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-5793779",
+          "title": "The Giving Tree Toy Drive",
+          "source": "Clearwater Public Library · Instagram"
+        }
+      ]
+    },
+    "ZooTampa at Lowry Park": {},
+    "Pasco County Libraries": {},
+    "Straz Center · Instagram": {},
+    "City of Pinellas Park · Instagram": {},
+    "Glazer Children's Museum · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-5849647",
+          "title": "The Nutcracker",
+          "source": "Glazer Children's Museum · Instagram"
+        }
+      ]
+    },
+    "Lake Eola Park / Downtown Orlando": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7724866",
+          "title": "By Heart and By Hand",
+          "source": "Lake Eola Park / Downtown Orlando"
+        }
+      ]
+    },
+    "City of Orlando": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7721561",
+          "title": "Orlando Main Streets Holiday Window Decorating",
+          "source": "City of Orlando"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7721560",
+          "title": "Call to Artists: Birds in Focus - District 3",
+          "source": "City of Orlando"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7721559",
+          "title": "Points of Impact by Jefrë",
+          "source": "City of Orlando"
+        }
+      ],
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-4307172",
+          "title": "Winter Gather & Graze at The Kitchen House",
+          "source": "City of Orlando",
+          "detail": "26 East King Street"
+        }
+      ]
+    },
+    "Orange County Regional History Center · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7170021",
+          "title": "History Alive",
+          "source": "Orange County Regional History Center · Instagram"
+        }
+      ]
+    },
+    "Downtown Orlando · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7773884",
+          "title": "Holiday Weekend Happenings",
+          "source": "Downtown Orlando · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6149439",
+          "title": "Holiday Projection Show",
+          "source": "Downtown Orlando · Instagram"
+        }
+      ]
+    },
+    "Dr. Phillips Center for the Performing Arts · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6866807",
+          "title": "Frontyard Holiday Festival",
+          "source": "Dr. Phillips Center for the Performing Arts · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6932519",
+          "title": "A Year Without A Santa Claus & Elf",
+          "source": "Dr. Phillips Center for the Performing Arts · Instagram"
+        }
+      ]
+    },
+    "Orlando Science Center · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7055172",
+          "title": "Bank Of America Weekend",
+          "source": "Orlando Science Center · Instagram"
+        }
+      ]
+    },
+    "Winter Park Chamber · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7056415",
+          "title": "Unlocking Your Membership Potential",
+          "source": "Winter Park Chamber · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6149361",
+          "title": "Good Morning Winter Park",
+          "source": "Winter Park Chamber · Instagram"
+        }
+      ]
+    },
+    "City of Winter Garden": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5711138",
+          "title": "Winter Garden Farmers Market",
+          "source": "City of Winter Garden",
+          "detail": "104 S. Lakeview Avenue"
+        }
+      ]
+    },
+    "City of Apopka · Instagram": {},
+    "City of Altamonte Springs": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7060340",
+          "title": "Drawn to Reading Book Club",
+          "source": "City of Altamonte Springs",
+          "detail": "281 Maitland Ave"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6184226",
+          "title": "Together Time Tales",
+          "source": "City of Altamonte Springs",
+          "detail": "281 Maitland Ave"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6184225",
+          "title": "Bowling",
+          "source": "City of Altamonte Springs",
+          "detail": "280 Douglas Avenue"
+        }
+      ]
+    },
+    "Orange County Library System": {},
+    "Orlando Science Center": {},
+    "Harry P. Leu Gardens · Instagram": {},
+    "Orlando Museum of Art": {},
+    "Osceola Library System": {},
+    "Winter Park Library": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6414243",
+          "title": "Teen Craft Fair: Call for Vendors",
+          "source": "Winter Park Library"
+        }
+      ]
+    },
+    "City of Oviedo": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5710827",
+          "title": "Oviedo Winter Parade",
+          "source": "City of Oviedo",
+          "detail": "299 Center Lake Lane"
+        }
+      ]
+    },
+    "Downtown Winter Garden · Instagram": {},
+    "Dr. Phillips Center for the Performing Arts": {},
+    "City of Apopka": {},
+    "Orange County Library System · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-5163503",
+          "title": "Orange County Mayor’s Holiday Toy Drive",
+          "source": "Orange County Library System · Instagram"
+        }
+      ]
+    },
+    "Orlando Shakes · Instagram": {},
+    "City of Ocoee": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6184934",
+          "title": "26th Annual Operation Santa",
+          "source": "City of Ocoee",
+          "detail": "11131 W Colonial Dr."
+        }
+      ]
+    },
+    "City of Altamonte Springs · Instagram": {},
+    "Seminole County Public Library · Instagram": {},
+    "City of Kissimmee": {},
+    "Downtown Vision Jacksonville": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6217125",
+          "title": "Tinsel, Taps & ‘Tinis: a DTJax Holiday Scavenger Hunt",
+          "source": "Downtown Vision Jacksonville"
+        }
+      ],
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5068700",
+          "title": "Quarterly Community Cleanup | City Center",
+          "source": "Downtown Vision Jacksonville",
+          "detail": "135 W Monroe St"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-3826121",
+          "title": "RAM’s Holiday Market",
+          "source": "Downtown Vision Jacksonville",
+          "detail": "724 Riverside Ave."
+        }
+      ],
+      "family-no-signal": [
+        {
+          "type": "family-no-signal",
+          "eventId": "db-3498917",
+          "title": "Drop-In Tour: Highlights",
+          "source": "Downtown Vision Jacksonville"
+        }
+      ]
+    },
+    "Visit Jacksonville · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7773502",
+          "title": "Glowing Gardens",
+          "source": "Visit Jacksonville · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7478318",
+          "title": "Weihnachtsmarkt",
+          "source": "Visit Jacksonville · Instagram"
+        }
+      ]
+    },
+    "City of Jacksonville · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7682002",
+          "title": "Tidal Shift Exhibit Opening",
+          "source": "City of Jacksonville · Instagram"
+        }
+      ]
+    },
+    "Clay County Public Library · Instagram": {},
+    "Jacksonville Public Library": {},
+    "City of Jacksonville Beach": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5710200",
+          "title": "Beaches Green Market",
+          "source": "City of Jacksonville Beach",
+          "detail": "321 Penman Road"
+        }
+      ]
+    },
+    "Clay County Public Library": {},
+    "Cummer Museum": {
+      "family-no-signal": [
+        {
+          "type": "family-no-signal",
+          "eventId": "db-2792861",
+          "title": "Free First Saturday",
+          "source": "Cummer Museum"
+        }
+      ]
+    },
+    "Cummer Museum · Instagram": {},
+    "St. Johns County Public Library": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-3079512",
+          "title": "I Spy Winter Challenge",
+          "source": "St. Johns County Public Library"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-3079513",
+          "title": "Seymour's Holiday Book Sale",
+          "source": "St. Johns County Public Library"
+        }
+      ]
+    },
+    "Jacksonville Zoo and Gardens · Instagram": {},
+    "Downtown Vision Jacksonville · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7224759",
+          "title": "Marg Monday",
+          "source": "Downtown Vision Jacksonville · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7224761",
+          "title": "Tito's Tuesday",
+          "source": "Downtown Vision Jacksonville · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7224760",
+          "title": "Wine Wednesday",
+          "source": "Downtown Vision Jacksonville · Instagram"
+        }
+      ]
+    },
+    "Nassau County Public Library": {},
+    "Jacksonville Public Library · Instagram": {},
+    "City of Douglasville": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7722852",
+          "title": "2026 Letters to Santa",
+          "source": "City of Douglasville"
+        }
+      ]
+    },
+    "Atlanta Botanical Garden": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-2758512",
+          "title": "Botanical Santa",
+          "source": "Atlanta Botanical Garden"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-2758511",
+          "title": "Holiday Ride-on Train",
+          "source": "Atlanta Botanical Garden"
+        }
+      ]
+    },
+    "Georgia Aquarium": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-2778099",
+          "title": "Wake Up with Santa",
+          "source": "Georgia Aquarium"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-3288221",
+          "title": "Tuesdays in the Field December",
+          "source": "Georgia Aquarium"
+        }
+      ]
+    },
+    "City of Smyrna · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-4666181",
+          "title": "College Football Saturday",
+          "source": "City of Smyrna · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7163281",
+          "title": "Smyrna Holiday Market",
+          "source": "City of Smyrna · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7163280",
+          "title": "Rose Garden Park Ribbon Cutting",
+          "source": "City of Smyrna · Instagram"
+        }
+      ]
+    },
+    "City of Marietta · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7562983",
+          "title": "Holiday Pops",
+          "source": "City of Marietta · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7163106",
+          "title": "A Christmas Tradition",
+          "source": "City of Marietta · Instagram"
+        }
+      ]
+    },
+    "Zoo Atlanta · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-5076100",
+          "title": "Cookies with Santa",
+          "source": "Zoo Atlanta · Instagram"
+        }
+      ]
+    },
+    "City of Dunwoody · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7681220",
+          "title": "Hanukkah",
+          "source": "City of Dunwoody · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6210501",
+          "title": "Dunwoody Holiday Lights",
+          "source": "City of Dunwoody · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7775148",
+          "title": "Country Christmas Open House",
+          "source": "City of Dunwoody · Instagram"
+        }
+      ]
+    },
+    "Theatrical Outfit · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7562784",
+          "title": "All Is Calm: The Christmas Truce of 1914",
+          "source": "Theatrical Outfit · Instagram",
+          "detail": "84 Luckie St. NW"
+        }
+      ],
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7562784",
+          "title": "All Is Calm: The Christmas Truce of 1914",
+          "source": "Theatrical Outfit · Instagram"
+        }
+      ]
+    },
+    "Atlanta Botanical Garden · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7223026",
+          "title": "Dragon naming competition",
+          "source": "Atlanta Botanical Garden · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6824196",
+          "title": "Garden Lights, Holiday Nights",
+          "source": "Atlanta Botanical Garden · Instagram"
+        }
+      ]
+    },
+    "Gwinnett County Public Library · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7563590",
+          "title": "2026 Photo Annual Exhibition",
+          "source": "Gwinnett County Public Library · Instagram"
+        }
+      ]
+    },
+    "Cobb County Public Library · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7682345",
+          "title": "Cobb Holiday Artisan Market",
+          "source": "Cobb County Public Library · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6932985",
+          "title": "Atlanta Ballet's The Nutcracker",
+          "source": "Cobb County Public Library · Instagram"
+        }
+      ],
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5793794",
+          "title": "Santa Photos",
+          "source": "Cobb County Public Library · Instagram",
+          "detail": "678 South Cobb Drive"
+        }
+      ]
+    },
+    "Georgia Aquarium · Instagram": {},
+    "City of Kennesaw": {},
+    "City of Brookhaven": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5709347",
+          "title": "Photos with Santa",
+          "source": "City of Brookhaven",
+          "detail": "4001 Peachtree Rd NE"
+        }
+      ]
+    },
+    "Piedmont Park Conservancy": {},
+    "Chattahoochee Nature Center": {},
+    "City of Woodstock · Instagram": {},
+    "DeKalb County Public Library": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-4916942",
+          "title": "Reading Reindeer Scavenger Hunt",
+          "source": "DeKalb County Public Library"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-3100615",
+          "title": "Community Puzzling at Clarkston",
+          "source": "DeKalb County Public Library"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-3100613",
+          "title": "Monthly Cross-Stitch Take &Make",
+          "source": "DeKalb County Public Library"
+        }
+      ]
+    },
+    "Atlanta History Center": {},
+    "Atlanta-Fulton Public Library": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-3312268",
+          "title": "Puzzle Day",
+          "source": "Atlanta-Fulton Public Library"
+        }
+      ]
+    },
+    "High Museum of Art · Instagram": {},
+    "City of Roswell · Instagram": {},
+    "Gwinnett County Public Library": {
+      "family-no-signal": [
+        {
+          "type": "family-no-signal",
+          "eventId": "db-3482362",
+          "title": "Literacy | Reading Buddies",
+          "source": "Gwinnett County Public Library"
+        }
+      ]
+    },
+    "City of Tucker": {},
+    "Clayton County Library System": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-3865278",
+          "title": "Surprise Books",
+          "source": "Clayton County Library System"
+        }
+      ]
+    },
+    "City of Duluth · Instagram": {},
+    "City of Chamblee · Instagram": {},
+    "City of Stonecrest · Instagram": {},
+    "Fulton County · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7682592",
+          "title": "SEC Championship Game",
+          "source": "Fulton County · Instagram"
+        }
+      ]
+    },
+    "Children's Museum of Atlanta · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7422004",
+          "title": "'Twas the Night Before…",
+          "source": "Children's Museum of Atlanta · Instagram"
+        }
+      ]
+    },
+    "City of Brookhaven · Instagram": {},
+    "City of Decatur · Instagram": {},
+    "City of Peachtree Corners · Instagram": {},
+    "Clayton County Library System · Instagram": {},
+    "City of Marietta": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6304227",
+          "title": "Municipal Court in session",
+          "source": "City of Marietta",
+          "detail": "240 Lemon Street"
+        }
+      ]
+    },
+    "City of Johns Creek · Instagram": {},
+    "City of Douglasville · Instagram": {},
+    "Emory University · Instagram": {},
+    "City of Acworth · Instagram": {},
+    "City of East Point": {},
+    "Sequoyah Regional Library · Instagram": {},
+    "Atlanta BeltLine · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6210261",
+          "title": "Fourth Quarterly Briefing",
+          "source": "Atlanta BeltLine · Instagram"
+        }
+      ]
+    },
+    "Horizon Theatre · Instagram": {},
+    "Aurora Theatre · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6210575",
+          "title": "A Christmas Carol",
+          "source": "Aurora Theatre · Instagram"
+        }
+      ]
+    },
+    "Fernbank Museum · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7682562",
+          "title": "Fernbank After Dark: Ugly Knits & Festive Sips",
+          "source": "Fernbank Museum · Instagram"
+        }
+      ]
+    },
+    "Georgia Tech · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5107904",
+          "title": "Plant Library",
+          "source": "Georgia Tech · Instagram",
+          "detail": "Clough 357"
+        }
+      ]
+    },
+    "City of Charlotte": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7722764",
+          "title": "Storm Drain Marking Competition - World Pollution Prevention",
+          "source": "City of Charlotte"
+        }
+      ],
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7273232",
+          "title": "Coffee Pop-Up & Dog Adoption Event",
+          "source": "City of Charlotte",
+          "detail": "2700 Toomey Avenue"
+        }
+      ]
+    },
+    "Charlotte Mecklenburg Library · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7162031",
+          "title": "Snowflake Crawl",
+          "source": "Charlotte Mecklenburg Library · Instagram"
+        }
+      ]
+    },
+    "Mint Museum · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-5162824",
+          "title": "Nutcracker",
+          "source": "Mint Museum · Instagram"
+        }
+      ]
+    },
+    "Town of Cornelius · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7121028",
+          "title": "Candy Cane Hunt",
+          "source": "Town of Cornelius · Instagram"
+        }
+      ]
+    },
+    "City of Gastonia · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7681287",
+          "title": "Hanukkah Festival of Lights",
+          "source": "City of Gastonia · Instagram"
+        }
+      ]
+    },
+    "Town of Mint Hill · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7478004",
+          "title": "Annual Christmas Tree Lighting",
+          "source": "Town of Mint Hill · Instagram"
+        }
+      ]
+    },
+    "Children's Theatre of Charlotte · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-2868738",
+          "title": "Doggie on My Doorstep: A Holiday Tail",
+          "source": "Children's Theatre of Charlotte · Instagram"
+        }
+      ]
+    },
+    "Blumenthal Arts · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7163812",
+          "title": "Clue: Murder on the Menu",
+          "source": "Blumenthal Arts · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6577634",
+          "title": "CLUE: Murder on the Menu",
+          "source": "Blumenthal Arts · Instagram"
+        }
+      ]
+    },
+    "Charlotte Mecklenburg Library": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-4565153",
+          "title": "Library Puzzle Swap",
+          "source": "Charlotte Mecklenburg Library",
+          "detail": "230  Matthews Station St."
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-2796252",
+          "title": "Paws to Read (Note: New Time)",
+          "source": "Charlotte Mecklenburg Library",
+          "detail": "230  Matthews Station St."
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-4565165",
+          "title": "Mint Hill Library Puzzle Swap",
+          "source": "Charlotte Mecklenburg Library",
+          "detail": "6840 Matthews - Mint Hill Road"
+        }
+      ]
+    },
+    "York County Library": {},
+    "Discovery Place · Instagram": {},
+    "Gaston County Public Library": {},
+    "Union County Public Library": {},
+    "Town of Fort Mill": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5712373",
+          "title": "79th Annual Fort Mill Christmas Parade",
+          "source": "Town of Fort Mill",
+          "detail": "345 N White Street"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6432390",
+          "title": "Cookies with Santa: A Special Experience",
+          "source": "Town of Fort Mill",
+          "detail": "205 North White Street"
+        }
+      ]
+    },
+    "Town of Davidson": {},
+    "Mint Museum": {},
+    "Gaston County Public Library · Instagram": {},
+    "Town of Matthews · Instagram": {},
+    "Town of Indian Trail": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5850017",
+          "title": "Lotus Dance",
+          "source": "Town of Indian Trail",
+          "detail": "315 Matthews Indian Trail"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6432498",
+          "title": "Cardmaking",
+          "source": "Town of Indian Trail",
+          "detail": "315 Matthews-Indian Trail Road"
+        }
+      ]
+    },
+    "Theatre Charlotte · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-5793376",
+          "title": "A Christmas Carol",
+          "source": "Theatre Charlotte · Instagram"
+        }
+      ]
+    },
+    "City of Fairfax": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7722873",
+          "title": "Fall Tree Giveaway",
+          "source": "City of Fairfax"
+        }
+      ]
+    },
+    "City of Bowie": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5709334",
+          "title": "Dr. Martin Luther King Art Contest Closes",
+          "source": "City of Bowie",
+          "detail": "15901 Fred Robinson Way"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5709337",
+          "title": "Holiday Festivities in Old Town Bowie",
+          "source": "City of Bowie",
+          "detail": "8614 Chestnut Avenue"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5709339",
+          "title": "Holiday Jingle Skate",
+          "source": "City of Bowie",
+          "detail": "3330 Northview Drive"
+        }
+      ],
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-5709334",
+          "title": "Dr. Martin Luther King Art Contest Closes",
+          "source": "City of Bowie"
+        }
+      ]
+    },
+    "Wolf Trap · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7056424",
+          "title": "A Hanukkah Party",
+          "source": "Wolf Trap · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7056426",
+          "title": "Holiday Sing-A-Long",
+          "source": "Wolf Trap · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6823509",
+          "title": "Chamber Music at The Barns: Stephanie Blythe",
+          "source": "Wolf Trap · Instagram"
+        }
+      ]
+    },
+    "Town of Vienna · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7721245",
+          "title": "Church Street Holiday Stroll",
+          "source": "Town of Vienna · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7721246",
+          "title": "Santa's Ride",
+          "source": "Town of Vienna · Instagram"
+        }
+      ]
+    },
+    "The Wharf DC · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6642892",
+          "title": "Holiday Boat Parade",
+          "source": "The Wharf DC · Instagram"
+        }
+      ]
+    },
+    "Arlington Public Library · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6210216",
+          "title": "Arlington Reads author talk with b. dylan hollis",
+          "source": "Arlington Public Library · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7561631",
+          "title": "B. Dylan Hollis: Baking Across America",
+          "source": "Arlington Public Library · Instagram"
+        }
+      ]
+    },
+    "Prince George's Parks · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6642440",
+          "title": "Teen Nights",
+          "source": "Prince George's Parks · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-6148476",
+          "title": "The Nutcracker",
+          "source": "Prince George's Parks · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7627788",
+          "title": "Festival of Lights",
+          "source": "Prince George's Parks · Instagram"
+        }
+      ]
+    },
+    "Little Theatre of Alexandria · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7223814",
+          "title": "A Christmas Carol",
+          "source": "Little Theatre of Alexandria · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7223825",
+          "title": "Holiday Coat Drive",
+          "source": "Little Theatre of Alexandria · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-7562488",
+          "title": "Surviving Family Gatherings: An Improv Workshop for the Holidays",
+          "source": "Little Theatre of Alexandria · Instagram"
+        }
+      ]
+    },
+    "Fairfax County Park Authority · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7421677",
+          "title": "Children’s Holiday Shopping",
+          "source": "Fairfax County Park Authority · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-5848928",
+          "title": "Candy Cane Lane",
+          "source": "Fairfax County Park Authority · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-5300315",
+          "title": "Holiday on the Farm",
+          "source": "Fairfax County Park Authority · Instagram"
+        }
+      ]
+    },
+    "Imagination Stage · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6871150",
+          "title": "Dr. Seuss' How The Grinch Stole Christmas! The Musical",
+          "source": "Imagination Stage · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-3850015",
+          "title": "Seussical the Musical",
+          "source": "Imagination Stage · Instagram"
+        }
+      ]
+    },
+    "DC Department of Parks and Recreation · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7224710",
+          "title": "I'm Busy, But... Wellness Series at the Pool",
+          "source": "DC Department of Parks and Recreation · Instagram"
+        }
+      ],
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6577470",
+          "title": "Southeast Tennis and Learning Center (SETLC) South Ribbon Cutting",
+          "source": "DC Department of Parks and Recreation · Instagram",
+          "detail": "702 Valley Avenue SE"
+        }
+      ]
+    },
+    "City of Falls Church": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5709892",
+          "title": "Falls Church Farmers Market",
+          "source": "City of Falls Church",
+          "detail": "300 Park Ave."
+        }
+      ]
+    },
+    "Town of Vienna": {},
+    "Arlington County": {},
+    "Capitol Riverfront · Instagram": {},
+    "City of College Park": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5712727",
+          "title": "Berwyn Ballet School at The Old Parish House",
+          "source": "City of College Park",
+          "detail": "4711 Knox Road"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5847235",
+          "title": "CPAE Needle Arts Club",
+          "source": "City of College Park",
+          "detail": "4711 Knox Road"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6184372",
+          "title": "CPAE Art Club",
+          "source": "City of College Park",
+          "detail": "4711 Knox Road"
+        }
+      ]
+    },
+    "City of Rockville": {},
+    "City of Bowie · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7561962",
+          "title": "Holiday House Decorating Contest - Judging",
+          "source": "City of Bowie · Instagram",
+          "detail": "14900 Health Center Dr."
+        }
+      ]
+    },
+    "Montgomery Parks · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7427268",
+          "title": "Weed Warriors",
+          "source": "Montgomery Parks · Instagram",
+          "detail": "Rock Creek SVU6"
+        }
+      ]
+    },
+    "Smithsonian": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-3690272",
+          "title": "The Fourteenth Winton M. Blount Postal History Symposium - Revisiting American Postal History",
+          "source": "Smithsonian"
+        }
+      ]
+    },
+    "Prince George's Parks": {},
+    "Loudoun County Public Library · Instagram": {},
+    "DC Public Library": {
+      "family-no-signal": [
+        {
+          "type": "family-no-signal",
+          "eventId": "db-3623827",
+          "title": "STEAM Club",
+          "source": "DC Public Library"
+        },
+        {
+          "type": "family-no-signal",
+          "eventId": "db-3692139",
+          "title": "Messy Art",
+          "source": "DC Public Library"
+        }
+      ]
+    },
+    "Anne Arundel County Public Library": {},
+    "Alexandria Library": {
+      "family-no-signal": [
+        {
+          "type": "family-no-signal",
+          "eventId": "db-3677314",
+          "title": "Book Sale",
+          "source": "Alexandria Library"
+        }
+      ]
+    },
+    "Georgetown BID": {
+      "family-no-signal": [
+        {
+          "type": "family-no-signal",
+          "eventId": "db-2783890",
+          "title": "Deck the Alleys Georgetown",
+          "source": "Georgetown BID"
+        }
+      ],
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-2783890",
+          "title": "Deck the Alleys Georgetown",
+          "source": "Georgetown BID",
+          "detail": "3131 M St NW"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-5069900",
+          "title": "Georgetown Ghost, Vampires and Witches Tour",
+          "source": "Georgetown BID",
+          "detail": "2929 M St NW"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7196642",
+          "title": "Pairs Well x Tresse Pop-Up",
+          "source": "Georgetown BID",
+          "detail": "1661 Wisconsin Ave NW"
+        }
+      ]
+    },
+    "Arlington Public Library": {},
+    "Howard County Library System": {},
+    "Loudoun County Public Library": {},
+    "City of Greenbelt · Instagram": {},
+    "Prince George's County Memorial Library System": {},
+    "Montgomery County Public Libraries": {
+      "family-no-signal": [
+        {
+          "type": "family-no-signal",
+          "eventId": "db-3302970",
+          "title": "Winter Ornaments with Air Dry Clay",
+          "source": "Montgomery County Public Libraries"
+        }
+      ]
+    },
+    "City of Alexandria": {},
+    "Prince William Public Libraries": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-4835120",
+          "title": "Hooked on Craft Kits",
+          "source": "Prince William Public Libraries"
+        }
+      ]
+    },
+    "City of Takoma Park": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7061704",
+          "title": "Takoma Park Blood Drive",
+          "source": "City of Takoma Park",
+          "detail": "7500 Maple Avenue"
+        }
+      ]
+    },
+    "Reston Association": {},
+    "Glen Echo Park · Instagram": {},
+    "Georgetown BID · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7226472",
+          "title": "Alley Activations",
+          "source": "Georgetown BID · Instagram",
+          "detail": "Oak Alley (3131 M St NW) and Sovereign Alley (1206 Wisconsin Ave NW)"
+        }
+      ]
+    },
+    "City of Takoma Park · Instagram": {},
+    "Town of Herndon · Instagram": {},
+    "Olney Theatre Center · Instagram": {},
+    "City of Rockville · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-6701315",
+          "title": "Rockville Art League's Juried Members' Winter Show",
+          "source": "City of Rockville · Instagram"
+        }
+      ]
+    },
+    "University of Delaware": {},
+    "Smithsonian's National Zoo": {},
+    "City of Falls Church · Instagram": {},
+    "City of Greenbelt": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6393954",
+          "title": "Dementia and Legal Planning: What Families Should Put in Place Before a Crisis (Seminar)",
+          "source": "City of Greenbelt",
+          "detail": "15 Crescent Road"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6554576",
+          "title": "Pre-K Story Hour (Bilingual)",
+          "source": "City of Greenbelt",
+          "detail": "6101 Cherrywood Lane"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6554575",
+          "title": "Art Share",
+          "source": "City of Greenbelt",
+          "detail": "15 Crescent Road"
+        }
+      ]
+    },
+    "North Shore Music Theatre · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7568458",
+          "title": "INSTAGRAM TAKEOVER The NSMT Instagram Takeovers for A CHRISTMAS CAROL will kick",
+          "source": "North Shore Music Theatre · Instagram"
+        },
+        {
+          "type": "missing-time",
+          "eventId": "db-5793195",
+          "title": "A Christmas Carol",
+          "source": "North Shore Music Theatre · Instagram"
+        }
+      ]
+    },
+    "Boston Children's Museum · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7422435",
+          "title": "Nutcracker Spectacular",
+          "source": "Boston Children's Museum · Instagram"
+        }
+      ]
+    },
+    "Wheelock Family Theatre · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7681962",
+          "title": "Finding Nemo: A 60-Minute Family Musical",
+          "source": "Wheelock Family Theatre · Instagram"
+        }
+      ]
+    },
+    "Salem Public Library · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7565503",
+          "title": "Food Drive for the Salem Pantry",
+          "source": "Salem Public Library · Instagram"
+        }
+      ]
+    },
+    "Lyric Stage Boston · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7562523",
+          "title": "Peter Pan Goes Wrong",
+          "source": "Lyric Stage Boston · Instagram"
+        }
+      ]
+    },
+    "Cary Memorial Library · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7057405",
+          "title": "Food Drive",
+          "source": "Cary Memorial Library · Instagram"
+        }
+      ]
+    },
+    "MIT": {},
+    "Memorial Hall Library": {},
+    "Medford Public Library": {},
+    "Needham Free Public Library": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-5849035",
+          "title": "Needham Women's Club Holiday House Tour",
+          "source": "Needham Free Public Library"
+        }
+      ]
+    },
+    "Concord Free Public Library": {},
+    "Cary Memorial Library": {},
+    "Boston Public Library": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-2795879",
+          "title": "Winter Book Sale",
+          "source": "Boston Public Library",
+          "detail": "30 South Street"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7364899",
+          "title": "Holiday Book & Jewelry Sale",
+          "source": "Boston Public Library",
+          "detail": "4246  Washington St"
+        },
+        {
+          "type": "venue-is-address",
+          "eventId": "db-2795924",
+          "title": "Crossword Club",
+          "source": "Boston Public Library",
+          "detail": "40 Academy Hill Rd"
+        }
+      ]
+    },
+    "Somerville Public Library": {
+      "family-no-signal": [
+        {
+          "type": "family-no-signal",
+          "eventId": "db-3331453",
+          "title": "Puzzle Swap at the West Branch",
+          "source": "Somerville Public Library"
+        }
+      ]
+    },
+    "Winchester Public Library": {},
+    "Waltham Public Library": {},
+    "Framingham Public Library": {},
+    "Brookline Public Library": {},
+    "Goodnow Library": {},
+    "Milton Public Library": {
+      "family-no-signal": [
+        {
+          "type": "family-no-signal",
+          "eventId": "db-3673008",
+          "title": "Wotiz Gallery: Artist Reception for John Anthony Lawrence",
+          "source": "Milton Public Library"
+        }
+      ]
+    },
+    "Needham Free Public Library · Instagram": {},
+    "Salem Public Library": {},
+    "Hingham Public Library": {
+      "family-no-signal": [
+        {
+          "type": "family-no-signal",
+          "eventId": "db-5711418",
+          "title": "Artist Reception: Catherine Raynes",
+          "source": "Hingham Public Library"
+        }
+      ]
+    },
+    "Beverly Public Library": {},
+    "Hingham Public Library · Instagram": {},
+    "Woburn Public Library": {},
+    "Newton Free Library": {},
+    "Wellesley Free Library": {},
+    "Rose Kennedy Greenway · Instagram": {},
+    "Belmont Public Library": {},
+    "Acton Memorial Library": {},
+    "Thomas Crane Public Library": {},
+    "Stoneham Theatre / Greater Boston Stage Company · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7053467",
+          "title": "It's a Wonderful Life: A Live Radio Play",
+          "source": "Stoneham Theatre / Greater Boston Stage Company · Instagram"
+        }
+      ]
+    },
+    "Museum of Science · Instagram": {},
+    "City of Quincy · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7563106",
+          "title": "Ice Skating Rink Opening Day",
+          "source": "City of Quincy · Instagram",
+          "detail": "1485 Hancock Street"
+        }
+      ],
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7563106",
+          "title": "Ice Skating Rink Opening Day",
+          "source": "City of Quincy · Instagram"
+        }
+      ]
+    },
+    "Museum of Fine Arts Boston · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7564795",
+          "title": "Hanukkah Celebration",
+          "source": "Museum of Fine Arts Boston · Instagram"
+        }
+      ]
+    },
+    "City of Cambridge · Instagram": {},
+    "New England Aquarium": {},
+    "Watertown Free Public Library · Instagram": {},
+    "Fulton Theatre · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-7562381",
+          "title": "Fulton Theatre Trivia Hour",
+          "source": "Fulton Theatre · Instagram",
+          "detail": "12 N Prince St"
+        }
+      ]
+    },
+    "City of Somerville · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7682248",
+          "title": "Menorah lighting",
+          "source": "City of Somerville · Instagram"
+        }
+      ]
+    },
+    "Concord Free Public Library · Instagram": {},
+    "Morse Institute Library · Instagram": {},
+    "Melrose Public Library": {},
+    "Cambridge Public Library · Instagram": {},
+    "Waltham Public Library · Instagram": {},
+    "Lake Worth Beach City Library · Instagram": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6929909",
+          "title": "Storytime with Miss Aracelis",
+          "source": "Lake Worth Beach City Library · Instagram",
+          "detail": "15 North M Street"
+        }
+      ]
+    },
+    "Wellesley Free Library · Instagram": {},
+    "Belmont Public Library · Instagram": {
+      "missing-time": [
+        {
+          "type": "missing-time",
+          "eventId": "db-7561719",
+          "title": "Chess Club for Kids",
+          "source": "Belmont Public Library · Instagram"
+        }
+      ]
+    },
+    "City of Norwalk · Instagram": {},
+    "Town of Lexington MA": {
+      "venue-is-address": [
+        {
+          "type": "venue-is-address",
+          "eventId": "db-6432562",
+          "title": "Free Little Art Gallery Craft Day",
+          "source": "Town of Lexington MA",
+          "detail": "39 Marrett Road"
+        }
+      ]
+    }
+  },
+  "photoFindings": {
+    "broken": [],
+    "duplicate": []
+  }
+}
