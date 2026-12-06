@@ -3,9 +3,14 @@
 /** A picture wider than this is a wide graphic, not a photo: its content can run to the right edge. */
 export const WIDE_HERO_ASPECT = 1.9;
 
-/** Crop position for very wide hero graphics, shifting the visible window right so right-side
- * content (e.g. a title ending near the right edge) stays visible. Centered (50%) is the default. */
-export const WIDE_HERO_OBJECT_POSITION = "62% center";
+/** Crop position for very wide hero graphics. Their title block sits right of center in the
+ * picture — the Light Up graphic's title spans ~19-93.7% of its width (midpoint ~56.4%) — so the
+ * crop window must sit on that midpoint, not merely fit the title: at 62% the window is
+ * ~12-92% and still clips the final "s" (right edge 92.5% < 93.7%); at 75% the title fit but
+ * still sat right of center (window ~15-95%, margins 4.1% left / 1.3% right, ~25px / ~8px on a
+ * phone). At 82% the 16/9 window is ~16.3-96.4%, centered on the title with ~2.7% margin on
+ * both sides (~17px each on a phone). Centered (50%) is the default for normal pictures. */
+export const WIDE_HERO_OBJECT_POSITION = "82% center";
 
 /** True when the loaded picture is a very wide graphic (natural aspect ratio above 1.9). */
 export function isVeryWideImage(naturalWidth:number,naturalHeight:number):boolean{
