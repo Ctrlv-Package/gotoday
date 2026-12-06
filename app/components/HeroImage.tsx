@@ -1,17 +1,22 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useCallback,useEffect,useState} from "react";
 import ExpandableImage from "./ExpandableImage";
+import {isVeryWideImage,WIDE_HERO_OBJECT_POSITION} from "../../lib/heroImage";
 
 /** The event page's picture. If it fails to load (blocked or removed on the other site), shows the library photo instead.
  * Tapping it opens the full image. */
 export default function HeroImage({src,backup,stock,note}:{src:string;backup?:string;stock:boolean;note:string}){
- const [s,setS]=useState(src),[isStock,setStock]=useState(stock),[gone,setGone]=useState(false);
+ const [s,setS]=useState(src),[isStock,setStock]=useState(stock),[gone,setGone]=useState(false),[wide,setWide]=useState(false);
  // A picture that failed before the page became interactive never fires onError: test it once more after load.
  useEffect(()=>{const im=new Image();im.referrerPolicy="no-referrer";im.onerror=()=>{if(backup&&s!==backup){setS(backup);setStock(true)}else if(s===src)setGone(true)};im.src=s;
   // eslint-disable-next-line react-hooks/exhaustive-deps
  },[s]);
+ // Very wide graphics carry their content to the right edge, where the centered 16/9 crop clips it:
+ // shift the crop window right so the full title stays visible. Normal photos stay centered.
+ const onLoad=useCallback((w:number,h:number)=>{setWide(isVeryWideImage(w,h))},[]);
  if(gone)return null;
  return <div className="heroWrap"><ExpandableImage className="detailHero" src={s} alt="" referrerPolicy="no-referrer"
+  style={wide?{objectPosition:WIDE_HERO_OBJECT_POSITION}:undefined} onLoad={onLoad}
   onError={()=>{if(backup&&s!==backup){setS(backup);setStock(true)}else setGone(true)}}/>
   {isStock&&<span className="stockNote">{note}</span>}</div>;
 }
