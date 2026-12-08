@@ -1,0 +1,250 @@
+City of Yonkers: fetched 19
+  -> 200 {"source":"City of Yonkers","found":19,"accepted":13,"quarantined":0,"rejected":6,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":5,"examples":["Budget & Finance Committee Meeting","City Council Stated Meeting","Planning Board Meeting","Parks Board Meeting"]},{"rejection_reason":"not-discovery:announcement","count":1,"examples":["Public Hearing: Proposed General Ordinance - Rezoning of Certain Properties to D-mx Distri"]}]}
+   browser GET 404 https://www.myclearwaterlibrary.com/event/open-studio-art-129741 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/little-ones-music-and-stories-151327 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/toddler-tuesday-yoga-132671 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/art-project-month-tbd-150506 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/countryside-collective-book-club-118638 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/robotics-club-session-1-142614 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/conversational-english-intermediate-advanced-143327 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/robotics-club-session-2-142638 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/citizenship-class-121455 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/miniature-worlds-142484 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/language-exchange-cafe-121425 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/tweenteen-diamond-painting-registration-required-148565 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/books-beats-bubbles-138464 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/diamond-art-painting-135174 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/stories-and-sensory-play-preschoolers-registration-required-142816 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/crochet-charity-community-group-144991 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/after-school-chess-club-132641 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/elites-rise-future-leaders-entrepreneur-program-146077 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/game-149846 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/sunset-roof-150909 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/beginning-english-class-125214 (server: ?; title: Page Not Found - Clearwater Public Library System)
+   browser GET 404 https://www.myclearwaterlibrary.com/event/weaving-wednesday-139304 (server: ?; title: Page Not Found - Clearwater Public Library System)
+Clearwater Public Library: fetched 22
+  -> 200 {"source":"Clearwater Public Library","found":22,"accepted":15,"quarantined":0,"rejected":7,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:recurring-instruction","count":4,"examples":["Tween/Teen Diamond Painting *Registration Required*","Diamond Art Painting - Registration Required","Stories and Sensory Play for Preschoolers (Registration Required)","After-School Chess Club"]},{"rejection_reason":"not-discovery:service-or-support","count":2,"examples":["Citizenship Class","Beginning English Class"]},{"rejection_reason":"not-discovery:fitness-class","count":1,"examples":["Toddler Tuesday - Yoga"]}]}
+Collier County: fetched 0
+  -> 200 {"source":"Collier County","found":0,"accepted":0,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Collier County Public Library: fetched 35
+  -> 200 {"source":"Collier County Public Library","found":35,"accepted":31,"quarantined":0,"rejected":4,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:fitness-class","count":3,"examples":["Meditation","Meditation","Meditation"]},{"rejection_reason":"not-discovery:service-or-support","count":1,"examples":["Seniors Blue Book University: Updates on Medicare"]}]}
+Columbia County: fetched 74
+  -> 200 {"source":"Columbia County","found":74,"accepted":60,"quarantined":0,"rejected":14,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:service-or-support","count":8,"examples":["English as a Second Language Class","Devin's Tech Help","Devin's Tech Help","English as a Second Language Class"]},{"rejection_reason":"not-discovery:announcement","count":3,"examples":["CLOSED for Christmas in Harlem Festival","Grab & Go Craft","Grab & Go Craft"]},{"rejection_reason":"not-discovery:recurring-instruction","count":2,"examples":["Connect to the Internet Workshop","Connect to the Internet Workshop"]},{"rejection_reason":"not-discovery:fitness-class","count":1,"examples":["Introduction to Fitness Apps"]}]}
+Coral Springs Museum of Art: fetched 21
+  -> 200 {"source":"Coral Springs Museum of Art","found":21,"accepted":20,"quarantined":0,"rejected":1,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:recurring-instruction","count":1,"examples":["Class Registration Now Open"]}]}
+Deering Estate: fetched 44
+  -> 200 {"source":"Deering Estate","found":44,"accepted":21,"quarantined":0,"rejected":23,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:daily-attraction","count":23,"examples":["Guided Museum Tours – Daily","Guided Museum Tours – Daily","Guided Museum Tours – Daily","Guided Museum Tours – Daily"]}]}
+Dr. Phillips Center for the Performing Arts: fetched 28
+  -> 200 {"source":"Dr. Phillips Center for the Performing Arts","found":28,"accepted":28,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+ECHO Leahy Center for Lake Champlain: fetched 44
+  -> 200 {"source":"ECHO Leahy Center for Lake Champlain","found":44,"accepted":11,"quarantined":0,"rejected":33,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:daily-attraction","count":29,"examples":["Very Eric Carle Exhibit","Very Eric Carle Exhibit","Very Eric Carle Exhibit","Very Eric Carle Exhibit"]},{"rejection_reason":"not-discovery:announcement","count":4,"examples":["ECHO is closed","Happy Holidays! (ECHO is closed)","Happy Holidays! (ECHO is closed)","Sensory Friendly Sunday"]}]}
+   browser GET 503 https://www.gastonlibrary.org/RSSFeed.aspx?ModID=58&CID=All-calendar.xml (server: Microsoft-HTTPAPI/2.0; title: Service Unavailable)
+   browser GET 503 https://www.gastonlibrary.org/RSSFeed.aspx?ModID=58&CID=All-calendar.xml (server: Microsoft-HTTPAPI/2.0; title: Service Unavailable)
+Gaston County Public Library: fetched 99
+  -> 200 {"source":"Gaston County Public Library","found":99,"accepted":98,"quarantined":0,"rejected":1,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:fitness-class","count":1,"examples":["Therapeutic Yoga for Adults at BC@BC"]}]}
+Hanover County: fetched 1
+  -> 200 {"source":"Hanover County","found":1,"accepted":1,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Harry P. Leu Gardens: fetched 0
+  -> 200 {"source":"Harry P. Leu Gardens","found":0,"accepted":0,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Hershey Story Museum: fetched 67
+  -> 200 {"source":"Hershey Story Museum","found":67,"accepted":45,"quarantined":0,"rejected":22,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:daily-attraction","count":22,"examples":["Tastings: Chocolates from around the world! Open daily from 11:00am to 4:30pm","Tastings: Chocolates from around the world! Open daily from 11:00am to 4:30pm","Tastings: Chocolates from around the world! Open daily from 11:00am to 4:30pm","Tastings: Chocolates from around the world! Open daily from 11:00am to 4:30pm"]}]}
+Hingham Public Library: fetched 45
+  -> 200 {"source":"Hingham Public Library","found":45,"accepted":38,"quarantined":0,"rejected":7,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":6,"examples":["Brookway Condo Meeting","Hingham Democratic Town Committee","Attleboro Enterprises Meeting","MA Veterinary Medical Association Meeting"]},{"rejection_reason":"not-discovery:fitness-class","count":1,"examples":["Gentle Flow and Stretch Yoga"]}]}
+Hopewell Valley: fetched 0
+  -> 200 {"source":"Hopewell Valley","found":0,"accepted":0,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Howard County Library System: fetched 484
+  -> 200 {"source":"Howard County Library System","found":484,"accepted":415,"quarantined":0,"rejected":69,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:daily-attraction","count":28,"examples":["Teen Space (ages 11-17)","Snacks at the Library","Snacks at the Library","Snacks at the Library"]},{"rejection_reason":"not-discovery:service-or-support","count":21,"examples":["English Conversation Club","English Conversation Class","English Conversation Class","German Conversation Club (In-Person)"]},{"rejection_reason":"not-discovery:meeting","count":11,"examples":["Envisioning Our Futures, Part 1: Collective Visioning","Teen Action Board (TAB)","Frost, Sprinkle & Sip! A Teen Action Board–Inspired Culinary Arts Experience","Teen Action Board"]},{"rejection_reason":"not-discovery:announcement","count":5,"examples":["Library Closed - Christmas Day - 2026","Library Closed - New Year's Day - 2027","Happy Holidays, Dino! (Families)","Library Closed - Christmas Eve - 2026"]},{"rejection_reason":"not-discovery:recurring-instruction","count":4,"examples":["After School Art - Festive Felt Crafts","After School Art - Pinecone Craft Challenge","Practice SAT (Online)","After School Art - Wreaths and Bracelets"]}]}
+Islamorada: fetched 6
+  -> 200 {"source":"Islamorada","found":6,"accepted":0,"quarantined":0,"rejected":6,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":5,"examples":["Regular Village Council Meeting","Executive Session for Collective Bargaining Preparations","Youth Council Meeting","Local Planning Agency Meeting"]},{"rejection_reason":"not-discovery:service-or-support","count":1,"examples":["Bid Opening RFQ 26-12 Transportation Planning & Engineering Services Safety Action Plan"]}]}
+James City County: fetched 209
+  -> 200 {"source":"James City County","found":209,"accepted":80,"quarantined":0,"rejected":129,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:fitness-class","count":124,"examples":["Restorative Candlelight Yoga","Bounce Fitness","Cardio","Mindful Yoga"]},{"rejection_reason":"not-discovery:meeting","count":5,"examples":["Electoral Board Meeting","Policy Committee Regular Meeting - CANCELED","Economic Development Authority Meeting","Board of Directors Regular Meeting"]}]}
+Jones Library: fetched 46
+  -> 200 {"source":"Jones Library","found":46,"accepted":38,"quarantined":0,"rejected":8,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:service-or-support","count":5,"examples":["Homework Help at Munson Memorial Library","50+ Job Seekers Networking Group: Second Act Careers - ONLINE","Homework Help at Munson Memorial Library","Homework Help at Munson Memorial Library"]},{"rejection_reason":"not-discovery:meeting","count":3,"examples":["Jones Library Trustees - Personnel, Planning & Policy Committee Meeting - ONLINE","Jones Library Board of Trustees Meeting - ONLINE","Jones Library Trustees - Budget & Investment Committee Meeting - ONLINE"]}]}
+Lake County: fetched 9
+  -> 200 {"source":"Lake County","found":9,"accepted":7,"quarantined":0,"rejected":2,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:announcement","count":1,"examples":["Quarterly Bird & Butterfly Survey"]},{"rejection_reason":"not-discovery:meeting","count":1,"examples":["BCC - Regular Board Meeting"]}]}
+Lake Eola Park / Downtown Orlando: fetched 40
+  -> 200 {"source":"Lake Eola Park / Downtown Orlando","found":40,"accepted":12,"quarantined":0,"rejected":28,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:daily-attraction","count":28,"examples":["Holidays in Heritage Square: Holiday Projection Show","Holidays in Heritage Square: Holiday Projection Show","Holidays in Heritage Square: Holiday Projection Show","Holidays in Heritage Square: Holiday Projection Show"]}]}
+Lee County: fetched 60
+  -> 200 {"source":"Lee County","found":60,"accepted":8,"quarantined":0,"rejected":52,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:daily-attraction","count":35,"examples":["Holiday Express at Lakes Park","Holiday Express at Lakes Park","Six Mile Cypress Slough Preserve Guided Walk","Holiday Express at Lakes Park"]},{"rejection_reason":"not-discovery:meeting","count":17,"examples":["Code Enforcement Hearing 9:30am","Code Enforcement Hearing 1:30PM","Cancelled - Eagle Technical Advisory Committee (ETAC)","Bicycle Pedestrian Advisory Committee (BPAC) Regular Meeting"]}]}
+Long Island Aquarium: fetched 3
+  -> 200 {"source":"Long Island Aquarium","found":3,"accepted":3,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Loudoun County: fetched 55
+  -> 200 {"source":"Loudoun County","found":55,"accepted":18,"quarantined":0,"rejected":37,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":29,"examples":["Rural Economic Development Council","Board of Supervisors Finance/Government Operations and Economic Development Committee","Disability Services Board","Economic Development Advisory Commission Ad- hoc Committee"]},{"rejection_reason":"not-discovery:service-or-support","count":4,"examples":["Holding One-on-One Conversations Workshop (ON-SITE)","Social Media & Job Search Workshop (VIRTUAL)","Resume Writing Lab 101 Workshop (ON-SITE)","EVENT: Walk-In Resume Critiques"]},{"rejection_reason":"not-discovery:announcement","count":2,"examples":["Behavior & Training Team - Open Office Hours","Behavior & Training Team - Open Office Hours"]},{"rejection_reason":"not-discovery:recurring-instruction","count":2,"examples":["REGISTRATION OPEN: January 2027 Career Workshops","Low Cost Vaccination & Microchip Clinic"]}]}
+Miramar Cultural Center: fetched 3
+  -> 200 {"source":"Miramar Cultural Center","found":3,"accepted":3,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Monroe County: fetched 15
+  -> 200 {"source":"Monroe County","found":15,"accepted":5,"quarantined":0,"rejected":10,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":9,"examples":["COMMUNITY MEETING: Stock Island Overlay District (LDC & LUD Amendments) - Virtual","Tavernier Breakwater Repair Virtual Public Meeting","Rock Harbor Breakwater Repair Virtual Public Meeting","Affordable Housing Advisory Committee Meeting (AHAC) - VIRTUAL"]},{"rejection_reason":"not-discovery:announcement","count":1,"examples":["Watson Field Dog Park Closed for Routine Maintenance - Big Pine Key"]}]}
+Morris County Library: fetched 31
+  -> 200 {"source":"Morris County Library","found":31,"accepted":8,"quarantined":0,"rejected":23,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:daily-attraction","count":20,"examples":["Exhibit: Declaration 1776: The Big Bang of Modern Democracy","Exhibit: Declaration 1776: The Big Bang of Modern Democracy","Exhibit: Declaration 1776: The Big Bang of Modern Democracy","Exhibit: Declaration 1776: The Big Bang of Modern Democracy"]},{"rejection_reason":"not-discovery:service-or-support","count":3,"examples":["Tech Help Mondays","Tech Help Mondays","Tech Help Mondays"]}]}
+Museum of Arts and Sciences Macon: fetched 5
+  -> 200 {"source":"Museum of Arts and Sciences Macon","found":5,"accepted":5,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Myrtle Beach Boardwalk / Visit Myrtle Beach: fetched 0
+  -> 200 {"source":"Myrtle Beach Boardwalk / Visit Myrtle Beach","found":0,"accepted":0,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Nassau County: fetched 8
+  -> 200 {"source":"Nassau County","found":8,"accepted":8,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Needham Free Public Library: fetched 22
+  -> 200 {"source":"Needham Free Public Library","found":22,"accepted":4,"quarantined":0,"rejected":18,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":18,"examples":["Historic District Commission - Hybrid(Revised Clerical Error)","School Committee Hybrid Meeting (REVISED 12/4/2026)","Select Board - Regular Meeting (Hybrid)","Minuteman School Committee - Regular Meeting -Zoom Only"]}]}
+New Castle County Libraries: fetched 40
+  -> 200 {"source":"New Castle County Libraries","found":40,"accepted":15,"quarantined":0,"rejected":25,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":12,"examples":["Community Services Committee Meeting","Board of Adjustment Public Hearing","Land Use Committee Meeting","Executive Committee Meeting"]},{"rejection_reason":"not-discovery:fitness-class","count":7,"examples":["Rockwood Flow Yoga: Tuesday AM","Rockwood Chair Yoga: Thursday AM","Rockwood Vinyasa Yoga: Saturday AM","Rockwood Flow Yoga: Tuesday AM"]},{"rejection_reason":"not-discovery:passive-display","count":6,"examples":["Rockwood’s Outdoor Self-Guided Tour","Rockwood’s Outdoor Self-Guided Tour","Rockwood’s Outdoor Self-Guided Tour","Rockwood’s Outdoor Self-Guided Tour"]}]}
+New Hanover County: fetched 31
+  -> 200 {"source":"New Hanover County","found":31,"accepted":27,"quarantined":0,"rejected":4,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":3,"examples":["The New Hanover County Board of Adjustment Meeting","EMGVA Meeting","Regular Board of Elections Meeting"]},{"rejection_reason":"not-discovery:recurring-instruction","count":1,"examples":["Cooperative Extension Wreath Making Workshop - Registration Required"]}]}
+Norfolk Public Library: fetched 25
+  -> 200 {"source":"Norfolk Public Library","found":25,"accepted":14,"quarantined":0,"rejected":11,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:recurring-instruction","count":7,"examples":["End-of-Year Financial Crash Course for Small Businesses","Sewing Group Orientation","Digital Media Studio Group Orientation","Sewing Group Orientation"]},{"rejection_reason":"not-discovery:meeting","count":2,"examples":["City Planning Commission - Informal Meeting","City Planning Commission - Public Hearing"]},{"rejection_reason":"not-discovery:marked-ineligible","count":1,"examples":["Virtual Book Talk: Halsey's Typhoon"]},{"rejection_reason":"not-discovery:service-or-support","count":1,"examples":["Gallery at the Attucks: Saturday Open Hours"]}]}
+Orange County Public Library NC: fetched 1
+  -> 200 {"source":"Orange County Public Library NC","found":1,"accepted":1,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Pinecrest Gardens: fetched 34
+  -> 200 {"source":"Pinecrest Gardens","found":34,"accepted":11,"quarantined":0,"rejected":23,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:daily-attraction","count":23,"examples":["Parent & Me","Parent & Me","Parent & Me","Parent & Me"]}]}
+Portland Museum of Art: fetched 44
+  -> 200 {"source":"Portland Museum of Art","found":44,"accepted":44,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Portland Stage: fetched 1
+  -> 200 {"source":"Portland Stage","found":1,"accepted":1,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Prospect Park Alliance: fetched 62
+  -> 200 {"source":"Prospect Park Alliance","found":62,"accepted":62,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Providence Community Library: blocked (HTTP 403 from clpvd.org) — will retry at the end
+Randolph Township Free Public Library: fetched 6
+  -> 200 {"source":"Randolph Township Free Public Library","found":6,"accepted":6,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Red Bank: fetched 10
+  -> 200 {"source":"Red Bank","found":10,"accepted":0,"quarantined":0,"rejected":10,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":10,"examples":["Planning Board Meeting","Municipal Council Meeting","Shade Tree Committee","Shade Tree Meeting"]}]}
+Reston Association: fetched 11
+  -> 200 {"source":"Reston Association","found":11,"accepted":9,"quarantined":0,"rejected":2,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:marked-ineligible","count":1,"examples":["(Virtual) Information Technology Committee Meeting"]},{"rejection_reason":"not-discovery:meeting","count":1,"examples":["Finance Committee Meeting"]}]}
+Roanoke County: fetched 7
+  -> 200 {"source":"Roanoke County","found":7,"accepted":1,"quarantined":0,"rejected":6,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":4,"examples":["Local Finance Board Meeting","Planning Commission Work Session","Roanoke County Audit Committee","Board of Supervisors Meeting"]},{"rejection_reason":"not-discovery:service-or-support","count":2,"examples":["A-Week Bulk / Brush Collection","B-Week Bulk / Brush Collection"]}]}
+Sturgis Library: fetched 22
+  -> 200 {"source":"Sturgis Library","found":22,"accepted":14,"quarantined":0,"rejected":8,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:announcement","count":7,"examples":["CLOSED","CLOSED","CLOSED","CLOSED for Christmas Eve"]},{"rejection_reason":"not-discovery:meeting","count":1,"examples":["Barnstable Council on Aging: Tech Help"]}]}
+Sumter County: fetched 8
+  -> 200 {"source":"Sumter County","found":8,"accepted":1,"quarantined":0,"rejected":7,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":7,"examples":["Affordable Housing Advisory Committee","BOCC Regular Meeting","Value Adjustment Board 12/10/2026 Hearings","Code Enforcement Special Master Hearing"]}]}
+Town of Amherst: fetched 84
+  -> 200 {"source":"Town of Amherst","found":84,"accepted":48,"quarantined":0,"rejected":36,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":24,"examples":["Conservation Commission","Cultural Council","Community Resources Committee of the Town Council","Jones Library Board of Trustees"]},{"rejection_reason":"not-discovery:fitness-class","count":10,"examples":["Tai Chi","Chair Yoga With Lara","Tai Chi","Pilates Practice Session"]},{"rejection_reason":"not-discovery:announcement","count":1,"examples":["Office Hours with State Rep Mindy Domb"]},{"rejection_reason":"not-discovery:service-or-support","count":1,"examples":["Small Business Advising at UMass Downtown"]}]}
+Town of Apex: fetched 21
+  -> 200 {"source":"Town of Apex","found":21,"accepted":11,"quarantined":0,"rejected":10,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":8,"examples":["Parks and Recreation Advisory Board (PRAB) Monthly Meeting","Special Environmental Leadership Council Committee Meeting","Environmental Advisory Board Meeting","Planning Board Meeting"]},{"rejection_reason":"not-discovery:announcement","count":1,"examples":["Office Hours w/Mayor Pro-Tempore Terry Mahaffey *Ending at 9:45 a.m"]},{"rejection_reason":"not-discovery:service-or-support","count":1,"examples":["Neighborhood Beautification Grant Info Session - Afternoon"]}]}
+Town of Bar Harbor: fetched 19
+  -> 200 {"source":"Town of Bar Harbor","found":19,"accepted":5,"quarantined":0,"rejected":14,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":10,"examples":["Appointments Committee","Appeals Board Meeting - CANCELED","Planning Board Workshop","Design Review Board Meeting"]},{"rejection_reason":"not-discovery:service-or-support","count":3,"examples":["Staff Training","Staff Training","Staff Training"]},{"rejection_reason":"not-discovery:recurring-instruction","count":1,"examples":["Police Department Training"]}]}
+Town of Bluffton: fetched 18
+  -> 200 {"source":"Town of Bluffton","found":18,"accepted":9,"quarantined":0,"rejected":9,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":9,"examples":["Town Council Regular Meeting","Development Review Committee Meeting","Historic Preservation Review Committee Meeting","Construction Board of Adjustments and Appeals Meeting"]}]}
+Town of Boone: fetched 4
+  -> 200 {"source":"Town of Boone","found":4,"accepted":0,"quarantined":0,"rejected":4,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":4,"examples":["Historic Preservation Commission: Quasi-Judicial - CANCELED","Town Council/Planning Commission Special Public Hearing","Town Council Regular Meeting","Human Relations Commission"]}]}
+Town of Carolina Beach: fetched 5
+  -> 200 {"source":"Town of Carolina Beach","found":5,"accepted":2,"quarantined":0,"rejected":3,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":3,"examples":["Town Council Meeting","Planning and Zoning Commission","Bike/Ped Committee"]}]}
+Town of Carrboro: fetched 17
+  -> 200 {"source":"Town of Carrboro","found":17,"accepted":8,"quarantined":0,"rejected":9,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":7,"examples":["Stormwater Advisory Commission","Housing and Human Services Advisory Commission","Housing and Human Services Advisory Commission","Board of Adjustment Meeting"]},{"rejection_reason":"not-discovery:announcement","count":1,"examples":["Golden Trails: Chapel Hill Pumpkin Loop & Farmhouse Loop"]},{"rejection_reason":"not-discovery:fitness-class","count":1,"examples":["Jam Session Series - Zumba"]}]}
+Town of Chapel Hill: fetched 9
+  -> 200 {"source":"Town of Chapel Hill","found":9,"accepted":3,"quarantined":0,"rejected":6,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:announcement","count":6,"examples":["Chapel Hill-Carrboro 2nd Friday Art Walk","Chapel Hill-Carrboro 2nd Friday Art Walk","Chapel Hill-Carrboro 2nd Friday Art Walk","Town holiday"]}]}
+Town of Davidson: fetched 5
+  -> 200 {"source":"Town of Davidson","found":5,"accepted":4,"quarantined":0,"rejected":1,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":1,"examples":["Board of Commissioners Meeting"]}]}
+Town of Falmouth ME: fetched 3
+  -> 200 {"source":"Town of Falmouth ME","found":3,"accepted":0,"quarantined":0,"rejected":3,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":3,"examples":["2026.12.09 Finance Committee Meeting","2026.12.14 Town Council Meeting","Board of Zoning Appeals"]}]}
+Town of Fort Mill: fetched 5
+  -> 200 {"source":"Town of Fort Mill","found":5,"accepted":2,"quarantined":0,"rejected":3,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":3,"examples":["Fort Mill Town Council Meeting","Planning Commission","Board of Zoning Appeals"]}]}
+Town of Fort Myers Beach: fetched 18
+  -> 200 {"source":"Town of Fort Myers Beach","found":18,"accepted":9,"quarantined":0,"rejected":9,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":9,"examples":["Ad Hoc Committee - Finance & Business Operations","Audit Committee 9:00 AM","Town Council Management & Planning Session 9:00 AM (Rescheduled from Dec. 9)","Public Safety Committee (PSC) 9:00 AM"]}]}
+Town of Greenwich: fetched 114
+  -> 200 {"source":"Town of Greenwich","found":114,"accepted":23,"quarantined":0,"rejected":91,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":42,"examples":["Inland Wetlands and Watercourses Agency Meeting","FS Operations Planning Committee Meeting","BET Budget Committee","Board of Ethics Regular Meeting"]},{"rejection_reason":"not-discovery:fitness-class","count":21,"examples":["Floor Yoga with Jeannie","Tai Chi","Tai Chi","Tai Chi with Bill or Sue"]},{"rejection_reason":"not-discovery:daily-attraction","count":13,"examples":["American Stories from Sargent to O'Keeffe: A Partnership with The Newark Museum of Art","American Stories from Sargent to O'Keeffe: A Partnership with The Newark Museum of Art","American Stories from Sargent to O'Keeffe: A Partnership with The Newark Museum of Art","American Stories from Sargent to O'Keeffe: A Partnership with The Newark Museum of Art"]},{"rejection_reason":"not-discovery:marked-ineligible","count":12,"examples":["Virtual Public Tree Hearing - 69 Vinci Drive, Greenwich","FS AI Task Force Meeting Virtual via Zoom Only","FS Nominating Advisory Committee Meeting via Zoom","Board of Selectmen Meeting In Person at Town Hall and Virtual via Zoom"]},{"rejection_reason":"not-discovery:recurring-instruction","count":2,"examples":["Italian Class","Italian Class"]},{"rejection_reason":"not-discovery:service-or-support","count":1,"examples":["Caregiver Support Group Alzheimer's Association"]}]}
+Town of Hanover NH: fetched 31
+  -> 200 {"source":"Town of Hanover NH","found":31,"accepted":21,"quarantined":0,"rejected":10,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:fitness-class","count":6,"examples":["Zumba with Liz","Zumba with Liz","Zumba with Liz","Zumba with Liz"]},{"rejection_reason":"not-discovery:meeting","count":4,"examples":["Capital Improvement Program Committee","Hanover Finance Committee","Hanover Supervisors of the Checklist - Public Meeting","Etna Library Trustee Meeting"]}]}
+Town of Holly Springs: fetched 117
+  -> 200 {"source":"Town of Holly Springs","found":117,"accepted":57,"quarantined":0,"rejected":60,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:fitness-class","count":54,"examples":["10:00 AM Gentle Yoga","12:00 PM Noon Bootcamp (Power Hour)","6:00 PM Gentle Yoga","8:00 AM Fitness +"]},{"rejection_reason":"not-discovery:meeting","count":5,"examples":["Parks & Recreation Advisory Committee","Holly Springs Town Council Workshop (at Operations Campus)","Planning Board","Tree Advisory Committee"]},{"rejection_reason":"not-discovery:announcement","count":1,"examples":["Holly Springs Farmers Market CLOSED"]}]}
+Town of Huntersville: fetched 6
+  -> 200 {"source":"Town of Huntersville","found":6,"accepted":0,"quarantined":0,"rejected":6,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":6,"examples":["Greenway, Trail, and Bikeway Commission Meeting","Environmental Sustainability Committee Meeting","Environmental Sustainability Committee Meeting - rescheduled to 09/17","Town Board Meeting"]}]}
+Town of Indian Trail: fetched 7
+  -> 200 {"source":"Town of Indian Trail","found":7,"accepted":4,"quarantined":0,"rejected":3,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":2,"examples":["Indian Trail Town Council","Indian Trail Planning & Zoning Board"]},{"rejection_reason":"not-discovery:recurring-instruction","count":1,"examples":["Senior Day Trip and Mystery Munch Registration Day"]}]}
+Town of Jupiter: fetched 63
+  -> 200 {"source":"Town of Jupiter","found":63,"accepted":47,"quarantined":0,"rejected":16,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:fitness-class","count":6,"examples":["Zumba","Functional Fitness","Restorative Yoga","Zumba"]},{"rejection_reason":"not-discovery:meeting","count":5,"examples":["Art Committee Meeting","Town Council Regular Meeting","Planning & Zoning Meeting","Historic Resources Board Meeting"]},{"rejection_reason":"not-discovery:recurring-instruction","count":5,"examples":["After School Science with Sam – Shark Science","Toddler Open Gym","AARP Smart Driver Course","CPR/AED Certification"]}]}
+Town of Lantana: fetched 5
+  -> 200 {"source":"Town of Lantana","found":5,"accepted":2,"quarantined":0,"rejected":3,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":3,"examples":["Town Council Workshop Series #10","Town Council Meeting","Special Magistrate Hearing (TBD)"]}]}
+Town of Lexington: fetched 3
+  -> 200 {"source":"Town of Lexington","found":3,"accepted":2,"quarantined":0,"rejected":1,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":1,"examples":["Traffic Committee Meeting"]}]}
+Town of Lexington MA: fetched 12
+  -> 200 {"source":"Town of Lexington MA","found":12,"accepted":4,"quarantined":0,"rejected":8,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":6,"examples":["Planning Board - Notice of Remote Public Hearing - December 9, 2026","Planning Board Remote Meeting - December 9, 2026","Select Board - Budget Presentation Hybrid Meeting -December 8, 2026","Board of Appeals - Legal Notice of Remote Public Hearing - 38 Winthrop Rd"]},{"rejection_reason":"not-discovery:announcement","count":2,"examples":["Energy Advocate Office Hours","Energy Advocate Office Hours"]}]}
+Town of Longboat Key: fetched 7
+  -> 200 {"source":"Town of Longboat Key","found":7,"accepted":1,"quarantined":0,"rejected":6,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":5,"examples":["Special Magistrate Meeting - CANCELED","Resiliency Update Community Meeting","Town Commission Regular Workshop","Planning & Zoning Board Regular Meeting"]},{"rejection_reason":"not-discovery:recurring-instruction","count":1,"examples":["Hands Only CPR & AED Training"]}]}
+Town of Melbourne Beach: fetched 20
+  -> 200 {"source":"Town of Melbourne Beach","found":20,"accepted":6,"quarantined":0,"rejected":14,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:fitness-class","count":11,"examples":["Sunset Yoga","Sunset Yoga","Sunset Yoga","Sunset Yoga"]},{"rejection_reason":"not-discovery:meeting","count":3,"examples":["Old Town Hall History Center is Open","Old Town Hall History Center is Open","Old Town Hall History Center is Open"]}]}
+Town of Morrisville: fetched 8
+  -> 200 {"source":"Town of Morrisville","found":8,"accepted":7,"quarantined":0,"rejected":1,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:announcement","count":1,"examples":["Town Offices Closed - Christmas Eve"]}]}
+Town of Mount Pleasant: fetched 5
+  -> 200 {"source":"Town of Mount Pleasant","found":5,"accepted":0,"quarantined":0,"rejected":5,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":5,"examples":["Special Town Council Meeting","Town Council Meeting","Historical Comsn Cresco Award Presentation at Town Council","Planning Commission"]}]}
+Town of Provincetown: fetched 20
+  -> 200 {"source":"Town of Provincetown","found":20,"accepted":0,"quarantined":0,"rejected":20,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":20,"examples":["Bicycle Committee Meeting","Community Preservation Committee Meeting","Visitor Service Meeting Agendas","Licensing Board Meeting"]}]}
+Town of Summerville: fetched 19
+  -> 200 {"source":"Town of Summerville","found":19,"accepted":17,"quarantined":0,"rejected":2,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:announcement","count":1,"examples":["Skate Park CLOSED"]},{"rejection_reason":"not-discovery:meeting","count":1,"examples":["Cultural Arts Commission Meeting"]}]}
+Town of Vienna: fetched 17
+  -> 200 {"source":"Town of Vienna","found":17,"accepted":16,"quarantined":0,"rejected":1,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":1,"examples":["Mayor and Council Holiday Reception"]}]}
+Town of Wrightsville Beach: fetched 2
+  -> 200 {"source":"Town of Wrightsville Beach","found":2,"accepted":1,"quarantined":0,"rejected":1,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":1,"examples":["Board of Aldermen Meeting"]}]}
+Township of Bloomfield: fetched 7
+  -> 200 {"source":"Township of Bloomfield","found":7,"accepted":0,"quarantined":0,"rejected":7,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":7,"examples":["Planning Board Meeting","Mayor and Town Council Meetings (Regular/Conference)","Board of Health Meeting","Historic Preservation Commission Meeting"]}]}
+Township of Cedar Grove: fetched 3
+  -> 200 {"source":"Township of Cedar Grove","found":3,"accepted":0,"quarantined":0,"rejected":3,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":3,"examples":["Zoning Board Meeting","Planning Board Meeting","Conference/Staff Meeting"]}]}
+Township of East Brunswick: fetched 0
+  -> 200 {"source":"Township of East Brunswick","found":0,"accepted":0,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Township of Hamilton: fetched 2
+  -> 200 {"source":"Township of Hamilton","found":2,"accepted":2,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Township of Howell: fetched 10
+  -> 200 {"source":"Township of Howell","found":10,"accepted":1,"quarantined":0,"rejected":9,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":9,"examples":["Howell Township Environmental Commission Meeting","Zoning Board Of Adjustment","Township Council Meeting","Mobile Home Rent Control Board Meeting"]}]}
+Township of Livingston: fetched 42
+  -> 200 {"source":"Township of Livingston","found":42,"accepted":10,"quarantined":0,"rejected":32,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:service-or-support","count":14,"examples":["Zone 3 Recycling Pickup: Paper","Zone 3 Recycling Pickup: Commingled","Zone 4 Recycling Pickup: Commingled","No Metal Recycling Pickup"]},{"rejection_reason":"not-discovery:daily-attraction","count":12,"examples":["Camuso Holiday Display","Camuso Holiday Display","Camuso Holiday Display","Camuso Holiday Display"]},{"rejection_reason":"not-discovery:meeting","count":4,"examples":["Planning Board Meeting","Township Council Conference Meeting","Township Council Regular Meeting","Zoning Board Meeting"]},{"rejection_reason":"not-discovery:recurring-instruction","count":2,"examples":["After-School Sports Program - LACD & Recreation Department","After-School Sports Program - LACD & Recreation Department"]}]}
+Township of Mahwah: fetched 7
+  -> 200 {"source":"Township of Mahwah","found":7,"accepted":0,"quarantined":0,"rejected":7,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":7,"examples":["Recreation Committee Meeting","Access For All Meeting","Board of Health Meeting","Environmental Commission Meeting"]}]}
+Township of Middletown: fetched 11
+  -> 200 {"source":"Township of Middletown","found":11,"accepted":8,"quarantined":0,"rejected":3,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":3,"examples":["Zoning Board of Adjustment Regular Meeting","Middletown Township Public Library Board of Trustees Meeting","Middletown Township Committee Regular Meeting"]}]}
+Township of Millburn: fetched 25
+  -> 200 {"source":"Township of Millburn","found":25,"accepted":15,"quarantined":0,"rejected":10,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":9,"examples":["Flood Mitigation Advisory Committee","Historic Preservation Commission","Pedestrian Safety Advisory Board","Safe Routes to School – Public Information Session"]},{"rejection_reason":"not-discovery:fitness-class","count":1,"examples":["Chair Yoga"]}]}
+Township of Montclair: fetched 141
+  -> 200 {"source":"Township of Montclair","found":141,"accepted":2,"quarantined":0,"rejected":139,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:daily-attraction","count":129,"examples":["Recycling Area C","Recycling Area C","Recycling Area C","Recycling Area C"]},{"rejection_reason":"not-discovery:service-or-support","count":7,"examples":["Bulky Waste - Section 1","Bulky Waste – Section 2","Bulky Waste – Section 2","Bulky Waste – Section 2"]},{"rejection_reason":"not-discovery:announcement","count":3,"examples":["Year's Day","Christmas Day","Martin Luther King's Birthday"]}]}
+Township of Montgomery: fetched 8
+  -> 200 {"source":"Township of Montgomery","found":8,"accepted":2,"quarantined":0,"rejected":6,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":6,"examples":["Recreation Committee Meeting","Board of Health - Joint Meeting","Economic Development Commission","Agricultural Advisory Committee"]}]}
+Township of Montville: fetched 36
+  -> 200 {"source":"Township of Montville","found":36,"accepted":17,"quarantined":0,"rejected":19,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:fitness-class","count":10,"examples":["Senior Aerobics","Health and Fitness with Justin Chen","Tai Chi","Senior Aerobics"]},{"rejection_reason":"not-discovery:meeting","count":9,"examples":["Design Review Committee","Municipal Alliance Council","Recreation Commission","Planning Board"]}]}
+Township of Morris: fetched 9
+  -> 200 {"source":"Township of Morris","found":9,"accepted":3,"quarantined":0,"rejected":6,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":6,"examples":["Transportation Advisory Committee Meeting","Environmental Commission Meeting","Board of Adjustment Meeting","Board of Health Meeting"]}]}
+Township of South Orange Village: fetched 18
+  -> 200 {"source":"Township of South Orange Village","found":18,"accepted":0,"quarantined":0,"rejected":18,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":16,"examples":["Health & Public Safety Committee Meeting","Planning & Economic Development Committee Meeting","2027 Capital Budget Workshop","South Orange Village Council – Executive Session"]},{"rejection_reason":"not-discovery:service-or-support","count":2,"examples":["Metal Bulk Pickup","Household Bulk Pickup"]}]}
+Township of Union: fetched 21
+  -> 200 {"source":"Township of Union","found":21,"accepted":9,"quarantined":0,"rejected":12,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":12,"examples":["Senior Center Advisory Committee Meeting","Township Conference Meeting","Township Committee Regular Meeting","Board of Health Meeting"]}]}
+Township of West Orange: fetched 10
+  -> 200 {"source":"Township of West Orange","found":10,"accepted":1,"quarantined":0,"rejected":9,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":7,"examples":["Rent Leveling Board Meeting - Virtual","Site Plan Review Advisory Board - Virtual","Planning Board Special Meeting - Virtual","West Orange Arts Council"]},{"rejection_reason":"not-discovery:marked-ineligible","count":2,"examples":["Virtual - Planning Board Special Meeting","Virtual - Zoning Board of Adjustment Regular Meeting"]}]}
+Township of Woodbridge: fetched 9
+  -> 200 {"source":"Township of Woodbridge","found":9,"accepted":9,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Village of Pinecrest: fetched 1
+  -> 200 {"source":"Village of Pinecrest","found":1,"accepted":1,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Village of Wellington: fetched 15
+  -> 200 {"source":"Village of Wellington","found":15,"accepted":7,"quarantined":0,"rejected":8,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:meeting","count":7,"examples":["Public Safety Committee Meeting","Code Special Magistrate Hearing","Senior Advisory Board Meeting","Architectural Review Board Meeting"]},{"rejection_reason":"not-discovery:announcement","count":1,"examples":["Closed Attorney-Client Session of The Wellington Council"]}]}
+Virginia Aquarium: fetched 0
+  -> 200 {"source":"Virginia Aquarium","found":0,"accepted":0,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Walkway Over the Hudson: fetched 2
+  -> 200 {"source":"Walkway Over the Hudson","found":2,"accepted":2,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Walters Art Museum: fetched 19
+  -> 200 {"source":"Walters Art Museum","found":19,"accepted":18,"quarantined":0,"rejected":1,"status":"success","rejectionReasons":[{"rejection_reason":"not-discovery:recurring-instruction","count":1,"examples":["Sketching Sessions"]}]}
+West Palm Beach Library: fetched 0
+  -> 200 {"source":"West Palm Beach Library","found":0,"accepted":0,"quarantined":0,"rejected":0,"status":"success","rejectionReasons":[]}
+Retrying 1 blocked source(s) after a pause…
+Providence Community Library: fetch failed — HTTP 403 from clpvd.org
+  -> 200 {"source":"Providence Community Library","found":0,"accepted":0,"quarantined":0,"rejected":0,"status":"error","error":"HTTP 403 from clpvd.org"}
+71 source(s) did not succeed
+Retrying 5 blocked website source(s) from GitHub: Carnegie Museum of Natural History, Clearwater Marine Aquarium, Da Vinci Science Center, North Carolina Arboretum, Westchester County Parks
+   browser GET 403 https://carnegiemnh.org/wp-json/tribe/events/v1/events?start_date=2026-12-08&end_date=2027-01-07%2023:59:59&per_page=50&page=1 (server: cloudflare; title: Just a moment...)
+Carnegie Museum of Natural History (retry): failed — HTTP 403 from carnegiemnh.org events API
+   browser GET 403 https://www.cmaquarium.org/wp-json/tribe/events/v1/events?start_date=2026-12-08&end_date=2027-01-07%2023:59:59&per_page=50&page=1 (server: cloudflare; title: 403 Forbidden)
+Clearwater Marine Aquarium (retry): failed — HTTP 403 from www.cmaquarium.org events API
+Da Vinci Science Center (retry): 21 events
+North Carolina Arboretum (retry): 10 events
+Westchester County Parks (retry): failed — Network error fetching parksevents.westchestercountyny.gov (UNABLE_TO_VERIFY_LEAF_SIGNATURE)
+Website sources to refresh: 13
+Carnegie Museum of Natural History: failed — HTTP 403 from carnegiemnh.org events API
+Clearwater Marine Aquarium: failed — HTTP 403 from www.cmaquarium.org events API
+Westchester County Parks: failed — Network error fetching parksevents.westchestercountyny.gov (UNABLE_TO_VERIFY_LEAF_SIGNATURE)
+Athens Regional Library System: 188 events
+Greenville County Parks: 5 events
+Coral Gables Museum: failed — coralgablesmuseum.org events API didn't answer with events (busy or blocked); retried
+Paterson Free Public Library: 0 events
+Nassau County Public Library: 39 events
+ZooTampa at Lowry Park: 4 events
+Chattahoochee Nature Center: failed — No schema.org Event data on chattnaturecenter.org
+NYC Parks: failed — NYC Open Data HTTP 503
+Cornell University: 27 events
+Enoch Pratt Free Library: 386 events
+Website sources refreshed: 7 ok, 6 failed
+photo types: {"ok":true,"decided":473,"waiting":2527,"errors":[]}
+photo types: {"ok":true,"decided":473,"waiting":2053,"errors":[]}
+cleanup: {"ok":true,"before":"1021 MB","rejected":19103,"rejectedSlim":0,"feedLinks":0,"oldEvents":0,"stockRecheck":{"ok":true,"checked":40,"left":355,"dropped":[]},"vacuum_rejected_events":"ok","vacuum_events":"ok","after":"1021 MB"}
+Quality check: 17 to look at across 17217 cards {"freeButPriced":0,"duplicates":16,"duplicatesAcrossTowns":0,"sharedPhoto":0,"kidsTitleNotKids":0,"kidsButGeneral":400,"freeTitleNotFree":1,"adultTitleFamily":0,"outdoorTitleIndoor":0,"captionTitle":0,"venueIsAccount":400,"noSetting":400,"kidsNoAgesNarrowed":163}
