@@ -54,7 +54,7 @@ test("pictures no wider than the container show their full width",()=>{
 
 // The motivating case: the Winter Wonderland Instagram photo is portrait (1080x1350); the
 // wide 16/9 cover crop sliced the toasted marshmallow in half at the top edge (Dec 12 2026).
-// A portrait source is shown whole (contain over a blurred backdrop) instead of cover-cropped.
+// A portrait source is shown whole — the frame follows its natural aspect — instead of cover-cropped.
 test("the Winter Wonderland photo (1080x1350) is portrait",()=>{
  assert.equal(isPortraitImage(1080,1350),true);
 });

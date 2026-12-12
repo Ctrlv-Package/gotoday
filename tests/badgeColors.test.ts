@@ -48,8 +48,11 @@ test("detailBadges colors a free event green and never amber", () => {
 });
 
 test("cards use the same badge colors as the detail page, and the CSS defines them", () => {
+  // Cards render cardBadges(), which is detailBadges() minus the cost tag —
+  // so the colors come from the same shared mapping, not a second list.
   const page=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
-  assert.ok(page.includes("badgeClass(x)"),"card labels do not use badgeClass");
+  assert.ok(page.includes("cardBadges({isFree:"),"card labels do not use cardBadges");
+  assert.ok(!page.includes("badgeClass(x)"),"card labels still use the old displayTags path");
   const css=readFileSync(new URL("../app/globals.css",import.meta.url),"utf8");
   for(const c of ["paid","family","adults","outdoor","indoor","music","sports","arts"])assert.ok(css.includes(`.b.${c}`),`missing .b.${c} in globals.css`);
   for(const c of ["paid","family","outdoor","indoor","music","sports","arts"])assert.ok(css.includes(`.tags span.${c}`),`missing .tags span.${c} in globals.css`);

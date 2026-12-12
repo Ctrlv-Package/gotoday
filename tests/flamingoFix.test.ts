@@ -182,13 +182,22 @@ test("fitPic shows every card photo whole, including 3:2 and 16:9",()=>{
  }
 });
 
-// The no-crop guarantee must hold from the first paint, not only after the onLoad handler
-// runs: both surfaces default to contain in CSS, and cover exists only for the verified
-// very-wide hero graphic. (Card: .pic img; hero: .detailHero.)
-test("CSS defaults to contain on both surfaces; cover survives only for the wide hero",()=>{
+// The no-crop guarantee, split by surface (Dec 12 2026): cards keep one uniform
+// 16/9 frame with the photo whole over a blurred copy of itself (contain default,
+// blur fill shown from the first paint via fitPic); the hero frame follows the
+// photo's natural aspect with no blur and no fixed ratio. Cover exists only for
+// the verified very-wide hero graphic.
+test("CSS: cards contain over blur in one uniform frame; hero follows natural aspect; cover only for wide hero",()=>{
  const css=readFileSync(new URL("../app/globals.css",import.meta.url),"utf8");
+ assert.ok(/\.pic\{[^}]*aspect-ratio:16\/9/.test(css),"cards share one uniform frame");
  assert.ok(/\.pic img\{[^}]*object-fit:contain/.test(css),"card photos default to contain");
- assert.ok(/\.detailHero\{[^}]*object-fit:contain/.test(css),"hero defaults to contain");
+ assert.ok(/\.pic \.picBlur\{[^}]*filter:blur\(18px\)/.test(css),"cards have the blurred fill");
+ assert.ok(/\.pic\.whole \.picBlur\{[^}]*display:block/.test(css),"blur shows with the whole class");
+ const heroBase=css.match(/^\.detailHero\{[^}]*\}/m);
+ assert.ok(heroBase,"missing .detailHero rule");
+ assert.ok(!/aspect-ratio/.test(heroBase[0]),"hero has no fixed frame");
+ assert.ok(!/object-fit/.test(heroBase[0]),"hero does not letterbox");
+ assert.ok(!/heroBlur/.test(css),"no blurred layer on the hero");
  assert.ok(/\.heroWrap\.wide \.detailHero\{[^}]*object-fit:cover/.test(css),"wide hero opts into cover");
  assert.ok(!/\.pic\.whole \.picMain\{[^}]*object-fit:cover/.test(css),"no card rule re-introduces cover");
 });

@@ -285,6 +285,24 @@ export function detailBadges(input:{isFree:boolean;facets:Facet[];ages?:string;c
  return out;
 }
 
+/** The cost mark every event carries: Free when it is free, Paid otherwise —
+//  never both, never neither. An event is one or the other, even when the
+//  reader never stored a price (a paid event with no amount is still paid). */
+export function costLabel(isFree:boolean,facets:Facet[]):"Free"|"Paid"{
+ return (isFree||facets.includes("Free"))?"Free":"Paid";
+}
+
+/** The card chip row: the detail page's badges, minus the cost tag — the card
+ *  image overlay already states Free/Paid, so repeating it in the row would
+ *  say the cost twice. DISPLAY ONLY: the input facets are not touched, so the
+ *  Paid/Free filters (which read e.facets) keep working. Classes are the bare
+ *  color class (no "b " prefix) so the row uses the card's .tags span styles. */
+export function cardBadges(input:{isFree:boolean;facets:Facet[];ages?:string;category?:string}):{label:string;cls:string}[]{
+ return detailBadges(input)
+  .filter(b=>b.label!=="Free"&&b.label!=="Paid")
+  .map(b=>({label:b.label,cls:b.cls.replace(/^b\s*/,"")}));
+}
+
 /** The word lists behind the facets, for search: a query word matches the facet even
  *  when the word itself isn't in the listing text (an event at Flamingo Gardens is
  *  Outdoor; a $24 listing is Paid). The JS patterns are for the client-side matcher;

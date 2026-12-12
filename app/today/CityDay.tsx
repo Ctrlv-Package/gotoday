@@ -1,10 +1,18 @@
 import Link from "next/link";
 import SiteHeader from "../components/SiteHeader";
 import {SEO_CITIES, citySlug} from "../../lib/cities";
-import {CATEGORY_SLUGS, facetSlug, type CityEvent} from "../../lib/todayPages";
+import {CATEGORY_SLUGS, type CityEvent} from "../../lib/todayPages";
+import {costLabel, cardBadges} from "../../lib/facets";
 import {fmtDate, fmtTime} from "../../lib/event-detail";
 import {DEFAULT_TZ} from "../../lib/time";
-import {imageSrcSet, CARD_IMAGE_WIDTHS, CARD_IMAGE_SIZES} from "../../lib/imageUrls";
+import {imageSrcSet, imageVariantUrl, CARD_IMAGE_WIDTHS, CARD_IMAGE_SIZES} from "../../lib/imageUrls";
+
+// A badge that names a facet links to that facet's /today page; ages and
+// plain category labels stay spans.
+function badgeFacetSlug(label: string): string | null {
+  const slug = Object.keys(CATEGORY_SLUGS).find(s => CATEGORY_SLUGS[s] === label);
+  return slug ?? null;
+}
 
 // Shared rendering for /today/[city] and /today/[city]/[category].
 export default function CityDay({city, facet, events, todayLabel}: {city: string; facet?: string; events: CityEvent[]; todayLabel: string}) {
@@ -29,11 +37,18 @@ export default function CityDay({city, facet, events, todayLabel}: {city: string
         ? <p>Nothing is listed for today yet — listings appear as organizers publish them. <Link href="/">See what&apos;s on nearby →</Link></p>
         : <div className="grid">{events.map(e => (
           <article className="card" key={e.id}>
-            {e.image ? <img src={e.image} srcSet={imageSrcSet(e.image, CARD_IMAGE_WIDTHS)} sizes={CARD_IMAGE_SIZES} alt="" loading="lazy" style={{width: "100%", aspectRatio: "16/9", objectFit: "cover"}} /> : null}
+            {e.image ? <a className="pic whole" href={`/events/db-${e.id}`} aria-hidden tabIndex={-1}>
+              <img className="picBlur" src={imageVariantUrl(e.image, 400) ?? e.image} alt="" aria-hidden="true" loading="lazy" referrerPolicy="no-referrer" />
+              <img className="picMain" src={e.image} srcSet={imageSrcSet(e.image, CARD_IMAGE_WIDTHS)} sizes={CARD_IMAGE_SIZES} alt="" loading="lazy" referrerPolicy="no-referrer" />
+              <em className={`freeBadge${costLabel(e.isFree, e.facets) === "Paid" ? " paid" : ""}`}>{costLabel(e.isFree, e.facets)}</em>
+            </a> : null}
             <div className="cardBody">
               <h3><Link href={`/events/db-${e.id}`}>{e.title}</Link></h3>
-              <div>{fmtTime(e.start, DEFAULT_TZ)} · {e.venue || e.city}{e.isFree ? " · Free" : ""}</div>
-              <div>{e.facets.map(f => <Link key={f} href={`/today/${citySlug(city)}/${facetSlug(f)}`} style={{marginRight: 8}}>{f}</Link>)}</div>
+              <div>{fmtTime(e.start, DEFAULT_TZ)} · {e.venue || e.city}</div>
+              <div className="tags">{cardBadges({isFree: e.isFree, facets: e.facets, category: e.category ?? undefined}).map(b => {
+                const slug = badgeFacetSlug(b.label);
+                return slug ? <Link key={b.label} href={`/today/${citySlug(city)}/${slug}`}><span className={b.cls || undefined}>{b.label}</span></Link> : <span key={b.label} className={b.cls || undefined}>{b.label}</span>;
+              })}</div>
             </div>
           </article>))}
         </div>}
