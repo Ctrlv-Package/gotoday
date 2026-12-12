@@ -16,6 +16,7 @@ export type CityEvent = {
 export const CATEGORY_SLUGS: Record<string, Facet> = {
   family: "Family", kids: "Kids", adults: "Adults", music: "Music",
   "arts-and-theatre": "Arts & Theatre", sports: "Sports", free: "Free",
+  paid: "Paid", outdoor: "Outdoor", indoor: "Indoor",
 };
 export const facetSlug = (f: Facet) => f.toLowerCase().replace(/ & /g, "-and-").replace(/[^a-z0-9]+/g, "-");
 
@@ -45,7 +46,7 @@ export async function todaysEventsNear(cityName: string, facet?: Facet): Promise
     const key = `${(r.title || "").toLowerCase()}|${r.start_at}`;
     if (seen.has(key)) continue; seen.add(key);
     const tags: string[] = Array.isArray(r.tags) ? r.tags : [];
-    const facets = facetsFor({title: r.title, desc: r.description || "", tags, category: r.category || "", genre: r.genre || "", source: r.source, isFree: !!r.is_free, priceText: r.price_text || undefined});
+    const facets = facetsFor({title: r.title, desc: r.description || "", tags, category: r.category || "", genre: r.genre || "", source: r.source, venue: r.venue || "", isFree: !!r.is_free, priceText: r.price_text || undefined});
     if (facet && !facets.includes(facet)) continue;
     out.push({id: r.id, title: decodeHtml(r.title), start: new Date(r.start_at), city: r.city || "", venue: r.venue ? decodeHtml(r.venue) : null, image: r.image_url, isFree: !!r.is_free, category: r.category, facets});
     if (out.length >= 60) break;

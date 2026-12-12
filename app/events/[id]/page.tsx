@@ -1,7 +1,7 @@
 import Link from "next/link";
 import SiteHeader from "../../components/SiteHeader";
 import HeroImage from "../../components/HeroImage";
-import {junkTag} from "../../../lib/facets";
+import {cleanAges,facetsFor,detailBadges} from "../../../lib/facets";
 import {calendarConnected} from "../../../lib/me";
 import SaveButton from "../../components/SaveButton";
 import CalendarChoice from "../../components/CalendarChoice";
@@ -12,7 +12,6 @@ import {loveStatsFor} from "../../../lib/love";
 import {currentUser} from "../../../lib/auth";
 import {db} from "../../../lib/db";
 import {seriesOf,followable} from "../../../lib/series";
-import {cleanAges,facetsFor} from "../../../lib/facets";
 import {localParts} from "../../../lib/time";
 import type {Metadata} from "next";
 import {headers} from "next/headers";
@@ -78,7 +77,6 @@ export default async function EventPage({params}:{params:Promise<{id:string}>}){
  // The same labels the list and its filters use (Kids for a festival with face painting and a bounce house, Free from
  // the text), not only the source's own tags.
  const fx:string[]=(()=>{try{return facetsFor({title:e.title,desc:e.description,tags:e.tags,source:e.source,venue:e.venue||"",ageMin:e.ageMin??undefined,ageMax:e.ageMax??undefined,isFree:e.isFree,priceText:e.priceText||undefined,category:e.category||undefined} as any)}catch{return []}})();
- const tags=e.tags.filter(t=>!junkTag(t)&&!["Local","Library","Parks","Free","Tickets","Kids","Family"].includes(t)&&!/\(\d/.test(t)).slice(0,5);
 
  // Event details in Google's format (schema.org Event): lets the listing show in Google's event results.
  const jsonLd={"@context":"https://schema.org","@type":"Event",name:e.title,startDate:(isAllDay(e.start,e.tz)?localParts(e.start,e.tz).date:e.start.toISOString()),
@@ -96,13 +94,7 @@ export default async function EventPage({params}:{params:Promise<{id:string}>}){
     {e.image?<HeroImage src={e.image} backup={e.backupImage} stock={!!e.stockImage} note={t("Illustrative photo")}/>:null}
     <div className="detailBody">
      <div className="badges">
-      {(e.isFree||fx.includes("Free"))&&<span className="b free">{t("Free")}</span>}
-      {ages&&<span className="b age">{ages}</span>}
-      {fx.includes("Kids")&&!ages&&<span className="b age">{t("Kids")}</span>}
-      {fx.includes("Family")&&<span className="b">{t("Family")}</span>}
-      {fx.includes("Adults")&&<span className="b">{t("Adults")}</span>}
-      {e.category&&!["Local","Family"].includes(e.category)&&<span className="b">{t(e.category)}</span>}
-      {ended&&<span className="b past">{dayPassed?t("This date has passed"):t("Ended earlier today")}</span>}
+      {detailBadges({isFree:e.isFree,facets:fx as any,ages:ages||undefined,category:e.category||undefined,ended,dayPassed}).map(b=><span key={b.label} className={b.cls}>{t(b.label)}</span>)}
      </div>
      <h1>{e.title}</h1>
      <TrustRow worthGoing={love.worthGoing} loves={love.loves} lovedBefore={love.lovedBefore} saves={saveCount} follows={followCount}/>
@@ -138,7 +130,6 @@ export default async function EventPage({params}:{params:Promise<{id:string}>}){
      {e.goodToKnow&&<div className="goodToKnow" role="note"><span className="gtkIcon" aria-hidden="true">⚠️</span><div><b>{t("Good to know")}</b><p>{e.goodToKnow}</p></div></div>}
 
      {paras.length>0&&<section className="about"><h2>{t("About this event")}</h2>{paras.map((p,i)=><p key={i}>{p}</p>)}</section>}
-     {tags.length>0&&<div className="tagRow">{tags.map(x=><span key={x}>{t(x)}</span>)}</div>}
 
      {map&&<section className="mapBox"><h2>{t("Location")}</h2><p className="muted">{where}</p><iframe title={`${t("Map")}: ${venueName(e.venue,e.address)||e.city}`} src={map} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/></section>}
 

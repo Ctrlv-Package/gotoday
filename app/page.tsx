@@ -10,7 +10,7 @@ import Dropdown from "./components/Dropdown";
 import CalendarChoice from "./components/CalendarChoice";
 import {useT,LangPicker} from "./components/Lang";
 import {imageSrcSet,imageVariantUrl,CARD_IMAGE_WIDTHS,CARD_IMAGE_SIZES} from "../lib/imageUrls";
-import {type T, type EventItem, AGE_BANDS, CHIPS, SETTINGS, AREAS, RANGES, TIMES, DEFAULT_ZIP, ageLabel, fmt, norm, upcomingDays, dayLabel, nextWeekendLabel, detailHref, fitPic, artFor, store} from "./components/homeShared";
+import {type T, type EventItem, AGE_BANDS, CHIPS, SETTINGS, AREAS, RANGES, TIMES, DEFAULT_ZIP, ageLabel, fmt, norm, matchesQueryWords, upcomingDays, dayLabel, nextWeekendLabel, detailHref, fitPic, artFor, store} from "./components/homeShared";
 export default function Home(){
  const {t,locale}=useT();
  const[zipErr,setZipErr]=useState(""),lastGood=useRef(""),[zip,setZip]=useState(""),[searchedZip,setSearchedZip]=useState(""),[coords,setCoords]=useState<{lat:number;lng:number}|null>(null);
@@ -176,7 +176,7 @@ export default function Home(){
    const am=!selected.includes("Kids")||ageBands.length===0||!facets.has("Kids")||kr==null||AGE_BANDS.some(([l,lo,hi])=>ageBands.includes(l)&&(l==="All ages"?kr[0]<=2&&kr[1]>=17:kr[0]<=hi&&kr[1]>=lo));
    const h=e.time?Number(e.time.slice(0,2)):-1;
    const tm=timeFilter==="Any time"||h<0||(timeFilter==="Morning"&&h<12)||(timeFilter==="Afternoon"&&h>=12&&h<17)||(timeFilter==="Evening"&&h>=17);
-   return cm&&am&&more&&tm&&(!worthOnly||!!(e as any).worthGoing)&&(!qWords.length||(t=>qWords.every(w=>t.includes(w)))(norm([e.title,e.city,e.venue,e.desc,e.category,e.genre,...(e.labels||[])].filter(Boolean).join(" "))));
+   return cm&&am&&more&&tm&&(!worthOnly||!!(e as any).worthGoing)&&matchesQueryWords(e,qWords);
   }).sort((a,b)=>{
    // Nearest (default): day by day, closest first within each day. Soonest: by start time.
    const when=((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||""));
@@ -333,7 +333,7 @@ export default function Home(){
      <TrustRow worthGoing={!!(e as any).worthGoing} loves={(e as any).loves||0} lovedBefore={(e as any).lovedBefore||0} saves={view==="fav"?0:(e as any).saves||0} follows={(e as any).follows||0}/>
      {e.desc&&<p className="desc">{e.desc}</p>}
      {(e.tags||[]).includes("Drop-in")?<div className="hint ok">✓ {t("Drop-in, no registration")}</div>:e.registration&&e.source!=="Ticketmaster"?<div className="hint">{e.registration.split(" · ").map(x=>t(x)).join(" · ")}</div>:null}
-     <div className="tags">{ageLabel(e,t)&&<span className="age">{ageLabel(e,t)}</span>}{(e.labels||(e.tags||[]).filter(t=>!["Local","Library","Free","Parks","Tickets","Drop-in"].includes(t)&&!/\(/.test(t))).slice(0,3).map(x=><span key={x}>{t(x)}</span>)}</div>
+     <div className="tags">{ageLabel(e,t)&&<span className="age">{ageLabel(e,t)}</span>}{(e.labels||(e.tags||[]).filter(t=>!["Local","Library","Free","Parks","Tickets","Drop-in"].includes(t)&&!/\(/.test(t))).slice(0,5).map(x=><span key={x}>{t(x)}</span>)}</div>
      <div className="actions">
       <a className="primary" href={detailHref(e)}>{t("View details")}</a>
       {e.id?.startsWith("db-")&&<SaveButton compact item={{id:e.id,title:e.title,date:e.date,venue:e.venue||e.city}}/>}
