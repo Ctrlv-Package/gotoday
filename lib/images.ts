@@ -72,6 +72,26 @@ export async function getImage(key:string){
  return (await db.query("select type,data from images where key=$1",[key])).rows[0] as {type:string;data:Buffer}|undefined;
 }
 
+const variantCache=new Map<string,Buffer>();
+/** A stored picture resized to one of IMAGE_WIDTHS (fit inside, never enlarged — an 800px original
+ *  asked for 1200w comes back 800px wide). Small in-memory cache: the CDN keeps each variant for a
+ *  year, so the origin only resizes once per cold start. Undefined when the key is gone or unreadable;
+ *  the caller then falls back to the stored picture. */
+export async function getImageVariant(key:string,width:number):Promise<{type:string;data:Buffer}|undefined>{
+ const cacheKey=`${key}:${width}`;
+ const cached=variantCache.get(cacheKey);
+ if(cached)return{type:"image/webp",data:cached};
+ const img=await getImage(key);
+ if(!img)return;
+ try{
+  const sharp=(await import("sharp")).default;
+  const out=await sharp(img.data,{failOn:"none"}).rotate().resize({width,fit:"inside",withoutEnlargement:true}).webp({quality:70}).toBuffer();
+  if(variantCache.size>=100)variantCache.delete(variantCache.keys().next().value!);
+  variantCache.set(cacheKey,out);
+  return{type:"image/webp",data:out};
+ }catch{return}
+}
+
 /** A photo someone uploaded for their event: whole picture kept (no crop), at most 1600px, WebP. Re-encoding drops
  *  the camera's hidden data (GPS location, device). Returns /img/<key>, or undefined if it isn't a readable image. */
 export async function saveUpload(buf:Buffer,uploader:string):Promise<string|undefined>{
