@@ -125,6 +125,10 @@ const STATEMENTS=[
  // What the source says you need in order to attend (proof of residency, an ID, an age limit,
  // tickets/registration required): read at ingestion, shown as a "Good to know" callout on the page.
  `alter table events add column if not exists good_to_know text`,
+ // Per-IP rate-limit counters for the anonymous write endpoints (lib/rateLimit.ts): one row per
+ // endpoint + hashed IP, fixed one-hour window. Old rows are pruned whenever the schema check runs.
+ `create table if not exists rate_limits(key text primary key,count int not null,window_start timestamptz not null default now())`,
+ `delete from rate_limits where window_start<now()-interval '2 hours'`,
 ];
 export function ensureSchema(){
  if(!ready)ready=(async()=>{for(const s of STATEMENTS)await db.query(s)})().catch(e=>{ready=null;throw e});
