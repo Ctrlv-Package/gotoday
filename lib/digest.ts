@@ -8,6 +8,13 @@
 // inbound webhook / a small relay can accept that shape). Without it, the
 // /api/digest endpoint returns the digests so a scheduler or a human can see
 // exactly what would go out.
+//
+// A zero-send day must never pass silently: when digests were built but none
+// went out — the webhook is not configured, or every POST failed —
+// sendDigests() logs an ALERT and returns alert, and /api/digest answers 503,
+// so the morning-digest workflow fails visibly instead of reporting success
+// while nobody was emailed. A day with nothing to send (no digests built) is
+// normal and stays a quiet 200.
 import {db} from "./db";
 import {ensureSchemaSoft} from "./schema";
 import {todayIn, DEFAULT_TZ} from "./time";
@@ -63,13 +70,28 @@ export async function buildDigests(site = "https://www.mygotoday.com"): Promise<
   return out;
 }
 
-export async function sendDigests(digests: Digest[]): Promise<{sent: number; skipped: number}> {
+export type SendResult = {sent: number; skipped: number; webhookConfigured: boolean; alert: string | null};
+
+export async function sendDigests(digests: Digest[]): Promise<SendResult> {
   const hook = process.env.DIGEST_WEBHOOK_URL;
-  if (!hook) return {sent: 0, skipped: digests.length};
+  if (!hook) {
+    // Zero-send day: nothing was emailed, and nothing would have said so.
+    const alert = digests.length
+      ? `DIGEST_WEBHOOK_URL is not configured; ${digests.length} digest(s) built but none sent.`
+      : null;
+    if (alert) console.error(`[digest] ALERT: ${alert}`);
+    return {sent: 0, skipped: digests.length, webhookConfigured: false, alert};
+  }
   let sent = 0;
   for (const d of digests) {
     const r = await fetch(hook, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(d)}).catch(() => null);
     if (r && r.ok) sent++;
   }
-  return {sent, skipped: digests.length - sent};
+  const skipped = digests.length - sent;
+  const alert = digests.length > 0 && sent === 0
+    ? `DIGEST_WEBHOOK_URL POSTs all failed; ${digests.length} digest(s) built but none sent.`
+    : null;
+  if (alert) console.error(`[digest] ALERT: ${alert}`);
+  else if (skipped > 0) console.warn(`[digest] ${sent} sent, ${skipped} failed.`);
+  return {sent, skipped, webhookConfigured: true, alert};
 }
