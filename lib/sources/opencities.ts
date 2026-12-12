@@ -46,6 +46,18 @@ export function parseTime(s:string){
  return `${String(h).padStart(2,"0")}:${m[2]||"00"}:00`;
 }
 
+/** A "5:00 PM - 6:15 PM" range printed in listing or event-page text: the first
+ *  start–end pair, as 24h times. Null when there is none. A "9 AM - 5 PM" in a
+ *  description is opening hours, not the event — callers check the start against
+ *  the event's own start time before trusting the end. */
+export function parseTimeRange(text:string):{start:string;end:string}|null{
+ const m=stripHtml(text).match(/(\d{1,2}(?::\d{2})?\s*[AP]\.?M\.?)\s*[–—-]\s*(\d{1,2}(?::\d{2})?\s*[AP]\.?M\.?)/i);
+ if(!m)return null;
+ const s=parseTime(m[1]),e=parseTime(m[2]);
+ if(!s||!e)return null;
+ return{start:s,end:e};
+}
+
 export type OpenCitiesConfig={
  listUrl:string;        // calendar list page
  eventPath?:string;     // fallback only: path event links start with, for templates without <article> cards
