@@ -110,7 +110,8 @@ nav{display:flex;justify-content:space-between;align-items:center;max-width:1180
 .detailBody{padding:18px 16px 24px}
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .b{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--body)}
-.b.free{background:#e7f7ee;color:#137a4b}.b.age{background:var(--accent-soft);color:#5b21b6}.b.past{background:#fef2f2;color:#b91c1c}
+.b.free,.tags span.free{background:#e7f7ee;color:#137a4b}.b.age{background:var(--accent-soft);color:#5b21b6}.b.past{background:#fef2f2;color:#b91c1c}
+.b.paid,.tags span.paid{background:#fef3c7;color:#92400e}.b.family,.tags span.family{background:#dbeafe;color:#1e40af}.b.adults,.tags span.adults{background:#e2e8f0;color:#334155}.b.outdoor,.tags span.outdoor{background:#ccfbf1;color:#0f766e}.b.indoor,.tags span.indoor{background:#e7e5e4;color:#57534e}.b.music,.tags span.music{background:#fce7f3;color:#be185d}.b.sports,.tags span.sports{background:#ffedd5;color:#c2410c}.b.arts,.tags span.arts{background:#fae8ff;color:#a21caf}
 .detail h1{font-size:clamp(26px,6vw,44px);line-height:1.1;letter-spacing:-.8px;margin:0 0 16px}
 .facts{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px}
 .fact{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
