@@ -1,13 +1,14 @@
 // Shared pieces of the home page: event shape, filter constants and the small
 // pure helpers the card list uses. Split out of app/page.tsx (2026-10-20, #5)
 // so the page component itself is readable top to bottom.
+import {FACET_WORD_JS,FACET_WORD_KEY} from "../../lib/facets";
 export type T=(s:string,v?:Record<string,string|number>)=>string;
 
 export type EventItem={id?:string;title:string;city:string;venue?:string;date?:string;time?:string;image?:string;url?:string;category?:string;genre?:string;minPrice?:number|null;desc?:string;tags?:string[];emoji?:string;source?:string;distanceMiles?:number;distanceAccuracy?:string;ageMin?:number;ageMax?:number;registration?:string;moreLocations?:number;otherVenues?:string[];isFree?:boolean;facets?:string[];labels?:string[];live?:boolean};
 
 export const AGE_BANDS:[string,number,number][]=[["All ages",0,99],["Babies & toddlers",0,2],["Preschool 3–5",3,5],["Ages 6–9",6,9],["Tweens 10–12",10,12],["Teens 13–17",13,17]];
 // Interest chips combine with OR; "Free" and the More-filters options always narrow the results.
-export const CHIPS=["All","Family","Kids","Adults","Free","Music","Arts & Theatre","Sports"];
+export const CHIPS=["All","Family","Kids","Adults","Free","Paid","Music","Arts & Theatre","Sports","Outdoor","Indoor"];
 export const SETTINGS=["Any","Indoor","Outdoor"];
 export const AREAS:[string,string][]=[["Fort Lauderdale","33301"],["Weston","33326"],["Miami","33130"],["Boca Raton","33432"],["West Palm Beach","33401"],["Orlando","32801"],["Tampa","33602"],["St. Petersburg","33701"],["Manhattan","10001"],["Brooklyn","11201"]];
 export const RANGES=[["today","Today"],["tomorrow","Tomorrow"],["weekend","Next Weekend"]] as const;
@@ -19,6 +20,27 @@ export function fmt(d:string|undefined,t:string|undefined,tr:T,loc:string){if(!d
 // Search text: lowercase, no punctuation, and simple word endings dropped, so "chilling" finds "Chillin'"
 // and "festivals" finds "Festival".
 export function norm(t:string){return t.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").split(" ").map(w=>w.length>4?w.replace(/ing$/,"in").replace(/(?<!s)s$/,""):w).join(" ").trim()}
+// Search words, shared with the server filter: every word must match somewhere
+// (AND across words), in the text, the tags, the facets — or as a facet word
+// ("paid" finds paid listings, "outdoor" finds outdoor ones, even when the word
+// isn't in the text). The server narrows first; this only re-filters the page
+// it already fetched, so it must never drop a server match — the facet-word
+// checks below mirror the server's fragments in lib/searchFilter.ts.
+export function matchesQueryWords(e:EventItem,qWords:string[]):boolean{
+ if(!qWords.length)return true;
+ const text=norm([e.title,e.city,e.venue,e.desc,e.category,e.genre,...(e.labels||[]),...(e.tags||[]),...(e.facets||[])].filter(Boolean).join(" "));
+ return qWords.every(w=>{
+  if(text.includes(w))return true;
+  const key=FACET_WORD_KEY[w.toLowerCase()];
+  if(!key)return false;
+  if(key==="paid")return e.isFree===false;
+  if(key==="free")return e.isFree===true;
+  const hay=[e.title,e.venue,e.desc].filter(Boolean).join(" ");
+  if(key==="kids")return (e.ageMax!=null&&e.ageMax<=17)||FACET_WORD_JS.kids.test(hay);
+  const re=FACET_WORD_JS[key];
+  return re?re.test(hay):false;
+ });
+}
 // Days for the "Pick a day" menu: the 21 days after tomorrow, in Eastern time.
 export function upcomingDays(){
  const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
