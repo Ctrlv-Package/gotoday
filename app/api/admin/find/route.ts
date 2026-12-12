@@ -1,12 +1,12 @@
 import {NextRequest,NextResponse} from "next/server";
+import {requireAdmin} from "../../../../lib/adminAuth";
 import {db} from "../../../../lib/db";
 export const dynamic="force-dynamic";
 
 // GET /api/admin/find?q=pumpkin (Bearer INGESTION_SECRET): where did an event go? Stored events (any status)
 // and filtered-out events whose title matches, plus recent Instagram posts whose caption reading mentions it.
 export async function GET(req:NextRequest){
- const s=process.env.INGESTION_SECRET;
- if(!s||req.headers.get("authorization")!==`Bearer ${s}`)return NextResponse.json({ok:false,error:"Unauthorized"},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  const q=`%${(req.nextUrl.searchParams.get("q")||"").trim()}%`;
  if(q.length<5)return NextResponse.json({ok:false,error:"q required"});
  const events=(await db.query(`select e.id,e.title,left(e.description,600) as description,e.category,e.price_text,e.local_date::text as date,e.status,e.image_url,e.official_url,e.age_min,e.age_max,e.tags,e.city,e.latitude,e.longitude,s.name as source,v.name as venue,v.address as venue_address,e.updated_at

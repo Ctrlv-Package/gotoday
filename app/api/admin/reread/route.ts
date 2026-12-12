@@ -4,16 +4,16 @@
 // requirement, and an existing note is left alone. One row only — other dates of the same event
 // re-read on their own runs, and the next ingest keeps a stored note when it finds none.
 import {NextRequest,NextResponse} from "next/server";
+import {requireAdmin} from "../../../../lib/adminAuth";
 import {db} from "../../../../lib/db";
 import {ensureSchema} from "../../../../lib/schema";
 import {fetchRetry} from "../../../../lib/http";
 import {extractGoodToKnow} from "../../../../lib/goodToKnow";
 export const dynamic="force-dynamic";
-const authed=(req:NextRequest)=>{const s=process.env.INGESTION_SECRET;return !!s&&req.headers.get("authorization")===`Bearer ${s}`};
 const HEADERS={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
  "Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8","Accept-Language":"en-US,en;q=0.9"};
 export async function POST(req:NextRequest){
- if(!authed(req))return NextResponse.json({ok:false,error:"Unauthorized"},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  const b:any=await req.json().catch(()=>({}));const id=Number(String(b?.id||"").replace(/^db-/,""));
  if(!id)return NextResponse.json({ok:false,error:"id required"},{status:400});
  await ensureSchema();

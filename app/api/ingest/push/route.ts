@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
+import {requireAdmin} from "../../../../lib/adminAuth";
 import {remoteSources,activeSources} from "../../../../lib/ingestion/registry";
 import {runSource} from "../../../../lib/ingestion/persist";
 import type {EventRecord} from "../../../../lib/ingestion/types";
@@ -9,8 +10,7 @@ export const maxDuration=300;
 // and runs them through the same validation, classification and persistence as every other source.
 // Body: {source: "<registry name>", events: EventRecord[]} or {source, error: "<why the fetch failed>"}
 export async function POST(req:NextRequest){
- const secret=process.env.INGESTION_SECRET;
- if(!secret||req.headers.get("authorization")!==`Bearer ${secret}`)return NextResponse.json({ok:false,error:"Unauthorized"},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  let body:any;try{body=await req.json()}catch{return NextResponse.json({ok:false,error:"Invalid JSON"},{status:400})}
  // Remote-only sources, or (with fallback:true) a website source the GitHub job re-fetched after Vercel was blocked.
  const s=(await remoteSources()).find(x=>x.name===body?.source)||(body?.fallback?(await activeSources()).find(x=>x.name===body?.source):undefined);

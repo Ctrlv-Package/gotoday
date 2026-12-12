@@ -1,13 +1,13 @@
 // What the page reader (source type "webpage") sees on a page and what the AI reads from it — to check a page
 // before adding it as a source. GET ?url=…&venue=…&city=…
 import {NextRequest,NextResponse} from "next/server";
+import {requireAdmin} from "../../../../lib/adminAuth";
 import {fetchRetry} from "../../../../lib/http";
 import {pageText} from "../../../../lib/sources/webpage";
 import {readPageText,geminiCheck,debugRead} from "../../../../lib/sources/instagram";
 export const maxDuration=120;
 export async function GET(req:NextRequest){
- const s=process.env.INGESTION_SECRET;
- if(!s||req.headers.get("authorization")!==`Bearer ${s}`)return NextResponse.json({ok:false,error:"Unauthorized"},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  const q=req.nextUrl.searchParams,url=q.get("url")||"";
  if(q.get("text"))return NextResponse.json({ok:true,raw:await debugRead(q.get("text")!,"https://example.org",q.get("venue")||"",q.get("city")||"")});
  if(!url)return NextResponse.json({ok:true,gemini:await geminiCheck()});

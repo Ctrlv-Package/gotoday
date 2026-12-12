@@ -2,16 +2,16 @@
 // set a card's real event page and registration notice by hand when its source doesn't publish them. Kept in
 // card_fixes and re-applied after every reading of that source. GET lists the fixes.
 import {NextRequest,NextResponse} from "next/server";
+import {requireAdmin} from "../../../../lib/adminAuth";
 import {db} from "../../../../lib/db";
 import {ensureCardFixes,applyCardFixes} from "../../../../lib/ingestion/persist";
-const authed=(req:NextRequest)=>{const s=process.env.INGESTION_SECRET;return !!s&&req.headers.get("authorization")===`Bearer ${s}`};
 export async function GET(req:NextRequest){
- if(!authed(req))return NextResponse.json({ok:false,error:"Unauthorized"},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  await ensureCardFixes();
  return NextResponse.json({ok:true,fixes:(await db.query("select f.*,s.name as source from card_fixes f join sources s on s.id=f.source_id order by updated_at desc limit 200")).rows});
 }
 export async function POST(req:NextRequest){
- if(!authed(req))return NextResponse.json({ok:false,error:"Unauthorized"},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  const b:any=await req.json().catch(()=>({}));const id=Number(String(b?.id||"").replace(/^db-/,""));
  if(!id)return NextResponse.json({ok:false,error:"id required"},{status:400});
  const ok=(u:any)=>typeof u==="string"&&/^https?:\/\//.test(u)?u:null;

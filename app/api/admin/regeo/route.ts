@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
+import {requireAdmin} from "../../../../lib/adminAuth";
 import {db} from "../../../../lib/db";
 import {townCenter,venueCoords,cityCoords,setLookupLimit} from "../../../../lib/ingestion/geocode";
 export const dynamic="force-dynamic";
@@ -8,8 +9,7 @@ export const maxDuration=300;
 // (ZIP-average) center move to the real one. venues: upcoming events at a named place that still sit on their town's
 // center get the place's own point. A batch per call; call again until "left" is 0.
 export async function POST(req:NextRequest){
- const s=process.env.INGESTION_SECRET;
- if(!s||req.headers.get("authorization")!==`Bearer ${s}`)return NextResponse.json({ok:false},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  const step=req.nextUrl.searchParams.get("step"),started=Date.now(),out:string[]=[];let moved=0;
  // step=igtowns: Instagram events saved with a clipped town ("West, FL" for Weston) get the town their post named,
  // and a map point in that town.

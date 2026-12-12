@@ -1,17 +1,17 @@
 import {NextRequest,NextResponse} from "next/server";
+import {requireAdmin} from "../../../../lib/adminAuth";
 import {db} from "../../../../lib/db";
 import {QUARANTINE_LABELS} from "../../../../lib/ingestion/quarantine";
 import {hasFamilySignal} from "../../../../lib/quality/signals";
 import {discoveryRejection} from "../../../../lib/ingestion/utils";
 export const dynamic="force-dynamic";
-const authed=(req:NextRequest)=>{const s=process.env.INGESTION_SECRET;return!!s&&req.headers.get("authorization")===`Bearer ${s}`};
 // Listings the quality gate held (status='quarantine'), plus live listings carrying a flag.
 // Approving a held row publishes it; rejecting deletes it (the next ingest re-quarantines it
 // if the flag is still there, so a rejection can never silently re-publish).
 const shape=(r:any)=>({id:r.id,title:r.title,city:r.city,venue:r.venue,date:r.local_date,source:r.source,
  reasons:String(r.quarantine_reason||"").split(",").filter(Boolean).map(c=>QUARANTINE_LABELS[c]||c)});
 export async function GET(req:NextRequest){
- if(!authed(req))return NextResponse.json({ok:false,error:"Unauthorized"},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  // Events carry venue_id, not a venue column — the name comes from the venues table. Selecting e.venue
  // errors on every call, which left the admin page stuck on "Loading…" with no error shown.
  const held=await db.query(`select e.id,e.title,e.city,v.name as venue,e.local_date,e.quarantine_reason,s.name as source from events e left join sources s on s.id=e.source_id left join venues v on v.id=e.venue_id where e.status='quarantine' order by e.local_date asc limit 200`);
@@ -19,7 +19,7 @@ export async function GET(req:NextRequest){
  return NextResponse.json({ok:true,held:held.rows.map(shape),flagged:flagged.rows.map(shape)});
 }
 export async function POST(req:NextRequest){
- if(!authed(req))return NextResponse.json({ok:false,error:"Unauthorized"},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  const b=await req.json().catch(()=>({}));
  // Re-apply today's rules to everything held or flagged: post text and meetings are removed, a borrowed picture comes
  // off, a Family/Kids label with no signal comes off — then the row publishes with its note cleared.

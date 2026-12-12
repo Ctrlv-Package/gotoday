@@ -1,12 +1,12 @@
 import {NextRequest,NextResponse} from "next/server";
+import {requireAdmin} from "../../../../lib/adminAuth";
 import {db} from "../../../../lib/db";
 import {buildLibrary,libraryPlan,libraryPut,recheckLibrary,TOPICS} from "../../../../lib/stockPhotos";
 export const dynamic="force-dynamic";
 export const maxDuration=300;
 // GET: how many library photos each event type has. POST: fill the library from Pixabay (a batch of types per call).
-const auth=(req:NextRequest)=>{const s=process.env.INGESTION_SECRET;return!!s&&req.headers.get("authorization")===`Bearer ${s}`};
 export async function GET(req:NextRequest){
- if(!auth(req))return NextResponse.json({ok:false},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  if(req.nextUrl.searchParams.get("plan")){const q=req.nextUrl.searchParams;return NextResponse.json(await libraryPlan(60,6,Number(q.get("part"))||0,Number(q.get("of"))||1))}
  // ?sheet=<page>: a contact sheet (JPEG) of the library, 15 event types per page, to look over every photo at once.
  if(req.nextUrl.searchParams.get("sheet")!=null){
@@ -27,7 +27,7 @@ export async function GET(req:NextRequest){
  return NextResponse.json({ok:true,topics:TOPICS.length,filled:rows.length,missing:TOPICS.filter(t=>!m.get(t.key)).map(t=>t.key),counts:Object.fromEntries(m)});
 }
 export async function POST(req:NextRequest){
- if(!auth(req))return NextResponse.json({ok:false},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  const p=req.nextUrl.searchParams;
  // ?drop=topic:2,4;topic2:1 — reject photos by their position on the contact sheet (1 = first); never fetched again.
  if(p.get("drop")){

@@ -1,4 +1,5 @@
 import {refreshRepeating} from "../../../lib/community";
+import {adminAuthHeader} from "../../../lib/adminAuth";
 import {decidePending} from "../../../lib/photoTopic";
 import {NextRequest,NextResponse} from "next/server";
 import {persistIngestion} from "../../../lib/ingestion/persist";
@@ -17,9 +18,9 @@ export const maxDuration=300;
 
 function ymd(d:Date){return d.toISOString().slice(0,10)}
 // Manual runs use INGESTION_SECRET; Vercel Cron sends "Bearer $CRON_SECRET" automatically.
+// The header itself is returned so run() can forward it to the per-source calls below.
 function authHeader(req:NextRequest){
- const auth=req.headers.get("authorization");
- return [process.env.INGESTION_SECRET,process.env.CRON_SECRET].some(s=>s&&auth===`Bearer ${s}`)?auth:null;
+ return adminAuthHeader(req);
 }
 
 // With ?source=<name>: ingest that one source in this invocation.

@@ -1,9 +1,9 @@
 import {NextRequest,NextResponse} from "next/server";
+import {requireAdmin} from "../../../../lib/adminAuth";
 import {db} from "../../../../lib/db";
 export const dynamic="force-dynamic";
 export async function GET(req:NextRequest){
- const secret=process.env.INGESTION_SECRET;
- if(!secret||req.headers.get("authorization")!==`Bearer ${secret}`)return NextResponse.json({ok:false,error:"Unauthorized"},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  const [counts,runs,rejected,sample]=await Promise.all([
   db.query(`select s.name,count(e.id) filter (where e.status='active')::int active,count(e.id) filter (where e.status='stale')::int stale from sources s left join events e on e.source_id=s.id group by s.id,s.name order by s.priority desc,s.name`),
   db.query(`select s.name,r.status,r.records_found,r.records_accepted,r.records_rejected,r.error_message,r.finished_at from ingestion_runs r join sources s on s.id=r.source_id order by r.id desc limit 12`),
