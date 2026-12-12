@@ -1,12 +1,12 @@
 // Framing for the event page's hero picture. The rule is absolute: a photo is shown whole,
-// never cover-cropped — the page adapts to the image, never the other way around. Only a very
-// wide graphic (aspect above 1.9) keeps the cover crop, because its content was verified to
-// fit the 82% window (Light Up graphic, PRs #58/#60): the crop there removes empty margins,
-// not content. Every other picture — portrait, square, 4:3, 3:2, 16:9 — is contained over a
-// blurred copy of itself, so the full photo is always visible. A 16:9 picture fills the frame
-// exactly, so contain and cover are identical for it. A square photo in a 16/9 cover crop
-// would lose ~44% of its height; a 4:3 ~25%; a 3:2 ~16% — the same failure as the Winter
-// Wonderland marshmallow (portrait, sliced in half at the top edge, Dec 12 2026).
+// never cover-cropped — the frame follows the photo's natural aspect, never the other way
+// around. A portrait photo renders tall (capped in height so it doesn't take the whole
+// screen), a landscape photo wide, a square photo square. No crop, no stretch, no fill.
+// Only a very wide graphic (aspect above 1.9) keeps the cover crop, because its content was
+// verified to fit the 82% window (Light Up graphic, PRs #58/#60): the crop there removes
+// empty margins, not content. A square photo in a 16/9 cover crop would lose ~44% of its
+// height; a 4:3 ~25%; a 3:2 ~16% — the same failure as the Winter Wonderland marshmallow
+// (portrait, sliced in half at the top edge, Dec 12 2026).
 
 /** A picture wider than this is a wide graphic, not a photo: its content can run to the right edge. */
 export const WIDE_HERO_ASPECT = 1.9;
@@ -34,7 +34,8 @@ export function isPortraitImage(naturalWidth:number,naturalHeight:number):boolea
 
 /** How the hero shows a picture of the given natural size: "cover" only for a very wide
  *  graphic (its 82% window was verified against the graphic's content); "contain" for
- *  everything else, so the whole photo is always visible. */
+ *  everything else — and contain means the frame follows the photo's natural aspect,
+ *  so the whole photo is always visible with nothing to fill and nothing to cut. */
 export function heroFit(naturalWidth:number,naturalHeight:number):"contain"|"cover"{
  return isVeryWideImage(naturalWidth,naturalHeight)?"cover":"contain";
 }

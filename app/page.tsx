@@ -1,5 +1,5 @@
 "use client";
-import {kidAgeRange,badgeClass} from "../lib/facets";
+import {kidAgeRange,costLabel,cardBadges} from "../lib/facets";
 import {useEffect,useMemo,useRef,useState} from "react";
 import SaveButton from "./components/SaveButton";
 import TrustRow from "./components/TrustRow";
@@ -232,7 +232,8 @@ export default function Home(){
    <div className="todayStrip">
     <div className="label">{t("Events like these, near you")}</div>
     <div className="grid">{SAMPLES.map(s=><article className="card" key={s.title}>
-     <div className="pic" style={{cursor:"pointer",background:"linear-gradient(135deg,#7c3aed,#db2777)"}} onClick={()=>setPromptOpen(true)} aria-hidden>
+     <div className="pic whole" style={{cursor:"pointer"}} onClick={()=>setPromptOpen(true)} aria-hidden>
+      <img className="picBlur" src={s.image} alt="" aria-hidden="true" loading="lazy" referrerPolicy="no-referrer"/>
       <img className="picMain" src={s.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={x=>{const a=x.currentTarget.parentElement as HTMLElement;a.classList.add("noimg");x.currentTarget.remove();const n=a.querySelector("span") as HTMLElement|null;if(n)n.style.display="flex"}}/>
       <span style={{display:"none"}}><i>🎉</i></span>
       <em className="freeBadge">{t("Free")}</em>
@@ -323,8 +324,7 @@ export default function Home(){
      {e.image?<><img className="picBlur" src={imageVariantUrl(e.image,400)??e.image} alt="" loading="lazy" referrerPolicy="no-referrer"/>
       <img className="picMain" src={e.image} srcSet={imageSrcSet(e.image,CARD_IMAGE_WIDTHS)} sizes={CARD_IMAGE_SIZES} alt="" loading="lazy" referrerPolicy="no-referrer" onLoad={x=>fitPic(x.currentTarget)} onError={x=>{const a=x.currentTarget.parentElement as HTMLElement;const b=(e as any).backupImage as string|undefined;if(b&&!x.currentTarget.src.endsWith(b)){a.querySelectorAll("img").forEach(i=>{i.removeAttribute("srcset");i.removeAttribute("sizes");i.src=b});return}a.classList.add("noimg");a.style.background=artFor(e).bg;a.querySelectorAll("img").forEach(i=>i.remove());const n=a.querySelector("span") as HTMLElement|null;if(n)n.style.display="flex"}}/></>:null}
      <span style={e.image?{display:"none"}:undefined}><i>{artFor(e).icon}</i></span>
-     {(e.isFree||e.facets?.includes("Free"))&&<em className="freeBadge">{t("Free")}</em>}
-    </a>
+     {(()=>{const c=costLabel(!!e.isFree,(e.facets||[]) as any);return <em className={`freeBadge${c==="Paid"?" paid":""}`}>{t(c)}</em>})()}    </a>
     <div className="cardBody">
      <h3><a href={detailHref(e)}>{e.title}</a></h3>
      <div className="meta">🗓 {fmt(e.date,e.time,t,locale)}{e.live&&<b className="liveNow"> · {t("Happening now")}</b>}{view==="fav"&&(e as any).saves>0&&<span className="moreDates"> · ❤️ {(e as any).saves===1?t("1 save"):t("{n} saves",{n:String((e as any).saves)})}</span>}{(e as any).moreDates?.length>0&&<span className="moreDates"> · {(e as any).moreDates.length===1?t("+1 more day"):t("+{n} more days",{n:String((e as any).moreDates.length)})}</span>}</div>
@@ -333,7 +333,7 @@ export default function Home(){
      <TrustRow worthGoing={!!(e as any).worthGoing} loves={(e as any).loves||0} lovedBefore={(e as any).lovedBefore||0} saves={view==="fav"?0:(e as any).saves||0} follows={(e as any).follows||0}/>
      {e.desc&&<p className="desc">{e.desc}</p>}
      {(e.tags||[]).includes("Drop-in")?<div className="hint ok">✓ {t("Drop-in, no registration")}</div>:e.registration&&e.source!=="Ticketmaster"?<div className="hint">{e.registration.split(" · ").map(x=>t(x)).join(" · ")}</div>:null}
-     <div className="tags">{ageLabel(e,t)&&<span className="age">{ageLabel(e,t)}</span>}{(e.labels||(e.tags||[]).filter(t=>!["Local","Library","Free","Parks","Tickets","Drop-in"].includes(t)&&!/\(/.test(t))).slice(0,5).map(x=><span key={x} className={badgeClass(x)||undefined}>{t(x)}</span>)}</div>
+     <div className="tags">{cardBadges({isFree:!!e.isFree,facets:(e.facets||[]) as any,ages:ageLabel(e,t)||undefined,category:e.category}).map(b=><span key={b.label} className={b.cls||undefined}>{t(b.label)}</span>)}</div>
      <div className="actions">
       <a className="primary" href={detailHref(e)}>{t("View details")}</a>
       {e.id?.startsWith("db-")&&<SaveButton compact item={{id:e.id,title:e.title,date:e.date,venue:e.venue||e.city}}/>}
