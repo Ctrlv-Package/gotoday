@@ -54,4 +54,11 @@ test("mergeCost: a free copy makes the event free, a priced copy makes it paid â
  assert.deepEqual(mergeCost(plain,[{isFree:false,priceText:"Free admission",title:"Symphony in the Park: Holiday Favorites",desc:"Free admission.",tags:[]}]),{isFree:true,priceText:"Free admission"});
  // "$5 parking" is a price for parking, not admission: the list route doesn't call it paid either.
  assert.deepEqual(mergeCost(plain,[{isFree:false,priceText:"$5 parking",title:"Symphony in the Park: Holiday Favorites",desc:"Parking $5.",tags:[]}]),{isFree:false,priceText:"$5 parking"});
+ // An explicit "Free admission" on one copy beats a bare "Paid" tag on another: the list
+ // route clears the inferred paid flags when the combined stated cost is free, so the card
+ // stays Free â€” and so must the page (Codex review on PR #73).
+ assert.deepEqual(mergeCost(
+  {isFree:false,priceText:"Free admission",title:"Symphony in the Park: Holiday Favorites",desc:"Free admission.",tags:[]},
+  [{isFree:false,priceText:null,title:"Symphony in the Park: Holiday Favorites",desc:"Enjoy a holiday concert al fresco.",tags:["Paid"]}]),
+  {isFree:true,priceText:"Free admission"});
 });
