@@ -122,6 +122,9 @@ const STATEMENTS=[
  `create table if not exists event_love(user_id int not null references users(id) on delete cascade,event_id int not null,
    series_id int,loved_year int not null,created_at timestamptz default now(),primary key(user_id,event_id))`,
  `create unique index if not exists event_love_user_series_idx on event_love(user_id,series_id) where series_id is not null`,
+ // What the source says you need in order to attend (proof of residency, an ID, an age limit,
+ // tickets/registration required): read at ingestion, shown as a "Good to know" callout on the page.
+ `alter table events add column if not exists good_to_know text`,
 ];
 export function ensureSchema(){
  if(!ready)ready=(async()=>{for(const s of STATEMENTS)await db.query(s)})().catch(e=>{ready=null;throw e});

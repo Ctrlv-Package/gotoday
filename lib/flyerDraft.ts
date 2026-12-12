@@ -1,8 +1,8 @@
 /** What a flyer reading hands the create form: only what the flyer actually states. */
 export type FlyerRsvp={name?:string;phone?:string;email?:string;by?:string};
-export type FlyerDraft={title?:string;date?:string;start?:string;end?:string;place?:string;address?:string;town?:string;summary?:string;free?:boolean|null;rsvp?:FlyerRsvp};
+export type FlyerDraft={title?:string;date?:string;start?:string;end?:string;place?:string;address?:string;town?:string;summary?:string;goodToKnow?:string;free?:boolean|null;rsvp?:FlyerRsvp};
 /** The reader's event shape, as far as the form cares about it. */
-export type FlyerEvent={title:string;date:string;start?:string;end?:string;place?:string;town?:string;summary?:string;free?:boolean|null;rsvp?:FlyerRsvp};
+export type FlyerEvent={title:string;date:string;start?:string;end?:string;place?:string;town?:string;summary?:string;goodToKnow?:string;free?:boolean|null;rsvp?:FlyerRsvp};
 
 const isTime=(s?:string)=>{if(!/^\d{2}:\d{2}$/.test(s||""))return false;const [h,m]=s!.split(":").map(Number);return h<24&&m<60};
 const isDate=(s?:string)=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
@@ -20,6 +20,9 @@ export function toFlyerDraft(e:FlyerEvent,today:string):FlyerDraft{
  if(e.place?.trim()){const s=splitPlace(e.place.trim());d.place=s.place;if(s.address)d.address=s.address;}
  if(e.town?.trim())d.town=e.town.trim();
  if(e.summary?.trim())d.summary=e.summary.trim();
+ // The reader's requirement note rides along in the draft. The create form has no field for it yet,
+ // so a flyer event's note doesn't reach the listing — the reader side is ready when storage lands.
+ if(e.goodToKnow?.trim())d.goodToKnow=e.goodToKnow.trim().slice(0,400);
  if(e.free!==null&&e.free!==undefined)d.free=e.free;
  if(e.rsvp){
   const r:FlyerRsvp={};

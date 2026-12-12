@@ -32,7 +32,7 @@ export function sameEvent(a:string,b:string){
 const thin=(d:string)=>!d||/^Official .* event\.$/.test(d)||/^Posted by @/.test(d)||d.length<40;
 const expired=(u:string)=>{const oe=/cdninstagram\.com|fbcdn\.net/.test(u)&&u.match(/[?&]oe=([0-9A-Fa-f]{8})/);return!!oe&&parseInt(oe[1],16)*1000<Date.now()};
 
-type Fillable={id:number;source:string;title:string;venue?:string|null;address?:string|null;category?:string|null;tags?:string[];stockImage?:boolean;backupImage?:string;description:string;image:string|null;city:string;lat:number|null;lng:number|null;ageMin:number|null;ageMax:number|null;start:Date;end?:Date|null;tz:string};
+type Fillable={id:number;source:string;title:string;venue?:string|null;address?:string|null;category?:string|null;tags?:string[];stockImage?:boolean;backupImage?:string;description:string;image:string|null;city:string;lat:number|null;lng:number|null;ageMin:number|null;ageMax:number|null;start:Date;end?:Date|null;tz:string;goodToKnow?:string|null};
 // The day scan below is the site's heaviest read: every event page used to run it fresh (Neon showed it at
 // 172k calls in 3 days, ~1 MB a call, against a 0.49 GB database). The rows for one day barely change between
 // ingestion runs, so they are cached per day, in the same module-level style as lib/stockPhotos caches its
@@ -47,7 +47,7 @@ async function dayRows(day:string):Promise<any[]>{
  const hit=dayCache.get(day);
  if(hit&&Date.now()-hit.at<DAY_CACHE_TTL_MS)return hit.rows;
  let rows:any[];
- try{rows=(await db.query(`select e.id,e.title,e.description,e.image_url,e.city,e.age_min,e.age_max,e.start_at,e.end_at,s.name as source,v.name as venue,v.address,
+ try{rows=(await db.query(`select e.id,e.title,e.description,e.good_to_know,e.image_url,e.city,e.age_min,e.age_max,e.start_at,e.end_at,s.name as source,v.name as venue,v.address,
    coalesce(v.latitude,e.latitude) as lat,coalesce(v.longitude,e.longitude) as lng
   from events e join sources s on s.id=e.source_id left join venues v on v.id=e.venue_id
   where e.local_date=$1::date and e.status='active' limit 3000`,[day])).rows}catch{return []}
@@ -87,6 +87,7 @@ export async function fillFromCopies<T extends Fillable>(e:T):Promise<T>{
  // No time on this listing ("all day"): use the time another copy states.
  if(hm(e.start)==="00:00"){const t=copies.find((r:any)=>hm(new Date(r.start_at))!=="00:00");if(t){out.start=new Date(t.start_at);if("end" in out)out.end=t.end_at?new Date(t.end_at):null}}
  if(thin(out.description)){const d=copies.find((r:any)=>!thin(r.description||""));if(d)out.description=d.description}
+ if(!out.goodToKnow){const g=copies.find((r:any)=>r.good_to_know);if(g)out.goodToKnow=g.good_to_know}
  if(out.ageMin==null){const a=copies.find((r:any)=>r.age_min!=null);if(a){out.ageMin=a.age_min;out.ageMax=a.age_max}}
  return out;
 }

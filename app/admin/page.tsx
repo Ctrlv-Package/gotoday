@@ -18,6 +18,14 @@ export default function Admin(){
   const r=await fetch("/api/admin/cardfix",{method:"POST",headers:{authorization:`Bearer ${secret}`,"content-type":"application/json"},
    body:JSON.stringify({id,url:fix.url.trim()||undefined,registrationText:fix.reg.trim()||undefined,registrationUrl:/register|reserve|ticket|signup|eventbrite/i.test(fix.url)?fix.url.trim():undefined,all:fix.all})});
   const d=await r.json().catch(()=>({}));setFixMsg(d.ok?`Saved for "${d.event}" (${d.dates} date${d.dates===1?"":"s"}). It stays after every update.`:`Couldn't save: ${d.error||r.status}`)}
+ // Re-read one event's official page for its "Good to know" note (proof of residency, ID, age limit,
+ // tickets/registration). For listings ingested before the note existed.
+ const [reRead,setReRead]=useState(""),[reReadMsg,setReReadMsg]=useState("");
+ async function doReRead(){setReReadMsg("Reading…");
+  const id=(reRead.match(/(?:db-)?(\d{3,})\s*$/)||reRead.match(/events\/(?:db-)?(\d+)/))?.[1];
+  if(!id){setReReadMsg("Paste the GoToday event link (…/events/db-123…).");return}
+  const r=await fetch("/api/admin/reread",{method:"POST",headers:{authorization:`Bearer ${secret}`,"content-type":"application/json"},body:JSON.stringify({id})});
+  const d=await r.json().catch(()=>({}));setReReadMsg(!d.ok?`Couldn't re-read: ${d.error||r.status}`:d.found?`Saved for "${d.event}": ${d.goodToKnow}`:`"${d.event}" — its official page states no requirement.`)}
  useEffect(()=>{try{const s=sessionStorage.getItem("gotoday:admin");if(s){setSecret(s);load(s)}}catch{}},[]);
  async function load(s=secret){setErr("");const r=await fetch("/api/admin/community",{headers:{authorization:`Bearer ${s}`},cache:"no-store"});const d=await r.json().catch(()=>({}));
   if(!d.ok){setErr(d.error||"Couldn't load");setList(null);return}try{sessionStorage.setItem("gotoday:admin",s)}catch{}setList(d.pending);
@@ -60,6 +68,12 @@ export default function Admin(){
      <label className="efField">Registration note (optional)<input value={fix.reg} onChange={e=>setFix({...fix,reg:e.target.value})} placeholder="Registration required · Free – reserve a spot"/></label>
      <label><input type="checkbox" checked={fix.all} onChange={e=>setFix({...fix,all:e.target.checked})}/> Every date of this event</label>
      <div className="ctaRow"><button className="btn primary" onClick={saveFix}>Save fix</button></div>{fixMsg&&<p className="muted">{fixMsg}</p>}
+    </div>
+    <h2 style={{marginTop:28}}>Re-read an event</h2>
+    <p className="muted">For a listing ingested before "Good to know" existed: open its official page again and fill the note from what the page states. Nothing is written when the page states no requirement.</p>
+    <div className="ef">
+     <label className="efField">GoToday event link<input value={reRead} onChange={e=>setReRead(e.target.value)} placeholder="https://www.mygotoday.com/events/db-2806057"/></label>
+     <div className="ctaRow"><button className="btn primary" onClick={doReRead}>Re-read event</button></div>{reReadMsg&&<p className="muted">{reReadMsg}</p>}
     </div>
     {held!==null&&<><h2 style={{marginTop:28}}>Live, but flagged ({flagged.length})</h2>
     <p className="muted">Already published listings carrying a flag (a flag never pulls a live listing; clearing it just drops the note). Hidden by default — these are notes, not work.</p>
