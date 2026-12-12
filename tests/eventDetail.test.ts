@@ -85,3 +85,52 @@ test("loadEvent never returns an expired Instagram image (openGraph/JSON-LD woul
   assert.equal(e!.image,null);
  }finally{(db as any).query=orig}
 });
+
+// The detail page must make the same Free/Paid call the list route makes when it merges
+// copies: db-3981018's own row says not-free while its card says Free from another copy
+// of the same concert, so the page showed no Free badge and no Cost line at all.
+// (Distinct dates per test: the day scan is cached per day, like the real cache.)
+const symphonyRow=(o:any={})=>({id:3981018,title:"Symphony in the Park: Holiday Favorites",description:"Enjoy a holiday concert al fresco. NEW LOCATION",
+ start_at:"2026-12-12T22:00:00.000Z",end_at:null,city:"Weston, FL",image_url:null,
+ official_url:"https://www.westonfl.org/Home/Components/Calendar/Event/3764/20?curm=12&cury=2026",
+ price_text:null,is_free:false,category:"Family",tags:["Family","Arts & Theatre","Local","Outdoor"],
+ age_min:null,age_max:null,registration_url:null,registration_text:null,recurrence:null,timezone:"America/New_York",
+ good_to_know:null,source_id:1,source:"City of Weston",source_page:null,venue_id:237,venue:"Weston Regional Park",
+ address:"",latitude:26.1046134,longitude:-80.4212014,...o});
+const symphonyCopy=(o:any={})=>({id:3981019,title:"Symphony in the Park: Holiday Favorites",description:"Enjoy a holiday concert al fresco. NEW LOCATION",
+ good_to_know:null,image_url:null,city:"Weston, FL",age_min:null,age_max:null,start_at:"2026-12-12T22:00:00.000Z",end_at:null,
+ is_free:true,price_text:null,tags:["Family","Arts & Theatre","Local","Outdoor"],source:"City of Weston",
+ venue:"Weston Regional Park",address:"",lat:26.1046134,lng:-80.4212014,...o});
+async function loadSymphony(day:string,row:any,copies:any[]){
+ const orig=(db as any).query;
+ (db as any).query=async(sql:string,params?:any[])=>{
+  // The day scan's SQL also contains "from events e join sources": match it first.
+  if(typeof sql==="string"&&sql.includes("local_date=$1::date"))return{rows:params?.[0]===day?copies:[]};
+  if(typeof sql==="string"&&sql.includes("from events e join sources"))return{rows:[row]};
+  return{rows:[]};
+ };
+ try{return await loadEvent(`db-${row.id}`)}finally{(db as any).query=orig}
+}
+
+test("loadEvent borrows Free from another copy of the same event (db-3981018)",async()=>{
+ const e=await loadSymphony("2026-12-12",symphonyRow(),[symphonyCopy()]);
+ assert.ok(e);
+ assert.equal(e!.isFree,true);
+ assert.equal(e!.priceText,null);
+});
+
+test("loadEvent: a priced copy makes the page Paid, never Free",async()=>{
+ const row=symphonyRow({id:3981020,start_at:"2026-12-13T22:00:00.000Z",is_free:true});
+ const copy=symphonyCopy({id:3981021,start_at:"2026-12-13T22:00:00.000Z",is_free:false,price_text:"$5",tags:["Paid"]});
+ const e=await loadSymphony("2026-12-13",row,[copy]);
+ assert.ok(e);
+ assert.equal(e!.isFree,false);
+ assert.equal(e!.priceText,"$5");
+});
+
+test("loadEvent: with no copies the row's own cost flag stands",async()=>{
+ const e=await loadSymphony("2026-12-14",symphonyRow({id:3981022,start_at:"2026-12-14T22:00:00.000Z"}),[]);
+ assert.ok(e);
+ assert.equal(e!.isFree,false);
+ assert.equal(e!.priceText,null);
+});

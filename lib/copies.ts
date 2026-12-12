@@ -2,11 +2,13 @@ import {db} from "./db";
 import {bestPicture,isGenericPicture} from "./pictures";
 import {stockPicture} from "./stockPhotos";
 import {choosePlace} from "./places";
+import {isPaid,feeInText} from "./facets";
 
 // The same event often reaches us several times (the city's calendar, the city's Instagram, a round-up account,
 // Ticketmaster). The cards merge those copies into one; an event page opens just one of them. So the page looks up the
 // other copies the same way the cards do (same day, same area, mostly the same title) and fills in what its own
-// listing lacks: the photo, a real description, the ages.
+// listing lacks: the photo, a real description, the ages, and the cost call (Free/Paid — a page must never
+// disagree with its own card about that).
 const STOP=new Set(["the","and","of","a","at","in","on","for","with","to","annual","city","town","village","free","fl","event","day","night","2025","2026","2027"]);
 const words=(t:string)=>new Set(t.toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").split(" ").filter(w=>w.length>2&&!STOP.has(w)));
 const flat=(t:string)=>t.toLowerCase().replace(/[^a-z0-9]+/g,"");
@@ -32,11 +34,11 @@ export function sameEvent(a:string,b:string){
 const thin=(d:string)=>!d||/^Official .* event\.$/.test(d)||/^Posted by @/.test(d)||d.length<40;
 export const expired=(u:string)=>{const oe=/cdninstagram\.com|fbcdn\.net/.test(u)&&u.match(/[?&]oe=([0-9A-Fa-f]{8})/);return!!oe&&parseInt(oe[1],16)*1000<Date.now()};
 
-type Fillable={id:number;source:string;title:string;venue?:string|null;address?:string|null;category?:string|null;tags?:string[];stockImage?:boolean;backupImage?:string;description:string;image:string|null;city:string;lat:number|null;lng:number|null;ageMin:number|null;ageMax:number|null;start:Date;end?:Date|null;tz:string;goodToKnow?:string|null};
+type Fillable={id:number;source:string;title:string;venue?:string|null;address?:string|null;category?:string|null;tags?:string[];stockImage?:boolean;backupImage?:string;description:string;image:string|null;city:string;lat:number|null;lng:number|null;ageMin:number|null;ageMax:number|null;start:Date;end?:Date|null;tz:string;goodToKnow?:string|null;isFree?:boolean;priceText?:string|null};
 // The day scan below is the site's heaviest read: every event page used to run it fresh (Neon showed it at
 // 172k calls in 3 days, ~1 MB a call, against a 0.49 GB database). The rows for one day barely change between
 // ingestion runs, so they are cached per day, in the same module-level style as lib/stockPhotos caches its
-// library. Only the borrowed fill (photo/description/ages from copies) can go stale, and only up to
+// library. Only the borrowed fill (photo/description/ages/cost from copies) can go stale, and only up to
 // DAY_CACHE_TTL_MS; the event's own fields always come from the fresh loadEvent query. A failed scan is never
 // cached, so the next call retries. Serverless instances do not share this memory, so the win is per instance —
 // but warm instances serve most traffic, and the call count still collapses from per-page-view to per-day.
@@ -47,7 +49,7 @@ async function dayRows(day:string):Promise<any[]>{
  const hit=dayCache.get(day);
  if(hit&&Date.now()-hit.at<DAY_CACHE_TTL_MS)return hit.rows;
  let rows:any[];
- try{rows=(await db.query(`select e.id,e.title,e.description,e.good_to_know,e.image_url,e.city,e.age_min,e.age_max,e.start_at,e.end_at,s.name as source,v.name as venue,v.address,
+ try{rows=(await db.query(`select e.id,e.title,e.description,e.good_to_know,e.image_url,e.city,e.age_min,e.age_max,e.start_at,e.end_at,e.is_free,e.price_text,e.tags,s.name as source,v.name as venue,v.address,
    coalesce(v.latitude,e.latitude) as lat,coalesce(v.longitude,e.longitude) as lng
   from events e join sources s on s.id=e.source_id left join venues v on v.id=e.venue_id
   where e.local_date=$1::date and e.status='active' limit 3000`,[day])).rows}catch{return []}
@@ -55,6 +57,42 @@ async function dayRows(day:string):Promise<any[]>{
  for(const [d,v] of dayCache)if(Date.now()-v.at>=DAY_CACHE_TTL_MS)dayCache.delete(d);
  while(dayCache.size>DAY_CACHE_MAX_DAYS){const oldest=[...dayCache.entries()].sort((a,b)=>a[1].at-b[1].at)[0];if(!oldest)break;dayCache.delete(oldest[0])}
  return rows;
+}
+export type CostEvidence={isFree?:boolean;priceText?:string|null;title?:string;desc?:string;tags?:string[]};
+/** The organizer's stated cost for one listing, the same reading the list route
+ *  makes per row (app/api/events/route.ts): a $ amount or a named fee is "paid",
+ *  a "free"/"no cost" price is "free". */
+function rowCost(c:CostEvidence):{stated:"paid"|"free"|null;paid:boolean}{
+ const pt=String(c.priceText||"");
+ let stated:"paid"|"free"|null=/\$\s?[1-9]/.test(pt)||feeInText({title:c.title,desc:c.desc,priceText:c.priceText||undefined})?"paid":/\bfree\b|no (cost|charge)/i.test(pt)?"free":null;
+ if(stated==="paid"&&/(^|[\s:–-])free\b/i.test(c.title||"")&&!/\$\s?[1-9]/.test(`${c.title||""} ${c.desc||""}`))stated=null;
+ if(stated==="free"&&/\$\s?[1-9]\d*[^.]{0,30}\b(per (person|child|adult|ticket|family)|each|admission|tickets?|pp)\b|tickets? (are|cost|on sale)[^.]{0,30}\$\s?[1-9]/i.test(`${c.title||""} ${c.desc||""}`))stated="paid";
+ const paid=stated==="free"?false:isPaid({title:c.title||"",desc:c.desc||"",tags:c.tags||[],priceText:c.priceText||undefined});
+ return{stated,paid};
+}
+/** The same Free/Paid call the list route makes when it merges copies
+ *  (app/api/events/route.ts mergeCopy), folded over every copy: a stated price on
+ *  any copy makes the event paid; otherwise free when any copy is free. Paid
+ *  always wins, so a city calendar that just doesn't mention the $5 doesn't make
+ *  a ticketed show free — and a copy that states "Free admission" settles it
+ *  free. Pure, so tests can drive it directly. */
+export function mergeCost(self:CostEvidence,copies:CostEvidence[]):{isFree:boolean;priceText?:string}{
+ const rows=[self,...copies].map(c=>({...c,...rowCost(c)}));
+ let m={isFree:!!self.isFree,priceText:self.priceText||undefined,stated:rows[0].stated,paid:rows[0].paid};
+ for(const o of rows.slice(1)){
+  // mergeCopy reads keep.paid before the stated branches below touch m.paid — except
+  // when the combined stated cost is free, where it clears both copies' inferred paid
+  // flags first (keep/other are reassigned paid:false in the free branch). So a bare
+  // "Paid" tag on one copy must not override an explicit "Free admission" on another:
+  // the card stays Free there, and so must the page.
+  const keepPaid=m.paid;
+  const stated=m.stated==="paid"||o.stated==="paid"?"paid":m.stated==="free"||o.stated==="free"?"free":null;
+  if(stated==="free"){m.paid=false;m.stated="free";m.isFree=true;if(!m.priceText)m.priceText=o.priceText||undefined;}
+  if(stated==="paid"){m.paid=true;m.stated="paid";if(!m.priceText||!/\$/.test(m.priceText))m.priceText=[m.priceText,o.priceText].find(x=>x&&/\$/.test(x))??undefined;}
+  if(stated!=="free"&&(keepPaid||o.paid)){m.paid=true;m.isFree=false;}
+  if(!m.isFree&&o.isFree&&!m.paid)m.isFree=true;
+ }
+ return{isFree:m.isFree,priceText:m.priceText};
 }
 export async function fillFromCopies<T extends Fillable>(e:T):Promise<T>{
  const day=new Intl.DateTimeFormat("en-CA",{timeZone:e.tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(e.start);
@@ -83,6 +121,15 @@ export async function fillFromCopies<T extends Fillable>(e:T):Promise<T>{
  {const pl=choosePlace([{id:e.id,venue:e.venue,address:e.address,city:e.city,source:e.source,lat:e.lat,lng:e.lng},...copies.map((r:any)=>({id:r.id,venue:r.venue,address:r.address,city:r.city,source:r.source,lat:r.lat!=null?Number(r.lat):null,lng:r.lng!=null?Number(r.lng):null}))]);
   if(pl&&pl.id!==e.id||pl&&pl.venue!==e.venue){out.venue=pl.venue||null;out.address=pl.address||null;if(pl.lat!=null){out.lat=pl.lat;out.lng=pl.lng??out.lng}if(pl.city)out.city=pl.city}}
  if(!copies.length)return out;
+
+ // The cost call the list route makes when it merges copies (see mergeCost): the page
+ // opens one listing, so without this its Free/Paid badge can disagree with the card —
+ // db-3981018's own row says not-free while the card says Free from another copy of
+ // the same concert. Facets are untouched (display only, like the card's chip row).
+ if("isFree" in out){
+  const m=mergeCost({isFree:out.isFree,priceText:out.priceText,title:out.title,desc:out.description,tags:out.tags},copies.map((r:any)=>({isFree:!!r.is_free,priceText:r.price_text,title:r.title,desc:r.description,tags:Array.isArray(r.tags)?r.tags:[]})));
+  out.isFree=m.isFree;out.priceText=m.priceText??null;
+ }
 
  // No time on this listing ("all day"): use the time another copy states.
  if(hm(e.start)==="00:00"){const t=copies.find((r:any)=>hm(new Date(r.start_at))!=="00:00");if(t){out.start=new Date(t.start_at);if("end" in out)out.end=t.end_at?new Date(t.end_at):null}}

@@ -2,7 +2,7 @@ import type {EventRecord} from "../ingestion/types";
 import {fetchRetry} from "../http";
 import {addCostsFromPages} from "./pageCost";
 import {slug,stripHtml} from "../ingestion/utils";
-import {parseTime} from "./opencities";
+import {parseTime,parseTimeRange} from "./opencities";
 
 // Granicus govAccess city sites (e.g. westonfl.org). No feed, but the markup is stable:
 //  - Event tile lists: <li class="vi-events-tiles-item"> with schema.org microdata
@@ -41,10 +41,22 @@ export function parseGovAccessTiles(html:string,origin:string){
    if(md)st={date:`${md[3]}-${md[1].padStart(2,"0")}-${md[2].padStart(2,"0")}`,time:""};
   }
   if(!href||!title||!st)continue;
+  // The tiles don't always carry endDate microdata, but the range is printed in the
+  // tile itself ("5:00 PM - 6:15 PM"). Trust it only when its start is the event's
+  // start — a "9 AM - 5 PM" in the description is opening hours, not the event.
+  // (Symphony in the Park, Dec 2026: the tile showed the range, the row had no end.)
+  let endTime=e?eastern(e)?.time||"":"";
+  if(!endTime||!st.time){
+   const r=parseTimeRange(li);
+   if(r&&(!st.time||r.start===st.time)){
+    if(!st.time)st={date:st.date,time:r.start};
+    if(!endTime)endTime=r.end;
+   }
+  }
   const desc=decode(stripHtml(li.match(/<p[^>]*>([\s\S]*?)<\/p>/i)?.[1]||""));
   const img=li.match(/background-image:\s*url\(([^)]+)\)/i)?.[1]?.replace(/['"]/g,"");
   const u=new URL(decode(href),origin);u.searchParams.delete("backlist");
-  out.push({href:u.toString(),title,date:st.date,time:st.time,endTime:e?eastern(e)?.time||"":"",desc,image:img?new URL(img,origin).toString():undefined});
+  out.push({href:u.toString(),title,date:st.date,time:st.time,endTime:endTime||"",desc,image:img?new URL(img,origin).toString():undefined});
  }
  return out;
 }

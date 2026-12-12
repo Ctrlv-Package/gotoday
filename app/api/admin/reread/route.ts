@@ -8,6 +8,10 @@
 // 3. Re-read the official page and fill its "Good to know" note (existing behavior: proof of
 //    residency, an ID, an age limit, tickets/registration required). Nothing is written when the
 //    page states no requirement, and an existing note is left alone.
+// 4. Fill a missing end time from the same page re-read: the official page states the range
+//    ("Date: 12/12/2026 5:00 PM - 6:15 PM"), and a listing that arrived without one (Symphony
+//    in the Park, Dec 2026) shows only its start time. Trusted only when the range's start
+//    is the row's own start, so a "9 AM - 5 PM" in the write-up (opening hours) can't land.
 // A row handled by (1) or (2) returns deleted:true / fixed:true and skips the page re-read.
 // One row only — other dates of the same event re-read on their own runs. The next ingest run
 // re-reads the source with the fixed reader (cache v6) and persists the same fixes.
@@ -20,6 +24,8 @@ import {extractGoodToKnow} from "../../../../lib/goodToKnow";
 import {decodeEntities} from "../../../../lib/html";
 import {discoveryRejection} from "../../../../lib/ingestion/utils";
 import {venueAdmissionPrice} from "../../../../lib/venueAdmission";
+import {localParts,zonedToUtc} from "../../../../lib/time";
+import {parseTimeRange} from "../../../../lib/sources/opencities";
 import type {EventRecord} from "../../../../lib/ingestion/types";
 export const dynamic="force-dynamic";
 const HEADERS={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
@@ -29,7 +35,7 @@ export async function POST(req:NextRequest){
  const b:any=await req.json().catch(()=>({}));const id=Number(String(b?.id||"").replace(/^db-/,""));
  if(!id)return NextResponse.json({ok:false,error:"id required"},{status:400});
  await ensureSchema();
- const ev=(await db.query(`select e.id,e.title,e.description,e.price_text,e.is_free,e.tags,e.official_url,e.good_to_know,
+ const ev=(await db.query(`select e.id,e.title,e.description,e.price_text,e.is_free,e.tags,e.official_url,e.good_to_know,e.start_at,e.end_at,e.timezone,
   s.name as source,v.name as venue from events e join sources s on s.id=e.source_id left join venues v on v.id=e.venue_id where e.id=$1`,[id])).rows[0];
  if(!ev)return NextResponse.json({ok:false,error:"no such event"},{status:404});
  const title=decodeEntities(ev.title||""),desc=decodeEntities(ev.description||"");
@@ -49,8 +55,23 @@ export async function POST(req:NextRequest){
  if(!/^https?:\/\//.test(ev.official_url||""))return NextResponse.json({ok:false,error:"event has no official page"},{status:400});
  const r=await fetchRetry(ev.official_url,{headers:HEADERS,cache:"no-store"},1).catch(()=>null);
  if(!r||!r.ok)return NextResponse.json({ok:false,error:`couldn't open the official page (HTTP ${r?.status||"?"})`},{status:502});
- const note=extractGoodToKnow(await r.text());
- if(!note)return NextResponse.json({ok:true,event:title,found:false,goodToKnow:ev.good_to_know||null});
- await db.query("update events set good_to_know=$1,updated_at=now() where id=$2",[note,id]);
- return NextResponse.json({ok:true,event:title,found:true,goodToKnow:note});
+ const html=await r.text();
+ const note=extractGoodToKnow(html);
+ // (4) A missing end time, from the same page: the official page states the range
+ // ("Date: 12/12/2026 5:00 PM - 6:15 PM"). Only when the range's start is the row's
+ // own start — a "9 AM - 5 PM" in the write-up is opening hours, not the event —
+ // and the end is after the start and within the same day's sanity bound.
+ let endFilled=false;
+ if(!ev.end_at&&ev.start_at){
+  const tz=ev.timezone||"America/New_York",lp=localParts(new Date(ev.start_at),tz),range=parseTimeRange(html);
+  if(range&&range.start===lp.time){
+   const start=new Date(ev.start_at),end=zonedToUtc(lp.date,range.end,tz);
+   if(end>start&&end.getTime()-start.getTime()<16*3600e3){
+    await db.query("update events set end_at=$1,updated_at=now() where id=$2",[end,id]);
+    endFilled=true;
+   }
+  }
+ }
+ if(note)await db.query("update events set good_to_know=$1,updated_at=now() where id=$2",[note,id]);
+ return NextResponse.json({ok:true,event:title,found:!!note,goodToKnow:note||ev.good_to_know||null,endFilled});
 }
