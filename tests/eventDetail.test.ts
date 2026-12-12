@@ -1,6 +1,8 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {parseId,isAllDay,fmtDate,fmtTime,timeRange,calendarTimes,whereText,directionsUrl,mapEmbedUrl} from "../lib/event-detail";
+import {db} from "../lib/db";
+import {expired} from "../lib/copies";
+import {parseId,isAllDay,fmtDate,fmtTime,timeRange,calendarTimes,whereText,directionsUrl,mapEmbedUrl,loadEvent} from "../lib/event-detail";
 
 // The event page's rendering helpers: ids, dates, times, places, calendar links.
 const ev=(o:any={})=>({id:1,title:"Boo Bash",description:"Fun night.",start:new Date("2026-10-31T22:00:00Z"),end:new Date("2026-10-31T23:30:00Z"),city:"Hollywood, FL",venue:"ArtsPark",address:"1301 N Young Circle",source:"City Calendar",tz:"America/New_York",lat:null,lng:null,...o} as any);
@@ -49,4 +51,37 @@ test("directions and the map use the place when known, coordinates when not, not
  assert.equal(directionsUrl(ev({venue:null,address:null,lat:26.01,lng:-80.15})),"https://www.google.com/maps/dir/?api=1&destination=26.01%2C-80.15");
  assert.equal(mapEmbedUrl(ev({venue:null,address:null,lat:26.01,lng:-80.15})),"https://maps.google.com/maps?q=26.01%2C-80.15&z=15&output=embed");
  assert.equal(mapEmbedUrl(ev({venue:null,address:null,city:""})),null);
+});
+
+// An Instagram CDN link is signed: the oe value is its expiry (hex seconds). Once past, the URL
+// is dead — and link-preview scrapers don't run the hero's client-side fallback, so a dead URL in
+// openGraph/JSON-LD means no preview image on a shared link.
+const ig=(oe:string)=>`https://scontent.cdninstagram.com/v/t51.29350-15/12345.jpg?stp=dst-jpg&oe=${oe}`;
+const hex=(ms:number)=>Math.floor(ms/1000).toString(16).padStart(8,"0");
+
+test("expired: a past oe is expired, a future oe is not, other URLs never are",()=>{
+ assert.equal(expired(ig("60000000")),true); // 2021-01-14
+ assert.equal(expired(ig(hex(Date.now()+3600e3))),false);
+ assert.equal(expired(ig(hex(Date.now()-1000))),true);
+ assert.equal(expired("https://scontent.cdninstagram.com/v/t51.29350-15/12345.jpg"),false); // no oe
+ assert.equal(expired(`https://example.com/photo.jpg?oe=60000000`),false); // oe, but not a Meta CDN
+ assert.equal(expired(`https://scontent.fbcdn.net/v/t51.12345.jpg?oe=${hex(Date.now()+3600e3)}`),false);
+});
+
+test("loadEvent never returns an expired Instagram image (openGraph/JSON-LD would carry a dead URL)",async()=>{
+ const orig=(db as any).query;
+ const row={id:7,title:"Boo Bash",description:"A fun night.",start_at:"2026-10-31T22:00:00.000Z",end_at:null,city:"Hollywood, FL",
+  image_url:ig("60000000"),official_url:"https://example.com/boo",price_text:null,is_free:true,category:"Local",tags:[],
+  age_min:null,age_max:null,registration_url:null,registration_text:null,recurrence:null,timezone:"America/New_York",
+  good_to_know:null,source_id:1,source:"City Calendar",source_page:null,venue_id:null,venue:"ArtsPark",
+  address:"1301 N Young Circle",latitude:null,longitude:null};
+ (db as any).query=async(sql:string)=>{
+  if(typeof sql==="string"&&sql.includes("from events e join sources"))return{rows:[row]};
+  return{rows:[]};
+ };
+ try{
+  const e=await loadEvent("db-7");
+  assert.ok(e);
+  assert.equal(e!.image,null);
+ }finally{(db as any).query=orig}
 });
