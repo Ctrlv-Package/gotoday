@@ -4,6 +4,7 @@ import {SEO_CITIES, citySlug} from "../../lib/cities";
 import {CATEGORY_SLUGS, facetSlug, type CityEvent} from "../../lib/todayPages";
 import {fmtDate, fmtTime} from "../../lib/event-detail";
 import {DEFAULT_TZ} from "../../lib/time";
+import {imageSrcSet, CARD_IMAGE_WIDTHS, CARD_IMAGE_SIZES} from "../../lib/imageUrls";
 
 // Shared rendering for /today/[city] and /today/[city]/[category].
 export default function CityDay({city, facet, events, todayLabel}: {city: string; facet?: string; events: CityEvent[]; todayLabel: string}) {
@@ -28,7 +29,7 @@ export default function CityDay({city, facet, events, todayLabel}: {city: string
         ? <p>Nothing is listed for today yet — listings appear as organizers publish them. <Link href="/">See what&apos;s on nearby →</Link></p>
         : <div className="grid">{events.map(e => (
           <article className="card" key={e.id}>
-            {e.image ? <img src={e.image} alt="" loading="lazy" style={{width: "100%", aspectRatio: "16/9", objectFit: "cover"}} /> : null}
+            {e.image ? <img src={e.image} srcSet={imageSrcSet(e.image, CARD_IMAGE_WIDTHS)} sizes={CARD_IMAGE_SIZES} alt="" loading="lazy" style={{width: "100%", aspectRatio: "16/9", objectFit: "cover"}} /> : null}
             <div className="cardBody">
               <h3><Link href={`/events/db-${e.id}`}>{e.title}</Link></h3>
               <div>{fmtTime(e.start, DEFAULT_TZ)} · {e.venue || e.city}{e.isFree ? " · Free" : ""}</div>
