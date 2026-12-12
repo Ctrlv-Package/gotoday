@@ -241,24 +241,46 @@ export function isBigEvent(e:{title?:string;desc?:string;tags?:string[];source?:
 /** Placeholder or empty labels some calendars send ("Event Category Here", "Uncategorized"): never shown or kept. */
 export const junkTag=(t:string)=>/^\s*(event category( here)?|category( here)?|uncategorized|no category|default|tbd|tba|n\/a|none|null|undefined|test|tag ?\d*|select( a)? category)\s*$/i.test(t||"");
 
+/** Semantic badge colors, ONE shared mapping for the detail page and the cards, so a
+ *  tag looks the same everywhere. Each color matches the tag's meaning: Paid is
+ *  amber/gold (money), Family is blue, Outdoor is teal (nature — distinct from Free's
+ *  green), Indoor is a warm stone neutral, Adults is slate, Music is pink, Sports is
+ *  orange, Arts is fuchsia. Free stays green, Kids/ages stay purple, past stays red.
+ *  All are light tints with dark text, so they read on the light theme the app uses
+ *  (the app has no dark mode). Unknown labels get "" (the plain grey badge). */
+const BADGE_CLASS:Record<string,string>={
+ free:"free",paid:"paid",kids:"age",family:"family",adults:"adults",
+ outdoor:"outdoor",indoor:"indoor",music:"music",sports:"sports",
+ arts:"arts","arts & theatre":"arts",
+};
+export function badgeClass(label:string):string{
+ const l=label.trim().toLowerCase();
+ if(/^ages?\b/.test(l))return "age";
+ return BADGE_CLASS[l]||"";
+}
+
 /** The detail page's one badges row, as pure data so it can be tested: every tag in
  *  one place, in display order — Free or Paid (never both), ages, Kids, Family,
  *  Adults, Outdoor/Indoor, category — plus a past marker for ended events. The page
  *  renders each label with t(); unknown keys (ages text) pass through unchanged.
- *  Classes keep the row's existing styles: Free green, ages/Kids purple, past grey. */
+ *  Classes keep the row's existing styles, extended by badgeClass: Free green,
+ *  Paid amber, ages/Kids purple, Family blue, Outdoor teal, Indoor stone, past red. */
 export function detailBadges(input:{isFree:boolean;facets:Facet[];ages?:string;category?:string;ended?:boolean;dayPassed?:boolean}):{label:string;cls:string}[]{
  const free=input.isFree||input.facets.includes("Free");
  const out:{label:string;cls:string}[]=[];
  if(free)out.push({label:"Free",cls:"b free"});
- else if(input.facets.includes("Paid"))out.push({label:"Paid",cls:"b"});
+ else if(input.facets.includes("Paid"))out.push({label:"Paid",cls:"b paid"});
  if(input.ages)out.push({label:input.ages,cls:"b age"});
  // Ages already say it's for kids ("Ages 5–11"), so the Kids badge stays off then.
  if(input.facets.includes("Kids")&&!input.ages)out.push({label:"Kids",cls:"b age"});
- if(input.facets.includes("Family"))out.push({label:"Family",cls:"b"});
- if(input.facets.includes("Adults"))out.push({label:"Adults",cls:"b"});
- if(input.facets.includes("Outdoor"))out.push({label:"Outdoor",cls:"b"});
- if(input.facets.includes("Indoor"))out.push({label:"Indoor",cls:"b"});
- if(input.category&&!["Local","Family"].includes(input.category))out.push({label:input.category,cls:"b"});
+ if(input.facets.includes("Family"))out.push({label:"Family",cls:"b family"});
+ if(input.facets.includes("Adults"))out.push({label:"Adults",cls:"b adults"});
+ if(input.facets.includes("Outdoor"))out.push({label:"Outdoor",cls:"b outdoor"});
+ if(input.facets.includes("Indoor"))out.push({label:"Indoor",cls:"b indoor"});
+ if(input.category&&!["Local","Family"].includes(input.category)){
+  const c=badgeClass(input.category);
+  out.push({label:input.category,cls:c?`b ${c}`:"b"});
+ }
  if(input.ended)out.push({label:input.dayPassed?"This date has passed":"Ended earlier today",cls:"b past"});
  return out;
 }

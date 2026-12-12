@@ -1,5 +1,5 @@
 "use client";
-import {kidAgeRange} from "../lib/facets";
+import {kidAgeRange,badgeClass} from "../lib/facets";
 import {useEffect,useMemo,useRef,useState} from "react";
 import SaveButton from "./components/SaveButton";
 import TrustRow from "./components/TrustRow";
@@ -333,7 +333,7 @@ export default function Home(){
      <TrustRow worthGoing={!!(e as any).worthGoing} loves={(e as any).loves||0} lovedBefore={(e as any).lovedBefore||0} saves={view==="fav"?0:(e as any).saves||0} follows={(e as any).follows||0}/>
      {e.desc&&<p className="desc">{e.desc}</p>}
      {(e.tags||[]).includes("Drop-in")?<div className="hint ok">✓ {t("Drop-in, no registration")}</div>:e.registration&&e.source!=="Ticketmaster"?<div className="hint">{e.registration.split(" · ").map(x=>t(x)).join(" · ")}</div>:null}
-     <div className="tags">{ageLabel(e,t)&&<span className="age">{ageLabel(e,t)}</span>}{(e.labels||(e.tags||[]).filter(t=>!["Local","Library","Free","Parks","Tickets","Drop-in"].includes(t)&&!/\(/.test(t))).slice(0,5).map(x=><span key={x}>{t(x)}</span>)}</div>
+     <div className="tags">{ageLabel(e,t)&&<span className="age">{ageLabel(e,t)}</span>}{(e.labels||(e.tags||[]).filter(t=>!["Local","Library","Free","Parks","Tickets","Drop-in"].includes(t)&&!/\(/.test(t))).slice(0,5).map(x=><span key={x} className={badgeClass(x)||undefined}>{t(x)}</span>)}</div>
      <div className="actions">
       <a className="primary" href={detailHref(e)}>{t("View details")}</a>
       {e.id?.startsWith("db-")&&<SaveButton compact item={{id:e.id,title:e.title,date:e.date,venue:e.venue||e.city}}/>}
