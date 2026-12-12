@@ -10,6 +10,7 @@ import {assignSeries} from "../../../lib/series";
 import {purgeImages} from "../../../lib/images";
 import {buildLibrary} from "../../../lib/stockPhotos";
 import {ensureSchema} from "../../../lib/schema";
+import {isMiddayIngest} from "../../../lib/ingestion/midday";
 // Call the site by its public address: a scheduled run may arrive on an internal Vercel URL that
 // deployment protection blocks for the per-source calls below.
 const SITE=(process.env.NEXT_PUBLIC_SITE_URL||"https://www.mygotoday.com").replace(/\/$/,"");
@@ -60,7 +61,8 @@ async function run(req:NextRequest){
   const names=(await activeSources()).filter(s=>s.platform!=="instagram").map(s=>s.name),origin=/localhost|127\.0\.0\.1/.test(req.nextUrl.host)?req.nextUrl.origin:SITE,results:any[]=new Array(names.length);
   await ensureSchema();
   const t0=Date.now(),left=()=>290e3-(Date.now()-t0);   // the whole run must end inside Vercel's 300 s limit
-  const trigger=req.headers.get("user-agent")?.includes("vercel-cron")?"schedule":"manual";
+  const midday=isMiddayIngest(req.nextUrl.searchParams,req.headers);
+  const trigger=midday?"midday":req.headers.get("user-agent")?.includes("vercel-cron")?"schedule":"manual";
   const log=await db.query("insert into ingest_log(trigger,sources) values($1,$2) returning id",[trigger,names.length]).catch(()=>null);
   // Keep the database small (it's billed by size and memory): the log of filtered-out events only needs a week,
   // and run history a month.
@@ -68,6 +70,10 @@ async function run(req:NextRequest){
   // (Trimming the filtered-out log and old events runs from the GitHub job via /api/admin/cleanup: here it ate the
   // morning update's time limit, and only 27 of 448 sources got read.)
   await db.query("delete from ingestion_runs where started_at<now()-interval '30 days'").catch(()=>{});
+  // Morning-only housekeeping: the midday run only re-reads website sources, so it skips the
+  // picture purge, photo library, repeating events, series, map backfill — and decidePending, the
+  // route's one AI call — leaving the whole 300 s window (and no AI budget) to the sources.
+  if(!midday){
   if(left()>210e3)await Promise.race([purgeImages().catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // saved pictures of events that are over
   if(left()>210e3)await Promise.race([buildLibrary(10).catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // stock photo library: fill any event type still missing photos
   if(left()>210e3)await Promise.race([refreshRepeating(SITE).catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // repeating community events: list the next dates
@@ -76,6 +82,7 @@ async function run(req:NextRequest){
   // Upcoming events saved without a map position get their town's center, so searches can find them.
   if(left()>200e3)try{const {rows}=await db.query("select distinct city from events where latitude is null and status='active' and local_date>=current_date and city is not null limit 40");
    for(const {city} of rows){const p=await cityCoords(city);if(p)await db.query("update events set latitude=$1,longitude=$2 where latitude is null and city=$3",[p.latitude,p.longitude,city])}}catch{}
+  }
   // Many regions now: stalest sources first, 10 at a time, and no new start after 4 minutes, so the run always
   // finishes inside its time limit and whatever didn't fit goes first next time.
   try{const last=new Map((await db.query("select name,last_success_at from sources").catch(()=>({rows:[]}))).rows.map((r:any)=>[r.name,r.last_success_at?new Date(r.last_success_at).getTime():0]));
