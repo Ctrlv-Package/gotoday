@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
+import {requireAdmin} from "../../../../lib/adminAuth";
 import {db} from "../../../../lib/db";
 import {ensureSchema} from "../../../../lib/schema";
 import {assignSeries} from "../../../../lib/series";
@@ -7,8 +8,7 @@ export const dynamic="force-dynamic";
 // The GitHub job (scripts/remote-ingest.ts) reports how its run went, so the status page can show it.
 // Body: {sources, succeeded, failed, notes}
 export async function POST(req:NextRequest){
- const secret=process.env.INGESTION_SECRET;
- if(!secret||req.headers.get("authorization")!==`Bearer ${secret}`)return NextResponse.json({ok:false,error:"Unauthorized"},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  const b=await req.json().catch(()=>({}));
  await ensureSchema();
  const n=(x:any)=>Number.isFinite(+x)?Math.round(+x):0;

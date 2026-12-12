@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
+import {requireAdmin} from "../../../../lib/adminAuth";
 import {db} from "../../../../lib/db";
 import {ensureSchema} from "../../../../lib/schema";
 import {kidAgeRange,settingFor} from "../../../../lib/facets";
@@ -22,8 +23,7 @@ type Hit={area:string;date:string;title:string;source:string;note?:string;id?:st
 const SMALL=new Set("a an and the of in on at to for with by from or as is be are be our your we you it its this that".split(" "));
 function captionLike(t:string){return t.split(/\s+/).filter(w=>/^[a-z]{3,}$/.test(w)&&!SMALL.has(w)).length>=4}
 export async function GET(req:NextRequest){
- const s=process.env.INGESTION_SECRET;
- if(!s||req.headers.get("authorization")!==`Bearer ${s}`)return NextResponse.json({ok:false,error:"Unauthorized"},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  const origin=req.nextUrl.origin,days:string[]=[];
  const base=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"}));
  for(let i=0;i<7;i++){const d=new Date(base);d.setDate(d.getDate()+i);days.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`)}

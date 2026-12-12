@@ -1,16 +1,15 @@
 import {NextRequest,NextResponse} from "next/server";
+import {requireAdmin} from "../../../../lib/adminAuth";
 import {db} from "../../../../lib/db";
 import {loadSourceConfigs} from "../../../../lib/ingestion/registry";
 import {PLATFORMS,buildFetcher} from "../../../../lib/ingestion/platforms";
 export const dynamic="force-dynamic";
 export const maxDuration=120;
 
-const authed=(req:NextRequest)=>{const s=process.env.INGESTION_SECRET;return!!s&&req.headers.get("authorization")===`Bearer ${s}`};
-
 // GET  /api/admin/sources            -> every source config + its last run status, and the platform catalog
 // GET  /api/admin/sources?remote=1   -> enabled remote-only sources (used by the GitHub job)
 export async function GET(req:NextRequest){
- if(!authed(req))return NextResponse.json({ok:false,error:"Unauthorized"},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  const configs=await loadSourceConfigs();
  if(req.nextUrl.searchParams.get("remote")==="1"){
   const remote=configs.filter(c=>c.enabled!==false&&c.remote);
@@ -45,7 +44,7 @@ export async function GET(req:NextRequest){
 // POST /api/admin/sources  {name, platform, params, url?, region?, timezone?, remote?, enabled?, priority?, source_type?, test?}
 // Adds or updates a source. With "test": true it fetches the next 14 days first and refuses to save if it fails.
 export async function POST(req:NextRequest){
- if(!authed(req))return NextResponse.json({ok:false,error:"Unauthorized"},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  let b:any;try{b=await req.json()}catch{return NextResponse.json({ok:false,error:"Invalid JSON"},{status:400})}
  if(!b?.name||!b?.platform)return NextResponse.json({ok:false,error:"name and platform are required"},{status:400});
  if(!PLATFORMS[b.platform])return NextResponse.json({ok:false,error:`Unknown platform. Use one of: ${Object.keys(PLATFORMS).join(", ")}`},{status:400});

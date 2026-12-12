@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
+import {requireAdmin} from "../../../../lib/adminAuth";
 import {getImage} from "../../../../lib/images";
 export const dynamic="force-dynamic";
 export const maxDuration=120;
@@ -6,8 +7,7 @@ export const maxDuration=120;
 // the cards people see for that search, as one picture sheet (8 across, in order) or as the matching list, to review
 // pictures and listings together.
 export async function GET(req:NextRequest){
- const s=process.env.INGESTION_SECRET;
- if(!s||req.headers.get("authorization")!==`Bearer ${s}`)return NextResponse.json({ok:false},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  const p=req.nextUrl.searchParams,q=new URLSearchParams({postalCode:p.get("postalCode")||"33326",radius:p.get("radius")||"25",range:p.get("range")||"today",today:p.get("today")||""});
  const d:any=await fetch(`${req.nextUrl.origin}/api/events?${q}`,{cache:"no-store"}).then(r=>r.json()).catch(()=>({events:[]}));
  const off=Number(p.get("offset"))||0,evs=(d.events||[]).slice(off,off+64);

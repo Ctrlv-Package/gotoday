@@ -1,4 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
+import {requireAdmin} from "../../../../lib/adminAuth";
 import {db} from "../../../../lib/db";
 import {recheckLibrary} from "../../../../lib/stockPhotos";
 export const dynamic="force-dynamic";
@@ -6,8 +7,7 @@ export const maxDuration=300;
 // POST /api/admin/cleanup (Bearer INGESTION_SECRET): shrink the database right away — the same trimming the daily update
 // does, then VACUUM FULL so the freed space is given back (Neon bills the database's size).
 export async function POST(req:NextRequest){
- const s=process.env.INGESTION_SECRET;
- if(!s||req.headers.get("authorization")!==`Bearer ${s}`)return NextResponse.json({ok:false},{status:401});
+ const denied=requireAdmin(req);if(denied)return denied;
  const size=async()=>(await db.query("select pg_size_pretty(pg_database_size(current_database())) as s")).rows[0].s;
  const before=await size(),out:any={before};
  out.rejected=(await db.query("delete from rejected_events where ingestion_run_id in (select id from ingestion_runs where started_at<now()-interval '2 days')")).rowCount;
