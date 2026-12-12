@@ -80,13 +80,16 @@ export function mergeCost(self:CostEvidence,copies:CostEvidence[]):{isFree:boole
  const rows=[self,...copies].map(c=>({...c,...rowCost(c)}));
  let m={isFree:!!self.isFree,priceText:self.priceText||undefined,stated:rows[0].stated,paid:rows[0].paid};
  for(const o of rows.slice(1)){
-  // mergeCopy reads keep.paid before the stated branches below touch m.paid: a
-  // $ in the write-up still makes the event paid even when the stated cost says free.
+  // mergeCopy reads keep.paid before the stated branches below touch m.paid — except
+  // when the combined stated cost is free, where it clears both copies' inferred paid
+  // flags first (keep/other are reassigned paid:false in the free branch). So a bare
+  // "Paid" tag on one copy must not override an explicit "Free admission" on another:
+  // the card stays Free there, and so must the page.
   const keepPaid=m.paid;
   const stated=m.stated==="paid"||o.stated==="paid"?"paid":m.stated==="free"||o.stated==="free"?"free":null;
   if(stated==="free"){m.paid=false;m.stated="free";m.isFree=true;if(!m.priceText)m.priceText=o.priceText||undefined;}
   if(stated==="paid"){m.paid=true;m.stated="paid";if(!m.priceText||!/\$/.test(m.priceText))m.priceText=[m.priceText,o.priceText].find(x=>x&&/\$/.test(x))??undefined;}
-  if(keepPaid||o.paid){m.paid=true;m.isFree=false;}
+  if(stated!=="free"&&(keepPaid||o.paid)){m.paid=true;m.isFree=false;}
   if(!m.isFree&&o.isFree&&!m.paid)m.isFree=true;
  }
  return{isFree:m.isFree,priceText:m.priceText};
