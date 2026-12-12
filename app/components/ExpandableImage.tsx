@@ -3,7 +3,7 @@ import {useCallback,useEffect,useState} from "react";
 
 /** An event picture that opens full-screen when tapped — flyers carry the details (times, prices, lineups),
  * so the cropped hero view isn't enough. Backdrop tap, ✕, or Escape closes it. */
-export default function ExpandableImage({src,className,alt,referrerPolicy,onError,onLoad,style}:{src:string;className?:string;alt?:string;referrerPolicy?:React.ImgHTMLAttributes<HTMLImageElement>["referrerPolicy"];onError?:()=>void;onLoad?:(width:number,height:number)=>void;style?:React.CSSProperties}){
+export default function ExpandableImage({src,srcSet,sizes,className,alt,referrerPolicy,onError,onLoad,style}:{src:string;srcSet?:string;sizes?:string;className?:string;alt?:string;referrerPolicy?:React.ImgHTMLAttributes<HTMLImageElement>["referrerPolicy"];onError?:()=>void;onLoad?:(width:number,height:number)=>void;style?:React.CSSProperties}){
  const [open,setOpen]=useState(false);
  // The picture may already be loaded (cached, or finished before hydration): report it once it exists.
  const report=useCallback((img:HTMLImageElement|null)=>{if(img&&img.complete&&img.naturalWidth>0)onLoad?.(img.naturalWidth,img.naturalHeight)},[onLoad]);
@@ -15,7 +15,7 @@ export default function ExpandableImage({src,className,alt,referrerPolicy,onErro
   return()=>{document.removeEventListener("keydown",onKey);document.body.style.overflow=prev};
  },[open]);
  return <>
-  <img ref={report} className={className} src={src} alt={alt||""} referrerPolicy={referrerPolicy} onError={onError}
+  <img ref={report} className={className} src={src} srcSet={srcSet} sizes={sizes} alt={alt||""} referrerPolicy={referrerPolicy} onError={onError}
    onLoad={e=>onLoad?.(e.currentTarget.naturalWidth,e.currentTarget.naturalHeight)}
    onClick={()=>setOpen(true)} title="View full image" style={{cursor:"zoom-in",...style}}/>
   {open&&<div className="lightboxBack" role="dialog" aria-modal="true" aria-label="Full image" onClick={()=>setOpen(false)}>
