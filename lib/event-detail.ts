@@ -5,7 +5,7 @@ import {ensureSchema} from "./schema";
 
 import {DEFAULT_TZ} from "./time";
 import {googleCalendarLink,icsText,type CalEvent} from "./calendar";
-import {fillFromCopies} from "./copies";
+import {fillFromCopies,expired as expiredImage} from "./copies";
 import {placeScore} from "./places";
 import {discoveryRejection,cleanStaleDates} from "./ingestion/utils";
 import type {EventRecord} from "./ingestion/types";
@@ -44,6 +44,11 @@ export async function loadEvent(id:string):Promise<EventDetail|null>{
   venue:r.venue?decodeHtml(r.venue):null,venueId:r.venue_id,address:r.address,lat:r.latitude==null?null:Number(r.latitude),lng:r.longitude==null?null:Number(r.longitude)};
  // Fill what this listing lacks (photo, description, ages) from the other copies of the same event, like the cards do.
  const filled=await fillFromCopies(ev).catch(()=>ev);
+ // An expired Instagram photo link must never reach the page's metadata: link-preview scrapers
+ // (WhatsApp…) don't run the hero's client-side fallback, so a dead URL means no preview image.
+ // fillFromCopies already drops expired copies; this covers its failure fallback above, which
+ // returns the raw listing — and the copy/family/library fallback it already ran on the happy path.
+ if(filled.image&&expiredImage(filled.image))filled.image=null;
  // A description copied verbatim from a source can carry another year's dates (Black Furrday's
  // 2022 range on a 2026 event): strip them at serve time, like the cards do.
  const day=new Intl.DateTimeFormat("en-CA",{timeZone:filled.tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(filled.start);
