@@ -4,8 +4,8 @@
 // chips can't trust raw tags. Facets come from the title and description first, then from tags that mean
 // something reliable.
 
-export type Facet="Family"|"Kids"|"Adults"|"Music"|"Arts & Theatre"|"Sports"|"Free"|"Big events";
-type In={title:string;desc?:string;tags?:string[];category?:string;genre?:string;source?:string;ageMin?:number|null;ageMax?:number|null;isFree?:boolean;priceText?:string};
+export type Facet="Family"|"Kids"|"Adults"|"Music"|"Arts & Theatre"|"Sports"|"Free"|"Paid"|"Outdoor"|"Indoor"|"Big events";
+type In={title:string;desc?:string;tags?:string[];category?:string;genre?:string;source?:string;venue?:string;ageMin?:number|null;ageMax?:number|null;isFree?:boolean;priceText?:string};
 
 const has=(re:RegExp,...xs:(string|undefined)[])=>xs.some(x=>!!x&&re.test(x));
 
@@ -200,6 +200,13 @@ export function facetsFor(e:In):Facet[]{
   &&!has(/\$\s?\d|\b(tickets?|admission|entry fee|cover charge|per person|wristbands?|pre-?sale|early bird|vip|gala|registration fee|\bfee\b)\b/i,`${t} ${d}`)
   &&!tagHas(/^(tickets|paid)$/i);
  if(!dine&&(!paid&&(e.isFree||tagHas(/^free$/i)||freeTitle||freeSaid||parkMovie||publicFest)||!paid&&(gov&&!showLike&&e.source!=="Ticketmaster"&&!priced&&!tagHas(/^tickets$/i))))out.add("Free");
+ // Paid and the setting are facets like the rest, so the chips, the detail badges
+ // and search all read the same answer: a listing that costs money is Paid (never
+ // Free at the same time — `paid` above already excludes free titles), and the
+ // indoor/outdoor reading comes from settingFor, not from raw tags.
+ if(paid)out.add("Paid");
+ const setting=settingFor({title:t,venue:e.venue,source:e.source,desc:e.desc});
+ if(setting)out.add(setting);
  return[...out];
 }
 
@@ -234,7 +241,51 @@ export function isBigEvent(e:{title?:string;desc?:string;tags?:string[];source?:
 /** Placeholder or empty labels some calendars send ("Event Category Here", "Uncategorized"): never shown or kept. */
 export const junkTag=(t:string)=>/^\s*(event category( here)?|category( here)?|uncategorized|no category|default|tbd|tba|n\/a|none|null|undefined|test|tag ?\d*|select( a)? category)\s*$/i.test(t||"");
 
-/** Tags worth showing on a card: no audience labels, no source plumbing, no duplicates. */
+/** The detail page's one badges row, as pure data so it can be tested: every tag in
+ *  one place, in display order — Free or Paid (never both), ages, Kids, Family,
+ *  Adults, Outdoor/Indoor, category — plus a past marker for ended events. The page
+ *  renders each label with t(); unknown keys (ages text) pass through unchanged.
+ *  Classes keep the row's existing styles: Free green, ages/Kids purple, past grey. */
+export function detailBadges(input:{isFree:boolean;facets:Facet[];ages?:string;category?:string;ended?:boolean;dayPassed?:boolean}):{label:string;cls:string}[]{
+ const free=input.isFree||input.facets.includes("Free");
+ const out:{label:string;cls:string}[]=[];
+ if(free)out.push({label:"Free",cls:"b free"});
+ else if(input.facets.includes("Paid"))out.push({label:"Paid",cls:"b"});
+ if(input.ages)out.push({label:input.ages,cls:"b age"});
+ // Ages already say it's for kids ("Ages 5–11"), so the Kids badge stays off then.
+ if(input.facets.includes("Kids")&&!input.ages)out.push({label:"Kids",cls:"b age"});
+ if(input.facets.includes("Family"))out.push({label:"Family",cls:"b"});
+ if(input.facets.includes("Adults"))out.push({label:"Adults",cls:"b"});
+ if(input.facets.includes("Outdoor"))out.push({label:"Outdoor",cls:"b"});
+ if(input.facets.includes("Indoor"))out.push({label:"Indoor",cls:"b"});
+ if(input.category&&!["Local","Family"].includes(input.category))out.push({label:input.category,cls:"b"});
+ if(input.ended)out.push({label:input.dayPassed?"This date has passed":"Ended earlier today",cls:"b past"});
+ return out;
+}
+
+/** The word lists behind the facets, for search: a query word matches the facet even
+ *  when the word itself isn't in the listing text (an event at Flamingo Gardens is
+ *  Outdoor; a $24 listing is Paid). The JS patterns are for the client-side matcher;
+ *  the SQL sources are the same patterns with \b rewritten as \y for Postgres ~*. */
+const sqlSrc=(re:RegExp)=>re.source.replace(/\\b/g,"\\y").replace(/'/g,"''");
+export const FACET_WORD_SQL:Record<string,string>={
+ kids:sqlSrc(KIDS),family:sqlSrc(FAMILY),music:sqlSrc(MUSIC),arts:sqlSrc(ARTS),
+ sports:sqlSrc(SPORTS),adults:sqlSrc(ADULT),
+ outdoor:`(${sqlSrc(OUT_WHAT)}|${sqlSrc(OUT_WHERE)})`,indoor:sqlSrc(IN_WHERE),
+};
+export const FACET_WORD_JS:Record<string,RegExp>={
+ kids:KIDS,family:FAMILY,music:MUSIC,arts:ARTS,sports:SPORTS,adults:ADULT,
+ outdoor:new RegExp(`(${OUT_WHAT.source}|${OUT_WHERE.source})`,"i"),indoor:IN_WHERE,
+};
+/** Query words that name a facet, after the client's stemming (norm() turns
+ *  "families" into "familie" and "sports" into "sport") and the server's plain
+ *  split — both spellings map to the same facet word. */
+export const FACET_WORD_KEY:Record<string,string>={
+ kid:"kids",kids:"kids",family:"family",familie:"family",families:"family",
+ adult:"adults",adults:"adults",art:"arts",arts:"arts",theatre:"arts",theater:"arts",
+ music:"music",sport:"sports",sports:"sports",paid:"paid",free:"free",
+ outdoor:"outdoor",indoor:"indoor",
+};
 const HIDE=/^(local|library|parks|tickets|free|drop-in|in-person|indoor|outdoor|family|families|everyone|all ages|kids|seniors|adults?|new adults|older adults.*|adult \(.*|young adult.*|tweens?.*|teens?|children.*|toddlers|preschool|babies.*|special populations|event category here|special events?|outreach|information table.*|ages?\b.*|grades?\b.*|\d+\s*(?:-|–|to)\s*\d+\s*(?:years?|yrs?|months?)?.*|\d+\s*\+|(?:pre-?k|k)\s*(?:-|–)\s*\d+.*|infants?.*|elementary.*|middle school.*|high school.*)$/i;
 export function displayTags(e:In,facets:Facet[]){
  const seen=new Set<string>(),out:string[]=[];

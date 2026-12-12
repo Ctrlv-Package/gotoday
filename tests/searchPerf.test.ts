@@ -13,10 +13,35 @@ test("keyword filter: empty or one-letter-only input adds no clause",()=>{
  assert.deepEqual(searchWords("a farmers  market"),["farmers","market"]);
 });
 
-test("keyword filter: one word matches title, venue or description with one placeholder",()=>{
+test("keyword filter: one word matches title, venue, description, category, genre or tags with one placeholder",()=>{
  const f=buildKeywordFilter("farmers",7);
- assert.equal(f.clause," and (e.title ilike $7 or v.name ilike $7 or e.description ilike $7)");
+ assert.equal(f.clause," and (e.title ilike $7 or v.name ilike $7 or e.description ilike $7 or e.category ilike $7 or e.genre ilike $7 or array_to_string(e.tags,' ') ilike $7)");
  assert.deepEqual(f.params,["%farmers%"]);
+});
+
+test("keyword filter: a word that names a facet also matches the facet itself",()=>{
+ const outdoor=buildKeywordFilter("outdoor",7);
+ assert.match(outdoor.clause,/array_to_string\(e\.tags,' '\) ilike \$7/);
+ assert.match(outdoor.clause,/v\.name ~\* /);
+ assert.match(outdoor.clause,/e\.title ~\* /);
+ assert.deepEqual(outdoor.params,["%outdoor%"]);
+ const paid=buildKeywordFilter("paid",7);
+ assert.match(paid.clause,/e\.is_free is not true/);
+ assert.match(paid.clause,/e\.price_text ilike '%\$%'/);
+ const free=buildKeywordFilter("free",7);
+ assert.match(free.clause,/e\.is_free is true/);
+ const kids=buildKeywordFilter("kids",7);
+ assert.match(kids.clause,/e\.age_max <= 17/);
+ assert.match(kids.clause,/e\.title ~\* /);
+ assert.deepEqual(kids.params,["%kids%"]);
+});
+
+test("keyword filter: facet words still AND across words, one placeholder each",()=>{
+ const f=buildKeywordFilter("paid outdoor",7);
+ assert.match(f.clause,/e\.is_free is not true/);
+ assert.match(f.clause,/v\.name ~\* /);
+ assert.match(f.clause,/ and \(/);
+ assert.deepEqual(f.params,["%paid%","%outdoor%"]);
 });
 
 test("keyword filter: every word must match somewhere (AND across words)",()=>{
