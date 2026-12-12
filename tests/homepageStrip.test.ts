@@ -53,25 +53,24 @@ test("sample strip photos never run fitPic, event cards still do", () => {
  assert.equal(eventImg.includes("fitPic"), true, "event cards still use fitPic");
 });
 
-// Sample blur coverage (hero-card fix, Pedro Dec 12): the samples are the
-// visual standard every card should meet, and the no-crop change broke them —
-// the portrait market sample rendered narrow with solid purple/magenta sides
-// (the .pic gradient showing through). Samples get the same blurred fill as
-// real cards, from the first paint: static "whole" class + a picBlur img, no
-// inline gradient background, so the frame is filled by a blurred copy of the
-// photo itself and the photo shows whole in front of it.
-test("sample strip photos render the blurred fill from the first paint", () => {
+// Samples are stock illustrations, not event photos (Pedro, Dec 12): they
+// fill the frame edge-to-edge with object-fit: cover, exactly like they did
+// before the no-crop change — there is no subject to protect, so cropping
+// them is fine and they look stunning that way. The no-crop change broke
+// them (contain + the .pic gradient showing through as solid purple/magenta
+// sides), and the blurred fill from PR #71 still wasn't the old look. So the
+// samples carry a "cover" class with no blurred-copy layer: the photo covers
+// the 16/9 frame, the inline gradient is only a load/error fallback.
+test("sample strip photos fill the frame with cover, no blurred layer", () => {
  const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
  const lines = page.split("\n");
- const samplePic = lines.find((l) => l.includes('className="pic whole"'));
- assert.ok(samplePic, "sample cards must carry the whole class");
- assert.ok(!samplePic.includes("background"), "sample cards must not show solid gradient bars");
+ const samplePic = lines.find((l) => l.includes('className="pic cover"'));
+ assert.ok(samplePic, "sample cards must carry the cover class");
+ assert.ok(!samplePic.includes("whole"), "sample cards must not use the whole/blur treatment");
  const sampleBlur = lines.find((l) => l.includes('className="picBlur"') && l.includes("src={s.image}"));
- assert.ok(sampleBlur, "sample cards must render a picBlur img for the blurred fill");
- assert.ok(!sampleBlur.includes("fitPic"), "sample blur img must not depend on fitPic");
+ assert.equal(sampleBlur, undefined, "sample cards must not render a picBlur img");
  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
- assert.match(css, /\.pic \.picBlur\{[^}]*filter:blur\(18px\)/, "blurred fill must be a blurred copy");
- assert.match(css, /\.pic\.whole \.picBlur\{[^}]*display:block/, "blur shows with the whole class");
+ assert.match(css, /\.pic\.cover \.picMain\{[^}]*object-fit:cover/, "cover class must fill the frame");
  // The samples' Free overlay stays — every card image carries Free or Paid.
  const sampleBadge = lines.find((l) => l.includes('className="freeBadge"') && l.includes('t("Free")'));
  assert.ok(sampleBadge, "sample cards keep the Free overlay");

@@ -34,9 +34,10 @@ const freeEvent: EventItem = {
 };
 
 // (a) SPLIT BY SURFACE (Pedro, Dec 12): the hero frame follows the photo's
-// natural aspect with no blur and no bands; cards share one uniform 16/9 frame
-// with the photo whole over a blurred copy of itself. Uniform card heights in
-// the grid; no cover-crop of photos anywhere.
+// natural aspect with no blur and no bands; real cards share one uniform 16/9
+// frame with the photo whole over a blurred copy of itself. Uniform card
+// heights in the grid; no cover-crop of real photos anywhere. Samples are
+// stock illustrations, so they cover the frame instead (restored pre-#69).
 test("hero: frame follows the photo's natural aspect, no blur layer, no bands", () => {
   const css = readFileSync("app/globals.css", "utf8");
   const heroBase = css.match(/^\.detailHero\{[^}]*\}/m);
@@ -53,7 +54,7 @@ test("hero: frame follows the photo's natural aspect, no blur layer, no bands", 
   assert.match(css, /\.heroWrap\.wide \.detailHero\{[^}]*object-fit:cover/);
 });
 
-test("cards: one uniform frame, whole photo over a blurred copy (incl. samples)", () => {
+test("cards: one uniform frame, whole photo over a blurred copy (samples cover instead)", () => {
   const css = readFileSync("app/globals.css", "utf8");
   assert.match(css, /\.pic\{[^}]*aspect-ratio:16\/9/, "cards share one uniform frame");
   assert.match(css, /\.pic img\{[^}]*object-fit:contain/, "card photos default to contain");
@@ -64,12 +65,13 @@ test("cards: one uniform frame, whole photo over a blurred copy (incl. samples)"
   // Real cards: blur img + fitPic on load.
   assert.match(page, /<img className="picBlur" src=\{imageVariantUrl\(e\.image,400\)/);
   assert.match(page, /onLoad=\{x=>fitPic\(x\.currentTarget\)\}/);
-  // Samples: same blurred fill from the first paint (static whole class, no
-  // fitPic race), no solid gradient bars.
-  const samplePic = page.split("\n").find(l => l.includes('className="pic whole"'));
-  assert.ok(samplePic, "sample cards must carry the whole class");
-  assert.ok(!samplePic.includes("background"), "sample cards must not show solid gradient bars");
-  assert.match(page, /<img className="picBlur" src=\{s\.image\}/);
+  // Samples: stock illustrations, so they fill the frame with cover (restored
+  // pre-#69 treatment) — no blurred layer, no letterbox, no fitPic race.
+  const samplePic = page.split("\n").find(l => l.includes('className="pic cover"'));
+  assert.ok(samplePic, "sample cards must carry the cover class");
+  assert.ok(!samplePic.includes("whole"), "sample cards must not use the whole/blur treatment");
+  assert.ok(!page.split("\n").find(l => l.includes('className="picBlur"') && l.includes("src={s.image}")), "samples must not render a picBlur img");
+  assert.match(css, /\.pic\.cover \.picMain\{[^}]*object-fit:cover/, "cover class must fill the frame");
   assert.ok(!page.split("\n").find(l => l.includes("src={s.image}"))?.includes("fitPic"), "samples never run fitPic");
 });
 
