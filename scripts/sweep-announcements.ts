@@ -1,6 +1,8 @@
 // Sweep: re-run the discovery filter over live listings and quarantine the announcements that
 // slipped through before the rule existed ("Day After Thanksgiving", "Government Center Closed
 // All Day", "will operate on regular hours" — a closure/hours notice published as an event).
+// Also covers the everyday-attraction rule (Flamingo Gardens, Dec 12 2026): a permanent
+// attraction listed as an event.
 // Two modes:
 //   npx tsx scripts/sweep-announcements.ts [--out sweep.json]
 //     Dry run (default): samples the public /api/events endpoint (same 10 areas x 7 days as
@@ -36,7 +38,7 @@ async function main(){
   let n=0;
   for(const r of rows){
    const reason=discoveryRejection({id:`db-${r.id}`,title:r.title,city:"",venue:"",date:"",time:"",url:"",category:"",genre:"",desc:r.description||"",tags:r.tags||[],emoji:"",source:r.source,isDiscoveryEligible:/^Ticketmaster/.test(r.source||"")?true:undefined});
-   if(reason!=="announcement")continue;
+   if(reason!=="announcement"&&reason!=="everyday-attraction")continue;
    await db.query(`update events set status='quarantine',quarantine_reason='announcement',updated_at=now() where id=$1`,[r.id]);
    n++;console.log(`quarantined db-${r.id} ${r.title}`);
   }
@@ -52,8 +54,8 @@ async function main(){
   if(!r.ok)throw new Error(`${r.status} for ${zip} ${date}`);
   const j=await r.json();const evs=j.events||[];
   for(const e of evs){total++;const id=String(e.id);if(seen.has(id))continue;seen.add(id);
-   const reason=discoveryRejection({id,title:e.title,city:"",venue:"",date:"",time:"",url:"",category:"",genre:"",desc:e.desc||"",tags:e.tags||[],emoji:"",source:e.source||""});
-   if(reason==="announcement")matches.push({id,title:e.title,date:e.date||date,area,source:e.source||""});}
+   const reason=discoveryRejection({id,title:e.title,city:"",venue:"",date:"",time:e.time||"",url:"",category:"",genre:"",desc:e.desc||"",tags:e.tags||[],emoji:"",source:e.source||""});
+   if(reason==="announcement"||reason==="everyday-attraction")matches.push({id,title:e.title,date:e.date||date,area,source:e.source||""});}
  }
  for(const m of matches)console.log(`${m.id} ${m.date} [${m.area}] ${m.title} (${m.source})`);
  console.log(`sweep dry run: ${matches.length} announcement(s) in ${total} sampled listings (${seen.size} distinct)`);

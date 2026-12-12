@@ -7,6 +7,7 @@ import { cityCoords } from "../../../lib/ingestion/geocode";
 import { zipCoords, zipPlaceName } from "../../../lib/zipLookup";
 import { buildKeywordFilter } from "../../../lib/searchFilter";
 import { discoveryRejection, cleanStaleDates } from "../../../lib/ingestion/utils";
+import { venueAdmissionPrice } from "../../../lib/venueAdmission";
 import { bestPicture, sharedPhotoCards } from "../../../lib/pictures";
 import { choosePlace } from "../../../lib/places";
 import { sameEvent, familyPictures, familyKey } from "../../../lib/copies";
@@ -140,6 +141,12 @@ export async function GET(request:NextRequest){
    image:r.image_url||"",url:r.official_url||"",category:r.category||"Local",genre:r.genre||"",desc:decodeHtml(r.description||""),tags:Array.isArray(r.tags)?r.tags:[],
    source:/^Ticketmaster/.test(r.source)?"Ticketmaster":r.source,priceText:r.price_text||undefined,isFree:Boolean(r.is_free),ageMin:r.age_min??undefined,ageMax:r.age_max??undefined,registration:r.registration_text||undefined,recurrence:r.recurrence||undefined,
    distanceMiles:Math.round(d*10)/10,distanceAccuracy:acc,lat:la,lng:lo,_likes:r.likes||0,_series:r.series_id?[Number(r.series_id)]:[]};
+  // A venue that charges admission (lib/venueAdmission.ts): show Paid + the admission price
+  // even when the source never mentioned cost, for rows ingested before the rule existed.
+  // (normalize() persists the same price on re-ingest; this is the display fallback.)
+  // A "Free" marking with nothing behind it ("free parking", an AI guess) does not block
+  // it — venueAdmissionPrice already requires no explicit "free admission" wording.
+  if(!e.priceText){const ap=venueAdmissionPrice(e);if(ap){e.priceText=ap;e.isFree=false}}
   if(e.source==="Ticketmaster"&&TM_JUNK.test(e.title))continue;
   if(/^\W*(cancel+ed|postponed)\b/i.test(e.title)){cancelledList.push(e);continue}   // "CANCELED: Kids in Motion" etc.
   if(discoveryRejection({...e,isDiscoveryEligible:e.source==="Ticketmaster"?true:undefined}))continue;

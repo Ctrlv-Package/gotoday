@@ -60,9 +60,12 @@ export function nextWeekendLabel(loc:string){
 }
 // Every event opens its GoToday page (Ticketmaster ones too); the card's Tickets button still goes straight to Ticketmaster.
 export function detailHref(e:EventItem){return e.source==="GoToday Community"&&e.url?e.url:e.id?"/events/"+encodeURIComponent(e.id):(e.url||"#")}
-// Card art. Photos close to the card's shape fill it; flyers, posters and odd crops are shown whole
-// over a blurred copy of themselves, so nothing important (faces, text) gets cut off.
-export function fitPic(img:HTMLImageElement){const r=img.naturalWidth/(img.naturalHeight||1);img.parentElement?.classList.toggle("whole",!(r>1.45&&r<2.1))}
+// Card art. Every photo is shown whole (contain over a blurred copy of itself), never
+// cover-cropped: the frame adapts to the photo, not the other way around. The old band
+// (aspects 1.45–2.1 filling the 16/9 frame) cover-cropped a 3:2 photo's height by ~16% and
+// a 2.0 photo's width by ~11% — the same failure as the hero's portrait crop, only smaller.
+// A 16:9 photo fills the frame exactly, so contain and cover are identical for it.
+export function fitPic(img:HTMLImageElement){img.parentElement?.classList.add("whole")}
 // No image: a themed tile picked from what the event is about, same size as a photo.
 export const ART:[RegExp,string,string][]=[
  [/story ?time|book|librar|read|author|poet|writ/i,"📚","linear-gradient(135deg,#e0e7ff,#ede9fe)"],
