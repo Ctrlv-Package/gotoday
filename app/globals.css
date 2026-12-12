@@ -51,7 +51,7 @@ nav{display:flex;justify-content:space-between;align-items:center;max-width:1180
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 26px rgba(39,39,42,.06)}
 .pic{position:relative;display:block;aspect-ratio:16/9;background:linear-gradient(145deg,#ede9fe,#fce7f3);overflow:hidden}
-.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .pic .picBlur{display:none;filter:blur(18px) saturate(1.2);transform:scale(1.15);opacity:.85}
 .pic.whole .picBlur{display:block}
 .pic.whole .picMain{object-fit:contain}
@@ -106,7 +106,7 @@ nav{display:flex;justify-content:space-between;align-items:center;max-width:1180
 .detailLogo{font-size:22px;font-weight:900;letter-spacing:-1px;text-decoration:none}
 .detailLogo span{color:var(--accent)}
 .detailCard{margin:16px 0 48px;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 14px 40px rgba(39,39,42,.07)}
-.detailHero{width:100%;aspect-ratio:16/9;max-height:400px;object-fit:cover;display:block;background:var(--soft)}
+.detailHero{width:100%;aspect-ratio:16/9;max-height:400px;object-fit:contain;display:block;background:var(--soft)}
 .detailBody{padding:18px 16px 24px}
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .b{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--body)}
@@ -564,14 +564,14 @@ a.linkBtn{text-decoration:none}
 /* Narrow screens: only chips with a long word (Бесплатно, Искусство) get a smaller font. */
 @media(max-width:400px){html .chips.even4 button.long{font-size:11px;letter-spacing:-.4px;padding-left:0;padding-right:0}}
 .calStatus.ok b{display:block}.calStatus.ok b small{font-weight:500;opacity:.8}
-.heroWrap{position:relative}.heroWrap .detailHero{display:block}.stockNote{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;letter-spacing:.2px}
+.heroWrap{position:relative}.heroWrap .detailHero{display:block}.heroWrap.whole .detailHero{object-fit:contain;position:relative}.heroWrap.wide .detailHero{object-fit:cover}.heroBlur{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(18px) saturate(1.2);transform:scale(1.15);opacity:.85}.heroWrap.whole .heroBlur{display:block}.stockNote{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;letter-spacing:.2px}
 
 /* Create/edit event: photo */
 .efPhoto>span{display:block;margin-bottom:6px}
 .efPhotoDrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:22px 16px;cursor:pointer;background:#faf9ff}
 .efPhotoDrop:hover{border-color:#a78bfa}.efPhotoDrop b{font-size:16px}.efPhotoDrop small{color:#667085;font-weight:400}.efPhotoDrop.busy{opacity:.6;cursor:progress}
 .efPhotoPrev{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.efPhotoPrev img{width:220px;max-width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.efPhotoPrev img{width:220px;max-width:100%;aspect-ratio:3/2;object-fit:contain;border-radius:12px;border:1px solid var(--line)}
 .efPhotoBtns{display:flex;gap:8px}.efPhotoBtns .btn{cursor:pointer;padding:9px 14px}
 .efPhotoErr{display:block;color:#b42318;margin-top:6px}
 
@@ -599,6 +599,12 @@ a.linkBtn{text-decoration:none}
 
 /* Install prompt (PWA): a small card at the bottom inviting visitors to add GoToday to their home screen */
 .installCard{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:55;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(24,24,27,.18);padding:12px 14px;max-width:520px;margin:0 auto}
+/* A floating install prompt must never cover page content (it covered the end of an event
+ * title on desktop, Dec 12 2026). On desktop it sits in the normal flow after the page, so
+ * it can never overlap anything; on phones it stays a bottom card, and the page reserves
+ * room for it so the last content can scroll clear of it. */
+@media(min-width:720px){.installCard{position:static;margin:24px auto}}
+@media(max-width:719px){body:has(.installCard){padding-bottom:120px}}
 .installCard img{border-radius:10px;flex:0 0 auto}
 .installTxt{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--body);line-height:1.35;flex:1;min-width:0}
 .installTxt b{color:var(--ink);font-size:14px}

@@ -8,12 +8,12 @@ import type {EventRecord} from "../lib/ingestion/types";
 // Every filter change must keep this set green. When a new junk pattern shows up in the admin
 // review, add the listing here FIRST, labelled with the reason, then write the rule.
 // See tests/golden/README.md.
-type Case = {keep: boolean; reason?: string; note: string; title: string; tags: string[]; desc: string};
+type Case = {keep: boolean; reason?: string; note: string; title: string; tags: string[]; desc: string; time?: string};
 const cases = JSON.parse(readFileSync(new URL("./golden/listings.json", import.meta.url), "utf8")) as Case[];
 
 const toEvent = (c: Case): EventRecord => ({
   id: "golden", title: c.title, city: "Sunrise, FL", venue: "West Regional Library",
-  date: "2026-10-21", time: "10:00", url: "https://example.org/event",
+  date: "2026-10-21", time: (c as any).time ?? "10:00", url: "https://example.org/event",
   category: "", genre: "", desc: c.desc, tags: c.tags, emoji: "", source: (c as any).source || "Golden set",
 });
 

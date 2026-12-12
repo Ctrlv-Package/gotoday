@@ -1,14 +1,26 @@
-// POST /api/admin/reread {id:"db-123"} (Bearer <redacted>): re-read an already-ingested event's
-// official page and fill its "Good to know" note from what the page states (proof of residency, an ID,
-// an age limit, tickets/registration required). Nothing is written when the page states no
-// requirement, and an existing note is left alone. One row only — other dates of the same event
-// re-read on their own runs, and the next ingest keeps a stored note when it finds none.
+// POST /api/admin/reread {id:"db-123"} (Bearer INGESTION_SECRET): self-heal for an
+// already-ingested row, in order:
+// 1. Delete it when the discovery rule rejects it — a permanent-attraction listing (Flamingo
+//    Pond viewing, Dec 2026) that serve time already hides from lists and detail pages.
+// 2. Fill the admission price when the row has none and the venue is known to charge — a
+//    listing ingested before the venue-admission rule existed. The price is written to
+//    price_text and the row is marked paid, so the Cost line and the Paid chip show the amount.
+// 3. Re-read the official page and fill its "Good to know" note (existing behavior: proof of
+//    residency, an ID, an age limit, tickets/registration required). Nothing is written when the
+//    page states no requirement, and an existing note is left alone.
+// A row handled by (1) or (2) returns deleted:true / fixed:true and skips the page re-read.
+// One row only — other dates of the same event re-read on their own runs. The next ingest run
+// re-reads the source with the fixed reader (cache v6) and persists the same fixes.
 import {NextRequest,NextResponse} from "next/server";
 import {requireAdmin} from "../../../../lib/adminAuth";
 import {db} from "../../../../lib/db";
 import {ensureSchema} from "../../../../lib/schema";
 import {fetchRetry} from "../../../../lib/http";
 import {extractGoodToKnow} from "../../../../lib/goodToKnow";
+import {decodeEntities} from "../../../../lib/html";
+import {discoveryRejection} from "../../../../lib/ingestion/utils";
+import {venueAdmissionPrice} from "../../../../lib/venueAdmission";
+import type {EventRecord} from "../../../../lib/ingestion/types";
 export const dynamic="force-dynamic";
 const HEADERS={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
  "Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8","Accept-Language":"en-US,en;q=0.9"};
@@ -17,13 +29,28 @@ export async function POST(req:NextRequest){
  const b:any=await req.json().catch(()=>({}));const id=Number(String(b?.id||"").replace(/^db-/,""));
  if(!id)return NextResponse.json({ok:false,error:"id required"},{status:400});
  await ensureSchema();
- const ev=(await db.query("select id,title,official_url,good_to_know from events where id=$1",[id])).rows[0];
+ const ev=(await db.query(`select e.id,e.title,e.description,e.price_text,e.is_free,e.tags,e.official_url,e.good_to_know,
+  s.name as source,v.name as venue from events e join sources s on s.id=e.source_id left join venues v on v.id=e.venue_id where e.id=$1`,[id])).rows[0];
  if(!ev)return NextResponse.json({ok:false,error:"no such event"},{status:404});
+ const title=decodeEntities(ev.title||""),desc=decodeEntities(ev.description||"");
+ // (1) Same discovery rule as the list route and the detail page: a listing the filter rejects
+ // has no public page, even by direct link — deleting it just makes permanent what serve time
+ // already hides. Same record shape as lib/event-detail.ts loadEvent (no stored time).
+ const asRecord:EventRecord={id:`db-${id}`,title,city:"",venue:ev.venue||"",date:"",time:"",url:ev.official_url||"",category:"",genre:"",desc,tags:Array.isArray(ev.tags)?ev.tags:[],emoji:"",source:ev.source,isDiscoveryEligible:/^Ticketmaster/.test(ev.source||"")?true:undefined};
+ const why=discoveryRejection(asRecord);
+ if(why){await db.query("delete from events where id=$1",[id]);return NextResponse.json({ok:true,event:title,deleted:true,reason:why});}
+ // (2) A venue that charges admission: fill the price the source never stated. Same fallback as
+ // serve time, but written to the row so the Cost line and the Paid chip show the amount.
+ if(!ev.price_text){const ap=venueAdmissionPrice({venue:ev.venue,title,desc,priceText:ev.price_text});
+  if(ap){const tags=[...new Set([...(Array.isArray(ev.tags)?ev.tags.filter((t:string)=>t!=="Free"):[]),"Paid"])];
+   await db.query("update events set price_text=$1,is_free=false,tags=$2,updated_at=now() where id=$3",[ap,tags,id]);
+   return NextResponse.json({ok:true,event:title,fixed:true,priceText:ap});}}
+ // (3) Existing behavior: re-read the official page for the "Good to know" note.
  if(!/^https?:\/\//.test(ev.official_url||""))return NextResponse.json({ok:false,error:"event has no official page"},{status:400});
  const r=await fetchRetry(ev.official_url,{headers:HEADERS,cache:"no-store"},1).catch(()=>null);
  if(!r||!r.ok)return NextResponse.json({ok:false,error:`couldn't open the official page (HTTP ${r?.status||"?"})`},{status:502});
  const note=extractGoodToKnow(await r.text());
- if(!note)return NextResponse.json({ok:true,event:ev.title,found:false,goodToKnow:ev.good_to_know||null});
+ if(!note)return NextResponse.json({ok:true,event:title,found:false,goodToKnow:ev.good_to_know||null});
  await db.query("update events set good_to_know=$1,updated_at=now() where id=$2",[note,id]);
- return NextResponse.json({ok:true,event:ev.title,found:true,goodToKnow:note});
+ return NextResponse.json({ok:true,event:title,found:true,goodToKnow:note});
 }

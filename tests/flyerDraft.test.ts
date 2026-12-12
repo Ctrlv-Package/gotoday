@@ -10,6 +10,21 @@ test("toFlyerDraft maps every stated field",()=>{
  assert.equal(d.place,"Flying Squirrel at Weston");assert.equal(d.town,"Weston");assert.equal(d.summary,"Minions party.");assert.equal(d.free,false);
 });
 
+test("toFlyerDraft maps a stated price, capped at the form's limit",()=>{
+ const d=toFlyerDraft({title:"Winter Wonderland",date:"2026-12-12",place:"Flamingo Gardens",summary:"Holiday lights.",free:false,price:"$24 adults (12+), $17 children (3-11), under 2 free"},"2026-12-12");
+ assert.equal(d.price,"$24 adults (12+), $17 children (3-11), under 2 free");
+ assert.equal(d.free,false);
+ const long=toFlyerDraft({title:"X",date:"2026-12-12",price:"$".repeat(200)},"2026-12-12");
+ assert.equal(long.price!.length,140);
+});
+
+test("applyFlyerDraft fills priceText only when empty",()=>{
+ const v=applyFlyerDraft({...base,priceText:""},{title:"X",price:"$24 adults (12+), $17 children (3-11)"});
+ assert.equal(v.priceText,"$24 adults (12+), $17 children (3-11)");
+ const kept=applyFlyerDraft({...base,priceText:"$10"},{title:"X",price:"$24 adults (12+)"});
+ assert.equal(kept.priceText,"$10");
+});
+
 test("toFlyerDraft splits a street address out of the place name",()=>{
  const d=toFlyerDraft({title:"Krishan's 8th Birthday",date:"2026-12-19",start:"11:00",end:"13:00",place:"Off The Wall, 9130 W State Rd 84",town:"Davie"},"2026-11-21");
  assert.equal(d.place,"Off The Wall");assert.equal(d.address,"9130 W State Rd 84");assert.equal(d.town,"Davie");

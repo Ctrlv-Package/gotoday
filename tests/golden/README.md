@@ -15,8 +15,10 @@ filter rule that accidentally kills a storytime fails the build instead of reach
    copy its **title, tags and the first ~200 characters of its description** into
    `listings.json` with `"keep": true/false`, the expected drop `reason` if it should drop
    (`announcement | meeting | passive-display | service-or-support | fitness-class |
-   recurring-instruction | marked-ineligible`), and a one-line `note` saying where the
-   judgment came from.
+   recurring-instruction | marked-ineligible | everyday-attraction`), and a one-line `note` saying where
+   the judgment came from. Cases may also set `"time": ""` when the listing has no start
+   time — the driver defaults to 10:00 otherwise, and the everyday-attraction rule only
+   fires on listings with no time.
 2. Run `npm test`. If the new case fails, the filter — not the case — is what changes,
    unless the judgment itself was wrong, in which case say so in the note.
 

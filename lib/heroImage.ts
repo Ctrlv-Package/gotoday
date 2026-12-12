@@ -1,4 +1,12 @@
-// Framing for the event page's hero picture: a 16/9 cover crop of the picture.
+// Framing for the event page's hero picture. The rule is absolute: a photo is shown whole,
+// never cover-cropped — the page adapts to the image, never the other way around. Only a very
+// wide graphic (aspect above 1.9) keeps the cover crop, because its content was verified to
+// fit the 82% window (Light Up graphic, PRs #58/#60): the crop there removes empty margins,
+// not content. Every other picture — portrait, square, 4:3, 3:2, 16:9 — is contained over a
+// blurred copy of itself, so the full photo is always visible. A 16:9 picture fills the frame
+// exactly, so contain and cover are identical for it. A square photo in a 16/9 cover crop
+// would lose ~44% of its height; a 4:3 ~25%; a 3:2 ~16% — the same failure as the Winter
+// Wonderland marshmallow (portrait, sliced in half at the top edge, Dec 12 2026).
 
 /** A picture wider than this is a wide graphic, not a photo: its content can run to the right edge. */
 export const WIDE_HERO_ASPECT = 1.9;
@@ -15,6 +23,20 @@ export const WIDE_HERO_OBJECT_POSITION = "82% center";
 /** True when the loaded picture is a very wide graphic (natural aspect ratio above 1.9). */
 export function isVeryWideImage(naturalWidth:number,naturalHeight:number):boolean{
  return naturalHeight>0&&naturalWidth/naturalHeight>WIDE_HERO_ASPECT;
+}
+
+/** True when the loaded picture is portrait (taller than wide) — one case of the whole-photo
+ *  rule below: a portrait photo in the 16/9 hero box loses ~55% of its height to the cover
+ *  crop, top first. */
+export function isPortraitImage(naturalWidth:number,naturalHeight:number):boolean{
+ return naturalHeight>0&&naturalWidth/naturalHeight<1;
+}
+
+/** How the hero shows a picture of the given natural size: "cover" only for a very wide
+ *  graphic (its 82% window was verified against the graphic's content); "contain" for
+ *  everything else, so the whole photo is always visible. */
+export function heroFit(naturalWidth:number,naturalHeight:number):"contain"|"cover"{
+ return isVeryWideImage(naturalWidth,naturalHeight)?"cover":"contain";
 }
 
 /** Horizontal window of the picture (fractions of its width) visible in a cover crop inside a

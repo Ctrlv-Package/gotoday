@@ -1,6 +1,7 @@
 import {decodeEntities} from "../html";
 import {settingFor,junkTag} from "../facets";
 import {isGenericPicture} from "../pictures";
+import {admissionForVenue,EXPLICIT_FREE,SEPARATE_TICKET} from "../venueAdmission";
 import type { EventRecord } from "./types";
 export const slug=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 export const stripHtml=(s:string)=>decodeEntities(s.replace(new RegExp("<script[^>]*>[\\s\\S]*?</script>","gi")," ").replace(new RegExp("<style[^>]*>[\\s\\S]*?</style>","gi")," ").replace(new RegExp("<[^>]+>","g")," ").replace(/&nbsp;|&#160;/g," ").replace(/&amp;/g,"&").replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'\"').replace(/\s+/g," ").trim());
@@ -94,7 +95,18 @@ const INSTRUCTION=/\b(academy|league|practice|open gym|after[- ]school|orientati
 
 const CAMPUS=/\b(advising|advisors? (hours|drop-?in)|drop-?in (advising|hours|tutoring)|tutoring|study (strategies|skills|session|hall)|honou?r cords?|cord distribution|commencement rehearsal|(university|campus|student|off-campus) housing|housing (selection|fair|application)|dissertation|thesis|prospectus|(oral|final) defen[cs]e|qualifying exam|faculty senate|faculty (and|&) staff|staff (training|development|appreciation)|for (faculty|staff|employees)|(students|employees|faculty|staff) only|info(rmation)? session|financial aid|registrar|transcripts?|syllabus|course registration|ledger|payroll|procurement|purchasing card|onboarding|new employee|supervisor training|compliance training|campus connect|canvas (training|basics)|lab safety|research (compliance|administration)|grant writing for faculty|recruit(ing|ment) (event|session|table)|tabling|classroom speakers?|get to know|studio (maintenance|time|class)|pins? sale)\b|\([A-Z]{2,6}\d{2,4}\)/i;
 const CAMPUS_TAG=/(^|\|)\s*(academic\/registrar|training and development|professional development|tabling|career development|faculty|staff|graduate school|advising|orientation)\s*(\||$)/i;
-export type DiscoveryReason="announcement"|"meeting"|"passive-display"|"service-or-support"|"fitness-class"|"recurring-instruction"|"marked-ineligible";
+// An everyday-attraction invitation: "Stop by the Flamingo Pond this weekend to see the flamingos
+// mid-meal" (Flamingo Gardens, Dec 12 2026, db-8658335) — a permanent pond, no time, no named
+// event, no performance or program — read as a Sat+Sun dated event. The invitation wording
+// alone isn't the signal (a real event's post says "come see" too); all four must hold: no
+// start time, no named event in title or description, an invitation to come and look, and
+// nothing scheduled (no show/tour/feeding/program, no time in the text). A seasonal character
+// or food trucks keep a listing: Santa's arrival and a food-truck rally are happenings, not
+// the everyday attraction. Sits after the "ongoing / year round" passive-display rule, so a
+// permanent exhibit ("Dinosaur Hall", "Ongoing. See the T-Rex.") keeps that reason.
+const ATTRACTION_INVITE=/\b(stop by|come (by|see|visit|check out|say hi)|drop by|swing by|visit (us|the|our)|come and see|see (the|our|some)|check out (the|our|some)|say hello to)\b/i;
+const SCHEDULED_THING=/\b(show|performance|concert|tour|feeding|encounter|demonstration|program|workshop|class|talk|story ?time|ceremony|parade|festival|fair|market|movie|exhibit(ion)?|tickets?|registration|food trucks?|santa|easter bunny|character|meet and greet|\d{1,2}(:\d{2})?\s*(am|pm))\b/i;
+export type DiscoveryReason="announcement"|"meeting"|"passive-display"|"service-or-support"|"fitness-class"|"recurring-instruction"|"marked-ineligible"|"everyday-attraction";
 export function discoveryRejection(e:EventRecord):DiscoveryReason|null{
  if(e.isDiscoveryEligible===false)return"marked-ineligible";
  const title=e.title.replace(/\bboard[- ]?games?\b/gi,"games");
@@ -186,6 +198,12 @@ export function discoveryRejection(e:EventRecord):DiscoveryReason|null{
  // University calendars list their internal business next to public concerts and lectures: advising, staff
  // trainings with course codes, housing selection, defenses, student-only sessions. Those aren't for the public.
  if(CAMPUS.test(title)||(!strong&&CAMPUS_TAG.test(tagText)&&!EVENT_TITLE.test(title)))return"service-or-support";
+ // An everyday-attraction invitation is not an event (see ATTRACTION_INVITE above): a permanent
+ // feature with no dated, ticketed or scheduled happening. A real event at the same attraction
+ // stays: it names itself (Winter Wonderland, a festival, a tour, a feeding/show time) or states
+ // a time. "Flamingo Pond viewing" (no time, "Stop by the Flamingo Pond this weekend…") drops;
+ // "Hoffman's Chocolates Winter Wonderland" (nightly, 5:30 PM, ticketed) keeps.
+ if((!e.time||e.time==="00:00:00")&&!EVENT_TITLE.test(title)&&!EVENT_TITLE.test(String(e.desc||""))&&ATTRACTION_INVITE.test(String(e.desc||""))&&!SCHEDULED_THING.test(`${title} ${String(e.desc||"")}`))return"everyday-attraction";
  if(EVENT_TITLE.test(title))return null;
  if(FITNESS.test(title))return"fitness-class";
  if(SKILL_COURSE.test(title)&&(classTag||/\b(class|course|caf[eé]|workshop|essentials|basics|literacy|training|level)\b/i.test(title)))return"recurring-instruction";
@@ -195,7 +213,7 @@ export function discoveryRejection(e:EventRecord):DiscoveryReason|null{
 export function isDiscoveryEvent(e:EventRecord){return discoveryRejection(e)===null}
 export function classifyEventType(e:EventRecord):EventRecord["eventType"]{
  const r=discoveryRejection(e);
- return r==="meeting"?"meeting":r==="fitness-class"||r==="recurring-instruction"?"class":r==="service-or-support"?"program":r==="passive-display"?"attraction":"event";
+ return r==="meeting"?"meeting":r==="fitness-class"||r==="recurring-instruction"?"class":r==="service-or-support"?"program":r==="passive-display"||r==="everyday-attraction"?"attraction":"event";
 }
 
 // ---------- Normalization ----------
@@ -259,6 +277,10 @@ export function cleanTitle(t:string):string{
 }
 export function normalize(e:EventRecord):EventRecord{
  const rawTitle=e.title;
+ // A price stated in the write-up ("Tickets $24 adults…") is the listing's price even when
+ // the source left priceText empty (Winter Wonderland's caption stated it; the reader never
+ // parsed it). The reader now parses captions too; this is the backstop for web sources.
+ if(!e.priceText){const p=priceFromText(e.desc||"");if(p)e={...e,priceText:p}}
  // Venue wording from posts: "Begins at Tamarac City Hall" → "Tamarac City Hall".
  if(e.venue)e={...e,venue:e.venue.replace(/^(?:begins|starts|starting|meet(?:s|ing)?|located|held|hosted|takes place|happening|join us)\s+(?:at|in|on)\s+/i,"").trim()||e.venue};
  // A description cut off mid-word by a source's length limit ("📅 Tuesday, Oc"): drop the unfinished last line.
@@ -268,7 +290,7 @@ export function normalize(e:EventRecord):EventRecord{
  if(e.desc&&e.date)e={...e,desc:cleanStaleDates(e.desc,e.date)};
  if(e.title){const c=cleanTitle(e.title);if(c!==e.title){const note=e.title.startsWith(c)?e.title.slice(c.length).replace(/^[\s.!|•·–—,:;(-]+/,"").replace(/[)\]]$/,"").trim():"";e={...e,title:c,desc:note&&!/^[\p{Extended_Pictographic}\s]*$/u.test(note)&&!textAgeRange(note)&&!(e.desc||"").includes(note)?`${note}${e.desc?"\n"+e.desc:""}`:e.desc}}}
  const paid=/\$\s*[1-9]/.test(e.priceText||"")||e.source==="Ticketmaster";
- const free=e.isFree===true||(!paid&&/\bfree\b/i.test([e.priceText,e.desc,...(e.tags||[])].filter(Boolean).join(" ")));
+ let free=e.isFree===true||(!paid&&/\bfree\b/i.test([e.priceText,e.desc,...(e.tags||[])].filter(Boolean).join(" ")));
  const ages=e.ageMin!=null&&e.ageMax!=null?[e.ageMin,e.ageMax] as [number,number]:(textAgeRange(rawTitle||"")||ageRange(e));
  let tags=[...(e.tags||[])].filter(t=>!junkTag(t));
  if(ages){
@@ -287,6 +309,25 @@ export function normalize(e:EventRecord):EventRecord{
  if(/\b(en espa[ñn]ol|espa[ñn]ol|in spanish|bilingual|biling[üu]e)\b/i.test(`${e.title} ${(e.tags||[]).join(" ")}`))tags.push("En Español");
  // Seniors: audience starts at 50+ or is labeled for older adults.
  if((ages&&ages[0]>=50)||/\b(seniors?|older adults|55\+|50\+|60\+|active adults?)\b/i.test(`${e.title} ${(e.tags||[]).join(" ")}`))tags.push("Seniors");
+ // A venue that charges admission (lib/venueAdmission.ts): the listing shows Paid + the
+ // admission price even when the source never mentions cost (Flamingo Gardens, Dec 12 2026).
+ // A stated price wins; an explicit "free admission" wins (a free-admission day); a listing
+ // that says it is a separately ticketed event keeps its own (unknown) price instead of the
+ // day-admission one (Zoo Lights is not Zoo Miami day admission). A bare "free" elsewhere
+ // ("free parking", "kids under 2 free") does not — adults still pay.
+ const adm=admissionForVenue(e.venue);
+ const separateTicket=SEPARATE_TICKET.test(`${e.title} ${e.desc||""}`);
+ // A stored price of exactly "Free" is an explicit statement, not a missing price — same
+ // guard as venueAdmissionPrice (lib/venueAdmission.ts). "Free with Museum admission" is
+ // different: the program is free but admission is still paid, so only a bare "Free" blocks.
+ if(adm&&!paid&&!separateTicket&&!/^\s*free\s*[.!]?$/i.test(e.priceText||"")&&!EXPLICIT_FREE.test(`${e.title} ${e.desc||""} ${e.priceText||""}`)){
+  if(adm.priceText)e={...e,priceText:adm.priceText};
+  free=false;tags=tags.filter(t=>!/^free$/i.test(t.trim()));tags.push("Paid");
+ }
+ // A price stated by the source itself (not the venue admission) is also paid: the listing
+ // shows the Paid tag even though no venue rule fired (the Winter Wonderland caption stated
+ // $24/$17 and the row still carried no Paid marker from the price alone).
+ if(paid&&!free){tags=tags.filter(t=>!/^free$/i.test(t.trim()));if(!tags.some(t=>/^paid$/i.test(t.trim())))tags.push("Paid")}
  return{...e,title:e.title.trim(),venue:e.venue.trim(),city:e.city.trim(),tags:Array.from(new Set(tags)),isFree:free,
   ageMin:ages?.[0],ageMax:ages?.[1],lastVerified:e.lastVerified||new Date().toISOString()};
 }
@@ -320,3 +361,24 @@ export function costFromPage(html:string):string|undefined{
  return undefined;
 }
 function stripLines(s:string){return s.split("\n").map(x=>x.replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim()).filter(Boolean)}
+
+/** A price stated in prose ("$24 adults (12+) | $17 children (3-11) | Free for ages 2 and under",
+ *  "Tickets $24 adults, $17 children", "$10 per person"): the priced segments joined, up to 140
+ *  characters — the length the event page shows. Only segments that name who pays (adults,
+ *  children, admission, tickets, per person): "$5 parking", "$10 donation" and "$2 raffle"
+ *  are not the event's price. A "free for ages …" segment and a "Members save 25%" note ride
+ *  along when priced segments exist. Nothing priced: undefined. The Instagram reader missed
+ *  this entirely (Winter Wonderland, Dec 12 2026: the caption stated "$24 adults (12+) |
+ *  $17 children (3-11) | Free for ages 2 and under" and the listing still showed Paid with
+ *  no amount). */
+export function priceFromText(text:string):string|undefined{
+ const segs=String(text||"").split(/[|\n;•·]+|\.\s+/).map(s=>s.replace(/\s+/g," ").trim().replace(/\.+$/,"").trim()).filter(Boolean);
+ const WHO=/\b(adults?|children|kids?|seniors?|general|admission|tickets?|per person|each|members?|family|ages?)\b/i;
+ const NOT=/\b(parking|donation|raffle|food|drinks?|vendors?|merch(andise)?|gift shop)\b/i;
+ const priced=segs.filter(s=>/\$\s?\d/.test(s)&&WHO.test(s)&&!NOT.test(s));
+ if(!priced.length)return undefined;
+ const freeAge=segs.filter(s=>/\bfree\b/i.test(s)&&/\b(ages?|under|children|kids?)\b/i.test(s)&&!NOT.test(s)&&!priced.includes(s));
+ const memberNote=segs.filter(s=>/\bmembers?\s+(save|get)\s+\d+\s*%/i.test(s)&&!priced.includes(s));
+ const out=[...priced,...freeAge,...memberNote].join(", ");
+ return out.slice(0,140).trim()||undefined;
+}
