@@ -2,6 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {db} from "../../../lib/db";
 import {ensureSchema} from "../../../lib/schema";
 import {validateReport} from "../../../lib/reports";
+import {checkRateLimit,rateLimitedResponse} from "../../../lib/rateLimit";
 import {reportEmail,sendEmail} from "../../../lib/email";
 export const dynamic="force-dynamic";
 // POST /api/report (kind: "listing"|"community", id, reason, note?) — a visitor flagging a problem with
@@ -13,6 +14,8 @@ export async function POST(req:NextRequest){
  const b=await req.json().catch(()=>({}));
  const v=validateReport(b.kind,b.id,b.reason,b.note);
  if("error" in v)return NextResponse.json({ok:false,error:v.error},{status:400});
+ const limited=await checkRateLimit(req,"report");
+ if(!limited.allowed)return rateLimitedResponse(limited.retryAfterSeconds);
  try{
   await ensureSchema();
   const table=v.kind==="listing"?"events":"community_events";
