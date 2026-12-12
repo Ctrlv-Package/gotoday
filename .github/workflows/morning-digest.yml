@@ -17,4 +17,9 @@ jobs:
           INGESTION_SECRET: ${{ secrets.INGESTION_SECRET }}
         run: |
           BASE="${GOTODAY_URL:-https://www.mygotoday.com}"
-          curl -sS -m 280 -H "Authorization: Bearer $INGESTION_SECRET" "$BASE/api/digest"
+          # A zero-send day must fail the run, not pass silently: the endpoint
+          # answers 503 when digests were built but none were sent (webhook
+          # unconfigured, or every POST failed). A failed run is the alert.
+          code=$(curl -sS -o /tmp/digest.json -w "%{http_code}" -m 280 -H "Authorization: Bearer $INGESTION_SECRET" "$BASE/api/digest")
+          cat /tmp/digest.json; echo
+          if [ "$code" != "200" ]; then echo "::error::Morning digest failed (HTTP $code): no digests were sent"; exit 1; fi
