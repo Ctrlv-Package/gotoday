@@ -23,18 +23,26 @@ export default function Home(){
  const big=useRef({view:"all",range:"today",radius:"25"});
  big.current={view,range:bigRange,radius:bigRadius};
  const loadedAt=useRef(0);
- async function load(z:string,r:string,c:{lat:number;lng:number}|null,rad:string){
+ const loadedQuery=useRef("");   // the keyword last sent to the server ("" = no server search yet)
+ async function load(z:string,r:string,c:{lat:number;lng:number}|null,rad:string,qq=query){
   if(big.current.view!=="all"){r=big.current.range;rad=big.current.radius}
   setLoading(true);setMessage("");setSoon(null);
   try{
    const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
    const q=new URLSearchParams({postalCode:z||DEFAULT_ZIP,radius:rad,range:r,today});
    if(c){q.set("lat",String(c.lat));q.set("lng",String(c.lng))}
+   // Keyword search: the server narrows the rows (a word that matches nothing on
+   // this page isn't "no match anywhere"); the box below still refines instantly.
+   const qqTrim=(qq||"").trim();if(qqTrim)q.set("q",qqTrim.slice(0,100));
+   loadedQuery.current=qqTrim;
    if(big.current.view==="big")q.set("hot","1");   // Popular: ranked by real interest signals
    if(big.current.view==="fav")q.set("popular","1");
    const d=await (await fetch("/api/events?"+q,{cache:"no-store"})).json();
    // A ZIP that doesn't exist: explain it under the search box and keep whatever was showing before.
    if(d.invalidZip){setZipErr(t("We couldn't find ZIP code {zip}. Please check the number and try again.",{zip:z}));setSearchedZip(lastGood.current);return false}
+   // The ZIP lookup service didn't answer: say so and keep the previous results —
+   // never silently show another area's events.
+   if(d.zipLookupFailed){setZipErr(t("We couldn't look up that ZIP code right now — the lookup service didn't answer. Please try again in a moment."));setSearchedZip(lastGood.current);return false}
    if(!c&&z)lastGood.current=z;
    setEvents(d.events||[]);loadedAt.current=Date.now();
    setSoon(d.coverage&&d.coverage.covered===false?{place:d.coverage.place||null}:null);
@@ -52,6 +60,7 @@ export default function Home(){
  const [restored,setRestored]=useState(false);
  useEffect(()=>{
   const fromUrl=new URLSearchParams(location.search).get("zip");
+  const qFromUrl=new URLSearchParams(location.search).get("q")||"";
   let v:any=null;try{v=JSON.parse(sessionStorage.getItem(VIEW)||"null")}catch{}
   const today=new Date().toDateString();
   // Coming BACK to the page restores the view (search, filters, scroll). A refresh, the logo, or a new visit starts fresh.
@@ -72,14 +81,15 @@ export default function Home(){
    // Results loaded more than 5 minutes ago: show them right away, then quietly refresh (spots left, "Full", times).
    loadedAt.current=v.loadedAt||0;
    if(v.searchedZip||v.coords){if(Date.now()-(v.loadedAt||0)>5*60e3){big.current={view:v.view==="big"||v.view==="fav"?v.view:"all",range:v.bigRange||"today",radius:v.bigRadius||"25"};
-    setTimeout(()=>{load(v.searchedZip,v.range,v.coords,v.radius).then(()=>requestAnimationFrame(()=>window.scrollTo(0,y)))},50)}}
+    setTimeout(()=>{load(v.searchedZip,v.range,v.coords,v.radius,v.query||"").then(()=>requestAnimationFrame(()=>window.scrollTo(0,y)))},50)}}
    return;
   }
   // Fresh page: nothing searched yet. Empty ZIP box, default filters, no results until the person
   // enters a ZIP or uses their location. A ?zip= link searches that ZIP right away.
   const z=fromUrl&&/^\d{5}$/.test(fromUrl)?fromUrl:"";
   setZip(z);setSearchedZip(z);setCoords(null);setRadius("25");setEvents([]);setRestored(true);
-  if(z)load(z,"today",null,"25");
+  setQuery(qFromUrl);
+  if(z)load(z,"today",null,"25",qFromUrl);
  },[]);
  // Keep the saved view current (filters, results and scroll position) so "Back" lands where you were.
  useEffect(()=>{
@@ -96,7 +106,21 @@ export default function Home(){
   return()=>{clearTimeout(t);window.removeEventListener("scroll",onScroll);window.removeEventListener("pagehide",save);document.removeEventListener("click",onClick,true)};
  },[restored,view,bigRange,bigRadius,zip,searchedZip,coords,radius,range,selected,ageBands,moreOpen,setting,dropIn,spanish,seniors,worthOnly,timeFilter,sort,query,events,message,soon]);
 
- function searchZip(z:string){setZipErr("");if(!/^\d{5}$/.test(z)){setZipErr(z?t("A ZIP code has 5 digits, like 33326."):t("Enter a ZIP code to search."));return}store.set("gotoday:zip",z);setCoords(null);setSearchedZip(z);try{history.replaceState(null,"",`${location.pathname}?zip=${z}`)}catch{}load(z,range,null,radius).then(ok=>{if(ok!==false)document.getElementById("results")?.scrollIntoView({behavior:"smooth"})})}
+ // Typing in the search box refines the cards instantly (client filter); after a short
+ // pause the server narrows the list too, so the search isn't limited to this page's
+ // rows. The keyword rides in the address (?q=) so a search can be shared or reloaded.
+ useEffect(()=>{
+  if(!restored||!(coords||searchedZip))return;
+  const qq=query.trim();
+  if(qq===loadedQuery.current)return;
+  const t=setTimeout(()=>{
+   try{const u=new URLSearchParams(location.search);if(qq)u.set("q",qq);else u.delete("q");history.replaceState(null,"",`${location.pathname}${u.toString()?`?${u}`:""}`)}catch{}
+   load(searchedZip,range,coords,radius,qq);
+  },500);
+  return()=>clearTimeout(t);
+ },[query]);
+
+ function searchZip(z:string){setZipErr("");if(!/^\d{5}$/.test(z)){setZipErr(z?t("A ZIP code has 5 digits, like 33326."):t("Enter a ZIP code to search."));return}store.set("gotoday:zip",z);setCoords(null);setSearchedZip(z);try{const qq=query.trim();history.replaceState(null,"",`${location.pathname}?zip=${z}${qq?`&q=${encodeURIComponent(qq)}`:""}`)}catch{}load(z,range,null,radius).then(ok=>{if(ok!==false)document.getElementById("results")?.scrollIntoView({behavior:"smooth"})})}
  function submitZip(){searchZip(zip.trim())}
  // "Use my location": the button itself shows progress (finding you → loading events) and can't be pressed twice;
  // problems are explained right under it, where the person is looking.

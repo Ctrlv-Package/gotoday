@@ -4,6 +4,8 @@ import { facetsFor, cleanAges, displayTags, settingFor, isPaid, BIG_SQL, diningN
 import { NextRequest, NextResponse } from "next/server";
 import { ensureSchemaSoft } from "../../../lib/schema";
 import { cityCoords } from "../../../lib/ingestion/geocode";
+import { zipCoords, zipPlaceName } from "../../../lib/zipLookup";
+import { buildKeywordFilter } from "../../../lib/searchFilter";
 import { discoveryRejection, cleanStaleDates } from "../../../lib/ingestion/utils";
 import { bestPicture, sharedPhotoCards } from "../../../lib/pictures";
 import { choosePlace } from "../../../lib/places";
@@ -17,10 +19,10 @@ import { CITY_COORDS, milesBetween as miles } from "../../../lib/cities";
 
 function decodeHtml(s:string){return decodeEntities(s)}
 function collapseKey(title:string,date:string){return [title.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g," ").trim(),date].join("|")}
-const zipPlace=new Map<string,string>();
-/** ZIPs the lookup service says don't exist (as opposed to the service being unreachable). */
-const badZips=new Set<string>();
-async function zipCoords(zip:string):Promise<[number,number]|null>{if(!/^\d{5}$/.test(zip)){badZips.add(zip);return null}try{const r=await fetch(`https://api.zippopotam.us/us/${zip}`,{next:{revalidate:2592000}});if(r.status===404){badZips.add(zip);return null}if(!r.ok)return null;const d=await r.json(),p=d?.places?.[0],la=Number(p?.latitude),lo=Number(p?.longitude);if(p?.["place name"])zipPlace.set(zip,`${p["place name"]}, ${p["state abbreviation"]||""}`.replace(/, $/,""));return Number.isFinite(la)&&Number.isFinite(lo)?[la,lo]:null}catch{return null}}
+
+/** A listing request does the whole dedup/picture pipeline; 60s is the ceiling for it
+ *  (Vercel Pro allows up to 300s, but a search that takes a minute is already broken). */
+export const maxDuration=60;
 /** Does GoToday cover this area at all? (any upcoming event within ~60 miles) */
 async function covered(lat:number,lng:number,today:string){
  const dLat=60/69,dLng=60/(69*Math.cos(lat*Math.PI/180));
@@ -85,10 +87,15 @@ export async function GET(request:NextRequest){
  const num=(k:string)=>{const v=p.get(k);return v==null||v.trim()===""?NaN:Number(v)};
  let lat=num("lat"),lng=num("lng");
  let usedZip=false;
- if(!Number.isFinite(lat)||!Number.isFinite(lng)||(lat===0&&lng===0)){const c=await zipCoords(postalCode);usedZip=!!c;
+ if(!Number.isFinite(lat)||!Number.isFinite(lng)||(lat===0&&lng===0)){
+  const z=await zipCoords(postalCode);usedZip=z.ok;
   // Not a real US ZIP (e.g. 00000, 99999): say so instead of showing some other area's events.
-  if(!c&&badZips.has(postalCode))return NextResponse.json({invalidZip:true,events:[],coverage:{covered:true}});
-  [lat,lng]=c||[26.12,-80.25]}
+  if(!z.ok&&z.reason==="bad")return NextResponse.json({invalidZip:true,events:[],coverage:{covered:true}});
+  // The lookup service didn't answer: say that too — never silently fall back to
+  // Sunrise FL coordinates and show another area's events with no warning.
+  if(!z.ok)return NextResponse.json({zipLookupFailed:true,events:[],coverage:{covered:true}});
+  [lat,lng]=z.coords;
+ }
  const w=windowDates(range,today);
  await ensureSchemaSoft();
  // Bounding box first (uses the lat/lng index), exact distance second; rows without coordinates
@@ -97,15 +104,30 @@ export async function GET(request:NextRequest){
  // "Big events" view (big=1): only festivals, fairs and yearly favorites, over the next week or month.
  const bigOnly=p.get("big")==="1",popular=p.get("popular")==="1",hot=p.get("hot")==="1",reach=radius+10;   // the database pre-picks likely ones by title (BIG_SQL); facets decide
  const dLat=reach/69,dLng=reach/(69*Math.cos(lat*Math.PI/180));
+ // Keyword search (q): the database narrows the rows — the page's search box still
+ // refines the returned cards client-side (same words, same all-must-match rule).
+ const qRaw=(p.get("q")||"").trim();
+ const params:any[]=[w.startDate,w.endDate,lat-dLat,lat+dLat,lng-dLng,lng+dLng];
+ const kw=buildKeywordFilter(qRaw,params.length+(bigOnly?2:1));
+ if(bigOnly)params.push(BIG_SQL);
+ // Fetch cap: the answer keeps at most 2000 cards, and the rows past the search
+ // distance only help pick pictures, so 2500 rows is enough headroom — fetching 4000
+ // made every request do the dedup/picture work on rows it then threw away.
  const {rows}=await db.query(`select e.id,e.title,e.description,e.start_at,e.end_at,e.local_date::text as local_date,e.timezone,e.city,e.category,e.genre,e.tags,e.is_free,e.price_text,e.image_url,
    e.official_url,e.age_min,e.age_max,e.registration_text,e.recurrence,e.latitude,e.longitude,e.likes,e.series_id,s.name as source,v.name as venue,v.address as venue_address
   from events e join sources s on s.id=e.source_id left join venues v on v.id=e.venue_id
   where e.status='active' and e.local_date between $1::date and $2::date
    and ((e.latitude between $3 and $4 and e.longitude between $5 and $6) or e.latitude is null)
    ${bigOnly?"and (e.title ~* $7 or e.tags && array['Fair/Festival','Festival','Festivals']::text[])":""}
+   ${kw.clause}
    ${popular?"and exists(select 1 from saved_events se where se.event_id=e.id)":""}
-  order by e.start_at limit 4000`,[w.startDate,w.endDate,lat-dLat,lat+dLat,lng-dLng,lng+dLng,...(bigOnly?[BIG_SQL]:[])]);
+  order by e.start_at limit 2500`,[...params,...kw.params]);
  const now=Date.now();
+ // Rows without coordinates fall back to their town's center below (cityCoords, one
+ // lookup per town). Warm every distinct town in this page first, so those lookups
+ // run together instead of one after another inside the row loop.
+ const towns=[...new Set(rows.filter((r:any)=>r.latitude==null).map((r:any)=>String(r.city||"").trim()).filter(Boolean))];
+ await Promise.all(towns.map(t=>cityCoords(t)));
  let events:any[]=[];const cancelledList:any[]=[],outside:any[]=[];
  for(const r of rows){
   const tz=r.timezone||DEFAULT_TZ,start=new Date(r.start_at),lp=localParts(start,tz);
@@ -256,7 +278,7 @@ export async function GET(request:NextRequest){
  events=events.filter((e:any)=>!e.over);
  const localCount=events.filter((e:any)=>e.source!=="Ticketmaster").length;
  // No results: tell the page whether that's "nothing this day" or "we're not in this area yet".
- const coverage=events.length?{covered:true}:{covered:await covered(lat,lng,today),place:usedZip?zipPlace.get(postalCode)||null:null};
+ const coverage=events.length?{covered:true}:{covered:await covered(lat,lng,today),place:usedZip?zipPlaceName(postalCode)||null:null};
  // Same search within 10 minutes is answered from Vercel's cache, not the database (keeps the free database tier happy).
  // Favorites (popular=1): how many people saved each card (any of its copies); the most-loved come first on the page.
  if(popular&&events.length){
@@ -304,5 +326,5 @@ export async function GET(request:NextRequest){
   }
  }
  for(const e of events as any[]){delete e._ids;delete e._sources;delete e._likes;delete e._series}
- return NextResponse.json({coverage,events:events.slice(0,2000).map((e:any)=>{const d=cleanStaleDates(e.desc,e.date);return{...e,desc:d.length>320?d.slice(0,317)+"…":d}}),range,startDate:w.startDate,endDate:w.endDate,center:[lat,lng],radius,localCount,ticketmasterCount:events.length-localCount,total:events.length},{headers:{"cache-control":"public, s-maxage=600, stale-while-revalidate=1800"}});
+ return NextResponse.json({coverage,events:events.slice(0,2000).map((e:any)=>{const d=cleanStaleDates(e.desc,e.date);return{...e,desc:d.length>320?d.slice(0,317)+"…":d}}),range,startDate:w.startDate,endDate:w.endDate,center:[lat,lng],radius,q:qRaw||undefined,localCount,ticketmasterCount:events.length-localCount,total:events.length},{headers:{"cache-control":"public, s-maxage=600, stale-while-revalidate=1800"}});
 }
