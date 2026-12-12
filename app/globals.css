@@ -55,6 +55,10 @@ nav{display:flex;justify-content:space-between;align-items:center;max-width:1180
 .pic .picBlur{display:none;filter:blur(18px) saturate(1.2);transform:scale(1.15);opacity:.85}
 .pic.whole .picBlur{display:block}
 .pic.whole .picMain{object-fit:contain}
+/* Samples are stock illustrations, not event photos: they fill the frame
+   (object-fit: cover) like they did before the no-crop change. Real cards
+   keep contain over a blurred copy. */
+.pic.cover .picMain{object-fit:cover}
 .pic.noimg span i{font-style:normal;display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 6px 20px rgba(39,39,42,.08);font-size:44px}
 .pic span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:48px}
 .freeBadge{position:absolute;top:10px;left:10px;font-style:normal;background:#fff;color:#137a4b;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
