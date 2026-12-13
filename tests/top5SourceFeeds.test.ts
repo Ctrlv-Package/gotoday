@@ -294,12 +294,25 @@ const tribeStub=(calls:{n:number})=>{
  return ()=>{globalThis.fetch=realFetch};
 };
 
+// node:test cancels a test whose promise is still pending once the event loop drains
+// ("Promise resolution is still pending but the event loop has already resolved").
+// A stubbed fetch hanging on AbortSignal.timeout leaves nothing ref'd on the loop —
+// that timer is unref'd, so it alone cannot hold the loop open — and the runner cancels
+// the test before the timeout fires. That is exactly what CI did (475 pass, 2 cancelled,
+// 0 failed) while the same tests passed locally by timing luck. A ref'd interval held
+// only for the test's duration keeps the loop alive until the production timeout fires
+// and settles the promise; it is cleared in `finally`, so it never leaks into other tests.
+const withLoopAlive=async<T>(fn:()=>Promise<T>):Promise<T>=>{
+ const keepAlive=setInterval(()=>{},1000);
+ try{return await fn()}finally{clearInterval(keepAlive)}
+};
+
 test("tribe deadline: a hanging monthly page does not lose the default feed's events",async()=>{
  const calls={n:0};
  const restore=tribeStub(calls);
  try{
   const t0=Date.now();
-  const recs=await fetchTribeIcsFeed(BONNET_HOUSE_ICS_URL,BONNET_CFG,"2027-03-01","2027-05-31",t0+150);
+  const recs=await withLoopAlive(()=>fetchTribeIcsFeed(BONNET_HOUSE_ICS_URL,BONNET_CFG,"2027-03-01","2027-05-31",t0+150));
   const elapsed=Date.now()-t0;
   assert.ok(recs.some(r=>r.title.startsWith("Concerts")),`default feed's Concerts missing: ${recs.map(r=>r.title).join(", ")}`);
   assert.ok(elapsed<5000,`paging took ${elapsed} ms — the deadline did not stop it`);
@@ -312,7 +325,10 @@ test("tribe deadline: an already-expired deadline fetches the default feed only"
  const calls={n:0};
  const restore=tribeStub(calls);
  try{
-  const recs=await fetchTribeIcsFeed(BONNET_HOUSE_ICS_URL,BONNET_CFG,"2027-03-01","2027-05-31",Date.now()-1);
+  // Same loop-alive guard as above: the runner cancelled this test at 0 ms on CI once
+  // the preceding test was cancelled, so it gets the guard too rather than relying on
+  // the file's execution order.
+  const recs=await withLoopAlive(()=>fetchTribeIcsFeed(BONNET_HOUSE_ICS_URL,BONNET_CFG,"2027-03-01","2027-05-31",Date.now()-1));
   assert.ok(recs.some(r=>r.title.startsWith("Concerts")));
   assert.equal(calls.n,1,`expected exactly the default fetch, got ${calls.n}`);
  }finally{restore()}
