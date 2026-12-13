@@ -40,12 +40,17 @@ function icsWhen(prop:string,value:string,defaultTz:string):{date:string;time:st
  return{date,time:`${m[4]}:${m[5]}:00`};
 }
 export async function fetchIcal(cfg:GenericCfg,startDate:string,endDate:string):Promise<EventRecord[]>{
- const tz=cfg.tz||"America/New_York";
  const r=await fetchRetry(cfg.url.replace(/^webcal:/i,"https:"),{headers:{...UA,Accept:"text/calendar,*/*"},cache:"no-store"},2,60000);
  if(!r.ok)throw new Error(`HTTP ${r.status} from ${new URL(cfg.url.replace(/^webcal:/i,"https:")).host}`);
- const text=unfold(await r.text());if(!/BEGIN:VCALENDAR/.test(text))throw new Error("Not an iCal feed");
+ return parseIcsText(await r.text(),cfg,startDate,endDate);
+}
+/** Parse .ics text to EventRecords in [startDate, endDate] (local dates in cfg.tz). Shared by the
+ *  generic ical platform and by feeds read for enrichment (Weekend Broward), so the two never drift. */
+export function parseIcsText(text:string,cfg:GenericCfg,startDate:string,endDate:string):EventRecord[]{
+ const tz=cfg.tz||"America/New_York";
+ const body=unfold(text);if(!/BEGIN:VCALENDAR/.test(body))throw new Error("Not an iCal feed");
  const out:EventRecord[]=[];
- for(const block of text.split("BEGIN:VEVENT").slice(1)){
+ for(const block of body.split("BEGIN:VEVENT").slice(1)){
   const body=block.split("END:VEVENT")[0];const props:Record<string,{p:string;v:string}>={};
   for(const line of body.split(/\r?\n/)){const i=line.indexOf(":");if(i<1)continue;const head=line.slice(0,i),name=head.split(";")[0].toUpperCase();if(!props[name])props[name]={p:head,v:line.slice(i+1)}}
   if(!props.DTSTART||!props.SUMMARY)continue;
