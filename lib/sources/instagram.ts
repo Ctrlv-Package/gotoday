@@ -9,6 +9,11 @@ import {freeLookup,captionSites} from "./freeDetails";
 import {keepImages} from "../images";
 import {paidReadAllowed} from "../readerCounts";
 import {priceFromText} from "../ingestion/utils";
+import {enrichFlyerEvents} from "./feedEnrich";
+import type {FeedEvent} from "./feedEnrich";
+import {fetchBonnetHouseFeed,fetchCmonFeed,BONNET_HOUSE_USERNAME,CMON_USERNAME} from "./tribeEnrich";
+import {fetchPalmBeachGardensFeed,fetchSouthMiamiFeed,PALM_BEACH_GARDENS_USERNAME,SOUTH_MIAMI_USERNAME} from "./civicPlusIcs";
+import {fetchCityPlaceDoralFeed,CITYPLACE_DORAL_USERNAME} from "./cityPlaceDoral";
 
 // Venue Instagram accounts (town centers, markets, breweries...) announce events that never reach a
 // city calendar. Read them through Instagram's official Business Discovery API:
@@ -402,6 +407,21 @@ export async function fetchInstagram(cfg:InstagramConfig,startDate:string,endDat
    tags:[...(family?["Family"]:[]),...(forKids?["Kids"]:[]),...(arts?["Arts & Theatre"]:[]),...(e.free?["Free"]:e.free===false?["Paid"]:[]),"Local"],
    emoji:family?"🎉":arts?"🎨":"📍",source:cfg.source,isFree:e.free===true||undefined,priceText:e.price||undefined,eventType:"event",
    likes:(e.post.like_count||0)+3*(e.post.comments_count||0)||undefined});
+ }
+ // Some sources publish the same events on their own website with more than the flyer states —
+ // end times, street addresses, descriptions with prices, event pages. The feed only adds
+ // fields; when it can't be read, the flyer data stands as before. (Same contract as the
+ // Weekend Broward calendar feed: a missed feed never fails the source.)
+ if(out.length&&spent()<150e3){
+  try{
+   let feed:FeedEvent[]=[],costFromFeed=false,feedName="";
+   if(cfg.username===BONNET_HOUSE_USERNAME){feed=await fetchBonnetHouseFeed(startDate,endDate,t0+210e3);costFromFeed=true;feedName="bonnet house tribe";}
+   else if(cfg.username===CMON_USERNAME){feed=await fetchCmonFeed(startDate,endDate,t0+210e3);costFromFeed=true;feedName="cmon tribe";}
+   else if(cfg.username===PALM_BEACH_GARDENS_USERNAME){feed=await fetchPalmBeachGardensFeed(startDate,endDate);feedName="palm beach gardens civicplus ics";}
+   else if(cfg.username===SOUTH_MIAMI_USERNAME){feed=await fetchSouthMiamiFeed(startDate,endDate);feedName="south miami civicplus ics";}
+   else if(cfg.username===CITYPLACE_DORAL_USERNAME){feed=await fetchCityPlaceDoralFeed();feedName="cityplace doral api";}
+   if(feedName){const r=enrichFlyerEvents(out,feed,{costFromFeed});console.log(`${feedName}: ${feed.length} feed events in window, ${r.matched}/${out.length} flyer events matched${r.unmatched.length?` (unmatched: ${r.unmatched.join("; ")})`:""}${r.freed?`, ${r.freed} marked free`:""}${r.priced?`, ${r.priced} priced`:""}`)}
+  }catch(err:any){console.log(`source website feed unavailable for @${cfg.username} (${String(err?.message||err).slice(0,200)}); flyer data kept`)}
  }
  // Flyers that only name the event: look it up on the web for the official page and a real description.
  // Soonest first, a few per account per run (each look-up is cached, so the rest are done on later runs).
