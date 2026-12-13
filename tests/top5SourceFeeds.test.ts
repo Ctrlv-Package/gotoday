@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import {parseIcsText} from "../lib/sources/generic";
 import {titlesMatch,matchFeedEvent,streetAddress,enrichFlyerEvents} from "../lib/sources/feedEnrich";
 import type {FeedEvent} from "../lib/sources/feedEnrich";
-import {tribeIcsLocal,bonnetRecordsToFeed,cmonRecordsToFeed,BONNET_HOUSE_ICS_URL,CMON_ICS_URL,BONNET_HOUSE_USERNAME,CMON_USERNAME} from "../lib/sources/tribeEnrich";
+import {tribeIcsLocal,fetchTribeIcsFeed,bonnetRecordsToFeed,cmonRecordsToFeed,BONNET_HOUSE_ICS_URL,CMON_ICS_URL,BONNET_HOUSE_USERNAME,CMON_USERNAME} from "../lib/sources/tribeEnrich";
 import {parseCivicPlusLocation,civicPlusRecordsToFeed,PBG_ICS_URL,SOMI_ICS_URL,PALM_BEACH_GARDENS_USERNAME,SOUTH_MIAMI_USERNAME} from "../lib/sources/civicPlusIcs";
 import {doralRowToFeed,CITYPLACE_DORAL_API_URL,CITYPLACE_DORAL_USERNAME} from "../lib/sources/cityPlaceDoral";
 import {normalize} from "../lib/ingestion/utils";
@@ -269,4 +269,51 @@ test("free rule: 'free admission' in the feed description marks the event free, 
  assert.equal(priced[0].isFree,undefined);
  assert.ok(priced[0].tags.includes("Paid"));
  assert.ok(!priced[0].tags.includes("Free"));
+});
+
+// ---------- Tribe ingest deadline (Codex P2, Dec 13, 2026) ----------
+// A stalled monthly page used to cost ~121.5 s (two 60 s tries plus backoff) and could push the
+// source past the 300 s ingest limit, losing the whole refresh — including the default feed's
+// events, which were already fetched — because runSource only persists after getRaw() returns.
+// The monthly pages are now bounded by a shared deadline: paging stops when it is gone, and
+// one stalled page can never take more than the time left.
+const tribeStub=(calls:{n:number})=>{
+ const realFetch=globalThis.fetch;
+ globalThis.fetch=((url:string,init?:any)=>{
+  calls.n++;
+  if(String(url).includes("tribe-bar-date=")){
+   // Hangs until the fetch's own timeout signal fires (what fetchRetry passes in).
+   return new Promise((_resolve,reject)=>{
+    const sig=init?.signal;
+    if(sig?.aborted){reject(new DOMException("The operation was aborted.","AbortError"));return}
+    sig?.addEventListener("abort",()=>reject(new DOMException("The operation was aborted.","AbortError")),{once:true});
+   });
+  }
+  return Promise.resolve(new Response(BONNET_ICS,{headers:{"content-type":"text/calendar"}}));
+ }) as typeof fetch;
+ return ()=>{globalThis.fetch=realFetch};
+};
+
+test("tribe deadline: a hanging monthly page does not lose the default feed's events",async()=>{
+ const calls={n:0};
+ const restore=tribeStub(calls);
+ try{
+  const t0=Date.now();
+  const recs=await fetchTribeIcsFeed(BONNET_HOUSE_ICS_URL,BONNET_CFG,"2027-03-01","2027-05-31",t0+150);
+  const elapsed=Date.now()-t0;
+  assert.ok(recs.some(r=>r.title.startsWith("Concerts")),`default feed's Concerts missing: ${recs.map(r=>r.title).join(", ")}`);
+  assert.ok(elapsed<5000,`paging took ${elapsed} ms — the deadline did not stop it`);
+  assert.ok(calls.n>=2,"expected the default fetch plus at least one monthly attempt");
+  assert.ok(calls.n<=3,`expected paging to stop after the deadline, got ${calls.n} fetches`);
+ }finally{restore()}
+});
+
+test("tribe deadline: an already-expired deadline fetches the default feed only",async()=>{
+ const calls={n:0};
+ const restore=tribeStub(calls);
+ try{
+  const recs=await fetchTribeIcsFeed(BONNET_HOUSE_ICS_URL,BONNET_CFG,"2027-03-01","2027-05-31",Date.now()-1);
+  assert.ok(recs.some(r=>r.title.startsWith("Concerts")));
+  assert.equal(calls.n,1,`expected exactly the default fetch, got ${calls.n}`);
+ }finally{restore()}
 });

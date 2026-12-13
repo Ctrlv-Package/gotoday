@@ -40,15 +40,26 @@ function monthsIn(startDate:string,endDate:string):string[]{
 
 /** The default fetch plus one fetch per month in the window, deduped by record id. The default
  *  fetch is the feed: if it fails, the throw stands and the caller keeps the flyer data. A
- *  single month page failing must not lose the rest, so those are best-effort. */
-export async function fetchTribeIcsFeed(baseUrl:string,cfg:GenericCfg,startDate:string,endDate:string):Promise<EventRecord[]>{
+ *  single month page failing must not lose the rest, so those are best-effort. The monthly
+ *  pages are also bounded by `deadlineMs` (a wall-clock ingest deadline): a stalled page used
+ *  to cost ~121.5 s (two 60 s tries plus backoff) and could push the whole source past the
+ *  300 s ingest limit, losing the already-built flyer events because runSource only persists
+ *  after getRaw() returns (Codex P2, Dec 13, 2026). Paging stops when the deadline is gone,
+ *  and one monthly fetch can never take more than the time left. */
+export async function fetchTribeIcsFeed(baseUrl:string,cfg:GenericCfg,startDate:string,endDate:string,deadlineMs=Infinity):Promise<EventRecord[]>{
  const urls=[baseUrl,...monthsIn(startDate,endDate).map(mo=>`${baseUrl}${baseUrl.includes("?")?"&":"?"}tribe-bar-date=${mo}`)];
  const seen=new Set<string>(),out:EventRecord[]=[];
  for(let i=0;i<urls.length;i++){
   const u=urls[i];
   let r:Response;
   try{
-   r=await fetchRetry(u,{headers:{...UA,Accept:"text/calendar,*/*"},cache:"no-store"},2,60000);
+   if(i===0){
+    r=await fetchRetry(u,{headers:{...UA,Accept:"text/calendar,*/*"},cache:"no-store"},2,60000);
+   }else{
+    const left=deadlineMs-Date.now();
+    if(left<=0){console.log(`tribe ics month paging stopped: ingest deadline reached (${u})`);break}
+    r=await fetchRetry(u,{headers:{...UA,Accept:"text/calendar,*/*"},cache:"no-store"},1,Math.max(100,Math.min(left,60000)));
+   }
   }catch(e){if(i===0)throw e;console.log(`tribe ics month page unavailable (${u}): ${String((e as any)?.message||e).slice(0,120)}`);continue}
   if(!r.ok){if(i===0)throw new Error(`HTTP ${r.status} from ${new URL(u).host}`);console.log(`tribe ics month page HTTP ${r.status} (${u})`);continue}
   for(const rec of parseIcsText(tribeIcsLocal(await r.text()),cfg,startDate,endDate)){
@@ -71,8 +82,8 @@ export function bonnetRecordsToFeed(records:EventRecord[]):FeedEvent[]{
  return records.filter(r=>!r.tags.some(t=>/class/i.test(t))&&!/workshop/i.test(r.title)).map(r=>toFeed(r,BONNET_CFG));
 }
 
-export async function fetchBonnetHouseFeed(startDate:string,endDate:string):Promise<FeedEvent[]>{
- return bonnetRecordsToFeed(await fetchTribeIcsFeed(BONNET_HOUSE_ICS_URL,BONNET_CFG,startDate,endDate));
+export async function fetchBonnetHouseFeed(startDate:string,endDate:string,deadlineMs=Infinity):Promise<FeedEvent[]>{
+ return bonnetRecordsToFeed(await fetchTribeIcsFeed(BONNET_HOUSE_ICS_URL,BONNET_CFG,startDate,endDate,deadlineMs));
 }
 
 /** "Museum Closed" is a closure notice, not an event: it must never match a flyer event. */
@@ -80,6 +91,6 @@ export function cmonRecordsToFeed(records:EventRecord[]):FeedEvent[]{
  return records.filter(r=>!/closed|cancelled/i.test(r.title)).map(r=>toFeed(r,CMON_CFG));
 }
 
-export async function fetchCmonFeed(startDate:string,endDate:string):Promise<FeedEvent[]>{
- return cmonRecordsToFeed(await fetchTribeIcsFeed(CMON_ICS_URL,CMON_CFG,startDate,endDate));
+export async function fetchCmonFeed(startDate:string,endDate:string,deadlineMs=Infinity):Promise<FeedEvent[]>{
+ return cmonRecordsToFeed(await fetchTribeIcsFeed(CMON_ICS_URL,CMON_CFG,startDate,endDate,deadlineMs));
 }
