@@ -1,0 +1,52 @@
+BEGIN:VCALENDAR
+PRODID:-//GoToday//Top5 fixture//EN
+VERSION:2.0
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20261205
+DTEND;VALUE=DATE:20261206
+DTSTAMP:20260818T192249Z
+CREATED:20250630T144218Z
+LAST-MODIFIED:20260818T192249Z
+UID:10728139-1796428800-1796515199@www.cmon.org
+SUMMARY:Jingle Bell Bash 2026
+DESCRIPTION:Mark your calendars for Jingle Bell Bash 2026 \nWhen: Saturday\, December 5\, 2026 from 3:00 – 7:00 pm
+URL:https://www.cmon.org/event/jingle-bell-bash-2026/
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20270101
+DTSTAMP:20260818T192149Z
+CREATED:20250604T162252Z
+LAST-MODIFIED:20260818T192149Z
+UID:10728116-1797811200-1798761599@www.cmon.org
+SUMMARY:Winter Camp 2026
+DESCRIPTION:Camp at CMON promotes discovery and experiential learning through daily STEAM (science\, technology\, engineering\, art\, and math) activities. Campers imagine\, design\, and connect to the world around them. Ignite your child’s curiosity and fuel learning. \nAge Range: Grades K-4 \nCamp Dates Week 1: December 21-23 (full day)\nHalf-day: December 24 \nCamp Dates Week 2: December 28-30 (full day)\nHalf-day: December 31 \nCamp Times: 9:00 am – 5:00 pm\nHalf-day(s): 9:00 am – 1:00 pm \nPrice: $329/$279 members (3 full days)\nHalf-day(s): $99/$79 members
+URL:https://www.cmon.org/event/winter-camp-2026/
+LOCATION:Golisano Children’s Museum of Naples\, 15080 Livingston Rd\, Naples\, Florida\, 34109\, United States
+CATEGORIES:Camps
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20261225
+DTEND;VALUE=DATE:20261226
+DTSTAMP:20260204T212009Z
+CREATED:20260204T211937Z
+LAST-MODIFIED:20260204T212009Z
+UID:10728251-1798185600-1798218000@www.cmon.org
+SUMMARY:Museum Closed
+DESCRIPTION:CMON is CLOSED today!
+URL:https://www.cmon.org/event/museum-closed-21/2026-12-25/
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=UTC:20261231T100000
+DTEND;TZID=UTC:20261231T130000
+DTSTAMP:20260728T145751Z
+CREATED:20250604T161318Z
+LAST-MODIFIED:20260728T145751Z
+UID:10728113-1798711200-1798722000@www.cmon.org
+SUMMARY:Noon Year's Eve
+DESCRIPTION:Get amped for a kid-style Noon Year’s Eve celebration on December 31st!\nKick off the party with festive NYE swag\, enjoy interactive games\, and rock out with live entertainment and music that will get everyone dancing. The excitement builds as we gather for our Noon Year’s Ball Drop at 12 PM\, ringing in the noon year before we wrap up at 1 PM.
+URL:https://www.cmon.org/event/noon-years-eve-2026/
+END:VEVENT
+END:VCALENDAR

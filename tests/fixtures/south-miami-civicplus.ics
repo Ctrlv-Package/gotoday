@@ -1,0 +1,43 @@
+BEGIN:VCALENDAR
+PRODID:-//GoToday//Top5 fixture//EN
+VERSION:2.0
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+DESCRIPTION: https://www.somifl.gov/calendar.aspx?EID=3835
+DTEND;TZID=America/New_York:20270704T213000
+DTSTAMP;TZID=America/New_York:20260721T115749
+DTSTART;TZID=America/New_York:20270704T180000
+LAST-MODIFIED;TZID=America/New_York:20260721T115749
+LOCATION:Palmer Park - 6100 SW 67 Ave.  South Miami FL 33143
+SEQUENCE:0
+SUMMARY:South Miami's 4th of July Celebration
+UID:3835
+URL:/common/modules/iCalendar/iCalendar.aspx?feed=calendar&catID=23
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION: https://www.somifl.gov/calendar.aspx?EID=3834
+DTEND;TZID=America/New_York:20270605T130000
+DTSTAMP;TZID=America/New_York:20260721T115017
+DTSTART;TZID=America/New_York:20270605T110000
+LAST-MODIFIED;TZID=America/New_York:20260721T115017
+LOCATION:Murray Park Aquatic Center - 6701 SW 58 Place  South Miami FL 3314
+ 3
+SEQUENCE:0
+SUMMARY:Class Dismissed Pool Party
+UID:3834
+URL:/common/modules/iCalendar/iCalendar.aspx?feed=calendar&catID=23
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION: https://www.somifl.gov/calendar.aspx?EID=3814
+DTEND;TZID=America/New_York:20261217T160000
+DTSTAMP;TZID=America/New_York:20260707T161356
+DTSTART;TZID=America/New_York:20261217T090000
+LAST-MODIFIED;TZID=America/New_York:20260707T161356
+LOCATION: - 6130 Sunset Dr  South Miami FL 33143
+SEQUENCE:0
+SUMMARY:TConnect is Coming to South Miami!
+UID:3814
+URL:/common/modules/iCalendar/iCalendar.aspx?feed=calendar&catID=23
+END:VEVENT
+END:VCALENDAR
