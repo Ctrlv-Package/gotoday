@@ -1,0 +1,17 @@
+Quality audit: 3401 live listings, 287 sources
+  missing-time: 231
+  venue-is-address: 204
+  Ticketmaster: 415 events, 0 family-no-signal, 45 stock, 0 no image
+  Miami-Dade Public Library: 312 events, 0 family-no-signal, 275 stock, 0 no image
+  Orange County Library System: 238 events, 0 family-no-signal, 223 stock, 0 no image
+  Boston Public Library: 116 events, 0 family-no-signal, 18 stock, 0 no image
+  DC Public Library: 106 events, 0 family-no-signal, 15 stock, 0 no image
+  Broward County Library: 104 events, 0 family-no-signal, 44 stock, 0 no image
+  Charlotte Mecklenburg Library: 96 events, 0 family-no-signal, 51 stock, 0 no image
+  Montgomery County Public Libraries: 94 events, 0 family-no-signal, 41 stock, 0 no image
+  Jacksonville Public Library: 81 events, 0 family-no-signal, 78 stock, 0 no image
+  Atlanta-Fulton Public Library: 75 events, 0 family-no-signal, 4 stock, 0 no image
+  Tampa-Hillsborough County Public Library: 56 events, 0 family-no-signal, 10 stock, 0 no image
+  DeKalb County Public Library: 54 events, 0 family-no-signal, 17 stock, 0 no image
+Photos: checked 562 stored image(s), 0 broken, 0 duplicate
+Report written to out/quality.json
