@@ -8,27 +8,34 @@ import {ES,RU} from "../lib/i18n-dict";
 const src=(p:string)=>readFileSync(new URL(p,import.meta.url),"utf8");
 
 // Remind-me cards: a followed series renders the same EventCard as a saved event.
-// The placeholder (no next date yet) is the same card shape with no photo and no
-// cost badge — the date reads "Date TBA" and it links to the last occurrence.
+// The placeholder (no next date yet) is the same card shape with no cost badge —
+// the date reads "Date TBA" and it links to the last occurrence. Its photo is the
+// last occurrence's; when there truly is no photo it carries a text note instead,
+// never the pin tile.
 const followed=(over:any={})=>({seriesId:7,title:"Weston Dog Fest",town:"Weston, FL",
  next:{id:99,title:"Weston Dog Fest",start:new Date("2027-03-13T14:00:00.000Z"),end:null,tz:"America/New_York",venue:"Weston Regional Park",city:"Weston, FL",image:"/img/0123456789abcdef01234567",description:"Dogs!",cancelled:false,source:"City of Weston",date:"2027-03-13",time:"10:00:00",isFree:true,category:"Local",genre:"",tags:[],facets:["Free"]},
- last:{date:"2026-03-15",id:55},...over});
+ last:{id:55,title:"Weston Dog Fest",start:new Date("2026-03-15T14:00:00.000Z"),end:null,tz:"America/New_York",venue:"Weston Regional Park",city:"Weston, FL",image:"/img/abcdef0123456789abcdef01",description:"Dogs!",cancelled:false,source:"City of Weston",date:"2026-03-15",time:"10:00:00",isFree:true,category:"Local",genre:"",tags:[],facets:["Free"]},...over});
 
-test("followedPlaceholder: links to the last occurrence, no cost badge, no date",()=>{
- const p=followedPlaceholder(followed(), "Last time March 15, 2026. We'll add it as soon as it's listed.");
+test("followedPlaceholder: links to the last occurrence, shows its photo, no cost badge, no date",()=>{
+ const p=followedPlaceholder(followed(), "Last time March 15, 2026. We'll add it as soon as it's listed.","Photo coming once the next date is announced","/img/abcdef0123456789abcdef01");
  assert.equal(p.href,"/events/db-55");
  assert.equal(p.hideCost,true);
  assert.equal(p.card.title,"Weston Dog Fest");
  assert.equal(p.card.date,"");
  assert.equal(p.card.city,"Weston, FL");
+ assert.equal(p.card.venue,"Weston Regional Park");
+ assert.equal(p.card.image,"/img/abcdef0123456789abcdef01");
+ assert.equal(p.photoNote,undefined);
  assert.ok(p.card.desc.includes("Last time"));
 });
 
-test("followedPlaceholder: no last occurrence means no link at all (not a dead one)",()=>{
- const p=followedPlaceholder(followed({last:null}), "We'll add it as soon as it's listed.");
+test("followedPlaceholder: no last occurrence means no link at all (not a dead one), and a text note instead of the pin",()=>{
+ const p=followedPlaceholder(followed({last:null}), "We'll add it as soon as it's listed.","Photo coming once the next date is announced");
  assert.equal(p.href,null);
  assert.equal(p.hideCost,true);
  assert.equal(p.card.title,"Weston Dog Fest");
+ assert.equal(p.card.image,undefined);
+ assert.equal(p.photoNote,"Photo coming once the next date is announced");
 });
 
 // Calendar toggle: OFF serves a valid but empty feed (subscribed apps clear the
