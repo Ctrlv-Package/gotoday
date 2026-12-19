@@ -84,7 +84,7 @@ test("sections are collapsible with Saved open and the others closed",()=>{
  assert.ok(page.includes('<div className="grid">{following.map(f=>remindCard(f))}</div>'));
  assert.ok(page.includes('<details className="mePast"><summary>{t("Recently passed")} ({past.length})</summary>'));
  assert.ok(!page.includes('<details className="mePast"><summary>{t("Past events")}'),"My events has no collapsed Past fold");
- assert.ok(page.includes('<p className="muted">{t("Past events")} ({myPast.length})</p>'),"past events show under a plain label");
+ assert.ok(page.includes('{t("Past events")} ({myPast.length})</p>'),"past events show under a plain label (with the group-spacing class when a group precedes it)");
 });
 
 // The calendar section is one row per app with its own switch — the single master

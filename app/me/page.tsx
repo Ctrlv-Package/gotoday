@@ -170,8 +170,8 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
       <summary>{t("My events")} <span className="count">{created.length}</span></summary>
       {created.length===0?<p className="muted">{t("Events you create on GoToday show up here, with links to share and manage them.")}</p>
       :<>{upcomingOnce.length>0&&<div className="grid">{upcomingOnce.map(c=>myCard(c,false))}</div>}
-       {repeats.length>0&&<><p className="muted">{t("Repeats every year")} ({repeats.length})</p><div className="grid">{repeats.map(c=>myCard(c,false))}</div></>}
-       {myPast.length>0&&<><p className="muted">{t("Past events")} ({myPast.length})</p><div className="grid">{myPast.map(c=>myCard(c,true))}</div></>}</>}
+       {repeats.length>0&&<><p className={upcomingOnce.length>0?"muted meGroupLabel":"muted"}>{t("Repeats every year")} ({repeats.length})</p><div className="grid">{repeats.map(c=>myCard(c,false))}</div></>}
+       {myPast.length>0&&<><p className={upcomingOnce.length>0||repeats.length>0?"muted meGroupLabel":"muted"}>{t("Past events")} ({myPast.length})</p><div className="grid">{myPast.map(c=>myCard(c,true))}</div></>}</>}
      </details>
     </section>
 

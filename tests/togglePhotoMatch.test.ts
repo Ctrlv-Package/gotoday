@@ -127,8 +127,8 @@ test("My events: repeats and past events are labeled groups under the upcoming g
  assert.ok(page.includes('const isRepeating=(c:any)=>!!(c.repeat&&c.repeat.kind&&c.repeat.kind!=="none")'),"a repeating event is repeat.kind set and not none");
  assert.ok(page.includes('const repeats=created.filter(isRepeating)'),"repeats are their own group");
  assert.ok(page.includes('const upcomingOnce=created.filter(c=>!isPast(c)&&!isRepeating(c))'),"upcoming one-time events are their own group");
- assert.ok(page.includes('<p className="muted">{t("Repeats every year")} ({repeats.length})</p>'),"the repeats group is labeled");
- assert.ok(page.includes('<p className="muted">{t("Past events")} ({myPast.length})</p>'),"the past group is labeled");
+ assert.ok(page.includes('{t("Repeats every year")} ({repeats.length})</p>'),"the repeats group is labeled");
+ assert.ok(page.includes('{t("Past events")} ({myPast.length})</p>'),"the past group is labeled");
  assert.ok(page.indexOf("{upcomingOnce.map(c=>myCard(c,false))}")<page.indexOf('{t("Repeats every year")}'),"the upcoming grid comes first");
  assert.ok(page.indexOf('{t("Repeats every year")}')<page.indexOf('{t("Past events")}'),"repeats come before past events");
  assert.ok(page.includes("{repeats.map(c=>myCard(c,false))}"),"repeats keep Manage");
