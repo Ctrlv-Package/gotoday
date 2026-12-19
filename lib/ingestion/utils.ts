@@ -111,6 +111,13 @@ export function discoveryRejection(e:EventRecord):DiscoveryReason|null{
  if(e.isDiscoveryEligible===false)return"marked-ineligible";
  const title=e.title.replace(/\bboard[- ]?games?\b/gi,"games");
  const tagText=(e.tags||[]).join(" | ");
+ // Library calendars list real public programs (chair yoga, language cafés, citizenship
+ // courses, mindfulness) next to their internal business. Those are classes people go to,
+ // not city services — so a library source skips ONLY the class/service rules below
+ // (SERVICE, CAMPUS, FITNESS, SKILL_COURSE, MULTI_SESSION, INSTRUCTION). Announcement,
+ // meeting, passive-display, marked-ineligible and everyday-attraction rules still apply.
+ // Same /librar/i name test the registry uses for libcal/communico/bibliocommons sources.
+ const isLibrary=/librar/i.test(e.source||"");
  // A title that is only a status message (the organizer renamed a full program "Event Full. No longer accepting…").
  if(/^\W*(event (is )?full|(this )?(event|program|class) is full|no longer accepting|registration (is )?(closed|full)|sold out|waitlist (only|full)|full\b)\W*([.!]|$|no longer|\s*-)/i.test(title.trim()))return"announcement";
  if(ANNOUNCEMENT.test(title.trim())||CAPTION.test(title.trim()))return"announcement";
@@ -194,10 +201,10 @@ export function discoveryRejection(e:EventRecord):DiscoveryReason|null{
  if(/\b(museums? for all|museums? on us|bank of america.{0,3}s? museums|smithsonian museum day|free (museum|first) (day|sunday)s? (pass|program)|blue star museums?)\b/i.test(title)&&!/\b(festival|celebration|party|tour|workshop|concert)\b/i.test(title))return"passive-display";
  if(/^(museums? for all|museums? on us|blue star museums?|culture pass|library (museum )?pass(es)?|discount (tickets?|admission)|reduced admission|military discount|ebt (card )?(admission|discount)|snap (card )?(admission|discount))\b/i.test(title.trim()))return"passive-display";
  if(!strong&&!EVENT_TITLE.test(title)&&/^\W*(dates?:?\s*)?(year[- ]round|ongoing|every ?day|daily|permanent (exhibit|collection))\b/im.test(String(e.desc||"").slice(0,120)))return"passive-display";
- if(SERVICE.test(title)||(!strong&&/career\/business/i.test(tagText)))return"service-or-support";
+ if(!isLibrary&&(SERVICE.test(title)||(!strong&&/career\/business/i.test(tagText))))return"service-or-support";
  // University calendars list their internal business next to public concerts and lectures: advising, staff
  // trainings with course codes, housing selection, defenses, student-only sessions. Those aren't for the public.
- if(CAMPUS.test(title)||(!strong&&CAMPUS_TAG.test(tagText)&&!EVENT_TITLE.test(title)))return"service-or-support";
+ if(!isLibrary&&(CAMPUS.test(title)||(!strong&&CAMPUS_TAG.test(tagText)&&!EVENT_TITLE.test(title))))return"service-or-support";
  // An everyday-attraction invitation is not an event (see ATTRACTION_INVITE above): a permanent
  // feature with no dated, ticketed or scheduled happening. A real event at the same attraction
  // stays: it names itself (Winter Wonderland, a festival, a tour, a feeding/show time) or states
@@ -205,9 +212,9 @@ export function discoveryRejection(e:EventRecord):DiscoveryReason|null{
  // "Hoffman's Chocolates Winter Wonderland" (nightly, 5:30 PM, ticketed) keeps.
  if((!e.time||e.time==="00:00:00")&&!EVENT_TITLE.test(title)&&!EVENT_TITLE.test(String(e.desc||""))&&ATTRACTION_INVITE.test(String(e.desc||""))&&!SCHEDULED_THING.test(`${title} ${String(e.desc||"")}`))return"everyday-attraction";
  if(EVENT_TITLE.test(title))return null;
- if(FITNESS.test(title))return"fitness-class";
- if(SKILL_COURSE.test(title)&&(classTag||/\b(class|course|caf[eé]|workshop|essentials|basics|literacy|training|level)\b/i.test(title)))return"recurring-instruction";
- if(MULTI_SESSION.test(title)||INSTRUCTION.test(title))return"recurring-instruction";
+ if(!isLibrary&&FITNESS.test(title))return"fitness-class";
+ if(!isLibrary&&SKILL_COURSE.test(title)&&(classTag||/\b(class|course|caf[eé]|workshop|essentials|basics|literacy|training|level)\b/i.test(title)))return"recurring-instruction";
+ if(!isLibrary&&(MULTI_SESSION.test(title)||INSTRUCTION.test(title)))return"recurring-instruction";
  return null;
 }
 export function isDiscoveryEvent(e:EventRecord){return discoveryRejection(e)===null}
