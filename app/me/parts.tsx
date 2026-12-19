@@ -62,8 +62,10 @@ export function SignedInNote({name}:{name?:string|null}){
 }
 
 /** Subscribe buttons for the personal calendar feed, with a clear status: nothing yet → waiting for the calendar app
- *  (with what to do there) → "Connected to Google Calendar" once that app actually reads the calendar. */
-type CalStatus={enabled?:boolean;clickedAt?:string|null;clicked?:string|null;apps?:{client:string;lastSeen:string}[]};
+ *  (with what to do there) → "Connected to Google Calendar" once that app actually reads the calendar.
+ *  One toggle per app: pausing Apple Calendar stops syncing to Apple only — Google keeps going. */
+type CalStatus={enabled?:boolean;disabled?:string[];clickedAt?:string|null;clicked?:string|null;apps?:{client:string;lastSeen:string}[]};
+const APPS=["Google Calendar","Apple Calendar","Outlook"] as const;
 const HOW:Record<string,string>={
  "Google Calendar":"In the Google Calendar tab that opened, click “Add” to confirm. If Google says GoToday is already added, you're all set: it's already in your Google Calendar under “Other calendars”. Google checks for new events every few hours (sometimes up to a day), and this page shows ✓ Connected after its next check.",
  "Apple Calendar":"Your device should ask “Subscribe to this calendar?” — tap Subscribe. GoToday then appears in your Calendars list.",
@@ -72,29 +74,33 @@ const ago=(x:string,t:(s:string,v?:Record<string,string|number>)=>string)=>{cons
 export function CalendarLinks({feed,initial}:{feed:string;initial:CalStatus}){
  const {t}=useT();
  const [link,setLink]=useState(feed),[copied,setCopied]=useState(false),[busy,setBusy]=useState(false),[st,setSt]=useState<CalStatus>(initial);
- // One master switch for the whole feed: on for everyone unless they turned it off
- // (a missing value means on, so existing subscriptions keep working).
- const [on,setOn]=useState(initial.enabled!==false),[saving,setSaving]=useState(false),[err,setErr]=useState("");
- const flip=async()=>{
-  if(saving)return;const next=!on;setOn(next);setErr("");setSaving(true);
-  const r=await fetch("/api/me/calendar",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({enabled:next})}).then(r=>r.json()).catch(()=>null);
-  setSaving(false);
-  if(!r?.ok){setOn(!next);setErr(t("Couldn't change the setting. Please try again."))}
+ // One switch per app (a missing value means on for every app, so existing
+ // subscriptions keep working). Optimistic flip, reverts if the save fails.
+ const [disabled,setDisabled]=useState<string[]>(initial.disabled||[]),[savingApp,setSavingApp]=useState<string|null>(null),[err,setErr]=useState("");
+ const flip=async(app:string)=>{
+  if(savingApp)return;const nowOff=!disabled.includes(app);
+  setDisabled(d=>nowOff?[...d,app]:d.filter(a=>a!==app));setErr("");setSavingApp(app);
+  const r=await fetch("/api/me/calendar",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({app,enabled:!nowOff})}).then(r=>r.json()).catch(()=>null);
+  setSavingApp(null);
+  if(!r?.ok){setDisabled(d=>nowOff?d.filter(a=>a!==app):[...d,app]);setErr(t("Couldn't change the setting. Please try again."))}
+  else if(Array.isArray(r.disabled))setDisabled(r.disabled);
  };
  const https=`https://${link}`,webcal=`webcal://${link}`;
  const google=`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
  const outlook=`https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(https)}&name=GoToday`;
  // Each calendar app is tracked on its own: someone can have GoToday in Google Calendar and Apple Calendar at once.
- const apps=st.apps||[],isOn=(app:string)=>apps.some(a=>a.client===app);
+ const apps=st.apps||[],isOn=(app:string)=>apps.some(a=>a.client===app),isOff=(app:string)=>disabled.includes(app);
+ const addHref=(app:string)=>app==="Google Calendar"?google:app==="Apple Calendar"?webcal:outlook;
+ const addLabel=(app:string)=>app==="Google Calendar"?t("Add to Google Calendar"):app==="Apple Calendar"?t("Add to Apple Calendar"):t("Add to Outlook");
  // Google only checks every few hours (up to a day), so its "waiting" lasts a day; others 6 hours.
  const since=st.clickedAt?Date.now()-new Date(st.clickedAt).getTime():Infinity;
- const waiting=!!st.clicked&&!isOn(st.clicked)&&since<(st.clicked==="Google Calendar"?24:6)*3600e3;
+ const waiting=!!st.clicked&&!isOn(st.clicked)&&!isOff(st.clicked)&&since<(st.clicked==="Google Calendar"?24:6)*3600e3;
  const slow=waiting&&since>15*60e3;   // past the first minutes: it's waiting for the app's next scheduled check
  // While waiting, check every 15 seconds (for up to 15 minutes) whether the calendar app has started reading it.
- useEffect(()=>{if(!waiting||!on)return;const start=Date.now();const t=setInterval(async()=>{
+ useEffect(()=>{if(!waiting)return;const start=Date.now();const t=setInterval(async()=>{
   if(Date.now()-start>15*60e3){clearInterval(t);return}
   const r=await fetch("/api/me/calendar",{cache:"no-store"}).then(r=>r.json()).catch(()=>null);if(r?.ok)setSt(r);
- },15000);return()=>clearInterval(t)},[waiting,on]);
+ },15000);return()=>clearInterval(t)},[waiting]);
  const clicked=(app:string)=>{if(isOn(app))return;setSt(s=>({...s,clickedAt:new Date().toISOString(),clicked:app}));fetch("/api/me/calendar",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({clicked:app})}).catch(()=>{})};
  const copy=async()=>{try{await navigator.clipboard.writeText(https);setCopied(true);setTimeout(()=>setCopied(false),2000)}catch{prompt(t("Copy your calendar link:"),https)}};
  const reset=async()=>{
@@ -103,25 +109,26 @@ export function CalendarLinks({feed,initial}:{feed:string;initial:CalStatus}){
   if(r?.token){setLink(link.replace(/\/cal\/[^/]+\.ics$/,`/cal/${r.token}.ics`));setSt({apps:[]})}
  };
  return <div className="calSub">
-  <div className="calToggle">
-   <b>{t("Sync saved events to my calendar")}</b>
-   <button type="button" role="switch" aria-checked={on} aria-label={t("Sync saved events to my calendar")} className="switch" disabled={saving} onClick={flip}><span className="knob"/></button>
-  </div>
   {err&&<p className="authErr" role="alert">{err}</p>}
-  {!on?<p className="muted">{t("Your saved events won't appear in your calendar while this is off. Turn it back on to resume syncing — your link stays the same.")}</p>:<>
-  {apps.length>0&&<div className="calStatus ok" role="status">
-   {apps.map(a=><b key={a.client}>✓ {t("Connected to {app}",{app:t(a.client)})} <small>· {t("updated {when}",{when:ago(a.lastSeen,t)})}</small></b>)}
-   <span>{t("Everything you save or follow will show up there automatically.")}</span></div>}
+  {APPS.map(app=>{
+   const off=isOff(app),connected=isOn(app),lastSeen=apps.find(a=>a.client===app)?.lastSeen;
+   return <div key={app} className="calApp">
+    <div className="calAppInfo">
+     <b>{t(app)}</b>
+     {off?<span className="muted small">{t("Paused")}</span>
+      :connected&&lastSeen?<span className="muted small">✓ {t("Connected to {app}",{app:t(app)})} <small>· {t("updated {when}",{when:ago(lastSeen,t)})}</small></span>
+      :<span className="muted small">{t("Not connected yet")}</span>}
+     {!off&&!connected&&<a className="btn ghost small" href={addHref(app)} {...(app==="Apple Calendar"?{}:{target:"_blank",rel:"noreferrer"})} onClick={()=>clicked(app)}>{addLabel(app)}</a>}
+    </div>
+    <button type="button" role="switch" aria-checked={!off} aria-label={t(app)} className="switch" disabled={savingApp===app} onClick={()=>flip(app)}><span className="knob"/></button>
+   </div>;
+  })}
   {waiting&&<div className="calStatus wait" role="status"><b>{slow?"🕓":<span className="spin" aria-hidden/>} {t(slow?"Waiting for {app}'s next check":"Waiting for {app}…",{app:t(st.clicked||"")})}</b><span>{t(HOW[st.clicked||""]||"Confirm in your calendar app.")} {t("This page will say “Connected” as soon as it starts reading your GoToday calendar.")}</span></div>}
   {!apps.length&&!waiting&&<p className="calHint">{t("Already added GoToday to your calendar? This will say “✓ Connected” the next time your calendar app checks for updates (Google Calendar: within about a day).")}</p>}
   <div className="calSubBtns">
-   <a className="btn ghost" href={google} target="_blank" rel="noreferrer" onClick={()=>clicked("Google Calendar")}>{isOn("Google Calendar")?"✓ ":""}{t("Add to Google Calendar")}</a>
-   <a className="btn ghost" href={webcal} onClick={()=>clicked("Apple Calendar")}>{isOn("Apple Calendar")?"✓ ":""}{t("Add to Apple Calendar")}</a>
-   <a className="btn ghost" href={outlook} target="_blank" rel="noreferrer" onClick={()=>clicked("Outlook")}>{isOn("Outlook")?"✓ ":""}{t("Add to Outlook")}</a>
    <button type="button" className="btn ghost" onClick={copy}>{copied?t("Copied ✓"):t("Copy link")}</button>
   </div>
   <p className="authFine">{t("This link is private to you. Anyone with it can see the events you've saved, so don't post it publicly.")} <button type="button" className="linkBtn small" disabled={busy} onClick={reset}>{t("Make a new link")}</button></p>
-  </>}
  </div>;
 }
 
