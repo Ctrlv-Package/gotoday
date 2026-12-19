@@ -448,6 +448,14 @@ a.logo{text-decoration:none;color:inherit}
 .meThumb{width:64px;height:64px;flex:none;object-fit:cover;border-radius:10px}
 .mePast{margin-top:10px}.mePast summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:600;margin-bottom:8px}
 .calSub{display:flex;flex-direction:column;gap:10px}
+.calToggle{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.calToggle b{font-size:15px}
+/* Phone-style switch (not another button row): the calendar sync on/off. */
+.switch{flex:none;width:48px;height:28px;border:0;border-radius:999px;background:#cbd5e1;padding:3px;cursor:pointer;transition:background .15s}
+.switch .knob{display:block;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.switch[aria-checked="true"]{background:#137a4b}
+.switch[aria-checked="true"] .knob{transform:translateX(20px)}
+.switch:disabled{opacity:.6;cursor:wait}
 .calSubBtns{display:flex;gap:8px;flex-wrap:wrap}
 .calSubBtns .btn{flex:1 1 180px;font-size:14px;padding:11px 14px}
 .calSubLink{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:8px 12px;min-width:0}
