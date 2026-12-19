@@ -91,18 +91,42 @@ export async function calendarEvents(userId:number){
  return out;
 }
 
-/** Which calendar apps read this person's GoToday calendar (each one separately), and which "Add to…" they tapped last. */
+/** The calendar apps GoToday syncs to — each one gets its own toggle on My GoToday,
+ *  so someone can pause Apple Calendar while Google Calendar keeps syncing. */
+export const CAL_APPS=["Google Calendar","Apple Calendar","Outlook"] as const;
+export type CalApp=typeof CAL_APPS[number];
+
+/** Which calendar app a feed request comes from, by its User-Agent. A person opening
+ *  the link in their browser returns null; an app we can't name returns "your calendar app"
+ *  (it still gets the full feed — an unidentified calendar is never blocked). */
+export function clientFromUA(ua:string):string|null{
+ const browser=/Chrome\/|Firefox\/|Safari\/\d|Edg\//.test(ua)&&!/Google-Calendar|FeedFetcher|Googlebot|dataaccessd|CalendarAgent/i.test(ua);
+ if(browser)return null;
+ if(/Google/i.test(ua))return "Google Calendar";
+ if(/dataaccessd|CalendarAgent|iCal|Apple|iOS|Darwin|macOS/i.test(ua))return "Apple Calendar";
+ if(/Microsoft|Outlook|Exchange|MSOffice/i.test(ua))return "Outlook";
+ return "your calendar app";
+}
+
+/** Which calendar apps read this person's GoToday calendar (each one separately), which ones are paused,
+ *  and which "Add to…" they tapped last. A paused app reads as not connected: its row is kept (so the
+ *  status comes back the moment it's turned on again) but it doesn't count here. */
 export async function calendarStatus(userId:number){
- const r=(await db.query("select cal_clicked_at,cal_clicked,coalesce(cal_enabled,true) as cal_enabled from users where id=$1",[userId])).rows[0]||{};
+ const r=(await db.query("select cal_clicked_at,cal_clicked,coalesce(cal_enabled,true) as cal_enabled,coalesce(cal_disabled,'{}') as cal_disabled from users where id=$1",[userId])).rows[0]||{};
+ const disabled:Array<string>=r.cal_disabled||[];
  const apps=(await db.query("select client,last_seen from calendar_clients where user_id=$1 and last_seen>now()-interval '30 days' order by first_seen",[userId]).catch(()=>({rows:[]}))).rows;
- return{enabled:r.cal_enabled!==false,clickedAt:r.cal_clicked_at?.toISOString?.()||r.cal_clicked_at||null,clicked:r.cal_clicked||null,apps:apps.map((a:any)=>({client:a.client,lastSeen:a.last_seen?.toISOString?.()||a.last_seen}))};
+ return{enabled:r.cal_enabled!==false,disabled,clickedAt:r.cal_clicked_at?.toISOString?.()||r.cal_clicked_at||null,clicked:r.cal_clicked||null,
+  apps:apps.filter((a:any)=>!disabled.includes(a.client)).map((a:any)=>({client:a.client,lastSeen:a.last_seen?.toISOString?.()||a.last_seen}))};
 }
 
 /** Is a calendar app reading this person's GoToday calendar (or did they just tap "Add to …")? Then saved events
- *  are already in their calendar, and the calendar buttons say so. Off when sync is off: nothing is syncing,
- *  so no page should claim the events are already in their calendar. */
+ *  are already in their calendar, and the calendar buttons say so. Off when sync is off, and a paused app
+ *  doesn't count: nothing is syncing to it, so no page should claim the events are already in their calendar. */
 export async function calendarConnected(userId:number|string):Promise<boolean>{
  const r=await db.query(`select 1 from users where id=$1 and coalesce(cal_enabled,true) and (cal_fetched_at is not null or cal_clicked_at>now()-interval '7 days')
-  union all select 1 from calendar_clients c join users u on u.id=c.user_id where c.user_id=$1 and coalesce(u.cal_enabled,true) limit 1`,[userId]).catch(()=>({rowCount:0}));
+  and (cal_client is null or not (cal_client = any(coalesce(cal_disabled,'{}'))))
+  and (cal_clicked is null or not (cal_clicked = any(coalesce(cal_disabled,'{}'))))
+  union all select 1 from calendar_clients c join users u on u.id=c.user_id where c.user_id=$1 and coalesce(u.cal_enabled,true)
+  and not (c.client = any(coalesce(u.cal_disabled,'{}'))) limit 1`,[userId]).catch(()=>({rowCount:0}));
  return !!r.rowCount;
 }
