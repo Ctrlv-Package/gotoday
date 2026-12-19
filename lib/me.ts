@@ -44,7 +44,16 @@ export async function savedEvents(userId:number,fromDaysAgo=30){
  return rows.map(row);
 }
 
-export type Followed={seriesId:number;title:string;town:string|null;next:MyEventRow|null;last:{date:string}|null};
+export type Followed={seriesId:number;title:string;town:string|null;next:MyEventRow|null;last:{date:string;id:number}|null};
+/** Card data for a followed series whose next date isn't announced yet: the same card
+ *  shape, no photo and no cost badge — the date reads "Date TBA" and the description
+ *  (composed by the caller, who has the translations) says when it last happened.
+ *  Links to the last occurrence when there is one; null when there isn't (then the
+ *  card is not a link at all). */
+export function followedPlaceholder(f:Followed,desc:string){
+ return{card:{id:`series-${f.seriesId}`,title:f.title,city:f.town||"",venue:undefined,date:"",time:"",category:"Local",genre:"",desc,tags:[],source:"",isFree:true,facets:[]},
+  href:f.last?`/events/db-${f.last.id}`:null,hideCost:true};
+}
 /** Followed families: their next listed date (if announced) and when it last happened. */
 export async function followedSeries(userId:number):Promise<Followed[]>{
  const {rows}=await db.query(`select es.id,es.title,es.town from follows f join event_series es on es.id=f.series_id where f.user_id=$1 order by f.created_at desc`,[userId]);
@@ -53,8 +62,9 @@ export async function followedSeries(userId:number):Promise<Followed[]>{
  const next=(await db.query(`select distinct on (e.series_id) e.series_id,${COLS} from events e join sources s on s.id=e.source_id left join venues v on v.id=e.venue_id
    where e.series_id=any($1::int[]) and e.status='active' and e.local_date>=current_date and e.title !~* '^\\W*(cancel+ed|postponed)'
    order by e.series_id,e.start_at,(s.name like '% · Instagram')`,[ids])).rows;
- const last=(await db.query(`select series_id,max(local_date)::text as date from events where series_id=any($1::int[]) and local_date<current_date group by series_id`,[ids])).rows;
- const N=new Map(next.map((r:any)=>[r.series_id,row(r)])),L=new Map(last.map((r:any)=>[r.series_id,{date:r.date}]));
+ const last=(await db.query(`select distinct on (e.series_id) e.series_id,e.id,e.local_date::text as date from events e
+   where e.series_id=any($1::int[]) and e.local_date<current_date order by e.series_id,e.local_date desc`,[ids])).rows;
+ const N=new Map(next.map((r:any)=>[r.series_id,row(r)])),L=new Map(last.map((r:any)=>[r.series_id,{date:r.date,id:r.id}]));
  return rows.map((r:any)=>({seriesId:r.id,title:r.title,town:r.town,next:N.get(r.id)||null,last:L.get(r.id)||null}));
 }
 
@@ -83,15 +93,16 @@ export async function calendarEvents(userId:number){
 
 /** Which calendar apps read this person's GoToday calendar (each one separately), and which "Add to…" they tapped last. */
 export async function calendarStatus(userId:number){
- const r=(await db.query("select cal_clicked_at,cal_clicked from users where id=$1",[userId])).rows[0]||{};
+ const r=(await db.query("select cal_clicked_at,cal_clicked,coalesce(cal_enabled,true) as cal_enabled from users where id=$1",[userId])).rows[0]||{};
  const apps=(await db.query("select client,last_seen from calendar_clients where user_id=$1 and last_seen>now()-interval '30 days' order by first_seen",[userId]).catch(()=>({rows:[]}))).rows;
- return{clickedAt:r.cal_clicked_at?.toISOString?.()||r.cal_clicked_at||null,clicked:r.cal_clicked||null,apps:apps.map((a:any)=>({client:a.client,lastSeen:a.last_seen?.toISOString?.()||a.last_seen}))};
+ return{enabled:r.cal_enabled!==false,clickedAt:r.cal_clicked_at?.toISOString?.()||r.cal_clicked_at||null,clicked:r.cal_clicked||null,apps:apps.map((a:any)=>({client:a.client,lastSeen:a.last_seen?.toISOString?.()||a.last_seen}))};
 }
 
 /** Is a calendar app reading this person's GoToday calendar (or did they just tap "Add to …")? Then saved events
- *  are already in their calendar, and the calendar buttons say so. */
+ *  are already in their calendar, and the calendar buttons say so. Off when sync is off: nothing is syncing,
+ *  so no page should claim the events are already in their calendar. */
 export async function calendarConnected(userId:number|string):Promise<boolean>{
- const r=await db.query(`select 1 from users where id=$1 and (cal_fetched_at is not null or cal_clicked_at>now()-interval '7 days')
-  union all select 1 from calendar_clients where user_id=$1 limit 1`,[userId]).catch(()=>({rowCount:0}));
+ const r=await db.query(`select 1 from users where id=$1 and coalesce(cal_enabled,true) and (cal_fetched_at is not null or cal_clicked_at>now()-interval '7 days')
+  union all select 1 from calendar_clients c join users u on u.id=c.user_id where c.user_id=$1 and coalesce(u.cal_enabled,true) limit 1`,[userId]).catch(()=>({rowCount:0}));
  return !!r.rowCount;
 }

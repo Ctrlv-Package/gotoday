@@ -3,7 +3,7 @@ import SiteHeader from "../components/SiteHeader";
 import type {Metadata} from "next";
 import {currentUser,calendarToken} from "../../lib/auth";
 import {db} from "../../lib/db";
-import {savedEvents,followedSeries,calendarStatus,type MyEventRow} from "../../lib/me";
+import {savedEvents,followedSeries,calendarStatus,followedPlaceholder,type MyEventRow,type Followed} from "../../lib/me";
 import {fmtDate,fmtTime,isAllDay} from "../../lib/event-detail";
 import SaveButton from "../components/SaveButton";
 import {GuestSaved,GuestCreated,CalendarLinks,Unfollow,SignedInNote} from "./parts";
@@ -59,7 +59,7 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
  // Pictures for saved rows, the same way the search cards pick them: the stored picture when it's
  // one of ours, otherwise a matching library photo (an outside link is never shown raw here).
  const savedPics=new Map<number,string>();
- await Promise.all([...upcoming,...past].map(async r=>{
+ await Promise.all([...upcoming,...past,...following.map(f=>f.next).filter((x):x is MyEventRow=>!!x)].map(async r=>{
   const p=r.image&&!/^https?:/.test(r.image)?r.image:await stockPicture({title:r.title,desc:r.description,source:r.source,venue:r.venue}).catch(()=>"");
   if(p)savedPics.set(r.id,p);
  }));
@@ -67,15 +67,32 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
  const isPast=(c:any)=>c.date<today&&!(c.repeat&&c.repeat.kind&&c.repeat.kind!=="none");
  const myUpcoming=created.filter(c=>!isPast(c)).sort((a,b)=>a.date.localeCompare(b.date)),myPast=created.filter(isPast);
  const feed=`${SITE.replace(/^https?:\/\//,"")}/cal/${token}.ics`;
+ // One card for any saved/followed event row: same photo, Free/Paid overlay and chips.
+ const rowCard=(r:MyEventRow)=>({id:`db-${r.id}`,title:r.cancelled?t("Cancelled")+": "+r.title:r.title,city:r.city,venue:r.venue||undefined,date:r.date,time:r.time,image:savedPics.get(r.id)||"",category:r.category,genre:r.genre,desc:r.description,tags:r.tags,source:r.source,isFree:r.isFree,facets:r.facets,ageMin:r.ageMin,ageMax:r.ageMax,registration:r.registration});
  // Saved events use the real search card: same photo, Free/Paid overlay and chips.
  const savedCard=(r:MyEventRow)=>{
-  const card={id:`db-${r.id}`,title:r.cancelled?t("Cancelled")+": "+r.title:r.title,city:r.city,venue:r.venue||undefined,date:r.date,time:r.time,image:savedPics.get(r.id)||"",category:r.category,genre:r.genre,desc:r.description,tags:r.tags,source:r.source,isFree:r.isFree,facets:r.facets,ageMin:r.ageMin,ageMax:r.ageMax,registration:r.registration};
+  const card=rowCard(r);
   return <EventCard key={r.id} e={card} href={`/events/db-${r.id}`} cancelled={r.cancelled} actions={<>
    <a className="primary" href={`/events/db-${r.id}`}>{t("View details")}</a>
    <SaveButton compact item={{id:`db-${r.id}`,title:r.title,date:r.date}}/>
    <CalendarChoice compact id={`db-${r.id}`} base={`/events/db-${r.id}`}/>
    <ShareButton title={r.title} text={`${r.title} — ${when(r,loc)} · ${r.venue||r.city}`} url={`${SITE}/events/db-${r.id}`}/>
   </>} />;
+ };
+ // Followed series use the same card for their next date. No next date yet: a plain
+ // card in the same shape — "Date TBA", no cost badge, no photo — saying when it last
+ // happened, linked to that last occurrence when there is one.
+ const remindCard=(f:Followed)=>{
+  if(f.next){
+   const r=f.next,card=rowCard(r);
+   return <EventCard key={f.seriesId} e={card} href={`/events/db-${r.id}`} cancelled={r.cancelled} actions={<>
+    <a className="primary" href={`/events/db-${r.id}`}>{t("View details")}</a>
+    <Unfollow series={f.seriesId}/>
+   </>} />;
+  }
+  const desc=`${f.last?`${t("last time")} ${longDate(f.last.date,loc)} · `:""}${t("We'll add it as soon as it's listed.")}`;
+  const p=followedPlaceholder(f,desc);
+  return <EventCard key={f.seriesId} e={p.card} href={p.href??undefined} hideCost={p.hideCost} actions={<Unfollow series={f.seriesId}/>}/>;
  };
  // My events use the same card; the status that used to be a sentence in the row is a
  // badge on the photo, and RSVP counts sit under the venue line.
@@ -111,11 +128,7 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
     <section className="meSection">
      <h2>{t("Remind me next year")} <span className="count">{following.length}</span></h2>
      {following.length===0?<p className="muted">{t("On a festival, fair or other yearly event, tap 🔔 “Remind me next year” and we'll keep track of it for you, year after year.")}</p>
-     :<ul className="meList">{following.map(f=><li key={f.seriesId}>
-       {f.next?<Link href={`/events/db-${f.next.id}`}><b>{f.title}</b><span>{t("Next")}: {when(f.next,loc)} · {f.next.venue||f.next.city}</span></Link>
-        :<div className="meNo"><b>{f.title}</b><span>{t("Next date not announced yet")}{f.last?` · ${t("last time")} ${longDate(f.last.date,loc)}`:""}. {t("We'll add it as soon as it's listed.")}</span></div>}
-       <Unfollow series={f.seriesId}/>
-      </li>)}</ul>}
+     :<div className="grid">{following.map(f=>remindCard(f))}</div>}
     </section>
 
     <section className="meSection">

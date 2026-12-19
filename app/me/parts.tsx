@@ -63,7 +63,7 @@ export function SignedInNote({name}:{name?:string|null}){
 
 /** Subscribe buttons for the personal calendar feed, with a clear status: nothing yet → waiting for the calendar app
  *  (with what to do there) → "Connected to Google Calendar" once that app actually reads the calendar. */
-type CalStatus={clickedAt?:string|null;clicked?:string|null;apps?:{client:string;lastSeen:string}[]};
+type CalStatus={enabled?:boolean;clickedAt?:string|null;clicked?:string|null;apps?:{client:string;lastSeen:string}[]};
 const HOW:Record<string,string>={
  "Google Calendar":"In the Google Calendar tab that opened, click “Add” to confirm. If Google says GoToday is already added, you're all set: it's already in your Google Calendar under “Other calendars”. Google checks for new events every few hours (sometimes up to a day), and this page shows ✓ Connected after its next check.",
  "Apple Calendar":"Your device should ask “Subscribe to this calendar?” — tap Subscribe. GoToday then appears in your Calendars list.",
@@ -72,6 +72,15 @@ const ago=(x:string,t:(s:string,v?:Record<string,string|number>)=>string)=>{cons
 export function CalendarLinks({feed,initial}:{feed:string;initial:CalStatus}){
  const {t}=useT();
  const [link,setLink]=useState(feed),[copied,setCopied]=useState(false),[busy,setBusy]=useState(false),[st,setSt]=useState<CalStatus>(initial);
+ // One master switch for the whole feed: on for everyone unless they turned it off
+ // (a missing value means on, so existing subscriptions keep working).
+ const [on,setOn]=useState(initial.enabled!==false),[saving,setSaving]=useState(false),[err,setErr]=useState("");
+ const flip=async()=>{
+  if(saving)return;const next=!on;setOn(next);setErr("");setSaving(true);
+  const r=await fetch("/api/me/calendar",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({enabled:next})}).then(r=>r.json()).catch(()=>null);
+  setSaving(false);
+  if(!r?.ok){setOn(!next);setErr(t("Couldn't change the setting. Please try again."))}
+ };
  const https=`https://${link}`,webcal=`webcal://${link}`;
  const google=`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
  const outlook=`https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(https)}&name=GoToday`;
@@ -82,10 +91,10 @@ export function CalendarLinks({feed,initial}:{feed:string;initial:CalStatus}){
  const waiting=!!st.clicked&&!isOn(st.clicked)&&since<(st.clicked==="Google Calendar"?24:6)*3600e3;
  const slow=waiting&&since>15*60e3;   // past the first minutes: it's waiting for the app's next scheduled check
  // While waiting, check every 15 seconds (for up to 15 minutes) whether the calendar app has started reading it.
- useEffect(()=>{if(!waiting)return;const start=Date.now();const t=setInterval(async()=>{
+ useEffect(()=>{if(!waiting||!on)return;const start=Date.now();const t=setInterval(async()=>{
   if(Date.now()-start>15*60e3){clearInterval(t);return}
   const r=await fetch("/api/me/calendar",{cache:"no-store"}).then(r=>r.json()).catch(()=>null);if(r?.ok)setSt(r);
- },15000);return()=>clearInterval(t)},[waiting]);
+ },15000);return()=>clearInterval(t)},[waiting,on]);
  const clicked=(app:string)=>{if(isOn(app))return;setSt(s=>({...s,clickedAt:new Date().toISOString(),clicked:app}));fetch("/api/me/calendar",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({clicked:app})}).catch(()=>{})};
  const copy=async()=>{try{await navigator.clipboard.writeText(https);setCopied(true);setTimeout(()=>setCopied(false),2000)}catch{prompt(t("Copy your calendar link:"),https)}};
  const reset=async()=>{
@@ -94,6 +103,12 @@ export function CalendarLinks({feed,initial}:{feed:string;initial:CalStatus}){
   if(r?.token){setLink(link.replace(/\/cal\/[^/]+\.ics$/,`/cal/${r.token}.ics`));setSt({apps:[]})}
  };
  return <div className="calSub">
+  <div className="calToggle">
+   <b>{t("Sync saved events to my calendar")}</b>
+   <button type="button" role="switch" aria-checked={on} aria-label={t("Sync saved events to my calendar")} className="switch" disabled={saving} onClick={flip}><span className="knob"/></button>
+  </div>
+  {err&&<p className="authErr" role="alert">{err}</p>}
+  {!on?<p className="muted">{t("Your saved events won't appear in your calendar while this is off. Turn it back on to resume syncing — your link stays the same.")}</p>:<>
   {apps.length>0&&<div className="calStatus ok" role="status">
    {apps.map(a=><b key={a.client}>✓ {t("Connected to {app}",{app:t(a.client)})} <small>· {t("updated {when}",{when:ago(a.lastSeen,t)})}</small></b>)}
    <span>{t("Everything you save or follow will show up there automatically.")}</span></div>}
@@ -106,6 +121,7 @@ export function CalendarLinks({feed,initial}:{feed:string;initial:CalStatus}){
    <button type="button" className="btn ghost" onClick={copy}>{copied?t("Copied ✓"):t("Copy link")}</button>
   </div>
   <p className="authFine">{t("This link is private to you. Anyone with it can see the events you've saved, so don't post it publicly.")} <button type="button" className="linkBtn small" disabled={busy} onClick={reset}>{t("Make a new link")}</button></p>
+  </>}
  </div>;
 }
 

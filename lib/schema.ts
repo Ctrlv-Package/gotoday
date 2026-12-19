@@ -76,6 +76,9 @@ const STATEMENTS=[
  `alter table users add column if not exists cal_clicked_at timestamptz,add column if not exists cal_clicked text,
    add column if not exists cal_fetched_at timestamptz,add column if not exists cal_client text`,
  `alter table users add column if not exists cal_ua text`,
+ // Personal calendar sync on/off (the My GoToday toggle). Default true: existing
+ // subscriptions keep working; turning it off only stops the feed serving events.
+ `alter table users add column if not exists cal_enabled boolean not null default true`,
  `alter table users add column if not exists lang text`,
  // Every request for someone's calendar link (which app, when, what we answered): to see whether Google is checking.
  `create table if not exists calendar_fetches(id serial primary key,user_id int,at timestamptz default now(),client text,ua text,method text,events int)`,
