@@ -6,14 +6,21 @@ import {ES,RU} from "../lib/i18n-dict";
 
 const src=(p:string)=>readFileSync(new URL(p,import.meta.url),"utf8");
 
-// A calendar you never added stays off: its switch is off and locked, and only
-// tapping "Add to …" turns it on, when the app's first fetch lands.
-test("never-added app: switch off and locked, Add is the only way on",()=>{
+// A calendar you never added shows its switch off, and the switch works: flipping
+// it on opens the provider's add page (the same "Add to …" flow) and marks it
+// waiting; it only shows Connected once the app's first fetch lands, and falls
+// back off if that never happens.
+test("never-added app: switch off but flippable, flipping on starts the add flow",()=>{
  const parts=src("../app/me/parts.tsx");
  assert.ok(parts.includes("addedList.includes(app)"),"ever-added is tracked");
- assert.ok(parts.includes('aria-checked={added&&!off}'),"switch is on only for an added, unpaused app");
- assert.ok(parts.includes("disabled={savingApp===app||!added}"),"never-added switch cannot be flipped by hand");
- assert.ok(parts.includes("if(savingApp||!addedList.includes(app))return;"),"flip guards the same way");
+ assert.ok(parts.includes('aria-checked={(added||(waiting&&st.clicked===app))&&!off}'),"switch is on for an added app — or one waiting for its first fetch");
+ assert.ok(parts.includes("disabled={savingApp===app}"),"the switch is never locked");
+ assert.ok(!parts.includes("disabled={savingApp===app||!added}"),"no lock left for never-added apps");
+ assert.ok(!parts.includes("if(savingApp||!addedList.includes(app))return;"),"flip no longer refuses never-added apps");
+ assert.ok(parts.includes('window.open(url,"_blank","noreferrer")'),"flipping on opens the provider's add page");
+ assert.ok(parts.includes("window.location.href=url"),"Apple's add page opens the same way");
+ assert.ok(parts.includes("JSON.stringify({clicked:app})"),"flipping on records the tap, like the Add button");
+ assert.ok(parts.includes("JSON.stringify({clicked:null})"),"flipping off while waiting cancels the add");
  assert.ok(parts.includes('{!off&&!connected&&<a className="btn ghost small"'),"Add button is shown for a never-added app");
  // The waiting poll refreshes status from the server, so the switch turns on by
  // itself once the app's first fetch lands — nothing else flips it.
@@ -73,7 +80,7 @@ test("page resolves last-occurrence photos and passes photoNote to the card",()=
  const page=src("../app/me/page.tsx");
  assert.ok(page.includes("...following.map(f=>f.last).filter((x):x is MyEventRow=>!!x)"),"last rows join the picture lookup");
  assert.ok(page.includes('t("Photo coming once the next date is announced")'));
- assert.ok(page.includes("followedPlaceholder(f,desc,t(\"Photo coming once the next date is announced\"),f.last?savedPics.get(f.last.id):undefined)"));
+ assert.ok(page.includes("followedPlaceholder(f,desc,t(\"Photo coming once the next date is announced\"),f.last?savedPics.get(f.last.id):undefined,f.last?savedBackup.get(f.last.id):undefined)"));
  assert.ok(page.includes("photoNote={p.photoNote}"));
 });
 
