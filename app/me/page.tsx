@@ -119,23 +119,29 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
     <div className="meCreate"><Link className="btn primary" href="/create">+ {t("Create event")}</Link></div>
 
     <section className="meSection">
-     <h2>{t("Saved|list")} <span className="count">{upcoming.length}</span></h2>
-     {upcoming.length===0?<p className="muted">{t("Nothing saved yet. Tap the ♡ on any event to save it here.")}</p>
-     :<div className="grid">{upcoming.map(r=>savedCard(r))}</div>}
-     {past.length>0&&<details className="mePast"><summary>{t("Recently passed")} ({past.length})</summary><div className="grid">{past.map(r=>savedCard(r))}</div></details>}
+     <details open>
+      <summary>{t("Saved|list")} <span className="count">{upcoming.length}</span></summary>
+      {upcoming.length===0?<p className="muted">{t("Nothing saved yet. Tap the ♡ on any event to save it here.")}</p>
+      :<div className="grid">{upcoming.map(r=>savedCard(r))}</div>}
+      {past.length>0&&<details className="mePast"><summary>{t("Recently passed")} ({past.length})</summary><div className="grid">{past.map(r=>savedCard(r))}</div></details>}
+     </details>
     </section>
 
     <section className="meSection">
-     <h2>{t("Remind me next year")} <span className="count">{following.length}</span></h2>
-     {following.length===0?<p className="muted">{t("On a festival, fair or other yearly event, tap 🔔 “Remind me next year” and we'll keep track of it for you, year after year.")}</p>
-     :<div className="grid">{following.map(f=>remindCard(f))}</div>}
+     <details>
+      <summary>{t("Remind me next year")} <span className="count">{following.length}</span></summary>
+      {following.length===0?<p className="muted">{t("On a festival, fair or other yearly event, tap 🔔 “Remind me next year” and we'll keep track of it for you, year after year.")}</p>
+      :<div className="grid">{following.map(f=>remindCard(f))}</div>}
+     </details>
     </section>
 
     <section className="meSection">
-     <h2>{t("My events")} <span className="count">{created.length}</span></h2>
-     {created.length===0?<p className="muted">{t("Events you create on GoToday show up here, with links to share and manage them.")}</p>
-     :<>{myUpcoming.length>0?<div className="grid">{myUpcoming.map(c=>myCard(c,false))}</div>:<p className="muted">{t("No upcoming events.")}</p>}
-      {myPast.length>0&&<details className="mePast"><summary>{t("Past events")} ({myPast.length})</summary><div className="grid">{myPast.map(c=>myCard(c,true))}</div></details>}</>}
+     <details>
+      <summary>{t("My events")} <span className="count">{created.length}</span></summary>
+      {created.length===0?<p className="muted">{t("Events you create on GoToday show up here, with links to share and manage them.")}</p>
+      :<>{myUpcoming.length>0?<div className="grid">{myUpcoming.map(c=>myCard(c,false))}</div>:<p className="muted">{t("No upcoming events.")}</p>}
+       {myPast.length>0&&<details className="mePast"><summary>{t("Past events")} ({myPast.length})</summary><div className="grid">{myPast.map(c=>myCard(c,true))}</div></details>}</>}
+     </details>
     </section>
 
     <hr className="meDivider"/>
