@@ -73,8 +73,9 @@ test("paused apps read as not connected",()=>{
 });
 
 // The sections fold: Saved starts open, Remind me and My events start closed, the
-// count stays visible on the header when collapsed, and the inner "Recently passed" /
-// "Past events" folds are untouched.
+// count stays visible on the header when collapsed, and the inner "Recently passed"
+// fold in Saved is untouched. My events has no inner fold: past events are always
+// visible, with a plain label instead of a collapsed group.
 test("sections are collapsible with Saved open and the others closed",()=>{
  const page=src("../app/me/page.tsx");
  assert.ok(page.includes('<details open>\n      <summary>{t("Saved|list")} <span className="count">{upcoming.length}</span></summary>'));
@@ -82,7 +83,8 @@ test("sections are collapsible with Saved open and the others closed",()=>{
  assert.ok(page.includes('<details>\n      <summary>{t("My events")} <span className="count">{created.length}</span></summary>'));
  assert.ok(page.includes('<div className="grid">{following.map(f=>remindCard(f))}</div>'));
  assert.ok(page.includes('<details className="mePast"><summary>{t("Recently passed")} ({past.length})</summary>'));
- assert.ok(page.includes('<details className="mePast"><summary>{t("Past events")} ({myPast.length})</summary>'));
+ assert.ok(!page.includes('<details className="mePast"><summary>{t("Past events")}'),"My events has no collapsed Past fold");
+ assert.ok(page.includes('<p className="muted">{t("Past events")} ({myPast.length})</p>'),"past events show under a plain label");
 });
 
 // The calendar section is one row per app with its own switch — the single master
@@ -92,8 +94,8 @@ test("calendar section has one toggle per app, no master toggle",()=>{
  assert.ok(!parts.includes("calToggle"),"master toggle markup is gone");
  assert.ok(!parts.includes("Sync saved events to my calendar"),"master toggle label is gone");
  assert.ok(parts.includes("APPS.map(app=>{"));
- assert.ok(parts.includes('role="switch" aria-checked={added&&!off}'),"switch is on only for an added, unpaused app");
- assert.ok(parts.includes("disabled={savingApp===app||!added}"),"a never-added switch cannot be flipped by hand");
+ assert.ok(parts.includes('role="switch" aria-checked={(added||(waiting&&st.clicked===app))&&!off}'),"switch is on for an added, unpaused app — or one waiting for its first fetch");
+ assert.ok(parts.includes("disabled={savingApp===app}"),"the switch is never locked: a never-added one can be flipped on");
  assert.ok(parts.includes('JSON.stringify({app,enabled:!nowOff})'));
  assert.ok(parts.includes('t("Paused")'));
  assert.ok(parts.includes('t("Not connected yet")'));

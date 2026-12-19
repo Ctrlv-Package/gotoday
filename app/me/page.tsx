@@ -12,6 +12,7 @@ import EventCard from "../components/EventCard";
 import ShareButton from "../components/ShareButton";
 import CalendarChoice from "../components/CalendarChoice";
 import {stockPicture} from "../../lib/stockPhotos";
+import {existingImageKeys} from "../../lib/images";
 import {getLang} from "../../lib/lang-server";
 import {tFor,LOCALE} from "../../lib/i18n";
 import {LangSetting} from "../components/Lang";
@@ -59,17 +60,41 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
  // Pictures for saved rows, the same way the search cards pick them: the stored picture when it's
  // one of ours, otherwise a matching library photo (an outside link is never shown raw here).
  // Followed series' last occurrences are in here too, so a "Date TBA" card can show last year's photo.
- const savedPics=new Map<number,string>();
- await Promise.all([...upcoming,...past,...following.map(f=>f.next).filter((x):x is MyEventRow=>!!x),...following.map(f=>f.last).filter((x):x is MyEventRow=>!!x)].map(async r=>{
-  const p=r.image&&!/^https?:/.test(r.image)?r.image:await stockPicture({title:r.title,desc:r.description,source:r.source,venue:r.venue}).catch(()=>"");
+ // A stored copy can be gone (a purge deleted bytes a borrowed picture still points at): like the
+ // search listing, verify the copies this page uses and swap any missing one for a library photo,
+ // and give every picture a library backup — so a card never falls back to the emoji tile.
+ const picRows=[...upcoming,...past,...following.map(f=>f.next).filter((x):x is MyEventRow=>!!x),...following.map(f=>f.last).filter((x):x is MyEventRow=>!!x)];
+ const picById=new Map(picRows.map(r=>[r.id,r]));
+ const savedPics=new Map<number,string>(),savedBackup=new Map<number,string>();
+ const stockFor=(r:MyEventRow,avoid?:Set<string>)=>stockPicture({title:r.title,desc:r.description,source:r.source,venue:r.venue},avoid).catch(()=>"");
+ await Promise.all(picRows.map(async r=>{
+  const p=r.image&&!/^https?:/.test(r.image)?r.image:await stockFor(r);
   if(p)savedPics.set(r.id,p);
  }));
- // My events: upcoming (soonest first) on top; past ones fold away. A repeating event counts as upcoming.
+ const ownKeys=[...new Set([...savedPics.values()].map(v=>{const m=/^\/img\/([0-9a-f]{24})$/.exec(v||"");return m?m[1]:null}).filter((x):x is string=>!!x))];
+ if(ownKeys.length){
+  const have=await existingImageKeys(ownKeys);
+  for(const [id,img] of [...savedPics]){
+   const m=/^\/img\/([0-9a-f]{24})$/.exec(img||"");
+   if(m&&!have.has(m[1])){
+    const r=picById.get(id)!;
+    const p=await stockFor(r,new Set([img]));
+    if(p)savedPics.set(id,p);else savedPics.delete(id);
+   }
+  }
+ }
+ await Promise.all([...savedPics].map(async ([id,img])=>{
+  const r=picById.get(id)!;
+  const p=await stockFor(r,new Set([img]));
+  if(p)savedBackup.set(id,p);
+ }));
+ // My events: upcoming (soonest first) on top, past ones right after — always visible, no fold away.
+ // A repeating event counts as upcoming.
  const isPast=(c:any)=>c.date<today&&!(c.repeat&&c.repeat.kind&&c.repeat.kind!=="none");
  const myUpcoming=created.filter(c=>!isPast(c)).sort((a,b)=>a.date.localeCompare(b.date)),myPast=created.filter(isPast);
  const feed=`${SITE.replace(/^https?:\/\//,"")}/cal/${token}.ics`;
  // One card for any saved/followed event row: same photo, Free/Paid overlay and chips.
- const rowCard=(r:MyEventRow)=>({id:`db-${r.id}`,title:r.cancelled?t("Cancelled")+": "+r.title:r.title,city:r.city,venue:r.venue||undefined,date:r.date,time:r.time,image:savedPics.get(r.id)||"",category:r.category,genre:r.genre,desc:r.description,tags:r.tags,source:r.source,isFree:r.isFree,facets:r.facets,ageMin:r.ageMin,ageMax:r.ageMax,registration:r.registration});
+ const rowCard=(r:MyEventRow)=>({id:`db-${r.id}`,title:r.cancelled?t("Cancelled")+": "+r.title:r.title,city:r.city,venue:r.venue||undefined,date:r.date,time:r.time,image:savedPics.get(r.id)||"",backupImage:savedBackup.get(r.id)||undefined,category:r.category,genre:r.genre,desc:r.description,tags:r.tags,source:r.source,isFree:r.isFree,facets:r.facets,ageMin:r.ageMin,ageMax:r.ageMax,registration:r.registration});
  // Saved events use the real search card: same photo, Free/Paid overlay and chips.
  const savedCard=(r:MyEventRow)=>{
   const card=rowCard(r);
@@ -93,7 +118,7 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
    </>} />;
   }
   const desc=`${f.last?`${t("last time")} ${longDate(f.last.date,loc)} · `:""}${t("We'll add it as soon as it's listed.")}`;
-  const p=followedPlaceholder(f,desc,t("Photo coming once the next date is announced"),f.last?savedPics.get(f.last.id):undefined);
+  const p=followedPlaceholder(f,desc,t("Photo coming once the next date is announced"),f.last?savedPics.get(f.last.id):undefined,f.last?savedBackup.get(f.last.id):undefined);
   return <EventCard key={f.seriesId} e={p.card} href={p.href??undefined} hideCost={p.hideCost} photoNote={p.photoNote} actions={<Unfollow series={f.seriesId}/>}/>;
  };
  // My events use the same card; the status that used to be a sentence in the row is a
@@ -106,8 +131,9 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
   return <EventCard key={c.id} e={card} href={`/e/${c.shareToken}`} statusBadge={statusLabel(c)} extra={rsvp} actions={<>
    <a className="primary" href={`/e/${c.shareToken}`}>{t("View details")}</a>
    <ShareButton title={c.title} text={`${c.title} — ${longDate(c.date,loc)}${c.startTime?` · ${c.startTime}`:""}${c.venue?` · ${c.venue}`:""}`} url={`${SITE}/e/${c.shareToken}`}/>
-   {c.ownerToken&&<Link className="btn ghost small" href={`/manage/${c.ownerToken}`}>{t("Manage")}</Link>}
-   {past&&c.ownerToken&&<Link className="btn ghost small" href={`/create?from=${c.ownerToken}`}>{t("Create again")}</Link>}
+   {past
+    ?c.ownerToken&&<Link className="btn ghost small" href={`/create?from=${c.ownerToken}`}>{t("Repost")}</Link>
+    :c.ownerToken&&<Link className="btn ghost small" href={`/manage/${c.ownerToken}`}>{t("Manage")}</Link>}
   </>} />;
  };
 
@@ -142,7 +168,7 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
       <summary>{t("My events")} <span className="count">{created.length}</span></summary>
       {created.length===0?<p className="muted">{t("Events you create on GoToday show up here, with links to share and manage them.")}</p>
       :<>{myUpcoming.length>0?<div className="grid">{myUpcoming.map(c=>myCard(c,false))}</div>:<p className="muted">{t("No upcoming events.")}</p>}
-       {myPast.length>0&&<details className="mePast"><summary>{t("Past events")} ({myPast.length})</summary><div className="grid">{myPast.map(c=>myCard(c,true))}</div></details>}</>}
+       {myPast.length>0&&<><p className="muted">{t("Past events")} ({myPast.length})</p><div className="grid">{myPast.map(c=>myCard(c,true))}</div></>}</>}
      </details>
     </section>
 
