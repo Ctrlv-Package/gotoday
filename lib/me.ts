@@ -44,17 +44,26 @@ export async function savedEvents(userId:number,fromDaysAgo=30){
  return rows.map(row);
 }
 
-export type Followed={seriesId:number;title:string;town:string|null;next:MyEventRow|null;last:{date:string;id:number}|null};
+export type Followed={seriesId:number;title:string;town:string|null;next:MyEventRow|null;last:MyEventRow|null};
 /** Card data for a followed series whose next date isn't announced yet: the same card
- *  shape, no photo and no cost badge — the date reads "Date TBA" and the description
+ *  shape, no cost badge — the date reads "Date TBA" and the description
  *  (composed by the caller, who has the translations) says when it last happened.
- *  Links to the last occurrence when there is one; null when there isn't (then the
- *  card is not a link at all). */
-export function followedPlaceholder(f:Followed,desc:string){
- return{card:{id:`series-${f.seriesId}`,title:f.title,city:f.town||"",venue:undefined,date:"",time:"",category:"Local",genre:"",desc,tags:[],source:"",isFree:true,facets:[]},
-  href:f.last?`/events/db-${f.last.id}`:null,hideCost:true};
+ *  The photo is the last occurrence's (passed in resolved, like saved rows), so the
+ *  card shows last year's picture until the new date is announced — then the next
+ *  occurrence's card takes over with the new photo on its own. When the last
+ *  occurrence truly has no photo, the card carries a text note instead (never the
+ *  pin tile). Links to the last occurrence when there is one; null when there
+ *  isn't (then the card is not a link at all). */
+export function followedPlaceholder(f:Followed,desc:string,photoNote:string,image?:string){
+ const last=f.last;
+ return{card:{id:`series-${f.seriesId}`,title:f.title,city:last?.city||f.town||"",venue:last?.venue||undefined,date:"",time:"",
+  image:image||undefined,category:last?.category||"Local",genre:last?.genre||"",desc,tags:last?.tags||[],source:last?.source||"",
+  isFree:last?.isFree??true,priceText:last?.priceText,facets:last?.facets||[]},
+  href:last?`/events/db-${last.id}`:null,hideCost:true,photoNote:image?undefined:photoNote};
 }
-/** Followed families: their next listed date (if announced) and when it last happened. */
+/** Followed families: their next listed date (if announced) and when it last happened.
+ *  The last occurrence comes back as a full row, so its photo can stand in until the
+ *  next date is announced. */
 export async function followedSeries(userId:number):Promise<Followed[]>{
  const {rows}=await db.query(`select es.id,es.title,es.town from follows f join event_series es on es.id=f.series_id where f.user_id=$1 order by f.created_at desc`,[userId]);
  if(!rows.length)return[];
@@ -62,9 +71,9 @@ export async function followedSeries(userId:number):Promise<Followed[]>{
  const next=(await db.query(`select distinct on (e.series_id) e.series_id,${COLS} from events e join sources s on s.id=e.source_id left join venues v on v.id=e.venue_id
    where e.series_id=any($1::int[]) and e.status='active' and e.local_date>=current_date and e.title !~* '^\\W*(cancel+ed|postponed)'
    order by e.series_id,e.start_at,(s.name like '% · Instagram')`,[ids])).rows;
- const last=(await db.query(`select distinct on (e.series_id) e.series_id,e.id,e.local_date::text as date from events e
+ const last=(await db.query(`select distinct on (e.series_id) e.series_id,${COLS} from events e join sources s on s.id=e.source_id left join venues v on v.id=e.venue_id
    where e.series_id=any($1::int[]) and e.local_date<current_date order by e.series_id,e.local_date desc`,[ids])).rows;
- const N=new Map(next.map((r:any)=>[r.series_id,row(r)])),L=new Map(last.map((r:any)=>[r.series_id,{date:r.date,id:r.id}]));
+ const N=new Map(next.map((r:any)=>[r.series_id,row(r)])),L=new Map(last.map((r:any)=>[r.series_id,row(r)]));
  return rows.map((r:any)=>({seriesId:r.id,title:r.title,town:r.town,next:N.get(r.id)||null,last:L.get(r.id)||null}));
 }
 
@@ -109,13 +118,16 @@ export function clientFromUA(ua:string):string|null{
 }
 
 /** Which calendar apps read this person's GoToday calendar (each one separately), which ones are paused,
- *  and which "Add to…" they tapped last. A paused app reads as not connected: its row is kept (so the
- *  status comes back the moment it's turned on again) but it doesn't count here. */
+ *  which ones were EVER added, and which "Add to…" they tapped last. A paused app reads as not connected: its row is kept (so the
+ *  status comes back the moment it's turned on again) but it doesn't count here. "Added" has no 30-day
+ *  window on purpose: an app added long ago that hasn't fetched lately must not flip itself off — the
+ *  toggle for a calendar you never added is the only one that stays off. */
 export async function calendarStatus(userId:number){
  const r=(await db.query("select cal_clicked_at,cal_clicked,coalesce(cal_enabled,true) as cal_enabled,coalesce(cal_disabled,'{}') as cal_disabled from users where id=$1",[userId])).rows[0]||{};
  const disabled:Array<string>=r.cal_disabled||[];
  const apps=(await db.query("select client,last_seen from calendar_clients where user_id=$1 and last_seen>now()-interval '30 days' order by first_seen",[userId]).catch(()=>({rows:[]}))).rows;
- return{enabled:r.cal_enabled!==false,disabled,clickedAt:r.cal_clicked_at?.toISOString?.()||r.cal_clicked_at||null,clicked:r.cal_clicked||null,
+ const added=(await db.query("select distinct client from calendar_clients where user_id=$1",[userId]).catch(()=>({rows:[]}))).rows.map((a:any)=>a.client);
+ return{enabled:r.cal_enabled!==false,disabled,added,clickedAt:r.cal_clicked_at?.toISOString?.()||r.cal_clicked_at||null,clicked:r.cal_clicked||null,
   apps:apps.filter((a:any)=>!disabled.includes(a.client)).map((a:any)=>({client:a.client,lastSeen:a.last_seen?.toISOString?.()||a.last_seen}))};
 }
 
