@@ -58,8 +58,9 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
  const upcoming=saved.filter(r=>r.date>=today),past=saved.filter(r=>r.date<today).reverse();
  // Pictures for saved rows, the same way the search cards pick them: the stored picture when it's
  // one of ours, otherwise a matching library photo (an outside link is never shown raw here).
+ // Followed series' last occurrences are in here too, so a "Date TBA" card can show last year's photo.
  const savedPics=new Map<number,string>();
- await Promise.all([...upcoming,...past,...following.map(f=>f.next).filter((x):x is MyEventRow=>!!x)].map(async r=>{
+ await Promise.all([...upcoming,...past,...following.map(f=>f.next).filter((x):x is MyEventRow=>!!x),...following.map(f=>f.last).filter((x):x is MyEventRow=>!!x)].map(async r=>{
   const p=r.image&&!/^https?:/.test(r.image)?r.image:await stockPicture({title:r.title,desc:r.description,source:r.source,venue:r.venue}).catch(()=>"");
   if(p)savedPics.set(r.id,p);
  }));
@@ -80,8 +81,9 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
   </>} />;
  };
  // Followed series use the same card for their next date. No next date yet: a plain
- // card in the same shape — "Date TBA", no cost badge, no photo — saying when it last
- // happened, linked to that last occurrence when there is one.
+ // card in the same shape — "Date TBA", no cost badge — showing the last occurrence's
+ // photo (it updates to the new photo on its own once the next date is announced),
+ // or a text note when there truly is no photo — never the pin tile.
  const remindCard=(f:Followed)=>{
   if(f.next){
    const r=f.next,card=rowCard(r);
@@ -91,8 +93,8 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
    </>} />;
   }
   const desc=`${f.last?`${t("last time")} ${longDate(f.last.date,loc)} · `:""}${t("We'll add it as soon as it's listed.")}`;
-  const p=followedPlaceholder(f,desc);
-  return <EventCard key={f.seriesId} e={p.card} href={p.href??undefined} hideCost={p.hideCost} actions={<Unfollow series={f.seriesId}/>}/>;
+  const p=followedPlaceholder(f,desc,t("Photo coming once the next date is announced"),f.last?savedPics.get(f.last.id):undefined);
+  return <EventCard key={f.seriesId} e={p.card} href={p.href??undefined} hideCost={p.hideCost} photoNote={p.photoNote} actions={<Unfollow series={f.seriesId}/>}/>;
  };
  // My events use the same card; the status that used to be a sentence in the row is a
  // badge on the photo, and RSVP counts sit under the venue line.
