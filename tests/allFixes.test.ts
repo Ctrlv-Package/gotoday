@@ -10,8 +10,10 @@ const src=(p:string)=>readFileSync(new URL(p,import.meta.url),"utf8");
 
 // ---- Item 1: the Outlook switch works ----
 
-// The waiting window: Google checks every few hours, so a day; other apps 6 hours.
-// After the window the switch falls back off on its own.
+// The waiting window is 15 minutes for every app — the component's poll window.
+// After it the switch falls back off on its own, so a tap that never turned into a
+// subscription stops sitting on for hours. A later first fetch still turns it on
+// for real, via the added list.
 const now=new Date("2026-12-19T12:00:00.000Z").getTime();
 const at=(hoursAgo:number)=>new Date(now-hoursAgo*3600e3).toISOString();
 const apps=(...clients:string[])=>clients.map(c=>({client:c}));
@@ -22,10 +24,12 @@ test("calWaiting: waiting just after the tap",()=>{
 });
 
 test("calWaiting: the window runs out and the switch falls back off",()=>{
- assert.equal(calWaiting("Outlook",at(5),[],[],now),true);
- assert.equal(calWaiting("Outlook",at(7),[],[],now),false);
- assert.equal(calWaiting("Google Calendar",at(23),[],[],now),true);
- assert.equal(calWaiting("Google Calendar",at(25),[],[],now),false);
+ assert.equal(calWaiting("Outlook",at(0.24),[],[],now),true);   // 14.4 min: still waiting
+ assert.equal(calWaiting("Outlook",at(0.26),[],[],now),false);  // 15.6 min: back off
+ assert.equal(calWaiting("Google Calendar",at(0.24),[],[],now),true);
+ assert.equal(calWaiting("Google Calendar",at(0.26),[],[],now),false);
+ assert.equal(calWaiting("Outlook",at(5),[],[],now),false);     // the old 6-hour window is gone
+ assert.equal(calWaiting("Google Calendar",at(23),[],[],now),false);   // and the old day-long one too
 });
 
 test("calWaiting: connected or paused is not waiting",()=>{

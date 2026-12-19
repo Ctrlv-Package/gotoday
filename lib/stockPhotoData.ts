@@ -85,15 +85,20 @@ export const TOPICS:Topic[]=[
  T("library",/$^/,"public library interior bright"),
  T("workshop",/\b(workshop|seminar|lecture|class|course|series|training|support group|info(rmation)? session)\b/i,"adult education class small group"),
  // Chosen by the AI reader only (lib/photoTopic): more specific seasonal and audience versions.
+ // Three of them name their subject in the title, so they match from text too: a /$^/ here
+ // meant the keyword rules could never pick them — and named() in stockPicture uses the
+ // same regex, so even the AI reader's correct "dayofdead" decision was thrown away and
+ // "Day of the Dead" fell through to its venue ("Esplanade Park" → nature). The kid
+ // versions stay AI-only: their audience can't be read from the title alone.
  T("kidshalloween",/$^/,"kids halloween costume trick or treat"),
  T("halloweenparty",/$^/,"halloween costume party friends"),
  T("fallfestival",/$^/,"autumn festival family pumpkins"),
  T("kidschristmas",/$^/,"kids decorating christmas tree"),
  T("holidaylights",/$^/,"christmas lights display night"),
  T("kidscooking",/$^/,"children cooking kitchen"),
- T("winetasting",/$^/,"wine tasting glasses"),
- T("dayofdead",/$^/,"day of the dead calavera"),
- T("diwali",/$^/,"diwali lamps diya"),
+ T("winetasting",/\bwine tasting\b/i,"wine tasting glasses"),
+ T("dayofdead",/\b(day of the dead|d[ií]a de (los )?muertos)\b/i,"day of the dead calavera"),
+ T("diwali",/\bdiwali\b/i,"diwali lamps diya"),
  T("community",/./,"community event people"),
 ];
 // Only very specific subjects are taken from a description ("pumpkin", "chess"); a passing "exercise your right to vote"
