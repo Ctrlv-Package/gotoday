@@ -437,6 +437,11 @@ a.logo{text-decoration:none;color:inherit}
 .meCreate{margin-top:2px}
 .meDivider{border:0;border-top:1px solid var(--line);margin:30px 0 0}
 .meSettingsH{font-size:19px;margin:22px 0 0;letter-spacing:-.2px}
+/* My events group labels ("Repeats every year", "Past events"): a label that
+ * follows another group needs a clear gap above it, or it reads as a caption
+ * of the card above instead of a header for the group below. The first group's
+ * label keeps the plain .muted spacing under the section header. */
+.meGroupLabel{margin:24px 0 8px}
 .meSection h2{font-size:19px;margin:0 0 8px;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
 .meSection .count{font-size:13px;background:var(--soft);color:var(--body);border-radius:999px;padding:2px 9px;font-weight:700}
 /* My GoToday sections fold open and closed (Saved starts open; Remind me and My events start closed).
