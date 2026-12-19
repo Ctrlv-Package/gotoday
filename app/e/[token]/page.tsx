@@ -22,7 +22,13 @@ import {occurrences,nextOccurrence,describe as describeRepeat} from "../../../li
 import ReportButton from "../../components/ReportButton";
 export const dynamic="force-dynamic";
 
-const when=(e:CommunityEvent,date=e.date)=>{const s=startOf(e,date),en=endOf(e,date);return{date:fmtDate(s,undefined,e.tz),time:e.allDay?"All day":fmtTime(s,e.tz)+(en?` – ${fmtTime(en,e.tz)}`:"")}};
+// A repeating event's page shows its NEXT date, which can be next year ("Saturday, October 23" while the
+// card still shows the stored "Sat, Oct 24"): print the year whenever it isn't this year, so the two
+// are never mistaken for the same day.
+const when=(e:CommunityEvent,date=e.date)=>{const s=startOf(e,date),en=endOf(e,date);
+ const yr=new Intl.DateTimeFormat("en-CA",{timeZone:e.tz,year:"numeric"}).format(new Date());
+ const opts:Intl.DateTimeFormatOptions|undefined=date.slice(0,4)===yr?undefined:{weekday:"long",month:"long",day:"numeric",year:"numeric"};
+ return{date:fmtDate(s,opts,e.tz),time:e.allDay?"All day":fmtTime(s,e.tz)+(en?` – ${fmtTime(en,e.tz)}`:"")}};
 function ages(e:CommunityEvent){if(e.ageMin==null&&e.ageMax==null)return"";if(e.ageMax==null)return`Ages ${e.ageMin}+`;return`Ages ${e.ageMin??0}–${e.ageMax}`}
 
 export async function generateMetadata({params}:{params:Promise<{token:string}>}):Promise<Metadata>{
