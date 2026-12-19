@@ -4,6 +4,7 @@ import {guestSaved,loadMe,onSavedChange,type SavedItem} from "../components/save
 import {myEvents,type MyEvent} from "../components/myEvents";
 import SaveButton from "../components/SaveButton";
 import {useT} from "../components/Lang";
+import {calWaiting} from "../../lib/time";
 
 /** Guests: the events saved in this browser. */
 export function GuestSaved(){
@@ -64,7 +65,10 @@ export function SignedInNote({name}:{name?:string|null}){
 /** Subscribe buttons for the personal calendar feed, with a clear status: nothing yet → waiting for the calendar app
  *  (with what to do there) → "Connected to Google Calendar" once that app actually reads the calendar.
  *  One toggle per app: pausing Apple Calendar stops syncing to Apple only — Google keeps going.
- *  A calendar you never added stays off, and only tapping "Add to …" turns it on. */
+ *  A calendar you never added shows its switch off, and the switch works: flipping it on opens
+ *  the provider's add page (the same "Add to …" flow) and the switch stays on while waiting;
+ *  it only shows Connected once the app's first fetch lands, and falls back off if that never
+ *  happens. Nothing is typed into GoToday — the provider's own page handles sign-in. */
 type CalStatus={enabled?:boolean;disabled?:string[];added?:string[];clickedAt?:string|null;clicked?:string|null;apps?:{client:string;lastSeen:string}[]};
 const APPS=["Google Calendar","Apple Calendar","Outlook"] as const;
 const HOW:Record<string,string>={
@@ -77,18 +81,39 @@ export function CalendarLinks({feed,initial}:{feed:string;initial:CalStatus}){
  const [link,setLink]=useState(feed),[copied,setCopied]=useState(false),[busy,setBusy]=useState(false),[st,setSt]=useState<CalStatus>(initial);
  // One switch per app (a missing value means on for every app, so existing
  // subscriptions keep working). Optimistic flip, reverts if the save fails.
- // But a calendar that was never added is off and locked: only tapping "Add to …"
- // turns it on, when the app's first fetch lands. An app added long ago keeps its
- // switch — "added" has no 30-day window, so it can't flip itself off.
+ // An app added long ago keeps its switch — "added" has no 30-day window, so it
+ // can't flip itself off. A calendar never added is off, and the switch works:
+ // flipping it on opens the provider's add page and marks it waiting (the same
+ // as tapping "Add to …"); flipping it off while waiting cancels the add.
  const [disabled,setDisabled]=useState<string[]>(initial.disabled||[]),[savingApp,setSavingApp]=useState<string|null>(null),[err,setErr]=useState("");
  const addedList=st.added||initial.added||[];
  const flip=async(app:string)=>{
-  if(savingApp||!addedList.includes(app))return;const nowOff=!disabled.includes(app);
-  setDisabled(d=>nowOff?[...d,app]:d.filter(a=>a!==app));setErr("");setSavingApp(app);
-  const r=await fetch("/api/me/calendar",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({app,enabled:!nowOff})}).then(r=>r.json()).catch(()=>null);
-  setSavingApp(null);
-  if(!r?.ok){setDisabled(d=>nowOff?d.filter(a=>a!==app):[...d,app]);setErr(t("Couldn't change the setting. Please try again."))}
-  else if(Array.isArray(r.disabled))setDisabled(r.disabled);
+  if(savingApp)return;
+  // Added (or already connected): the switch pauses and resumes sync, as before.
+  if(addedList.includes(app)||apps.some(a=>a.client===app)){
+   const nowOff=!disabled.includes(app);
+   setDisabled(d=>nowOff?[...d,app]:d.filter(a=>a!==app));setErr("");setSavingApp(app);
+   const r=await fetch("/api/me/calendar",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({app,enabled:!nowOff})}).then(r=>r.json()).catch(()=>null);
+   setSavingApp(null);
+   if(!r?.ok){setDisabled(d=>nowOff?d.filter(a=>a!==app):[...d,app]);setErr(t("Couldn't change the setting. Please try again."))}
+   else if(Array.isArray(r.disabled))setDisabled(r.disabled);
+   return;
+  }
+  // Never added, and waiting for its first fetch: flipping off cancels the add.
+  if(waiting&&st.clicked===app){
+   setSavingApp(app);
+   await fetch("/api/me/calendar",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({clicked:null})}).catch(()=>{});
+   setSt(s=>({...s,clicked:null,clickedAt:null}));setSavingApp(null);
+   return;
+  }
+  // Never added, off: flipping on starts the add flow — open the provider's add
+  // page now (still inside the tap, so the browser lets it open), then mark it
+  // waiting like tapping "Add to …" does. A stale pause is cleared first.
+  const url=addHref(app);
+  if(app==="Apple Calendar")window.location.href=url;else window.open(url,"_blank","noreferrer");
+  setSavingApp(app);setErr("");
+  if(disabled.includes(app)){const r=await fetch("/api/me/calendar",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({app,enabled:true})}).then(r=>r.json()).catch(()=>null);if(Array.isArray(r?.disabled))setDisabled(r.disabled)}
+  clicked(app);setSavingApp(null);
  };
  const https=`https://${link}`,webcal=`webcal://${link}`;
  const google=`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
@@ -98,8 +123,9 @@ export function CalendarLinks({feed,initial}:{feed:string;initial:CalStatus}){
  const addHref=(app:string)=>app==="Google Calendar"?google:app==="Apple Calendar"?webcal:outlook;
  const addLabel=(app:string)=>app==="Google Calendar"?t("Add to Google Calendar"):app==="Apple Calendar"?t("Add to Apple Calendar"):t("Add to Outlook");
  // Google only checks every few hours (up to a day), so its "waiting" lasts a day; others 6 hours.
+ // After the window the switch falls back off on its own (lib/time: calWaiting).
  const since=st.clickedAt?Date.now()-new Date(st.clickedAt).getTime():Infinity;
- const waiting=!!st.clicked&&!isOn(st.clicked)&&!isOff(st.clicked)&&since<(st.clicked==="Google Calendar"?24:6)*3600e3;
+ const waiting=calWaiting(st.clicked??null,st.clickedAt??null,apps,disabled);
  const slow=waiting&&since>15*60e3;   // past the first minutes: it's waiting for the app's next scheduled check
  // While waiting, check every 15 seconds (for up to 15 minutes) whether the calendar app has started reading it.
  useEffect(()=>{if(!waiting)return;const start=Date.now();const t=setInterval(async()=>{
@@ -125,7 +151,7 @@ export function CalendarLinks({feed,initial}:{feed:string;initial:CalStatus}){
       :<span className="muted small">{t("Not connected yet")}</span>}
      {!off&&!connected&&<a className="btn ghost small" href={addHref(app)} {...(app==="Apple Calendar"?{}:{target:"_blank",rel:"noreferrer"})} onClick={()=>clicked(app)}>{addLabel(app)}</a>}
     </div>
-    <button type="button" role="switch" aria-checked={added&&!off} aria-label={t(app)} className="switch" disabled={savingApp===app||!added} onClick={()=>flip(app)}><span className="knob"/></button>
+    <button type="button" role="switch" aria-checked={(added||(waiting&&st.clicked===app))&&!off} aria-label={t(app)} className="switch" disabled={savingApp===app} onClick={()=>flip(app)}><span className="knob"/></button>
    </div>;
   })}
   {waiting&&<div className="calStatus wait" role="status"><b>{slow?"🕓":<span className="spin" aria-hidden/>} {t(slow?"Waiting for {app}'s next check":"Waiting for {app}…",{app:t(st.clicked||"")})}</b><span>{t(HOW[st.clicked||""]||"Confirm in your calendar app.")} {t("This page will say “Connected” as soon as it starts reading your GoToday calendar.")}</span></div>}
