@@ -10,11 +10,13 @@ import {artFor,fitPic,fmt,ageLabel,type EventItem} from "./homeShared";
  *  so a saved or created event looks exactly like the event in search. The only
  *  differences are the action row (passed in by the caller), an optional status
  *  badge on the photo (for events you created), and — for a followed series with no
- *  next date yet — no cost badge and no link (hideCost, href omitted). */
+ *  next date yet — no cost badge and no link (hideCost, href omitted). A card with
+ *  no photo at all gets a text note instead of the pin tile, only when the caller
+ *  passes photoNote (other cards keep their icon tile). */
 export type CardEvent=EventItem&{saves?:number;moreDates?:string[];worthGoing?:boolean;loves?:number;lovedBefore?:number;follows?:number;backupImage?:string};
 
-export default function EventCard({e,href,statusBadge,cancelled,extra,actions,showSaves,hideCost}:{
- e:CardEvent;href?:string;statusBadge?:string;cancelled?:boolean;extra?:ReactNode;actions?:ReactNode;showSaves?:boolean;hideCost?:boolean;
+export default function EventCard({e,href,statusBadge,cancelled,extra,actions,showSaves,hideCost,photoNote}:{
+ e:CardEvent;href?:string;statusBadge?:string;cancelled?:boolean;extra?:ReactNode;actions?:ReactNode;showSaves?:boolean;hideCost?:boolean;photoNote?:string;
 }){
  const {t,locale}=useT();
  // A card with no destination (a followed series whose next date isn't announced yet):
@@ -22,7 +24,9 @@ export default function EventCard({e,href,statusBadge,cancelled,extra,actions,sh
  const pic=<>
   {e.image?<><img className="picBlur" src={imageVariantUrl(e.image,400)??e.image} alt="" loading="lazy" referrerPolicy="no-referrer"/>
    <img className="picMain" src={e.image} srcSet={imageSrcSet(e.image,CARD_IMAGE_WIDTHS)} sizes={CARD_IMAGE_SIZES} alt="" loading="lazy" referrerPolicy="no-referrer" onLoad={x=>fitPic(x.currentTarget)} onError={x=>{const a=x.currentTarget.parentElement as HTMLElement;const b=(e as any).backupImage as string|undefined;if(b&&!x.currentTarget.src.endsWith(b)){a.querySelectorAll("img").forEach(i=>{i.removeAttribute("srcset");i.removeAttribute("sizes");i.src=b});return}a.classList.add("noimg");a.style.background=artFor(e).bg;a.querySelectorAll("img").forEach(i=>i.remove());const n=a.querySelector("span") as HTMLElement|null;if(n)n.style.display="flex"}}/></>:null}
-  <span style={e.image?{display:"none"}:undefined}><i>{artFor(e).icon}</i></span>
+  {e.image?<span style={{display:"none"}}><i>{artFor(e).icon}</i></span>
+   :photoNote?<span className="noPhotoNote">{photoNote}</span>
+   :<span><i>{artFor(e).icon}</i></span>}
   {!hideCost&&(()=>{const c=costLabel(!!e.isFree,(e.facets||[]) as any);return <em className={`freeBadge${c==="Paid"?" paid":""}`}>{t(c)}</em>})()}
   {statusBadge&&<em className="statusBadge">{statusBadge}</em>}
  </>;
