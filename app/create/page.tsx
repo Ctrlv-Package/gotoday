@@ -13,7 +13,7 @@ export default function CreatePage(){
  const [busy,setBusy]=useState(false),[done,setDone]=useState<Done|null>(null),[mine,setMine]=useState<MyEvent[]>([]),[initial,setInitial]=useState<FormValues|null>(null);
  const [copied,setCopied]=useState(false);
  useEffect(()=>{setMine(myEvents());const q=new URLSearchParams(location.search),vis=q.get("type")==="private"?"private":"public",from=q.get("from");
-  // "Create again" from My events: start from that event (same name, place, details, picture), with a new date to pick.
+  // "Repost" from My events: start from that event (same name, place, details, picture), with a new date to pick.
   if(from){fetch("/api/community/manage",{headers:{authorization:`Bearer ${from}`},cache:"no-store"}).then(r=>r.json()).then(d=>{
     if(!d?.ok){setInitial({...EMPTY,visibility:vis});return}
     const ev=d.event||{},keys=[...Object.keys(EMPTY),"categories","image","repeat","rsvp"];
