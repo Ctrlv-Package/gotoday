@@ -79,6 +79,10 @@ const STATEMENTS=[
  // Personal calendar sync on/off (the My GoToday toggle). Default true: existing
  // subscriptions keep working; turning it off only stops the feed serving events.
  `alter table users add column if not exists cal_enabled boolean not null default true`,
+ // Per-calendar sync toggles (My GoToday): which calendar apps are paused, by name
+ // ("Google Calendar" / "Apple Calendar" / "Outlook"). Empty means every app syncs;
+ // a missing value is the same as empty, so existing subscriptions keep working.
+ `alter table users add column if not exists cal_disabled text[] not null default '{}'`,
  `alter table users add column if not exists lang text`,
  // Every request for someone's calendar link (which app, when, what we answered): to see whether Google is checking.
  `create table if not exists calendar_fetches(id serial primary key,user_id int,at timestamptz default now(),client text,ua text,method text,events int)`,
