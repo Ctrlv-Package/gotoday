@@ -8,24 +8,30 @@ import {artFor,fitPic,fmt,ageLabel,type EventItem} from "./homeShared";
 
 /** The one event card: the exact markup search results use, shared with My GoToday
  *  so a saved or created event looks exactly like the event in search. The only
- *  differences are the action row (passed in by the caller) and an optional status
- *  badge on the photo (for events you created). */
+ *  differences are the action row (passed in by the caller), an optional status
+ *  badge on the photo (for events you created), and — for a followed series with no
+ *  next date yet — no cost badge and no link (hideCost, href omitted). */
 export type CardEvent=EventItem&{saves?:number;moreDates?:string[];worthGoing?:boolean;loves?:number;lovedBefore?:number;follows?:number;backupImage?:string};
 
-export default function EventCard({e,href,statusBadge,cancelled,extra,actions,showSaves}:{
- e:CardEvent;href:string;statusBadge?:string;cancelled?:boolean;extra?:ReactNode;actions?:ReactNode;showSaves?:boolean;
+export default function EventCard({e,href,statusBadge,cancelled,extra,actions,showSaves,hideCost}:{
+ e:CardEvent;href?:string;statusBadge?:string;cancelled?:boolean;extra?:ReactNode;actions?:ReactNode;showSaves?:boolean;hideCost?:boolean;
 }){
  const {t,locale}=useT();
+ // A card with no destination (a followed series whose next date isn't announced yet):
+ // same shape, but the photo and title are not links.
+ const pic=<>
+  {e.image?<><img className="picBlur" src={imageVariantUrl(e.image,400)??e.image} alt="" loading="lazy" referrerPolicy="no-referrer"/>
+   <img className="picMain" src={e.image} srcSet={imageSrcSet(e.image,CARD_IMAGE_WIDTHS)} sizes={CARD_IMAGE_SIZES} alt="" loading="lazy" referrerPolicy="no-referrer" onLoad={x=>fitPic(x.currentTarget)} onError={x=>{const a=x.currentTarget.parentElement as HTMLElement;const b=(e as any).backupImage as string|undefined;if(b&&!x.currentTarget.src.endsWith(b)){a.querySelectorAll("img").forEach(i=>{i.removeAttribute("srcset");i.removeAttribute("sizes");i.src=b});return}a.classList.add("noimg");a.style.background=artFor(e).bg;a.querySelectorAll("img").forEach(i=>i.remove());const n=a.querySelector("span") as HTMLElement|null;if(n)n.style.display="flex"}}/></>:null}
+  <span style={e.image?{display:"none"}:undefined}><i>{artFor(e).icon}</i></span>
+  {!hideCost&&(()=>{const c=costLabel(!!e.isFree,(e.facets||[]) as any);return <em className={`freeBadge${c==="Paid"?" paid":""}`}>{t(c)}</em>})()}
+  {statusBadge&&<em className="statusBadge">{statusBadge}</em>}
+ </>;
  return <article className={`card${cancelled?" cancelled":""}`}>
-  <a className={e.image?"pic":"pic noimg"} style={e.image?undefined:{background:artFor(e).bg}} href={href} aria-hidden tabIndex={-1}>
-   {e.image?<><img className="picBlur" src={imageVariantUrl(e.image,400)??e.image} alt="" loading="lazy" referrerPolicy="no-referrer"/>
-    <img className="picMain" src={e.image} srcSet={imageSrcSet(e.image,CARD_IMAGE_WIDTHS)} sizes={CARD_IMAGE_SIZES} alt="" loading="lazy" referrerPolicy="no-referrer" onLoad={x=>fitPic(x.currentTarget)} onError={x=>{const a=x.currentTarget.parentElement as HTMLElement;const b=(e as any).backupImage as string|undefined;if(b&&!x.currentTarget.src.endsWith(b)){a.querySelectorAll("img").forEach(i=>{i.removeAttribute("srcset");i.removeAttribute("sizes");i.src=b});return}a.classList.add("noimg");a.style.background=artFor(e).bg;a.querySelectorAll("img").forEach(i=>i.remove());const n=a.querySelector("span") as HTMLElement|null;if(n)n.style.display="flex"}}/></>:null}
-   <span style={e.image?{display:"none"}:undefined}><i>{artFor(e).icon}</i></span>
-   {(()=>{const c=costLabel(!!e.isFree,(e.facets||[]) as any);return <em className={`freeBadge${c==="Paid"?" paid":""}`}>{t(c)}</em>})()}
-   {statusBadge&&<em className="statusBadge">{statusBadge}</em>}
-  </a>
+  {href
+   ?<a className={e.image?"pic":"pic noimg"} style={e.image?undefined:{background:artFor(e).bg}} href={href} aria-hidden tabIndex={-1}>{pic}</a>
+   :<div className={e.image?"pic":"pic noimg"} style={e.image?undefined:{background:artFor(e).bg}} aria-hidden>{pic}</div>}
   <div className="cardBody">
-   <h3><a href={href}>{e.title}</a></h3>
+   <h3>{href?<a href={href}>{e.title}</a>:e.title}</h3>
    <div className="meta">🗓 {fmt(e.date,e.time,t,locale)}{e.live&&<b className="liveNow"> · {t("Happening now")}</b>}{showSaves&&e.saves&&e.saves>0&&<span className="moreDates"> · ❤️ {e.saves===1?t("1 save"):t("{n} saves",{n:String(e.saves)})}</span>}{e.moreDates&&e.moreDates.length>0&&<span className="moreDates"> · {e.moreDates.length===1?t("+1 more day"):t("+{n} more days",{n:String(e.moreDates.length)})}</span>}</div>
    <div className="meta locLine"><span className="locV" title={e.venue||e.city}>📍 {e.venue||e.city}</span><span className="locD">{typeof e.distanceMiles==="number"?`\u00a0· ${e.distanceMiles.toFixed(1)} mi`:""}{e.moreLocations?<b title={(e.otherVenues||[]).join(", ")}>{`\u00a0· `+t("+{n} more",{n:e.moreLocations})}</b>:null}</span></div>
    {extra}
