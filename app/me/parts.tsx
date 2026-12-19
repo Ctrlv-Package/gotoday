@@ -63,8 +63,9 @@ export function SignedInNote({name}:{name?:string|null}){
 
 /** Subscribe buttons for the personal calendar feed, with a clear status: nothing yet → waiting for the calendar app
  *  (with what to do there) → "Connected to Google Calendar" once that app actually reads the calendar.
- *  One toggle per app: pausing Apple Calendar stops syncing to Apple only — Google keeps going. */
-type CalStatus={enabled?:boolean;disabled?:string[];clickedAt?:string|null;clicked?:string|null;apps?:{client:string;lastSeen:string}[]};
+ *  One toggle per app: pausing Apple Calendar stops syncing to Apple only — Google keeps going.
+ *  A calendar you never added stays off, and only tapping "Add to …" turns it on. */
+type CalStatus={enabled?:boolean;disabled?:string[];added?:string[];clickedAt?:string|null;clicked?:string|null;apps?:{client:string;lastSeen:string}[]};
 const APPS=["Google Calendar","Apple Calendar","Outlook"] as const;
 const HOW:Record<string,string>={
  "Google Calendar":"In the Google Calendar tab that opened, click “Add” to confirm. If Google says GoToday is already added, you're all set: it's already in your Google Calendar under “Other calendars”. Google checks for new events every few hours (sometimes up to a day), and this page shows ✓ Connected after its next check.",
@@ -76,9 +77,13 @@ export function CalendarLinks({feed,initial}:{feed:string;initial:CalStatus}){
  const [link,setLink]=useState(feed),[copied,setCopied]=useState(false),[busy,setBusy]=useState(false),[st,setSt]=useState<CalStatus>(initial);
  // One switch per app (a missing value means on for every app, so existing
  // subscriptions keep working). Optimistic flip, reverts if the save fails.
+ // But a calendar that was never added is off and locked: only tapping "Add to …"
+ // turns it on, when the app's first fetch lands. An app added long ago keeps its
+ // switch — "added" has no 30-day window, so it can't flip itself off.
  const [disabled,setDisabled]=useState<string[]>(initial.disabled||[]),[savingApp,setSavingApp]=useState<string|null>(null),[err,setErr]=useState("");
+ const addedList=st.added||initial.added||[];
  const flip=async(app:string)=>{
-  if(savingApp)return;const nowOff=!disabled.includes(app);
+  if(savingApp||!addedList.includes(app))return;const nowOff=!disabled.includes(app);
   setDisabled(d=>nowOff?[...d,app]:d.filter(a=>a!==app));setErr("");setSavingApp(app);
   const r=await fetch("/api/me/calendar",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({app,enabled:!nowOff})}).then(r=>r.json()).catch(()=>null);
   setSavingApp(null);
@@ -106,12 +111,12 @@ export function CalendarLinks({feed,initial}:{feed:string;initial:CalStatus}){
  const reset=async()=>{
   if(!confirm(t("Make a new calendar link? The old one stops working, so calendars subscribed with it stop updating. Use this if you shared the link by mistake.")))return;
   setBusy(true);const r=await fetch("/api/me/calendar",{method:"POST"}).then(r=>r.json()).catch(()=>null);setBusy(false);
-  if(r?.token){setLink(link.replace(/\/cal\/[^/]+\.ics$/,`/cal/${r.token}.ics`));setSt({apps:[]})}
+  if(r?.token){setLink(link.replace(/\/cal\/[^/]+\.ics$/,`/cal/${r.token}.ics`));setSt({apps:[],added:[]})}
  };
  return <div className="calSub">
   {err&&<p className="authErr" role="alert">{err}</p>}
   {APPS.map(app=>{
-   const off=isOff(app),connected=isOn(app),lastSeen=apps.find(a=>a.client===app)?.lastSeen;
+   const off=isOff(app),connected=isOn(app),added=addedList.includes(app),lastSeen=apps.find(a=>a.client===app)?.lastSeen;
    return <div key={app} className="calApp">
     <div className="calAppInfo">
      <b>{t(app)}</b>
@@ -120,7 +125,7 @@ export function CalendarLinks({feed,initial}:{feed:string;initial:CalStatus}){
       :<span className="muted small">{t("Not connected yet")}</span>}
      {!off&&!connected&&<a className="btn ghost small" href={addHref(app)} {...(app==="Apple Calendar"?{}:{target:"_blank",rel:"noreferrer"})} onClick={()=>clicked(app)}>{addLabel(app)}</a>}
     </div>
-    <button type="button" role="switch" aria-checked={!off} aria-label={t(app)} className="switch" disabled={savingApp===app} onClick={()=>flip(app)}><span className="knob"/></button>
+    <button type="button" role="switch" aria-checked={added&&!off} aria-label={t(app)} className="switch" disabled={savingApp===app||!added} onClick={()=>flip(app)}><span className="knob"/></button>
    </div>;
   })}
   {waiting&&<div className="calStatus wait" role="status"><b>{slow?"🕓":<span className="spin" aria-hidden/>} {t(slow?"Waiting for {app}'s next check":"Waiting for {app}…",{app:t(st.clicked||"")})}</b><span>{t(HOW[st.clicked||""]||"Confirm in your calendar app.")} {t("This page will say “Connected” as soon as it starts reading your GoToday calendar.")}</span></div>}
