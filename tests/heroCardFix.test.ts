@@ -61,10 +61,12 @@ test("cards: one uniform frame, whole photo over a blurred copy (samples cover i
   assert.match(css, /\.pic \.picBlur\{[^}]*filter:blur\(18px\)/, "cards have the blurred fill");
   assert.match(css, /\.pic\.whole \.picBlur\{[^}]*display:block/, "blur shows with the whole class");
   assert.ok(!/\.pic\.whole \.picMain\{[^}]*object-fit:cover/.test(css), "no card rule re-introduces cover");
+  // Real cards: blur img + fitPic on load. They live in the shared EventCard
+  // component (step 1A), not inline in the homepage anymore.
+  const card = readFileSync("app/components/EventCard.tsx", "utf8");
+  assert.match(card, /<img className="picBlur" src=\{imageVariantUrl\(e\.image,400\)/);
+  assert.match(card, /onLoad=\{x=>fitPic\(x\.currentTarget\)\}/);
   const page = readFileSync("app/page.tsx", "utf8");
-  // Real cards: blur img + fitPic on load.
-  assert.match(page, /<img className="picBlur" src=\{imageVariantUrl\(e\.image,400\)/);
-  assert.match(page, /onLoad=\{x=>fitPic\(x\.currentTarget\)\}/);
   // Samples: stock illustrations, so they fill the frame with cover (restored
   // pre-#69 treatment) — no blurred layer, no letterbox, no fitPic race.
   const samplePic = page.split("\n").find(l => l.includes('className="pic cover"'));
@@ -113,7 +115,8 @@ test("costLabel marks every event Free or Paid, never both, never neither", () =
 test("overlay: search cards and /today cards render the cost overlay with Paid styling", () => {
   const css = readFileSync("app/globals.css", "utf8");
   assert.match(css, /\.freeBadge\.paid\{background:#fef3c7;color:#92400e\}/);
-  const page = readFileSync("app/page.tsx", "utf8");
+  // Search cards are rendered by the shared EventCard component (step 1A).
+  const page = readFileSync("app/components/EventCard.tsx", "utf8");
   assert.match(page, /costLabel\(!!e\.isFree,\(e\.facets\|\|\[\]\) as any\)/);
   assert.match(page, /freeBadge\$\{c==="Paid"\?" paid":""\}/);
   // No bare Free-only overlay left on real cards.

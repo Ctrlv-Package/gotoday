@@ -7,7 +7,10 @@ import {savedEvents,followedSeries,calendarStatus,type MyEventRow} from "../../l
 import {fmtDate,fmtTime,isAllDay} from "../../lib/event-detail";
 import SaveButton from "../components/SaveButton";
 import {GuestSaved,GuestCreated,CalendarLinks,Unfollow,SignedInNote} from "./parts";
-import {eventsOfUser} from "../../lib/community";
+import {eventsOfUser,communityToCard} from "../../lib/community";
+import EventCard from "../components/EventCard";
+import ShareButton from "../components/ShareButton";
+import CalendarChoice from "../components/CalendarChoice";
 import {stockPicture} from "../../lib/stockPhotos";
 import {getLang} from "../../lib/lang-server";
 import {tFor,LOCALE} from "../../lib/i18n";
@@ -32,6 +35,7 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
    <section className="detailCard"><div className="detailBody">
     <h1>{t("My GoToday")}</h1>
     {deletedNote}
+    <div className="meCreate"><Link className="btn primary" href="/create">+ {t("Create event")}</Link></div>
     <GuestSaved/>
     <GuestCreated/>
     <div className="perk">
@@ -63,6 +67,30 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
  const isPast=(c:any)=>c.date<today&&!(c.repeat&&c.repeat.kind&&c.repeat.kind!=="none");
  const myUpcoming=created.filter(c=>!isPast(c)).sort((a,b)=>a.date.localeCompare(b.date)),myPast=created.filter(isPast);
  const feed=`${SITE.replace(/^https?:\/\//,"")}/cal/${token}.ics`;
+ // Saved events use the real search card: same photo, Free/Paid overlay and chips.
+ const savedCard=(r:MyEventRow)=>{
+  const card={id:`db-${r.id}`,title:r.cancelled?t("Cancelled")+": "+r.title:r.title,city:r.city,venue:r.venue||undefined,date:r.date,time:r.time,image:savedPics.get(r.id)||"",category:r.category,genre:r.genre,desc:r.description,tags:r.tags,source:r.source,isFree:r.isFree,facets:r.facets,ageMin:r.ageMin,ageMax:r.ageMax,registration:r.registration};
+  return <EventCard key={r.id} e={card} href={`/events/db-${r.id}`} cancelled={r.cancelled} actions={<>
+   <a className="primary" href={`/events/db-${r.id}`}>{t("View details")}</a>
+   <SaveButton compact item={{id:`db-${r.id}`,title:r.title,date:r.date}}/>
+   <CalendarChoice compact id={`db-${r.id}`} base={`/events/db-${r.id}`}/>
+   <ShareButton title={r.title} text={`${r.title} — ${when(r,loc)} · ${r.venue||r.city}`} url={`${SITE}/events/db-${r.id}`}/>
+  </>} />;
+ };
+ // My events use the same card; the status that used to be a sentence in the row is a
+ // badge on the photo, and RSVP counts sit under the venue line.
+ const statusLabel=(c:any)=>c.visibility==="private"?t("Private"):c.status==="live"?t("Live"):c.status==="pending"?t("In review"):c.status==="rejected"?t("Not approved"):c.status;
+ const myCard=(c:any,past:boolean)=>{
+  const card=communityToCard(c);
+  const rsvp=c.rsvpCounts&&(c.rsvpCounts.going+c.rsvpCounts.maybe+c.rsvpCounts.no)>0
+   ?<span className="rsvpCount">👥 {c.rsvpCounts.going} {t("going")}{c.rsvpCounts.maybe?` · ${c.rsvpCounts.maybe} ${t("maybe")}`:""}{c.rsvpCounts.no?` · ${c.rsvpCounts.no} ${t("can't go")}`:""}{c.newReplies>0&&<em className="newBadge">{c.newReplies} {t("new")}</em>}</span>:undefined;
+  return <EventCard key={c.id} e={card} href={`/e/${c.shareToken}`} statusBadge={statusLabel(c)} extra={rsvp} actions={<>
+   <a className="primary" href={`/e/${c.shareToken}`}>{t("View details")}</a>
+   <ShareButton title={c.title} text={`${c.title} — ${longDate(c.date,loc)}${c.startTime?` · ${c.startTime}`:""}${c.venue?` · ${c.venue}`:""}`} url={`${SITE}/e/${c.shareToken}`}/>
+   {c.ownerToken&&<Link className="btn ghost small" href={`/manage/${c.ownerToken}`}>{t("Manage")}</Link>}
+   {past&&c.ownerToken&&<Link className="btn ghost small" href={`/create?from=${c.ownerToken}`}>{t("Create again")}</Link>}
+  </>} />;
+ };
 
  return <main className="detail">{head}<BfcacheRefresh/>
   <div className="detailWrap">
@@ -71,18 +99,13 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
     <h1>{t("My GoToday")}</h1>
     {deletedNote}
     <p className="lead">{user.name?t("Hi {name}!",{name:user.name.split(" ")[0]}):t("Hi!")} {t("Here's what you've saved and your next-year reminders.")}</p>
+    <div className="meCreate"><Link className="btn primary" href="/create">+ {t("Create event")}</Link></div>
 
     <section className="meSection">
      <h2>{t("Saved|list")} <span className="count">{upcoming.length}</span></h2>
      {upcoming.length===0?<p className="muted">{t("Nothing saved yet. Tap the ♡ on any event to save it here.")}</p>
-     :<ul className="meList">{upcoming.map(r=><li key={r.id} className={r.cancelled?"cancelled":""}>
-       {savedPics.get(r.id)&&<img className="meThumb" src={savedPics.get(r.id)} alt=""/>}
-       <Link href={`/events/db-${r.id}`}><b>{r.cancelled?t("Cancelled")+": ":""}{r.title}</b><span>{when(r,loc)} · {r.venue||r.city}</span></Link>
-       <SaveButton compact item={{id:`db-${r.id}`,title:r.title,date:r.date}}/>
-      </li>)}</ul>}
-     {past.length>0&&<details className="mePast"><summary>{t("Recently passed")} ({past.length})</summary><ul className="meList">{past.map(r=><li key={r.id}>
-       {savedPics.get(r.id)&&<img className="meThumb" src={savedPics.get(r.id)} alt=""/>}
-       <Link href={`/events/db-${r.id}`}><b>{r.title}</b><span>{when(r,loc)} · {r.venue||r.city}</span></Link></li>)}</ul></details>}
+     :<div className="grid">{upcoming.map(r=>savedCard(r))}</div>}
+     {past.length>0&&<details className="mePast"><summary>{t("Recently passed")} ({past.length})</summary><div className="grid">{past.map(r=>savedCard(r))}</div></details>}
     </section>
 
     <section className="meSection">
@@ -97,19 +120,13 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
 
     <section className="meSection">
      <h2>{t("My events")} <span className="count">{created.length}</span></h2>
-     {created.length===0?<p className="muted">{t("Events you create on GoToday show up here, with links to share and manage them.")} <Link href="/create" className="inlineLink">{t("Create an event →")}</Link></p>
-     :<>{(()=>{const row=(c:any,past:boolean)=><li key={c.id}>
-       <a href={`/e/${c.shareToken}`}><b>{c.title}</b><span>{longDate(c.date,loc)}{c.startTime?` · ${c.startTime}`:""}{c.venue?` · ${c.venue}`:""}</span>
-        {c.rsvpCounts&&(c.rsvpCounts.going+c.rsvpCounts.maybe+c.rsvpCounts.no)>0&&<span className="rsvpCount">👥 {c.rsvpCounts.going} {t("going")}{c.rsvpCounts.maybe?` · ${c.rsvpCounts.maybe} ${t("maybe")}`:""}{c.rsvpCounts.no?` · ${c.rsvpCounts.no} ${t("can't go")}`:""}{c.newReplies>0&&<em className="newBadge">{c.newReplies} {t("new")}</em>}</span>}
-        <span className={`stat ${c.status}`}>{c.visibility==="private"?t("Private · link only"):c.status==="live"?t("Live on GoToday"):c.status==="pending"?t("Waiting for review"):c.status==="rejected"?t("Not approved"):c.status}</span></a>
-       {c.ownerToken&&<Link className="btn ghost small" href={`/manage/${c.ownerToken}`}>{t("Manage")}</Link>}
-       {past&&c.ownerToken&&<Link className="btn ghost small" href={`/create?from=${c.ownerToken}`}>{t("Create again")}</Link>}
-      </li>;
-      return <>{myUpcoming.length>0?<ul className="meList">{myUpcoming.map(c=>row(c,false))}</ul>:<p className="muted">{t("No upcoming events.")}</p>}
-      {myPast.length>0&&<details className="mePast"><summary>{t("Past events")} ({myPast.length})</summary><ul className="meList">{myPast.map(c=>row(c,true))}</ul></details>}</>})()}
-      <p className="muted small" style={{marginTop:8}}><Link href="/create" className="inlineLink">{t("+ Create another event")}</Link></p></>}
+     {created.length===0?<p className="muted">{t("Events you create on GoToday show up here, with links to share and manage them.")}</p>
+     :<>{myUpcoming.length>0?<div className="grid">{myUpcoming.map(c=>myCard(c,false))}</div>:<p className="muted">{t("No upcoming events.")}</p>}
+      {myPast.length>0&&<details className="mePast"><summary>{t("Past events")} ({myPast.length})</summary><div className="grid">{myPast.map(c=>myCard(c,true))}</div></details>}</>}
     </section>
 
+    <hr className="meDivider"/>
+    <h2 className="meSettingsH">{t("Settings")}</h2>
     <section className="meSection">
      <h2>{t("Your GoToday calendar")}</h2>
      <p className="muted">{t("Subscribe once and every event you save shows up in your calendar by itself.")}</p>

@@ -1,16 +1,15 @@
 "use client";
-import {kidAgeRange,costLabel,cardBadges} from "../lib/facets";
+import {kidAgeRange} from "../lib/facets";
 import {useEffect,useMemo,useRef,useState} from "react";
 import SaveButton from "./components/SaveButton";
-import TrustRow from "./components/TrustRow";
+import EventCard from "./components/EventCard";
 import {hasWorthGoing} from "../lib/love";
 import NavMe from "./components/NavMe";
 import ReplyBanner from "./components/ReplyBanner";
 import Dropdown from "./components/Dropdown";
 import CalendarChoice from "./components/CalendarChoice";
 import {useT,LangPicker} from "./components/Lang";
-import {imageSrcSet,imageVariantUrl,CARD_IMAGE_WIDTHS,CARD_IMAGE_SIZES} from "../lib/imageUrls";
-import {type T, type EventItem, AGE_BANDS, CHIPS, SETTINGS, AREAS, RANGES, TIMES, DEFAULT_ZIP, ageLabel, fmt, norm, matchesQueryWords, upcomingDays, dayLabel, nextWeekendLabel, detailHref, fitPic, artFor, store} from "./components/homeShared";
+import {type T, type EventItem, AGE_BANDS, CHIPS, SETTINGS, AREAS, RANGES, TIMES, DEFAULT_ZIP, fmt, norm, matchesQueryWords, upcomingDays, dayLabel, nextWeekendLabel, detailHref, store} from "./components/homeShared";
 export default function Home(){
  const {t,locale}=useT();
  const[zipErr,setZipErr]=useState(""),lastGood=useRef(""),[zip,setZip]=useState(""),[searchedZip,setSearchedZip]=useState(""),[coords,setCoords]=useState<{lat:number;lng:number}|null>(null);
@@ -318,31 +317,14 @@ export default function Home(){
    </div>}
    {!soon&&<div className="resultsHead"><div className="kicker">{t("NEAR {place}",{place:where}).toUpperCase()}</div><h2>{loading?t("Searching…"):view==="fav"?(shown.length===1?t("1 favorite near you"):t("{n} favorites near you",{n:shown.length})):view==="big"?(shown.length===1?t("1 popular event"):t("{n} popular events",{n:shown.length})):filtered.length===1?t("1 thing to do"):t("{n} things to do",{n:filtered.length})}</h2></div>}
 
-   <div className="grid">{shown.map((e,i)=><article className="card" key={e.id||e.title+i}>
-    <a className={e.image?"pic":"pic noimg"} style={e.image?undefined:{background:artFor(e).bg}} href={detailHref(e)} aria-hidden tabIndex={-1}>
-     {e.image?<><img className="picBlur" src={imageVariantUrl(e.image,400)??e.image} alt="" loading="lazy" referrerPolicy="no-referrer"/>
-      <img className="picMain" src={e.image} srcSet={imageSrcSet(e.image,CARD_IMAGE_WIDTHS)} sizes={CARD_IMAGE_SIZES} alt="" loading="lazy" referrerPolicy="no-referrer" onLoad={x=>fitPic(x.currentTarget)} onError={x=>{const a=x.currentTarget.parentElement as HTMLElement;const b=(e as any).backupImage as string|undefined;if(b&&!x.currentTarget.src.endsWith(b)){a.querySelectorAll("img").forEach(i=>{i.removeAttribute("srcset");i.removeAttribute("sizes");i.src=b});return}a.classList.add("noimg");a.style.background=artFor(e).bg;a.querySelectorAll("img").forEach(i=>i.remove());const n=a.querySelector("span") as HTMLElement|null;if(n)n.style.display="flex"}}/></>:null}
-     <span style={e.image?{display:"none"}:undefined}><i>{artFor(e).icon}</i></span>
-     {(()=>{const c=costLabel(!!e.isFree,(e.facets||[]) as any);return <em className={`freeBadge${c==="Paid"?" paid":""}`}>{t(c)}</em>})()}    </a>
-    <div className="cardBody">
-     <h3><a href={detailHref(e)}>{e.title}</a></h3>
-     <div className="meta">🗓 {fmt(e.date,e.time,t,locale)}{e.live&&<b className="liveNow"> · {t("Happening now")}</b>}{view==="fav"&&(e as any).saves>0&&<span className="moreDates"> · ❤️ {(e as any).saves===1?t("1 save"):t("{n} saves",{n:String((e as any).saves)})}</span>}{(e as any).moreDates?.length>0&&<span className="moreDates"> · {(e as any).moreDates.length===1?t("+1 more day"):t("+{n} more days",{n:String((e as any).moreDates.length)})}</span>}</div>
-     <div className="meta locLine"><span className="locV" title={e.venue||e.city}>📍 {e.venue||e.city}</span><span className="locD">{typeof e.distanceMiles==="number"?`\u00a0· ${e.distanceMiles.toFixed(1)} mi`:""}{e.moreLocations?<b title={(e.otherVenues||[]).join(", ")}>{`\u00a0· `+t("+{n} more",{n:e.moreLocations})}</b>:null}</span></div>
-     {/* Favorites already shows the save count in the line above; the trust row skips it there. */}
-     <TrustRow worthGoing={!!(e as any).worthGoing} loves={(e as any).loves||0} lovedBefore={(e as any).lovedBefore||0} saves={view==="fav"?0:(e as any).saves||0} follows={(e as any).follows||0}/>
-     {e.desc&&<p className="desc">{e.desc}</p>}
-     {(e.tags||[]).includes("Drop-in")?<div className="hint ok">✓ {t("Drop-in, no registration")}</div>:e.registration&&e.source!=="Ticketmaster"?<div className="hint">{e.registration.split(" · ").map(x=>t(x)).join(" · ")}</div>:null}
-     <div className="tags">{cardBadges({isFree:!!e.isFree,facets:(e.facets||[]) as any,ages:ageLabel(e,t)||undefined,category:e.category}).map(b=><span key={b.label} className={b.cls||undefined}>{t(b.label)}</span>)}</div>
-     <div className="actions">
-      <a className="primary" href={detailHref(e)}>{t("View details")}</a>
-      {e.id?.startsWith("db-")&&<SaveButton compact item={{id:e.id,title:e.title,date:e.date,venue:e.venue||e.city}}/>}
-      {e.id&&<CalendarChoice compact id={e.id} base={`/events/${encodeURIComponent(e.id)}`}/>}
-      <button type="button" className="share" title={t("Share")} onClick={()=>share(e)} aria-label={`${t("Share")}: ${e.title}`}>
-       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span className="shareTxt">{t("Share")}</span>
-      </button>
-     </div>
-    </div>
-   </article>)}</div>
+   <div className="grid">{shown.map((e,i)=><EventCard key={e.id||e.title+i} e={e} href={detailHref(e)} showSaves={view==="fav"} actions={<>
+    <a className="primary" href={detailHref(e)}>{t("View details")}</a>
+    {e.id?.startsWith("db-")&&<SaveButton compact item={{id:e.id,title:e.title,date:e.date,venue:e.venue||e.city}}/>}
+    {e.id&&<CalendarChoice compact id={e.id} base={`/events/${encodeURIComponent(e.id)}`}/>}
+    <button type="button" className="share" title={t("Share")} onClick={()=>share(e)} aria-label={`${t("Share")}: ${e.title}`}>
+     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span className="shareTxt">{t("Share")}</span>
+    </button>
+   </>} />)}</div>
   </section>}
   {toast&&<div className="toast" role="status">{toast}</div>}
   <footer className="siteFoot"><a href="/me">{t("My GoToday")}</a><a href="/privacy">{t("Privacy")}</a><a href="/terms">{t("Terms")}</a></footer>

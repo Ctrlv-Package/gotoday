@@ -7,6 +7,7 @@ import {geocodeEvent,cityCoords} from "./ingestion/geocode";
 import {fetchRetry} from "./http";
 import {getImage} from "./images";
 import {type Repeat,NO_REPEAT,cleanRepeat,occurrences,describe as describeRepeat} from "./repeat";
+import {facetsFor,cleanAges} from "./facets";
 
 // Events people create on GoToday (no account needed).
 //  - public: screened automatically, then listed in search for their area (mirrored into `events`).
@@ -124,6 +125,15 @@ export function rowToEvent(r:any):CommunityEvent{
  return{id:r.id,shareToken:r.share_token,status:r.status,reviewReason:r.review_reason,tz:r.timezone,latitude:r.latitude,longitude:r.longitude,eventId:r.event_id,createdAt:new Date(r.created_at),
   title:r.title,description:r.description||"",date:r.start_date instanceof Date?r.start_date.toISOString().slice(0,10):String(r.start_date).slice(0,10),startTime:r.start_time||"",endTime:r.end_time||"",allDay:r.all_day,
   venue:r.venue||"",address:r.address||"",city:r.city||"",visibility:r.visibility,isFree:r.is_free,priceText:r.price_text||"",ageMin:r.age_min,ageMax:r.age_max,category:r.category||"Community",link:r.link||"",hostName:r.host_name||"",image:r.image||"",repeat:r.repeat&&r.repeat.kind?{...NO_REPEAT,...r.repeat}:NO_REPEAT,categories:r.categories?.length?r.categories:[r.category||"Community"],rsvp:{...rsvpDefaults(r.visibility),...(r.rsvp&&typeof r.rsvp==="object"?r.rsvp:{})}};
+}
+
+/** Card data for an event someone created: the same shape search cards take, so My
+ *  GoToday renders it with the real card. Facets come from the same rule search uses
+ *  (lib/facets), fed the creator's own categories as tags. */
+export function communityToCard(c:CommunityEvent){
+ const e:any={title:c.title,desc:c.description||"",tags:[...c.categories],category:c.category,source:COMMUNITY_SOURCE,venue:c.venue,priceText:c.priceText||undefined,isFree:c.isFree,ageMin:c.ageMin??undefined,ageMax:c.ageMax??undefined};
+ const facets=facetsFor(e),ages=cleanAges(e);if(c.isFree&&!facets.includes("Free"))facets.push("Free");
+ return{id:`community-${c.id}`,title:c.title,city:c.city,venue:c.venue||undefined,date:c.date,time:c.allDay?"":c.startTime,image:c.image||"",url:`/e/${c.shareToken}`,category:c.category,desc:c.description||"",tags:e.tags,source:COMMUNITY_SOURCE,isFree:c.isFree,priceText:c.priceText||undefined,facets,ageMin:ages.ageMin,ageMax:ages.ageMax};
 }
 
 export async function eventByShare(shareToken:string){await ensureSchemaSoft();const {rows}=await db.query("select * from community_events where share_token=$1 and status<>'deleted'",[shareToken]);return rows[0]?rowToEvent(rows[0]):null}

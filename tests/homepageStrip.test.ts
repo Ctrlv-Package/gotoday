@@ -48,7 +48,10 @@ test("sample strip photos never run fitPic, event cards still do", () => {
   false,
   "sample img must not run fitPic or a portrait sample letterboxes on first load",
  );
- const eventImg = lines.find((l) => l.includes("src={e.image}") && l.includes("picMain"));
+ // The event card lives in the shared EventCard component (step 1A), not inline
+ // in the homepage anymore — same markup, same fitPic call.
+ const card = readFileSync(new URL("../app/components/EventCard.tsx", import.meta.url), "utf8");
+ const eventImg = card.split("\n").find((l) => l.includes("src={e.image}") && l.includes("picMain"));
  assert.ok(eventImg, "event card img not found");
  assert.equal(eventImg.includes("fitPic"), true, "event cards still use fitPic");
 });

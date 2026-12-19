@@ -50,7 +50,9 @@ test("detailBadges colors a free event green and never amber", () => {
 test("cards use the same badge colors as the detail page, and the CSS defines them", () => {
   // Cards render cardBadges(), which is detailBadges() minus the cost tag —
   // so the colors come from the same shared mapping, not a second list.
-  const page=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
+  // The card lives in the shared EventCard component (step 1A), not inline in
+  // the homepage anymore.
+  const page=readFileSync(new URL("../app/components/EventCard.tsx",import.meta.url),"utf8");
   assert.ok(page.includes("cardBadges({isFree:"),"card labels do not use cardBadges");
   assert.ok(!page.includes("badgeClass(x)"),"card labels still use the old displayTags path");
   const css=readFileSync(new URL("../app/globals.css",import.meta.url),"utf8");
