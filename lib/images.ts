@@ -113,7 +113,7 @@ export async function uploadsToday(uploader:string){
 }
 
 /** Drop copies no event from the last few days or the future still shows. Pictures people uploaded for their own
- *  events are kept as long as the event exists (past events keep their picture for "Create again"). */
+ *  events are kept as long as the event exists (past events keep their picture for "Repost"). */
 export async function purgeImages(){
  await schema();
  // Keep the copies any listing can still show: a recurring event borrows its picture from the
