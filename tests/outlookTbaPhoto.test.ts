@@ -6,22 +6,29 @@ import {ES,RU} from "../lib/i18n-dict";
 
 const src=(p:string)=>readFileSync(new URL(p,import.meta.url),"utf8");
 
-// A calendar you never added shows its switch off, and the switch works: flipping
-// it on opens the provider's add page (the same "Add to …" flow) and marks it
-// waiting; it only shows Connected once the app's first fetch lands, and falls
-// back off if that never happens.
-test("never-added app: switch off but flippable, flipping on starts the add flow",()=>{
+// A calendar you never added shows its switch off, and the switch works — but it is
+// the only way to add: there are no "Add to …" buttons. Flipping it on asks first,
+// in an in-page prompt; only tapping "Add to …" there opens the provider's add page
+// and marks it waiting. It only shows Connected once the app's first fetch lands,
+// and falls back off within 15 minutes if that never happens.
+test("never-added app: switch off but flippable, flipping on asks first",()=>{
  const parts=src("../app/me/parts.tsx");
  assert.ok(parts.includes("addedList.includes(app)"),"ever-added is tracked");
  assert.ok(parts.includes('aria-checked={(added||(waiting&&st.clicked===app))&&!off}'),"switch is on for an added app — or one waiting for its first fetch");
  assert.ok(parts.includes("disabled={savingApp===app}"),"the switch is never locked");
  assert.ok(!parts.includes("disabled={savingApp===app||!added}"),"no lock left for never-added apps");
  assert.ok(!parts.includes("if(savingApp||!addedList.includes(app))return;"),"flip no longer refuses never-added apps");
- assert.ok(parts.includes('window.open(url,"_blank","noreferrer")'),"flipping on opens the provider's add page");
+ assert.ok(!parts.includes('{!off&&!connected&&<a className="btn ghost small"'),"no Add button: the switch is the only way to add");
+ // Flipping a never-added switch on opens the prompt, not the provider's page.
+ assert.ok(parts.includes("setPromptApp(app)"),"flipping on asks first");
+ assert.ok(parts.includes('className="promptOverlay"'),"the prompt is rendered");
+ assert.ok(parts.includes('t("Cancel")'),"the prompt has a Cancel button");
+ assert.ok(parts.includes("onClick={()=>setPromptApp(null)}"),"cancelling closes the prompt and leaves the switch off");
+ // Only the prompt's "Add to …" opens the provider's add page and records the tap.
+ assert.ok(parts.includes('window.open(url,"_blank","noreferrer")'),"confirming opens the provider's add page");
  assert.ok(parts.includes("window.location.href=url"),"Apple's add page opens the same way");
- assert.ok(parts.includes("JSON.stringify({clicked:app})"),"flipping on records the tap, like the Add button");
+ assert.ok(parts.includes("JSON.stringify({clicked:app})"),"confirming records the tap");
  assert.ok(parts.includes("JSON.stringify({clicked:null})"),"flipping off while waiting cancels the add");
- assert.ok(parts.includes('{!off&&!connected&&<a className="btn ghost small"'),"Add button is shown for a never-added app");
  // The waiting poll refreshes status from the server, so the switch turns on by
  // itself once the app's first fetch lands — nothing else flips it.
  assert.ok(parts.includes('fetch("/api/me/calendar",{cache:"no-store"})'));

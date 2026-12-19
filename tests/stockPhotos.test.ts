@@ -24,12 +24,14 @@ test("a used-up topic borrows from the NEXT topic, not a repeat",()=>{
  assert.ok(["/img/k1","/img/k2","/img/b1","/img/b2"].includes(p));
 });
 
-test("the NEXT walk does not cycle kids<->baby: a used-up chain borrows from any topic",()=>{
- // storytime + kids + baby all used: the old code cycled kids<->baby and then repeated a
- // storytime photo. The pick must come from an unrelated topic instead.
+test("the NEXT walk does not cycle kids<->baby: a used-up chain repeats its own photo, never an unrelated one",()=>{
+ // storytime + kids + baby all used: the old code cycled kids<->baby and then borrowed
+ // a photo from any topic (reading, crafts) — a wrong picture for a storytime event.
+ // The pick now repeats the title's own topic instead: a duplicate of the right photo
+ // beats a wrong one, and a wrong picture is worse than no picture.
  const used=new Set(["/img/s1","/img/s2","/img/k1","/img/k2","/img/b1","/img/b2"]);
  const p=pickLibraryPhoto("storytime","All Ages Story Time",used,story);
- assert.ok(["/img/r1","/img/c1"].includes(p));
+ assert.ok(["/img/s1","/img/s2"].includes(p));
 });
 
 test("a whole library used up repeats the title's own pick (unavoidable)",()=>{

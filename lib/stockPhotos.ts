@@ -73,6 +73,11 @@ export async function stockPicture(e:{title:string;desc?:string;category?:string
  let topic=SPECIFIC.has(byWords)&&!SPECIFIC.has(ai||"")?byWords:ai&&ai!=="none"&&(!SPECIFIC.has(ai)||named(ai))?ai:byWords;
  if(forSeniors(e)&&SENIOR_SWAP.has(topic)&&(!ai||ai==="none"))topic="seniors";
  else if(forKids(e)&&KID_VERSION[topic])topic=KID_VERSION[topic];
+ // A named subject with no photo in the library gets nothing, not a borrowed photo
+ // from an unrelated type: a Day of the Dead card with a park path (or dancers) is
+ // worse than no photo at all — the card then shows its "photo coming" note instead.
+ // Generic types still borrow from their related types below.
+ if(SPECIFIC.has(topic)&&!(by.get(topic)||[]).length)return "";
  for(let i=0;i<6&&!by.get(topic)?.length&&NEXT[topic];i++)topic=NEXT[topic];
  return pickLibraryPhoto(topic,e.title,avoid,by);
 }
@@ -83,7 +88,10 @@ export async function stockPicture(e:{title:string;desc?:string;category?:string
  *  topics (kids↔baby used to cycle and waste the walk), and a page never gets the same photo
  *  twice while any photo in the library is still free — a different photo beats the same photo
  *  twice, which the audit flags as a duplicate and which reads as one event twice. Only when
- *  the whole library is already on the page does it repeat the title's own pick. */
+ *  the whole library is already on the page does it repeat the title's own pick.
+ *  The walk stays inside related topics: when the topic and its related types have no free
+ *  photo, it returns "" instead of borrowing a photo from an unrelated type — a Day of the
+ *  Dead card with a park path (or dancers) is worse than no photo at all. */
 export function pickLibraryPhoto(topic:string,title:string,avoid:Set<string>|undefined,by:Map<string,string[]>):string{
  const seed=hash(title);
  const pickFrom=(list:string[])=>{for(let k=0;k<list.length;k++){const c=list[(seed+k)%list.length];if(!avoid?.has(c))return c}return ""};
@@ -93,13 +101,7 @@ export function pickLibraryPhoto(topic:string,title:string,avoid:Set<string>|und
   const p=pickFrom(by.get(t)||[]);if(p)return p;
   const nt=NEXT[t];if(!nt)break;t=nt;
  }
- // Every related topic is used up on this page: borrow any photo the page isn't already
- // showing. The topic order is seeded too, so the pick stays stable for one title.
- const topics=[...by.keys()].sort();
- for(let k=0;k<topics.length;k++){
-  const p=pickFrom(by.get(topics[(seed+k)%topics.length])||[]);
-  if(p)return p;
- }
+ // No free photo in the topic or any related type: nothing, not a random topic's photo.
  const l=by.get(topic)||[];
  return l.length?l[seed%l.length]:"";
 }

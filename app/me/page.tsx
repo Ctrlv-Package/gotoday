@@ -91,7 +91,9 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
  // My events: upcoming (soonest first) on top, past ones right after — always visible, no fold away.
  // A repeating event counts as upcoming.
  const isPast=(c:any)=>c.date<today&&!(c.repeat&&c.repeat.kind&&c.repeat.kind!=="none");
- const myUpcoming=created.filter(c=>!isPast(c)).sort((a,b)=>a.date.localeCompare(b.date)),myPast=created.filter(isPast);
+ const isRepeating=(c:any)=>!!(c.repeat&&c.repeat.kind&&c.repeat.kind!=="none");
+ const repeats=created.filter(isRepeating).sort((a,b)=>a.date.localeCompare(b.date)),myPast=created.filter(isPast);   // repeats keep Manage
+ const upcomingOnce=created.filter(c=>!isPast(c)&&!isRepeating(c)).sort((a,b)=>a.date.localeCompare(b.date));   // one-time events still to come
  const feed=`${SITE.replace(/^https?:\/\//,"")}/cal/${token}.ics`;
  // One card for any saved/followed event row: same photo, Free/Paid overlay and chips.
  const rowCard=(r:MyEventRow)=>({id:`db-${r.id}`,title:r.cancelled?t("Cancelled")+": "+r.title:r.title,city:r.city,venue:r.venue||undefined,date:r.date,time:r.time,image:savedPics.get(r.id)||"",backupImage:savedBackup.get(r.id)||undefined,category:r.category,genre:r.genre,desc:r.description,tags:r.tags,source:r.source,isFree:r.isFree,facets:r.facets,ageMin:r.ageMin,ageMax:r.ageMax,registration:r.registration});
@@ -167,7 +169,8 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
      <details>
       <summary>{t("My events")} <span className="count">{created.length}</span></summary>
       {created.length===0?<p className="muted">{t("Events you create on GoToday show up here, with links to share and manage them.")}</p>
-      :<>{myUpcoming.length>0?<div className="grid">{myUpcoming.map(c=>myCard(c,false))}</div>:<p className="muted">{t("No upcoming events.")}</p>}
+      :<>{upcomingOnce.length>0&&<div className="grid">{upcomingOnce.map(c=>myCard(c,false))}</div>}
+       {repeats.length>0&&<><p className="muted">{t("Repeats every year")} ({repeats.length})</p><div className="grid">{repeats.map(c=>myCard(c,false))}</div></>}
        {myPast.length>0&&<><p className="muted">{t("Past events")} ({myPast.length})</p><div className="grid">{myPast.map(c=>myCard(c,true))}</div></>}</>}
      </details>
     </section>

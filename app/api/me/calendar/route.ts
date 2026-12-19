@@ -8,7 +8,7 @@ export async function GET(){
  const u=await currentUser();if(!u)return NextResponse.json({ok:false},{status:401});
  return NextResponse.json({ok:true,...await calendarStatus(u.id)},{headers:{"cache-control":"no-store"}});
 }
-// POST {clicked:"Google Calendar"}: they tapped an "Add to …" button, or flipped its switch on. POST {clicked:null}:
+// POST {clicked:"Google Calendar"}: they confirmed adding it from the switch prompt. POST {clicked:null}:
 // they flipped the switch off while waiting — the add is cancelled. POST {reset:true}: replace the private link.
 // POST {app:"Apple Calendar", enabled:false}: pause sync to just that app — the feed serves it an empty calendar,
 // other apps keep syncing. POST {app, enabled:true}: back on. POST {enabled:false}: the old master switch —

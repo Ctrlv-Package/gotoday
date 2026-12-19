@@ -32,13 +32,17 @@ export function localParts(d:Date,tz:string=DEFAULT_TZ){
 export const todayIn=(tz:string=DEFAULT_TZ)=>localParts(new Date(),tz).date;
 
 /** Is a calendar app still waiting for its first fetch? True from the tap on "Add to …"
- *  (or a flip of its switch) until the app connects, the user pauses or cancels it, or its
- *  window runs out — Google checks every few hours, so a day; other apps 6 hours. After
- *  the window the switch falls back off on its own. */
+ *  (or a flip of its switch) until the app connects, the user pauses or cancels it, or the
+ *  15-minute poll window runs out. After that the switch falls back off on its own — a tap
+ *  that never turned into a subscription must not sit on for hours (Google's day-long
+ *  window and the 6-hour one for other apps did exactly that). A later first fetch still
+ *  turns the switch on for real, via the added list, so the short window is safe: a
+ *  correctly added Google Calendar may read off until Google's next check, hours later,
+ *  and then it flips on by itself. */
 export function calWaiting(clicked:string|null,clickedAt:string|null,apps:{client:string}[],disabled:string[],now=Date.now()){
  if(!clicked||!clickedAt)return false;
  if(apps.some(a=>a.client===clicked))return false;
  if(disabled.includes(clicked))return false;
  const since=now-new Date(clickedAt).getTime();
- return since<(clicked==="Google Calendar"?24:6)*3600e3;
+ return since<15*60e3;
 }
