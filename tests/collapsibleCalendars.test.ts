@@ -92,7 +92,8 @@ test("calendar section has one toggle per app, no master toggle",()=>{
  assert.ok(!parts.includes("calToggle"),"master toggle markup is gone");
  assert.ok(!parts.includes("Sync saved events to my calendar"),"master toggle label is gone");
  assert.ok(parts.includes("APPS.map(app=>{"));
- assert.ok(parts.includes('role="switch" aria-checked={!off}'));
+ assert.ok(parts.includes('role="switch" aria-checked={added&&!off}'),"switch is on only for an added, unpaused app");
+ assert.ok(parts.includes("disabled={savingApp===app||!added}"),"a never-added switch cannot be flipped by hand");
  assert.ok(parts.includes('JSON.stringify({app,enabled:!nowOff})'));
  assert.ok(parts.includes('t("Paused")'));
  assert.ok(parts.includes('t("Not connected yet")'));
