@@ -2,16 +2,41 @@
 import {db} from "./db";
 import {decodeHtml,isAllDay} from "./event-detail";
 import type {CalEvent} from "./calendar";
-import {DEFAULT_TZ} from "./time";
+import {DEFAULT_TZ,localParts} from "./time";
 import {rowToEvent,startOf,endOf} from "./community";
 import {rrule} from "./repeat";
+import {facetsFor,cleanAges,settingFor,isPaid,diningNotFree,feeInText,type Facet} from "./facets";
+import {venueAdmissionPrice} from "./venueAdmission";
 
 const SITE=process.env.NEXT_PUBLIC_SITE_URL||"https://www.mygotoday.com";
-export type MyEventRow={id:number;title:string;start:Date;end:Date|null;tz:string;venue:string|null;city:string;image:string|null;description:string;cancelled:boolean;source:string;date:string};
+export type MyEventRow={id:number;title:string;start:Date;end:Date|null;tz:string;venue:string|null;city:string;image:string|null;description:string;cancelled:boolean;source:string;date:string;
+ time:string;isFree:boolean;priceText?:string;category:string;genre:string;tags:string[];ageMin?:number;ageMax?:number;registration?:string;facets:Facet[]};
 const isCancelled=(t:string)=>/^\W*(cancel+ed|postponed)\b/i.test(t);
-const COLS=`e.id,e.title,e.start_at,e.end_at,e.timezone,e.city,e.image_url,e.description,e.local_date::text as date,v.name as venue,s.name as source`;
-const row=(r:any):MyEventRow=>({id:r.id,title:decodeHtml(r.title).replace(/^\W*(cancel+ed|postponed)\W*/i,""),start:new Date(r.start_at),end:r.end_at?new Date(r.end_at):null,tz:r.timezone||DEFAULT_TZ,
- venue:r.venue?decodeHtml(r.venue):null,city:r.city||"",image:r.image_url,description:decodeHtml(r.description||""),cancelled:isCancelled(r.title||""),source:r.source,date:r.date});
+const COLS=`e.id,e.title,e.start_at,e.end_at,e.timezone,e.city,e.image_url,e.description,e.local_date::text as date,v.name as venue,s.name as source,e.is_free,e.price_text,e.category,e.genre,e.tags,e.age_min,e.age_max,e.registration_text`;
+
+/** Card data for a saved event row: the same cost/facet rule the search API applies
+ *  (app/api/events/route.ts), so the card on My GoToday matches the card in search.
+ *  Kept as a mirror, not shared, so the feed code stays untouched. */
+export function savedRowToCard(r:any){
+ const tz=r.timezone||DEFAULT_TZ,lp=localParts(new Date(r.start_at),tz);
+ const title=decodeHtml(r.title||"").replace(/^\W*(cancel+ed|postponed)\W*/i,"");
+ const e:any={title,desc:decodeHtml(r.description||""),tags:Array.isArray(r.tags)?r.tags:[],category:r.category||"Local",genre:r.genre||"",source:r.source,priceText:r.price_text||undefined,isFree:Boolean(r.is_free),ageMin:r.age_min??undefined,ageMax:r.age_max??undefined,venue:r.venue?decodeHtml(r.venue):null};
+ // A venue that charges admission: show Paid + the admission price even when the
+ // source never mentioned cost, for rows ingested before the rule existed.
+ if(!e.priceText){const ap=venueAdmissionPrice(e);if(ap){e.priceText=ap;e.isFree=false}}
+ const st=settingFor(e);e.tags=[...e.tags.filter((t:string)=>t!=="Indoor"&&t!=="Outdoor"),...(st?[st]:[])];
+ // A cost the organizer states in its own event page's cost field is the strongest evidence.
+ const pt=String(e.priceText||"");e.statedCost=/\$\s?[1-9]/.test(pt)||feeInText(e)?"paid":/\bfree\b|no (cost|charge)/i.test(pt)?"free":null;
+ if(e.statedCost==="paid"&&/(^|[\s:–-])free\b/i.test(e.title)&&!/\$\s?[1-9]/.test(`${e.title} ${e.desc||""}`))e.statedCost=null;
+ if(e.statedCost==="free"&&/\$\s?[1-9]\d*[^.]{0,30}\b(per (person|child|adult|ticket|family)|each|admission|tickets?|pp)\b|tickets? (are|cost|on sale)[^.]{0,30}\$\s?[1-9]/i.test(`${e.title} ${e.desc||""}`))e.statedCost="paid";
+ e.paid=e.statedCost==="free"?false:isPaid(e);if(e.paid)e.isFree=false;if(e.statedCost==="free")e.isFree=true;const dine=diningNotFree(e);if(dine){e.isFree=false;if(e.statedCost==="free")e.statedCost=undefined}
+ const facets=facetsFor(e).filter(f=>!(f==="Free"&&e.statedCost==="paid")),ages=cleanAges(e);if(e.statedCost==="free"&&!facets.includes("Free"))facets.push("Free");
+ return{id:"db-"+r.id,title,city:r.city||"",venue:e.venue||undefined,date:r.local_date||lp.date,time:lp.time==="00:00:00"?"":lp.time,category:e.category,genre:e.genre,desc:e.desc,tags:e.tags,source:e.source,isFree:e.isFree,priceText:e.priceText,facets,ageMin:ages.ageMin,ageMax:ages.ageMax,registration:r.registration_text||undefined};
+}
+
+const row=(r:any):MyEventRow=>{const c=savedRowToCard(r);return{id:r.id,title:c.title,start:new Date(r.start_at),end:r.end_at?new Date(r.end_at):null,tz:r.timezone||DEFAULT_TZ,
+ venue:r.venue?decodeHtml(r.venue):null,city:r.city||"",image:r.image_url,description:decodeHtml(r.description||""),cancelled:isCancelled(r.title||""),source:r.source,date:r.date,
+ time:c.time,isFree:c.isFree,priceText:c.priceText,category:c.category,genre:c.genre,tags:c.tags,ageMin:c.ageMin,ageMax:c.ageMax,registration:c.registration,facets:c.facets}};
 
 export async function savedEvents(userId:number,fromDaysAgo=30){
  const {rows}=await db.query(`select ${COLS} from saved_events se join events e on e.id=se.event_id join sources s on s.id=e.source_id left join venues v on v.id=e.venue_id
