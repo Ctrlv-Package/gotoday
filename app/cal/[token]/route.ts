@@ -1,7 +1,7 @@
 import {NextRequest} from "next/server";
 import {db} from "../../../lib/db";
 import {ensureSchemaSoft} from "../../../lib/schema";
-import {calendarEvents} from "../../../lib/me";
+import {calendarEvents,clientFromUA} from "../../../lib/me";
 import {icsFeed} from "../../../lib/calendar";
 export const dynamic="force-dynamic";
 // GET /cal/<private token>.ics — someone's personal GoToday calendar, which Google/Apple Calendar subscribe to.
@@ -10,7 +10,7 @@ async function feed(req:NextRequest,{params}:{params:Promise<{token:string}>},he
  const token=(await params).token.replace(/\.ics$/,"");
  if(!/^[A-Za-z0-9_-]{24,}$/.test(token))return new Response("Not found",{status:404});
  await ensureSchemaSoft();
- const u=(await db.query("select id,name,coalesce(cal_enabled,true) as cal_enabled from users where calendar_token=$1",[token])).rows[0];
+ const u=(await db.query("select id,name,coalesce(cal_enabled,true) as cal_enabled,coalesce(cal_disabled,'{}') as cal_disabled from users where calendar_token=$1",[token])).rows[0];
  if(!u)return new Response("This calendar link was reset or removed. Get the new one from My GoToday at mygotoday.com/me.",{status:404});
  const headers={"content-type":"text/calendar; charset=utf-8","content-disposition":'inline; filename="gotoday.ics"',"cache-control":"no-store"};
  // Sync off: serve a valid but empty calendar, so subscribed apps clear the events
@@ -20,11 +20,11 @@ async function feed(req:NextRequest,{params}:{params:Promise<{token:string}>},he
  // Note which calendar app is reading it, so My GoToday can say "Connected to Google Calendar". A person opening
  // the link in their browser doesn't count.
  const ua=req.headers.get("user-agent")||"";
- // Calendar apps identify themselves: Google ("Google-Calendar-Importer"/Google fetchers), Apple (dataaccessd,
- // CalendarAgent), Outlook/Microsoft. Ordinary browsers (someone opening the link) don't count.
- const browser=/Chrome\/|Firefox\/|Safari\/\d|Edg\//.test(ua)&&!/Google-Calendar|FeedFetcher|Googlebot|dataaccessd|CalendarAgent/i.test(ua);
- const client=browser?null:/Google/i.test(ua)?"Google Calendar":/dataaccessd|CalendarAgent|iCal|Apple|iOS|Darwin|macOS/i.test(ua)?"Apple Calendar"
-  :/Microsoft|Outlook|Exchange|MSOffice/i.test(ua)?"Outlook":"your calendar app";
+ const client=clientFromUA(ua);
+ // Paused for just this app: same empty calendar, only for it — the other apps keep
+ // syncing. An app we can't name ("your calendar app") is never paused: an
+ // unidentified calendar still gets the full feed.
+ if(client&&client!=="your calendar app"&&(u.cal_disabled||[]).includes(client))return new Response(head?null:icsFeed("GoToday",[]),{headers});
  if(client){
   await db.query("update users set cal_fetched_at=now(),cal_client=$1,cal_ua=$2 where id=$3",[client,ua.slice(0,200),u.id]).catch(()=>{});
   await db.query(`insert into calendar_clients(user_id,client,ua) values($1,$2,$3) on conflict(user_id,client) do update set last_seen=now(),ua=excluded.ua`,[u.id,client,ua.slice(0,200)]).catch(()=>{});
