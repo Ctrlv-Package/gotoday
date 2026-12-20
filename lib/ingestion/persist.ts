@@ -38,6 +38,21 @@ on conflict(fingerprint) do update set title=excluded.title,description=case whe
  if(e.likes!=null)await db.query("update events set likes=$1 where fingerprint=$2",[e.likes,fingerprint]).catch(()=>{})}
 type SourceSummary={source:string;found:number;accepted:number;quarantined:number;rejected:number;status:"success"|"error"|"skipped";rejectionReasons?:any[];error?:string};
 
+const dailyKey=(title:string,venue?:string|null)=>`${title}|${venue||""}`.toLowerCase().replace(/[^a-z0-9|]+/g," ").trim();
+// A title this source lists at one place on 12+ different days of the window is the place's daily offering (a museum's
+// permanent gallery, its daily show, an exhibit open every day), not an event: it would flood every day's list.
+/** The title|venue keys listed on 12+ different days of the raw feed. */
+export function dailyOfferingKeys(raw:EventRecord[]):Set<string>{
+ const daysOf=new Map<string,Set<string>>();for(const r of raw){const k=dailyKey(r.title,r.venue);const d=daysOf.get(k)||new Set<string>();d.add(r.date);daysOf.set(k,d)}
+ return new Set([...daysOf].filter(([,d])=>d.size>=12).map(([k])=>k));
+}
+/** Whether this record is the source's daily offering at one place. Library sources are exempt — a library class
+ *  meeting 3x/week (Weston English Café) is a real program, not a museum's permanent daily exhibit. Same
+ *  /librar/i name test as discoveryRejection. */
+export function isDailyOffering(item:EventRecord,daily:Set<string>,sourceName:string,platform?:string):boolean{
+ return !/librar/i.test(sourceName||"")&&daily.has(dailyKey(item.title,item.venue))&&!/ticketmaster/i.test(platform||"");
+}
+
 /** Ingest one source. `getRaw` fetches its records (or returns records fetched elsewhere). */
 export async function runSource(s:EventSource,getRaw:()=>Promise<EventRecord[]>):Promise<SourceSummary>{
  await ensureSchema();
@@ -55,10 +70,7 @@ export async function runSource(s:EventSource,getRaw:()=>Promise<EventRecord[]>)
    const n=(await db.query("select count(*)::int as n from events where source_id=$1 and status='active'",[sourceId])).rows[0]?.n??0;
    if(n>3)throw new Error("Source returned zero records; treating as ingestion failure instead of success");
   }
-  // A title this source lists at one place on 12+ different days of the window is the place's daily offering (a museum's
-  // permanent gallery, its daily show, an exhibit open every day), not an event: it would flood every day's list.
-  const daysOf=new Map<string,Set<string>>();for(const r of raw){const k=`${r.title}|${r.venue||""}`.toLowerCase().replace(/[^a-z0-9|]+/g," ").trim();const d=daysOf.get(k)||new Set<string>();d.add(r.date);daysOf.set(k,d)}
-  const daily=new Set([...daysOf].filter(([,d])=>d.size>=12).map(([k])=>k));
+  const daily=dailyOfferingKeys(raw);
   // Titles rejected by hand in the review queue stay rejected: every date, every future read of this source.
   const noKey=(t:string)=>String(t||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   await db.query("create table if not exists rejected_titles(source_id bigint not null,title_key text not null,created_at timestamptz default now(),primary key(source_id,title_key))").catch(()=>{});
@@ -66,7 +78,7 @@ export async function runSource(s:EventSource,getRaw:()=>Promise<EventRecord[]>)
   const good:EventRecord[]=[];
   for(const item of raw){
    if(handRejected.size&&(handRejected.has(noKey(item.title))||handRejected.has(noKey(normalize(item).title)))){rejected++;continue}
-   if(daily.has(`${item.title}|${item.venue||""}`.toLowerCase().replace(/[^a-z0-9|]+/g," ").trim())&&!/ticketmaster/i.test(s.platform||"")){rejected++;await db.query("insert into rejected_events(source_id,ingestion_run_id,raw_title,raw_data,rejection_reason) values($1,$2,$3,$4,$5)",[sourceId,runId,item.title,JSON.stringify({date:item.date,url:item.url}),"not-discovery:daily-attraction"]);continue}
+   if(isDailyOffering(item,daily,s.name,s.platform)){rejected++;await db.query("insert into rejected_events(source_id,ingestion_run_id,raw_title,raw_data,rejection_reason) values($1,$2,$3,$4,$5)",[sourceId,runId,item.title,JSON.stringify({date:item.date,url:item.url}),"not-discovery:daily-attraction"]);continue}
    const e=normalize(item);e.eventType=classifyEventType(e);
    const errors=validationErrors(e),why=discoveryRejection(e);
    if(why)errors.push(`not-discovery:${why}`);
