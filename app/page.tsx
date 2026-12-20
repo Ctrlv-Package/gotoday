@@ -119,19 +119,28 @@ export default function Home(){
   return()=>clearTimeout(t);
  },[query]);
 
- function searchZip(z:string){setZipErr("");if(!/^\d{5}$/.test(z)){setZipErr(z?t("A ZIP code has 5 digits, like 33326."):t("Enter a ZIP code to search."));return}store.set("gotoday:zip",z);setCoords(null);setSearchedZip(z);try{const qq=query.trim();history.replaceState(null,"",`${location.pathname}?zip=${z}${qq?`&q=${encodeURIComponent(qq)}`:""}`)}catch{}load(z,range,null,radius).then(ok=>{if(ok!==false)document.getElementById("results")?.scrollIntoView({behavior:"smooth"})})}
+ // A search can start from far down the page (the sample strip): jump to the
+ // results right away so the "Searching…" state is visible at once, instead of
+ // only after the fetch lands — until then the person can't tell the tap did
+ // anything. A failed search goes back to the top, where the ZIP error under
+ // the search box is in view.
+ function searchZip(z:string){setZipErr("");if(!/^\d{5}$/.test(z)){setZipErr(z?t("A ZIP code has 5 digits, like 33326."):t("Enter a ZIP code to search."));return Promise.resolve(false)}store.set("gotoday:zip",z);setCoords(null);setSearchedZip(z);try{const qq=query.trim();history.replaceState(null,"",`${location.pathname}?zip=${z}${qq?`&q=${encodeURIComponent(qq)}`:""}`)}catch{}document.getElementById("results")?.scrollIntoView({behavior:"smooth"});return load(z,range,null,radius).then(ok=>{if(ok!==false)document.getElementById("results")?.scrollIntoView({behavior:"smooth"});else window.scrollTo({top:0,behavior:"smooth"});return ok})}
  function submitZip(){searchZip(zip.trim())}
  // "Use my location": the button itself shows progress (finding you → loading events) and can't be pressed twice;
  // problems are explained right under it, where the person is looking.
  const[locating,setLocating]=useState(false),[locErr,setLocErr]=useState(""),[locNote,setLocNote]=useState("");
- function useLocation(){
-  if(locating)return;setLocErr("");setLocNote("");
-  if(!navigator.geolocation)return setLocErr(t("Your browser can't share its location. Enter a ZIP code instead."));
+ function useLocation(onDone?:()=>void){
+  if(locating){onDone?.();return}setLocErr("");setLocNote("");
+  if(!navigator.geolocation){setLocErr(t("Your browser can't share its location. Enter a ZIP code instead."));onDone?.();return}
   setLocating(true);
+  // The "Finding your location…" spinner lives in the hero, above the fold:
+  // while the browser asks permission, nothing down at the samples says
+  // anything is happening. Bring the hero into view right away.
+  window.scrollTo({top:0,behavior:"smooth"});
   // If the browser's permission prompt is ignored, don't spin forever.
-  const guard=setTimeout(()=>{setLocating(false);setLocErr(t("Waiting for permission — tap Allow in your browser's location prompt, or enter a ZIP code."))},20000);
+  const guard=setTimeout(()=>{setLocating(false);setLocErr(t("Waiting for permission — tap Allow in your browser's location prompt, or enter a ZIP code."));onDone?.()},20000);
   const use=async(c:{lat:number;lng:number},note=""):Promise<void>=>{clearTimeout(guard);setLocErr("");setLocNote(note);setCoords(c);setSearchedZip("");setZip("");setLocating(false);
-   setTimeout(()=>document.getElementById("results")?.scrollIntoView({behavior:"smooth"}),50);try{history.replaceState(null,"",location.pathname)}catch{};await load("",range,c,radius)};
+   setTimeout(()=>document.getElementById("results")?.scrollIntoView({behavior:"smooth"}),50);try{history.replaceState(null,"",location.pathname)}catch{};await load("",range,c,radius);onDone?.()};
   // The phone couldn't say where it is in time (common indoors / on Wi-Fi): use where you were last time, else an
   // approximate location from the connection, and say so — instead of only an error.
   const fallback=async(code:number)=>{
@@ -140,10 +149,10 @@ export default function Home(){
    if(g?.ok&&g.country==="US")return use({lat:g.lat,lng:g.lng},t("Showing events near {city} (approximate). Tap Use my location again for your exact spot.").replace("{city}",g.city||g.region||"you"));
    if(last&&Number.isFinite(last.lat))return use({lat:last.lat,lng:last.lng},t("Showing events near your last location. Tap Use my location again to update it."));
    clearTimeout(guard);setLocating(false);
-   setLocErr(g?.ok&&g.country&&g.country!=="US"?t("You seem to be outside the US right now. Enter a ZIP code to see events there."):t(code===3?"Finding your location took too long. Try again, or enter a ZIP code.":"Couldn't find your location. Try again, or enter a ZIP code."));
+   setLocErr(g?.ok&&g.country&&g.country!=="US"?t("You seem to be outside the US right now. Enter a ZIP code to see events there."):t(code===3?"Finding your location took too long. Try again, or enter a ZIP code.":"Couldn't find your location. Try again, or enter a ZIP code."));onDone?.();
   };
   navigator.geolocation.getCurrentPosition(async p=>{const c={lat:p.coords.latitude,lng:p.coords.longitude};try{localStorage.setItem("gt-last-loc",JSON.stringify(c))}catch{};await use(c)},
-   e=>{if(e.code===1){clearTimeout(guard);setLocating(false);setLocErr(t("Location is turned off for this site. Allow it in your browser settings, or enter a ZIP code."));return}fallback(e.code)},
+   e=>{if(e.code===1){clearTimeout(guard);setLocating(false);setLocErr(t("Location is turned off for this site. Allow it in your browser settings, or enter a ZIP code."));onDone?.();return}fallback(e.code)},
    {timeout:12000,maximumAge:1800000,enableHighAccuracy:false});
  }
  function switchMode(v:"all"|"big"|"fav"){if(v===view)return;const ok=v==="big"?["today","thisweekend"]:["next7","next30"];const br=v==="all"||ok.includes(big.current.range)?big.current.range:ok[v==="big"?0:1];if(br!==bigRange)setBigRange(br);big.current={...big.current,view:v,range:br};setView(v);setSort(v==="all"?"Nearest":v==="big"?"Popular":"Soonest");load(searchedZip,range,coords,radius)}
@@ -199,8 +208,13 @@ export default function Home(){
  // click opens the location prompt instead of an event page, so nobody is sent somewhere
  // that isn't near them.
  const SAMPLES=[{image:"https://cdn.prod.website-files.com/5e78caf02f8ca077073f350e/5e84df40cad8a37082f6ad7f_new-york-city-dawn-P8QMA8J.jpg",title:"Concert under the city skyline"},{image:"https://images.stockcake.com/public/f/e/2/fe24fdb1-593a-46c0-8433-ef9f468dbb3f/vibrant-farmers-market-stockcake.jpg",title:"Saturday farmers market"},{image:"https://images.pexels.com/photos/8694375/pexels-photo-8694375.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",title:"Summer music festival"}];
- const[promptOpen,setPromptOpen]=useState(false),[promptZip,setPromptZip]=useState(""),[promptErr,setPromptErr]=useState("");
- function submitPrompt(){if(!/^\d{5}$/.test(promptZip.trim())){setPromptErr(promptZip.trim()?t("A ZIP code has 5 digits, like 33326."):t("Enter a ZIP code to search."));return}setPromptErr("");setPromptOpen(false);searchZip(promptZip.trim())}
+ const[promptOpen,setPromptOpen]=useState(false),[promptZip,setPromptZip]=useState(""),[promptErr,setPromptErr]=useState(""),[promptBusy,setPromptBusy]=useState<"zip"|"loc"|null>(null);
+ function closePrompt(){setPromptOpen(false);setPromptBusy(null)}
+ // The prompt stays open while the search runs, with the tapped button
+ // showing its progress — closing it at once left the person staring at the
+ // samples with no sign anything was happening. It closes when the results
+ // land; closing it by hand never stops the search.
+ async function submitPrompt(){if(!/^\d{5}$/.test(promptZip.trim())){setPromptErr(promptZip.trim()?t("A ZIP code has 5 digits, like 33326."):t("Enter a ZIP code to search."));return}setPromptErr("");setPromptBusy("zip");try{await searchZip(promptZip.trim())}finally{closePrompt()}}
  return <main className="page">
   <section className="hero">
    <nav><a className="logo" href="/?fresh=1">Go<span>Today</span></a><span className="navRight"><LangPicker/><NavMe/><a className="createBtn" href="/create" aria-label={t("Create event")}><span aria-hidden>+</span><span className="createTxt">{t("Create")}</span><span className="hideXs">{t(" event")}</span></a></span></nav>
@@ -214,7 +228,7 @@ export default function Home(){
      <button type="submit" className="go">{loading?"…":t("Search")}</button>
     </form>
     {zipErr&&<p className="locErr zipErr" id="zipErr" role="alert">{zipErr}</p>}
-    <button type="button" className={`locate${locating||(loading&&coords)?" busy":""}`} onClick={useLocation} disabled={locating||(loading&&!!coords)} aria-live="polite">
+    <button type="button" className={`locate${locating||(loading&&coords)?" busy":""}`} onClick={()=>useLocation()} disabled={locating||(loading&&!!coords)} aria-live="polite">
      {locating?<><span className="spin" aria-hidden/>{t("Finding your location…")}</>:loading&&coords?<><span className="spin" aria-hidden/>{t("Finding events near you…")}</>:"📍 "+t("Use my location")}
     </button>
     {locErr&&<p className="locErr" role="alert">{locErr}</p>}
@@ -242,19 +256,6 @@ export default function Home(){
      </div>
     </article>)}</div>
    </div>
-   {promptOpen&&<div className="promptOverlay" role="dialog" aria-modal="true" aria-label={t("See events near you")} onClick={()=>setPromptOpen(false)}>
-    <div className="promptCard" onClick={e=>e.stopPropagation()}>
-     <button type="button" className="promptClose" aria-label="Close" onClick={()=>setPromptOpen(false)}>×</button>
-     <h3>{t("See events near you")}</h3>
-     <p>{t("Enter your ZIP code or use your location to see real events near you.")}</p>
-     <form onSubmit={ev=>{ev.preventDefault();submitPrompt()}}>
-      <input inputMode="numeric" autoComplete="postal-code" maxLength={5} aria-label={t("ZIP code")} value={promptZip} onChange={e=>{setPromptZip(e.target.value.replace(/\D/g,""));if(promptErr)setPromptErr("")}} placeholder={t("ZIP code")}/>
-      <button type="submit">{t("Search")}</button>
-     </form>
-     {promptErr&&<p className="locErr" role="alert">{promptErr}</p>}
-     <button type="button" className="locate" onClick={()=>{setPromptOpen(false);useLocation()}}>📍 {t("Use my location")}</button>
-    </div>
-   </div>}
   </section>}
   {hasPlace&&<section className="content" id="results">
    <div className="toolbar">
@@ -326,6 +327,23 @@ export default function Home(){
     </button>
    </>} />)}</div>
   </section>}
+  {/* The location prompt lives outside the start section on purpose: a search
+   flips hasPlace and unmounts that section, which used to close the prompt
+   the instant it was submitted. It stays open, showing the tapped button's
+   progress, until the results land. */}
+  {promptOpen&&<div className="promptOverlay" role="dialog" aria-modal="true" aria-label={t("See events near you")} onClick={closePrompt}>
+   <div className="promptCard" onClick={e=>e.stopPropagation()}>
+    <button type="button" className="promptClose" aria-label="Close" onClick={closePrompt}>×</button>
+    <h3>{t("See events near you")}</h3>
+    <p>{t("Enter your ZIP code or use your location to see real events near you.")}</p>
+    <form onSubmit={ev=>{ev.preventDefault();submitPrompt()}}>
+     <input inputMode="numeric" autoComplete="postal-code" maxLength={5} aria-label={t("ZIP code")} value={promptZip} onChange={e=>{setPromptZip(e.target.value.replace(/\D/g,""));if(promptErr)setPromptErr("")}} placeholder={t("ZIP code")} disabled={promptBusy!==null}/>
+     <button type="submit" disabled={promptBusy!==null}>{promptBusy==="zip"?<><span className="spin" aria-hidden/>{t("Searching…")}</>:t("Search")}</button>
+    </form>
+    {promptErr&&<p className="locErr" role="alert">{promptErr}</p>}
+    <button type="button" className="locate" disabled={promptBusy!==null} onClick={()=>{if(promptBusy)return;setPromptBusy("loc");useLocation(closePrompt)}}>{promptBusy==="loc"?<><span className="spin" aria-hidden/>{t(loading&&coords?"Finding events near you…":"Finding your location…")}</>:"📍 "+t("Use my location")}</button>
+   </div>
+  </div>}
   {toast&&<div className="toast" role="status">{toast}</div>}
  </main>
 }
