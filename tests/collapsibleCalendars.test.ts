@@ -80,7 +80,7 @@ test("sections are collapsible with Saved open and the others closed",()=>{
  const page=src("../app/me/page.tsx");
  assert.ok(page.includes('<details open>\n      <summary>{t("Saved|list")} <span className="count">{upcoming.length}</span></summary>'));
  assert.ok(page.includes('<details>\n      <summary>{t("Remind me next year")} <span className="count">{following.length}</span></summary>'));
- assert.ok(page.includes('<details>\n      <summary>{t("My events")} <span className="count">{created.length}</span></summary>'));
+ assert.ok(page.includes('<details open={highlighted!==undefined}>\n      <summary>{t("My events")} <span className="count">{created.length}</span></summary>'),"My events starts closed, and opens only for a just-created event landing back from the create flow");
  assert.ok(page.includes('<div className="grid">{following.map(f=>remindCard(f))}</div>'));
  assert.ok(page.includes('<details className="mePast"><summary>{t("Recently passed")} ({past.length})</summary>'));
  assert.ok(!page.includes('<details className="mePast"><summary>{t("Past events")}'),"My events has no collapsed Past fold");

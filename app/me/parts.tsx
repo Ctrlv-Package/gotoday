@@ -30,7 +30,7 @@ export function GuestCreated(){
  if(!list)return null;
  return <section className="meSection">
   <h2>{t("My events")} <span className="count">{list.length}</span></h2>
-  {list.length===0?<p className="muted">{t("Events you create show up here.")} <a href="/create" className="inlineLink">{t("Create an event →")}</a></p>
+  {list.length===0?<p className="muted">{t("No events yet.")} <a href="/create?private=1" className="inlineLink">{t("Create a private event")}</a> — {t("only people with the link can see it.")}</p>
   :<ul className="meList">{list.map(x=><li key={x.manageUrl}>
     <a href={x.shareUrl}><b>{x.title}</b><span>{x.date?new Date(x.date+"T12:00:00").toLocaleDateString(locale,{weekday:"short",month:"short",day:"numeric"}):""}{x.visibility==="private"?" · "+t("Private"):""}</span></a>
     <a className="btn ghost small" href={x.manageUrl}>{t("Manage")}</a>
