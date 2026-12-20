@@ -52,6 +52,35 @@ export async function saveImageData(buf:Buffer,name:string,source:string):Promis
   return local;
  }catch{return}
 }
+export let lastPhotoStoreError="";
+/** Store a photo from any public URL the normal way: our own small copy (≤800px, WebP,
+ *  the same profile as keepImage's Instagram copies — about 60 KB), filed under the
+ *  origin URL, so the normal 90-day purge rule applies. Unlike the admin path there is
+ *  no "admin:" marker: once no event in the last 90 days still shows it, the copy is
+ *  cleaned out like any other. Returns /img/<key>, or undefined with
+ *  lastPhotoStoreError explaining why. The key is deterministic (from the URL's file
+ *  name), so storing the same URL twice is a no-op. */
+export async function storePhotoFromUrl(url:string):Promise<string|undefined>{
+ await schema();
+ lastPhotoStoreError="";
+ let u:URL;try{u=new URL(url)}catch{lastPhotoStoreError="not a public http(s) URL";return}
+ if(u.protocol!=="http:"&&u.protocol!=="https:"){lastPhotoStoreError="not a public http(s) URL";return}
+ const key=imageKey(url),local=`/img/${key}`;
+ if((await db.query("select 1 from images where key=$1",[key]).catch(()=>({rowCount:0}))).rowCount)return local;
+ try{
+  const r=await fetch(url,{signal:AbortSignal.timeout(20000),headers:{"user-agent":"Mozilla/5.0 (compatible; GoToday/1.0; +https://www.mygotoday.com)"}});
+  if(!r.ok){lastPhotoStoreError=`could not fetch that image (HTTP ${r.status})`;return}
+  const buf=Buffer.from(await r.arrayBuffer());
+  if(buf.length<2000){lastPhotoStoreError="that URL did not return a photo";return}
+  if(buf.length>10_000_000){lastPhotoStoreError="that photo is too large (10 MB max)";return}
+  const sharp=(await import("sharp")).default;
+  const meta=await sharp(buf,{failOn:"error"}).metadata().catch(()=>null);
+  if(!meta||!meta.width||!meta.height||meta.width<200||meta.height<150){lastPhotoStoreError="not a readable photo (at least 200x150)";return}
+  const out=await sharp(buf,{failOn:"none"}).rotate().resize({width:800,height:1200,fit:"inside",withoutEnlargement:true}).webp({quality:66}).toBuffer();
+  await db.query("insert into images(key,type,data,bytes,source_url) values($1,'image/webp',$2,$3,$4) on conflict(key) do nothing",[key,out,out.length,url.split("?")[0].slice(0,500)]);
+  return local;
+ }catch(e:any){lastPhotoStoreError=`could not fetch that image (${e?.message||e})`;return}
+}
 /** Save any picture under a given name (stock photos); returns /img/<key>, or undefined if it couldn't be fetched. */
 export async function storeImage(url:string,name:string):Promise<string|undefined>{
  await schema();

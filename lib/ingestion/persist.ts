@@ -4,6 +4,7 @@ import {db} from "../db";
 import {activeSources} from "./registry";
 import {normalize,discoveryRejection,classifyEventType,dedupeKey} from "./utils";
 import {quarantineReasons,autoFix} from "./quarantine";
+import {healRecordPhoto,MAX_PHOTO_HEALS_PER_SOURCE} from "../photoBackfill";
 import {ensureSchema} from "../schema";
 import {validationErrors} from "./validate";
 import {geocodeEvent,cityCoords,venueCoords} from "./geocode";
@@ -24,6 +25,11 @@ async function venueRowDb(e:EventRecord){if(!e.venue)return null;const addr=(e.a
 /** A site source's own placeholder venue ("City of Weston" for a City of Weston event, no address): a real place
  *  read from the event's page on an earlier run (only the morning run opens event pages) is kept, not overwritten. */
 function genericVenue(e:EventRecord){return !/ · instagram$/i.test(String(e.source||""))&&placeholderVenue(e)}
+// A re-read must never lose a stored photo: a new stored copy wins, an existing stored
+// copy beats any external link, and a read with no picture keeps what is there. (An
+// Instagram re-read with no picture used to null the /img/ copy outright, and a website
+// re-read's external link used to overwrite one.)
+export const IMAGE_UPSERT=`case when excluded.image_url like '/img/%' then excluded.image_url when events.image_url like '/img/%' then events.image_url else coalesce(excluded.image_url,events.image_url) end`;
 // Prices, photos, descriptions and "Good to know" notes read from event pages (morning run) are kept by later
 // runs that don't open pages.
 async function saveEvent(sourceId:number,e:EventRecord,tz:string,quarantine?:string|null){const v=await venueRow(e),fingerprint=dedupeKey(e);
@@ -34,7 +40,7 @@ async function saveEvent(sourceId:number,e:EventRecord,tz:string,quarantine?:str
  const pt=Number.isFinite(e.latitude)&&Number.isFinite(e.longitude)?{latitude:e.latitude!,longitude:e.longitude!}:(await venueCoords(e.venue,e.city))||await cityCoords(e.city);
  const start=zonedToUtc(e.date,e.time,tz),end=e.endTime?zonedToUtc(e.date,e.endTime,tz):null;await db.query(`insert into events(source_id,external_id,title,description,start_at,end_at,venue_id,city,category,genre,event_type,tags,is_free,is_family_friendly,is_kids_activity,price_text,image_url,official_url,source_url,fingerprint,age_min,age_max,registration_url,registration_text,recurrence,timezone,local_date,latitude,longitude,status,confidence,quarantine_reason,good_to_know,last_verified_at,updated_at)
 values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$35,now(),now())
-on conflict(fingerprint) do update set title=excluded.title,description=case when $34 and (excluded.description is null or excluded.description ~* '^official .* event\.$' or length(excluded.description)<40) and length(coalesce(events.description,''))>length(coalesce(excluded.description,'')) then events.description else excluded.description end,start_at=excluded.start_at,end_at=excluded.end_at,venue_id=case when $33 and events.venue_id is not null then events.venue_id else excluded.venue_id end,city=excluded.city,category=excluded.category,genre=excluded.genre,event_type=excluded.event_type,tags=excluded.tags,is_free=case when $34 and excluded.price_text is null and events.price_text is not null then events.is_free else excluded.is_free end,price_text=case when $34 then coalesce(excluded.price_text,events.price_text) else excluded.price_text end,image_url=case when $34 then coalesce(excluded.image_url,events.image_url) else excluded.image_url end,official_url=excluded.official_url,source_url=excluded.source_url,age_min=excluded.age_min,age_max=excluded.age_max,registration_url=excluded.registration_url,registration_text=excluded.registration_text,recurrence=excluded.recurrence,timezone=excluded.timezone,local_date=excluded.local_date,latitude=case when $33 and events.venue_id is not null then events.latitude else excluded.latitude end,longitude=case when $33 and events.venue_id is not null then events.longitude else excluded.longitude end,is_family_friendly=excluded.is_family_friendly,is_kids_activity=excluded.is_kids_activity,last_verified_at=now(),updated_at=now(),status=excluded.status,quarantine_reason=excluded.quarantine_reason,good_to_know=case when $34 then coalesce(excluded.good_to_know,events.good_to_know) else excluded.good_to_know end`,[sourceId,e.id,e.title,e.desc||null,start,end&&end>start?end:null,v,e.city||null,e.category||null,e.genre||null,e.eventType||classifyEventType(e)||"unknown",e.tags||[],!!e.isFree,(e.tags||[]).some(x=>/family/i.test(x)),(e.tags||[]).includes("Kids"),e.priceText||null,e.image||null,e.url,e.sourceUrl||null,fingerprint,e.ageMin??null,e.ageMax??null,e.registrationUrl||null,e.registrationText||null,e.recurrence||null,tz,e.date,pt?.latitude??null,pt?.longitude??null,status,status==="quarantine"?0:100,quarantine||null,genericVenue(e),!/ · instagram$/i.test(String(e.source||"")),e.goodToKnow||null]);
+on conflict(fingerprint) do update set title=excluded.title,description=case when $34 and (excluded.description is null or excluded.description ~* '^official .* event\.$' or length(excluded.description)<40) and length(coalesce(events.description,''))>length(coalesce(excluded.description,'')) then events.description else excluded.description end,start_at=excluded.start_at,end_at=excluded.end_at,venue_id=case when $33 and events.venue_id is not null then events.venue_id else excluded.venue_id end,city=excluded.city,category=excluded.category,genre=excluded.genre,event_type=excluded.event_type,tags=excluded.tags,is_free=case when $34 and excluded.price_text is null and events.price_text is not null then events.is_free else excluded.is_free end,price_text=case when $34 then coalesce(excluded.price_text,events.price_text) else excluded.price_text end,image_url=${IMAGE_UPSERT},official_url=excluded.official_url,source_url=excluded.source_url,age_min=excluded.age_min,age_max=excluded.age_max,registration_url=excluded.registration_url,registration_text=excluded.registration_text,recurrence=excluded.recurrence,timezone=excluded.timezone,local_date=excluded.local_date,latitude=case when $33 and events.venue_id is not null then events.latitude else excluded.latitude end,longitude=case when $33 and events.venue_id is not null then events.longitude else excluded.longitude end,is_family_friendly=excluded.is_family_friendly,is_kids_activity=excluded.is_kids_activity,last_verified_at=now(),updated_at=now(),status=excluded.status,quarantine_reason=excluded.quarantine_reason,good_to_know=case when $34 then coalesce(excluded.good_to_know,events.good_to_know) else excluded.good_to_know end`,[sourceId,e.id,e.title,e.desc||null,start,end&&end>start?end:null,v,e.city||null,e.category||null,e.genre||null,e.eventType||classifyEventType(e)||"unknown",e.tags||[],!!e.isFree,(e.tags||[]).some(x=>/family/i.test(x)),(e.tags||[]).includes("Kids"),e.priceText||null,e.image||null,e.url,e.sourceUrl||null,fingerprint,e.ageMin??null,e.ageMax??null,e.registrationUrl||null,e.registrationText||null,e.recurrence||null,tz,e.date,pt?.latitude??null,pt?.longitude??null,status,status==="quarantine"?0:100,quarantine||null,genericVenue(e),!/ · instagram$/i.test(String(e.source||"")),e.goodToKnow||null]);
  if(e.likes!=null)await db.query("update events set likes=$1 where fingerprint=$2",[e.likes,fingerprint]).catch(()=>{})}
 type SourceSummary={source:string;found:number;accepted:number;quarantined:number;rejected:number;status:"success"|"error"|"skipped";rejectionReasons?:any[];error?:string};
 
@@ -84,6 +90,16 @@ export async function runSource(s:EventSource,getRaw:()=>Promise<EventRecord[]>)
    if(why)errors.push(`not-discovery:${why}`);
    if(errors.length){rejected++;await db.query("insert into rejected_events(source_id,ingestion_run_id,raw_title,raw_data,rejection_reason) values($1,$2,$3,$4,$5)",[sourceId,runId,e.title,JSON.stringify({date:e.date,time:e.time,url:e.url,venue:e.venue,city:e.city}),Array.from(new Set(errors)).join(",")]);continue}
    good.push(e);
+  }
+  // Self-heal: a website source's photo is an external link, which /me never shows and
+  // which can break — store our own small copy when the event has none yet. Bounded
+  // per run; a heal never fails the source.
+  let heals=0;
+  for(const e of good){
+   if(heals>=MAX_PHOTO_HEALS_PER_SOURCE)break;
+   try{
+    if(await healRecordPhoto(e,async fp=>(await db.query("select image_url from events where fingerprint=$1 limit 1",[fp])).rows[0]??null))heals++;
+   }catch{}
   }
   for(let i=0;i<good.length;i+=5){const batch=good.slice(i,i+5);
    await Promise.all(batch.map(async e=>{const g=autoFix(await geocodeEvent(e)),reasons=quarantineReasons(g);
