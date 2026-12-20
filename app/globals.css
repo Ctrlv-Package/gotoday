@@ -442,6 +442,25 @@ a.logo{text-decoration:none;color:inherit}
  * of the card above instead of a header for the group below. The first group's
  * label keeps the plain .muted spacing under the section header. */
 .meGroupLabel{margin:24px 0 8px}
+/* Expandable cards on My GoToday: tapping a card opens it in place. The photo and
+ * body are the toggle (pointer + focus ring); the action row sits below it so its
+ * buttons keep their own taps. An open card spans the grid so the detail reads
+ * full-width; the collapsed card is unchanged. The expanded panel is the guest
+ * view first (about, facts, link), then the owner row underneath. */
+.expandToggle{display:flex;flex-direction:column;flex:1;min-width:0;cursor:pointer}
+.expandToggle:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.cardActions{padding:0 16px 16px}
+.cardActions .actions{padding-top:0}
+.detailCard .grid>.card.expanded{grid-column:1/-1}
+.meDetail{border-top:1px solid var(--line);padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.meDetail .about h2{margin-top:0}
+.meDetail .facts{margin-bottom:0}
+.meDetail .ctaRow{margin-top:2px}
+.meOwner{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:12px}
+.meOwnerRsvp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.meOwner .linkBox{margin:0}
+.meOwnerActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.meDeleteConfirm{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
 .meSection h2{font-size:19px;margin:0 0 8px;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
 .meSection .count{font-size:13px;background:var(--soft);color:var(--body);border-radius:999px;padding:2px 9px;font-weight:700}
 /* My GoToday sections fold open and closed (Saved starts open; Remind me and My events start closed).
