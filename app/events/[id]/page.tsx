@@ -22,7 +22,7 @@ import {placeScore} from "../../../lib/places";
 import {getLang} from "../../../lib/lang-server";
 import {tFor,LOCALE} from "../../../lib/i18n";
 type T=(s:string,v?:Record<string,string|number>)=>string;
-import {loadEvent,loadRelated,fmtDate,fmtTime,timeRange,isAllDay,directionsUrl,mapEmbedUrl,whereText,displayCase,addressLine,venueName,type EventDetail} from "../../../lib/event-detail";
+import {loadEvent,loadRelated,fmtDate,fmtTime,timeRange,isAllDay,directionsUrl,mapEmbedUrl,whereText,displayCase,addressLine,venueName,ticketLinkState,type EventDetail} from "../../../lib/event-detail";
 
 export const dynamic="force-dynamic";
 
@@ -70,6 +70,10 @@ export default async function EventPage({params}:{params:Promise<{id:string}>}){
  const followCount=series?Number((await db.query("select count(*)::int as n from follows where series_id=$1",[series]).catch(()=>({rows:[{n:0}]}))).rows[0]?.n||0):0;
  const userLoved=!!(user&&(await db.query("select 1 from event_love where user_id=$1 and (event_id=$2 or series_id=$3)",[user.id,e.id,series]).catch(()=>({rowCount:0}))).rowCount);
  const regFull=/full/i.test(e.registrationText||"");
+ // A ticket sale goes dead once the show starts (Ticketmaster stops online sales at
+ // showtime), so a ticketed event that is on right now gets a label, not a buy button —
+ // with the Ticketmaster page itself still one tap away, below it.
+ const ticketState=ticketLinkState(e);
  // A separate sign-up link (Eventbrite etc.) gets its own button; otherwise registration happens on the event page itself.
  const directReg=!!e.registrationUrl&&e.registrationUrl!==e.officialUrl;
  const regWhere=/library/i.test(e.source)?"library":/parks/i.test(e.source)?"parks":"event";
@@ -114,8 +118,12 @@ export default async function EventPage({params}:{params:Promise<{id:string}>}){
      </div>}
 
      <div className="ctaRow">
-      <a className="btn primary" href={e.officialUrl} target="_blank" rel="noreferrer">{e.source==="Ticketmaster"?t("Tickets & details")+" ↗":e.registrationText&&!directReg&&!regFull?t(regWhere==="library"?"Register on library page":regWhere==="parks"?"Register on parks page":"Register on event page")+" ↗":t("Official event page")+" ↗"}</a>
+      {ticketState==="happening"
+       ?<span className="happeningNow" role="status">● {t("Happening now")}</span>
+       :<a className="btn primary" href={e.officialUrl} target="_blank" rel="noreferrer">{e.source==="Ticketmaster"?t("Tickets & details")+" ↗":e.registrationText&&!directReg&&!regFull?t(regWhere==="library"?"Register on library page":regWhere==="parks"?"Register on parks page":"Register on event page")+" ↗":t("Official event page")+" ↗"}</a>}
+      {ticketState==="happening"&&<a className="ticketSecondary" href={e.officialUrl} target="_blank" rel="noreferrer">{t("View on Ticketmaster")} ↗</a>}
      </div>
+     <p className="disclaimer">{t("Event details come from public sources and can change. GoToday doesn't organize these events or sell tickets — please confirm the time, place, and tickets with the organizer or venue before you go.")}</p>
      <div className="ctaGrid">
       <SaveButton item={{id:`db-${e.id}`,title:e.title,date:new Intl.DateTimeFormat("en-CA",{timeZone:e.tz}).format(e.start),venue:e.venue||e.city}}/>
       {!ended&&<CalendarChoice base={`/events/${encodeURIComponent(id)}`} id={`db-${e.id}`} connected={calConnected}/>}
