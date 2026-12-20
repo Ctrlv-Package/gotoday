@@ -3,7 +3,7 @@ import {settingFor} from "./facets";
 import {db} from "./db";
 import {ensureSchema} from "./schema";
 
-import {DEFAULT_TZ} from "./time";
+import {DEFAULT_TZ,localParts} from "./time";
 import {googleCalendarLink,icsText,type CalEvent} from "./calendar";
 import {fillFromCopies,expired as expiredImage} from "./copies";
 import {placeScore} from "./places";
@@ -78,6 +78,32 @@ export function fmtDate(d:Date,opts:Intl.DateTimeFormatOptions={weekday:"long",m
 export function fmtTime(d:Date,tz:string=TZ,loc="en-US"){return new Intl.DateTimeFormat(loc,{timeZone:tz,hour:"numeric",minute:"2-digit"}).format(d)}
 /** "3:00 PM – 4:30 PM"; drops an end time that isn't after the start (overnight/check-out style data). */
 export function timeRange(e:EventDetail,loc="en-US",allDay="All day"){if(isAllDay(e.start,e.tz))return allDay;const end=e.end&&e.end>e.start&&e.end.getTime()-e.start.getTime()<16*3600e3?e.end:null;return fmtTime(e.start,e.tz,loc)+(end?` – ${fmtTime(end,e.tz,loc)}`:"")}
+
+/** Whether a listing's outbound link is a ticket sale (Ticketmaster): those go dead once the
+ *  show starts — Ticketmaster stops online sales at showtime — while an organizer's own page
+ *  stays up, so only ticket links change once the event is on. */
+export function isTicketLink(e:{source:string;officialUrl:string}){return e.source==="Ticketmaster"||/ticketmaster\.com/i.test(e.officialUrl||"")}
+
+/** "Happening now", the same reading the cards use (app/api/events/route.ts): a timed event
+ *  on today's date whose start has passed and whose end hasn't — with no usable end time,
+ *  four hours after the start. All-day listings have no start time to compare, so they
+ *  never count. */
+export function isHappeningNow(e:{start:Date;end:Date|null;tz:string},now:Date=new Date()){
+ if(isAllDay(e.start,e.tz))return false;
+ if(localParts(e.start,e.tz).date!==localParts(now,e.tz).date)return false;
+ if(e.start.getTime()>now.getTime())return false;
+ const span=e.end?e.end.getTime()-e.start.getTime():0;
+ const end=span>0&&span<=12*3600e3?e.end!.getTime():e.start.getTime()+4*3600e3;
+ return end>=now.getTime();
+}
+
+/** What the detail page's main link does: a ticket button while tickets are on sale, the
+ *  "Happening now" label once a ticketed event is on, and the plain info link otherwise. */
+export type TicketLinkState="tickets"|"happening"|"info";
+export function ticketLinkState(e:{source:string;officialUrl:string;start:Date;end:Date|null;tz:string},now:Date=new Date()):TicketLinkState{
+ if(!isTicketLink(e))return "info";
+ return isHappeningNow(e,now)?"happening":"tickets";
+}
 
 const ics=(d:Date)=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
 function localDay(d:Date,tz:string=TZ){return new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(d).replace(/-/g,"")}

@@ -6,6 +6,7 @@ import {LangProvider} from "./components/Lang";
 import NavTracker from "./components/NavTracker";
 import PwaRegister from "./components/PwaRegister";
 import InstallPrompt from "./components/InstallPrompt";
+import SiteFooter from "./components/SiteFooter";
 
 // Google Analytics (GA4). Only on the live site, so local testing doesn't count as visits.
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-2DYKZBZFG9";
@@ -48,6 +49,7 @@ export default async function RootLayout({
         <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({"@context": "https://schema.org", "@type": "WebSite", name: "GoToday", alternateName: ["Go Today", "mygotoday", "My GoToday"], url: SITE + "/",
           description: "Things to do near you today: free and family events, kids' activities, concerts, festivals and more."})}} />
         <LangProvider lang={lang}>{children}</LangProvider>
+        <SiteFooter/>
         <NavTracker/>
         <PwaRegister/>
         <InstallPrompt/>

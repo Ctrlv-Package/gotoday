@@ -327,6 +327,5 @@ export default function Home(){
    </>} />)}</div>
   </section>}
   {toast&&<div className="toast" role="status">{toast}</div>}
-  <footer className="siteFoot"><a href="/me">{t("My GoToday")}</a><a href="/privacy">{t("Privacy")}</a><a href="/terms">{t("Terms")}</a></footer>
  </main>
 }
