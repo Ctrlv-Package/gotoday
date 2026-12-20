@@ -188,3 +188,17 @@ export function Unfollow({series}:{series:number}){
  if(gone)return <span className="muted small">{t("Removed")}</span>;
  return <button type="button" className="linkBtn small" onClick={async()=>{const r=await fetch("/api/me/follow",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({series,on:false})});if(r.ok)setGone(true)}}>{t("Remove")}</button>;
 }
+
+/** Delete one of your own events from its expanded owner row: two taps to confirm,
+ *  the same DELETE the manage page uses (Bearer owner token), then back to My
+ *  GoToday with a full page load — browser Back can't restore a frozen copy of
+ *  /me that still lists the event. */
+export function DeleteMyEvent({ownerToken}:{ownerToken:string}){
+ const {t}=useT();
+ const [confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false);
+ if(!confirm)return <button type="button" className="btn ghost small" onClick={()=>setConfirm(true)}>{t("Delete this event")}</button>;
+ return <span className="meDeleteConfirm">
+  <button type="button" className="btn dangerBtn" disabled={busy} onClick={async()=>{setBusy(true);try{const r=await fetch("/api/community/manage",{method:"DELETE",headers:{authorization:`Bearer ${ownerToken}`}});if((await r.json()).ok)window.location.href="/me?deleted=1"}finally{setBusy(false)}}}>{t("Yes, delete it")}</button>
+  <button type="button" className="btn ghost" onClick={()=>setConfirm(false)}>{t("Cancel")}</button>
+ </span>;
+}

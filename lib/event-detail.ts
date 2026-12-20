@@ -160,6 +160,13 @@ export function directionsUrl(e:EventDetail){
  const q=placeQuery(e);
  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
 }
+/** Directions to a place named on My GoToday (venue + street address + city), the same
+ *  Google Maps link the event page uses. Saved rows have no street address, so the
+ *  venue + city carry it. */
+export function directionsForPlace(venue:string|null|undefined,address:string|null|undefined,city:string){
+ const q=[venue,address,city].filter(Boolean).join(", ");
+ return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
+}
 /** Keyless Google Maps embed; uses coordinates when known, otherwise the venue + address/city text. */
 export function mapEmbedUrl(e:EventDetail){
  const q=placeQuery(e);
