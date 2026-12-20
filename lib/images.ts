@@ -106,6 +106,43 @@ export async function saveUpload(buf:Buffer,uploader:string):Promise<string|unde
   return `/img/${key}`;
  }catch{return}
 }
+/** A photo the admin set for one event, whole (no crop) — the same fit-inside
+ *  rule as saveUpload, at most 1600px, WebP. The marker in source_url
+ *  ("admin:<where it came from>") is what keeps it out of purgeImages: a past
+ *  event's photo would otherwise fall out of the 90-day window and be deleted.
+ *  Returns /img/<key>, or undefined if it isn't a readable image. */
+export let lastAdminPhotoError="";
+export const ADMIN_PHOTO_SOURCE="admin:";
+export function isAdminPhotoSource(s?:string|null){return !!s&&s.startsWith(ADMIN_PHOTO_SOURCE)}
+export async function saveAdminPhoto(buf:Buffer,origin:string):Promise<string|undefined>{
+ await schema();
+ lastAdminPhotoError="";
+ try{
+  const sharp=(await import("sharp")).default;
+  const meta=await sharp(buf,{failOn:"error"}).metadata();
+  if(!meta.width||!meta.height||meta.width<200||meta.height<150){lastAdminPhotoError="not a readable photo (at least 200x150)";return}
+  const out=await sharp(buf,{failOn:"none"}).rotate().resize({width:1600,height:1600,fit:"inside",withoutEnlargement:true}).webp({quality:80}).toBuffer();
+  const key=createHash("sha1").update(out).digest("hex").slice(0,24);
+  await db.query("insert into images(key,type,data,bytes,source_url) values($1,'image/webp',$2,$3,$4) on conflict(key) do nothing",[key,out,out.length,`admin:${origin}`.slice(0,500)]);
+  return `/img/${key}`;
+ }catch{lastAdminPhotoError="not a readable photo";return}
+}
+/** Fetch a public photo URL and store it as an admin-set photo. Returns /img/<key>,
+ *  or undefined with lastAdminPhotoError explaining why (unreachable, too small,
+ *  not an image). */
+export async function storeAdminPhotoFromUrl(url:string):Promise<string|undefined>{
+ lastAdminPhotoError="";
+ let u:URL;try{u=new URL(url)}catch{lastAdminPhotoError="not a public http(s) URL";return}
+ if(u.protocol!=="http:"&&u.protocol!=="https:"){lastAdminPhotoError="not a public http(s) URL";return}
+ try{
+  const r=await fetch(url,{signal:AbortSignal.timeout(20000),headers:{"user-agent":"Mozilla/5.0 (compatible; GoToday/1.0; +https://www.mygotoday.com)"}});
+  if(!r.ok){lastAdminPhotoError=`could not fetch that image (HTTP ${r.status})`;return}
+  const buf=Buffer.from(await r.arrayBuffer());
+  if(buf.length<2000){lastAdminPhotoError="that URL did not return a photo";return}
+  if(buf.length>10_000_000){lastAdminPhotoError="that photo is too large (10 MB max)";return}
+  return saveAdminPhoto(buf,url);
+ }catch(e:any){lastAdminPhotoError=`could not fetch that image (${e?.message||e})`;return}
+}
 /** Uploads from this person (by hashed address) in the last day, to stop someone filling the database. */
 export async function uploadsToday(uploader:string){
  await schema();
@@ -123,7 +160,8 @@ export async function purgeImages(){
  const r=await db.query(`delete from images i where created_at<now()-interval '2 days' and not exists
   (select 1 from events e where e.image_url='/img/'||i.key and e.local_date>=current_date-90)
   and not exists (select 1 from stock_photos p where p.image='/img/'||i.key)
-  and not exists (select 1 from community_events c where c.image='/img/'||i.key and c.status<>'deleted')`).catch(()=>({rowCount:0}));
+  and not exists (select 1 from community_events c where c.image='/img/'||i.key and c.status<>'deleted')
+  and coalesce(i.source_url,'') not like 'admin:%'`).catch(()=>({rowCount:0}));
  return r.rowCount||0;
 }
 
