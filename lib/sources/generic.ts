@@ -45,7 +45,7 @@ export async function fetchIcal(cfg:GenericCfg,startDate:string,endDate:string):
  return parseIcsText(await r.text(),cfg,startDate,endDate);
 }
 /** Parse .ics text to EventRecords in [startDate, endDate] (local dates in cfg.tz). Shared by the
- *  generic ical platform and by feeds read for enrichment (Weekend Broward), so the two never drift. */
+ *  generic ical platform and by feeds read for enrichment, so the two never drift. */
 export function parseIcsText(text:string,cfg:GenericCfg,startDate:string,endDate:string):EventRecord[]{
  const tz=cfg.tz||"America/New_York";
  const body=unfold(text);if(!/BEGIN:VCALENDAR/.test(body))throw new Error("Not an iCal feed");
