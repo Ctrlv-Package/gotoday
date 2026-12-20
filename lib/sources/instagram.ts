@@ -14,6 +14,7 @@ import type {FeedEvent} from "./feedEnrich";
 import {fetchBonnetHouseFeed,fetchCmonFeed,BONNET_HOUSE_USERNAME,CMON_USERNAME} from "./tribeEnrich";
 import {fetchPalmBeachGardensFeed,fetchSouthMiamiFeed,PALM_BEACH_GARDENS_USERNAME,SOUTH_MIAMI_USERNAME} from "./civicPlusIcs";
 import {fetchCityPlaceDoralFeed,CITYPLACE_DORAL_USERNAME} from "./cityPlaceDoral";
+import {fetchWeekendBrowardFeed,enrichWeekendBrowardEvents,WEEKEND_BROWARD_USERNAME} from "./weekendBroward";
 
 // Venue Instagram accounts (town centers, markets, breweries...) announce events that never reach a
 // city calendar. Read them through Instagram's official Business Discovery API:
@@ -422,6 +423,18 @@ export async function fetchInstagram(cfg:InstagramConfig,startDate:string,endDat
    else if(cfg.username===CITYPLACE_DORAL_USERNAME){feed=await fetchCityPlaceDoralFeed();feedName="cityplace doral api";}
    if(feedName){const r=enrichFlyerEvents(out,feed,{costFromFeed});console.log(`${feedName}: ${feed.length} feed events in window, ${r.matched}/${out.length} flyer events matched${r.unmatched.length?` (unmatched: ${r.unmatched.join("; ")})`:""}${r.freed?`, ${r.freed} marked free`:""}${r.priced?`, ${r.priced} priced`:""}`)}
   }catch(err:any){console.log(`source website feed unavailable for @${cfg.username} (${String(err?.message||err).slice(0,200)}); flyer data kept`)}
+ }
+ // Weekend Broward's flyer is only half the story: the same events live in the source's public
+ // Google Calendar, which carries the end time and the venue street address the flyer never
+ // states — and the site's own rule (free entry unless the flyer line carries a "$") settles the
+ // cost the flyer leaves unstated. The feed only adds fields; when it can't be read (Google
+ // rate-limits the 35 MB file), the flyer data stands as before.
+ if(cfg.username===WEEKEND_BROWARD_USERNAME&&out.length&&spent()<150e3){
+  try{
+   const feed=await fetchWeekendBrowardFeed(startDate,endDate);
+   const r=enrichWeekendBrowardEvents(out,feed);
+   console.log(`weekend broward calendar feed: ${feed.length} events in window, ${r.matched}/${out.length} flyer events matched${r.unmatched.length?` (unmatched: ${r.unmatched.join("; ")})`:""}, ${r.freed} marked free by the site rule`);
+  }catch(err:any){console.log(`weekend broward calendar feed unavailable (${String(err?.message||err).slice(0,200)}); flyer data kept`)}
  }
  // Flyers that only name the event: look it up on the web for the official page and a real description.
  // Soonest first, a few per account per run (each look-up is cached, so the rest are done on later runs).
