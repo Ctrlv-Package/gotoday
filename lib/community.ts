@@ -151,9 +151,13 @@ export function listingDates(e:CommunityEvent,today=new Date().toISOString().sli
  return occurrences(e.date,e.repeat,from,to,e.repeat.kind==="yearly"?3:60);
 }
 
+/** Search only ever lists a public event that passed the check. A private event never
+ *  appears in search, whatever its status — the front door must not change that. */
+export const isListedInSearch=(visibility:Visibility,status:string)=>visibility==="public"&&status==="live";
+
 /** Mirror a live public event into the searchable `events` table (one row per date); hide it otherwise. */
 async function syncListing(e:CommunityEvent,origin:string){
- const listed=e.visibility==="public"&&e.status==="live";
+ const listed=isListedInSearch(e.visibility,e.status);
  if(!listed){await db.query("update events set status='stale',updated_at=now() where external_id=$1 or external_id like $2",[`community-${e.id}`,`community-${e.id}-%`]);return}
  const src=await db.query(`insert into sources(name,source_type,base_url,priority,updated_at) values($1,'community',$2,70,now()) on conflict(name) do update set updated_at=now() returning id`,[COMMUNITY_SOURCE,origin]);
  const sourceId=Number(src.rows[0].id);

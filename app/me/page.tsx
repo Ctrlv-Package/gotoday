@@ -8,6 +8,7 @@ import {fmtDate,fmtTime,isAllDay} from "../../lib/event-detail";
 import SaveButton from "../components/SaveButton";
 import {GuestSaved,GuestCreated,CalendarLinks,Unfollow,SignedInNote} from "./parts";
 import {eventsOfUser,communityToCard} from "../../lib/community";
+import {highlightCreated} from "../../lib/createChoice";
 import EventCard from "../components/EventCard";
 import ShareButton from "../components/ShareButton";
 import CalendarChoice from "../components/CalendarChoice";
@@ -24,11 +25,12 @@ const SITE=process.env.NEXT_PUBLIC_SITE_URL||"https://www.mygotoday.com";
 const when=(r:MyEventRow,loc:string)=>`${fmtDate(r.start,{weekday:"short",month:"short",day:"numeric"},r.tz,loc)}${isAllDay(r.start,r.tz)?"":` · ${fmtTime(r.start,r.tz,loc)}`}`;
 const longDate=(d:string,loc:string)=>new Date(d+"T12:00:00Z").toLocaleDateString(loc,{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
 
-export default async function Me({searchParams}:{searchParams?:Promise<{deleted?:string}>}){
+export default async function Me({searchParams}:{searchParams?:Promise<{deleted?:string;created?:string}>}){
  const user=await currentUser().catch(()=>null);
  const lang=await getLang(),t=tFor(lang),loc=LOCALE[lang];
  const head=<SiteHeader me={false}/>;
  const justDeleted=(await searchParams)?.deleted==="1";
+ const createdParam=(await searchParams)?.created;
  const deletedNote=justDeleted?<div className="okMsg">{t("Event deleted.")}</div>:null;
 
  if(!user)return <main className="detail">{head}<BfcacheRefresh/>
@@ -92,8 +94,14 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
  // A repeating event counts as upcoming.
  const isPast=(c:any)=>c.date<today&&!(c.repeat&&c.repeat.kind&&c.repeat.kind!=="none");
  const isRepeating=(c:any)=>!!(c.repeat&&c.repeat.kind&&c.repeat.kind!=="none");
- const repeats=created.filter(isRepeating).sort((a,b)=>a.date.localeCompare(b.date)),myPast=created.filter(isPast);   // repeats keep Manage
- const upcomingOnce=created.filter(c=>!isPast(c)&&!isRepeating(c)).sort((a,b)=>a.date.localeCompare(b.date));   // one-time events still to come
+ // Just created: that event goes first, with the section open, so landing back here
+ // from the create flow shows the new card on top — the card is the confirmation.
+ const {highlighted,rest}=highlightCreated(created,createdParam??null);
+ const createdNote=!highlighted?null:highlighted.visibility==="private"?t("Your private event is ready.")
+  :highlighted.status==="pending"?t("Your event is waiting for a quick review.")
+  :highlighted.status==="live"?t("Your event is live."):null;
+ const repeats=rest.filter(isRepeating).sort((a,b)=>a.date.localeCompare(b.date)),myPast=rest.filter(isPast);   // repeats keep Manage
+ const upcomingOnce=rest.filter(c=>!isPast(c)&&!isRepeating(c)).sort((a,b)=>a.date.localeCompare(b.date));   // one-time events still to come
  const feed=`${SITE.replace(/^https?:\/\//,"")}/cal/${token}.ics`;
  // One card for any saved/followed event row: same photo, Free/Paid overlay and chips.
  const rowCard=(r:MyEventRow)=>({id:`db-${r.id}`,title:r.cancelled?t("Cancelled")+": "+r.title:r.title,city:r.city,venue:r.venue||undefined,date:r.date,time:r.time,image:savedPics.get(r.id)||"",backupImage:savedBackup.get(r.id)||undefined,category:r.category,genre:r.genre,desc:r.description,tags:r.tags,source:r.source,isFree:r.isFree,facets:r.facets,ageMin:r.ageMin,ageMax:r.ageMax,registration:r.registration});
@@ -166,10 +174,12 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
     </section>
 
     <section className="meSection">
-     <details>
+     <details open={highlighted!==undefined}>
       <summary>{t("My events")} <span className="count">{created.length}</span></summary>
-      {created.length===0?<p className="muted">{t("Events you create on GoToday show up here, with links to share and manage them.")}</p>
-      :<>{upcomingOnce.length>0&&<div className="grid">{upcomingOnce.map(c=>myCard(c,false))}</div>}
+      {createdNote&&<div className="okMsg">{createdNote}</div>}
+      {created.length===0?<p className="muted">{t("No events yet.")} <Link href="/create?private=1">{t("Create a private event")}</Link> — {t("only people with the link can see it.")}</p>
+      :<>{highlighted&&myCard(highlighted,isPast(highlighted))}
+       {upcomingOnce.length>0&&<div className="grid">{upcomingOnce.map(c=>myCard(c,false))}</div>}
        {repeats.length>0&&<><p className={upcomingOnce.length>0?"muted meGroupLabel":"muted"}>{t("Repeats every year")} ({repeats.length})</p><div className="grid">{repeats.map(c=>myCard(c,false))}</div></>}
        {myPast.length>0&&<><p className={upcomingOnce.length>0||repeats.length>0?"muted meGroupLabel":"muted"}>{t("Past events")} ({myPast.length})</p><div className="grid">{myPast.map(c=>myCard(c,true))}</div></>}</>}
      </details>

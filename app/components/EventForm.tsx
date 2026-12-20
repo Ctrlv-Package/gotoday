@@ -12,9 +12,14 @@ export const EMPTY:FormValues={title:"",description:"",date:"",startTime:"",endT
 const CATEGORIES=["Community","Family","Kids","Music","Arts & Theatre","Sports","Food & Drink","Market","Party","Outdoors","Other"];
 const AGES:[string,number|null,number|null][]=[["All ages",null,null],["Kids (0–12)",0,12],["Teens (13–17)",13,17],["Adults 18+",18,null],["21+",21,null]];
 
-export default function EventForm({initial,submitLabel,onSubmit,busy}:{initial:FormValues;submitLabel:string;busy?:boolean;onSubmit:(v:FormValues)=>Promise<string[]|null>}){
+export default function EventForm({initial,submitLabel,onSubmit,busy,visibility,hideVisibility}:{initial:FormValues;submitLabel:string;busy?:boolean;
+ // Create flow front door: the choice is made before the form (and the in-form radios hidden).
+ // A passed visibility stays in charge of the form's own state; the manage page passes
+ // neither, so editing keeps its radios exactly as today.
+ visibility?:"public"|"private";hideVisibility?:boolean;onSubmit:(v:FormValues)=>Promise<string[]|null>}){
  const [v,setV]=useState<FormValues>(initial),[errors,setErrors]=useState<string[]>([]);
  const set=<K extends keyof FormValues>(k:K,x:FormValues[K])=>setV(o=>({...o,[k]:x}));
+ useEffect(()=>{if(visibility!==undefined&&visibility!==v.visibility)set("visibility",visibility)},[visibility,v.visibility]);
  // Place suggestions: real venues from GoToday's own list, as the user types the place name.
  // No external API or key: the venues table already holds every public listing's place.
  type PlaceSug={name:string;address:string;city:string};
@@ -61,13 +66,13 @@ export default function EventForm({initial,submitLabel,onSubmit,busy}:{initial:F
  return <form className="ef" onSubmit={submit}>
   {errors.length>0&&<div className="efErrors" role="alert">{errors.map(e=><div key={e}>• {e}</div>)}</div>}
 
-  <fieldset className="efVis">
+  {!hideVisibility&&<fieldset className="efVis">
    <legend>Who can see it?</legend>
    <label className={v.visibility==="public"?"on":""}><input type="radio" name="vis" checked={v.visibility==="public"} onChange={()=>set("visibility","public")}/>
     <b>🌎 Public</b><span>Listed on GoToday for everyone nearby. Markets, concerts, meetups, fundraisers.</span></label>
    <label className={v.visibility==="private"?"on":""}><input type="radio" name="vis" checked={v.visibility==="private"} onChange={()=>set("visibility","private")}/>
     <b>🔒 Private</b><span>Only people you send the link to. Birthday parties, get-togethers. Guests can RSVP.</span></label>
-  </fieldset>
+  </fieldset>}
 
   <PhotoField value={v.image||""} onChange={x=>set("image",x)} onFlyer={d=>setV(o=>applyFlyerDraft(o,d))}/>
 
