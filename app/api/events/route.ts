@@ -8,7 +8,7 @@ import { zipCoords, zipPlaceName } from "../../../lib/zipLookup";
 import { buildKeywordFilter } from "../../../lib/searchFilter";
 import { discoveryRejection, cleanStaleDates } from "../../../lib/ingestion/utils";
 import { venueAdmissionPrice } from "../../../lib/venueAdmission";
-import { bestPicture, sharedPhotoCards } from "../../../lib/pictures";
+import { bestPicture } from "../../../lib/pictures";
 import { choosePlace } from "../../../lib/places";
 import { sameEvent, familyPictures, familyKey } from "../../../lib/copies";
 import { loveStatsFor } from "../../../lib/love";
@@ -49,7 +49,7 @@ const TM_JUNK=/^(luxury|premium|club)\s*(&|and)?\s*suites?\b|\bsuites?:|\bparkin
 
 /** Two listings of the same event: keep the first, fill its gaps (photo, real description, facets) from the other. */
 const thinDesc=(d:string)=>!d||/^Official .* event\.$/.test(d)||d.length<40;
-function mergeCopy(keep:any,other:any){
+export function mergeCopy(keep:any,other:any){
  const m={...keep};
  // The organizer's stated cost settles it for all copies: a stated "Free" beats a flyer reading's "not free" guess,
  // and a stated price beats anything else.
@@ -77,6 +77,10 @@ function mergeCopy(keep:any,other:any){
  if(stage)m.facets=m.facets.filter((f:string)=>f!=="Kids"&&f!=="Family");
  if(!(m.labels||[]).length&&(other.labels||[]).length)m.labels=other.labels;
  if(!m.isFree&&other.isFree&&!m.paid)m.isFree=true;
+ // Assumed-Free is a property of the merged listing, not of either copy alone: a stated price on
+ // either copy, or a verified Free on either copy, clears it. Two assumed-Free copies stay assumed.
+ const confidentFree=m.statedCost==="free"||(keep.isFree&&!keep.freeAssumed)||(other.isFree&&!other.freeAssumed);
+ m.freeAssumed=!m.paid&&!confidentFree&&(keep.freeAssumed||other.freeAssumed)||undefined;
  if(m.ageMin==null&&other.ageMin!=null){m.ageMin=other.ageMin;m.ageMax=other.ageMax}
  return m;
 }
@@ -114,7 +118,7 @@ export async function GET(request:NextRequest){
  // Fetch cap: the answer keeps at most 2000 cards, and the rows past the search
  // distance only help pick pictures, so 2500 rows is enough headroom — fetching 4000
  // made every request do the dedup/picture work on rows it then threw away.
- const {rows}=await db.query(`select e.id,e.title,e.description,e.start_at,e.end_at,e.local_date::text as local_date,e.timezone,e.city,e.category,e.genre,e.tags,e.is_free,e.price_text,e.image_url,
+ const {rows}=await db.query(`select e.id,e.title,e.description,e.start_at,e.end_at,e.local_date::text as local_date,e.timezone,e.city,e.category,e.genre,e.tags,e.is_free,e.free_assumed,e.price_text,e.image_url,
    e.official_url,e.age_min,e.age_max,e.registration_text,e.recurrence,e.latitude,e.longitude,e.likes,e.series_id,s.name as source,v.name as venue,v.address as venue_address
   from events e join sources s on s.id=e.source_id left join venues v on v.id=e.venue_id
   where e.status='active' and e.local_date between $1::date and $2::date
@@ -139,14 +143,14 @@ export async function GET(request:NextRequest){
   const allDay=lp.time==="00:00:00";
   const e:any={id:"db-"+r.id,title:decodeHtml(r.title||""),city:r.city||"",venue:decodeHtml(r.venue||""),address:r.venue_address||"",date:r.local_date||lp.date,time:allDay?"":lp.time,
    image:r.image_url||"",url:r.official_url||"",category:r.category||"Local",genre:r.genre||"",desc:decodeHtml(r.description||""),tags:Array.isArray(r.tags)?r.tags:[],
-   source:/^Ticketmaster/.test(r.source)?"Ticketmaster":r.source,priceText:r.price_text||undefined,isFree:Boolean(r.is_free),ageMin:r.age_min??undefined,ageMax:r.age_max??undefined,registration:r.registration_text||undefined,recurrence:r.recurrence||undefined,
+   source:/^Ticketmaster/.test(r.source)?"Ticketmaster":r.source,priceText:r.price_text||undefined,isFree:Boolean(r.is_free),freeAssumed:Boolean(r.free_assumed)||undefined,ageMin:r.age_min??undefined,ageMax:r.age_max??undefined,registration:r.registration_text||undefined,recurrence:r.recurrence||undefined,
    distanceMiles:Math.round(d*10)/10,distanceAccuracy:acc,lat:la,lng:lo,_likes:r.likes||0,_series:r.series_id?[Number(r.series_id)]:[]};
   // A venue that charges admission (lib/venueAdmission.ts): show Paid + the admission price
   // even when the source never mentioned cost, for rows ingested before the rule existed.
   // (normalize() persists the same price on re-ingest; this is the display fallback.)
   // A "Free" marking with nothing behind it ("free parking", an AI guess) does not block
   // it — venueAdmissionPrice already requires no explicit "free admission" wording.
-  if(!e.priceText){const ap=venueAdmissionPrice(e);if(ap){e.priceText=ap;e.isFree=false}}
+  if(!e.priceText){const ap=venueAdmissionPrice(e);if(ap){e.priceText=ap;e.isFree=false;e.freeAssumed=undefined}}
   if(e.source==="Ticketmaster"&&TM_JUNK.test(e.title))continue;
   if(/^\W*(cancel+ed|postponed)\b/i.test(e.title)){cancelledList.push(e);continue}   // "CANCELED: Kids in Motion" etc.
   if(discoveryRejection({...e,isDiscoveryEligible:e.source==="Ticketmaster"?true:undefined}))continue;
@@ -240,12 +244,16 @@ export async function GET(request:NextRequest){
  {const need=kept.filter((e:any)=>!e.image&&e.id?.startsWith("db-"));
   if(need.length){const fam=await familyPictures(need.map((e:any)=>({title:e.title,city:e.city})));for(const e of need)e.image=fam.get(familyKey(e.title,e.city))||""}}
  // Still nothing: a library photo of that kind of event (lib/stockPhotos), the same one its event page shows.
- // One list never shows the same library photo twice: the pick skips photos already used on this page.
- const usedStock=new Set<string>((kept as any[]).map((e:any)=>e.image).filter((u:string)=>typeof u==="string"&&u.startsWith("/img/")));
+ // The pick is a pure function of the event (title + venue): it never consults what else is on this page.
+ // A page-dependent pick was the card/detail mismatch — the card showing one library photo while the event's
+ // own page showed another. Same-title events at different venues seed differently by construction, so a day's
+ // list does not show one photo on two different events; the same title at the same venue is one recurring
+ // event and keeps one photo on every date.
  for(const e of kept as any[]){
-  if(!e.image){const p=await stockPicture(e,usedStock);if(p){e.image=p;e.stockImage=true;usedStock.add(p)}}
+  if(!e.image){const p=await stockPicture(e);if(p){e.image=p;e.stockImage=true}}
   // A picture on someone else's site can be blocked or taken down; the card switches to the library photo then.
-  else if(/^https?:/.test(e.image)){const p=await stockPicture(e,usedStock);if(p){e.backupImage=p;usedStock.add(p)}}
+  // The backup avoids only this event's own picture, so it never equals the primary.
+  else if(/^https?:/.test(e.image)){const p=await stockPicture(e,new Set([e.image]));if(p){e.backupImage=p}}
  }
  // A stored copy can be gone (a purge deleted bytes a borrowed picture still points at): the card
  // would fall back to the emoji tile, so verify the copies this list uses and swap any missing
@@ -255,23 +263,21 @@ export async function GET(request:NextRequest){
   const have=await existingImageKeys(ownKeys);
   for(const e of kept as any[]){
    const m=/^\/img\/([0-9a-f]{24})$/.exec(e.image||"");
-   if(m&&!have.has(m[1])){const p=await stockPicture(e,usedStock);if(p){e.image=p;e.stockImage=true;usedStock.add(p)}else e.image="";}
+   if(m&&!have.has(m[1])){const p=await stockPicture(e,new Set([e.image]));if(p){e.image=p;e.stockImage=true}else e.image="";}
   }
  }
  // Any picture that fails to load in the browser falls back to the library photo, not the emoji
  // tile — the same always-backup rule the event page already uses (lib/copies).
  for(const e of kept as any[]){
-  if(e.image&&!e.backupImage){const p=await stockPicture(e,usedStock);if(p){e.backupImage=p;usedStock.add(p)}}
+  if(e.image&&!e.backupImage){const p=await stockPicture(e,new Set([e.image]));if(p){e.backupImage=p}}
  }
- // One list never shows the same photo twice either: two different events sharing one
- // picture — a stored /img/ key or an external URL — get the second card re-picked from
- // the library (same rule as the audit's duplicate check — same title at the same venue
- // is one event, not a duplicate).
- // A card keeps the shared photo only when the library has no free photo left at all.
- for(const e of sharedPhotoCards(kept as any[])){
-  const p=await stockPicture(e,usedStock);
-  if(p){e.image=p;e.stockImage=true;usedStock.add(p)}
- }
+ // No per-page re-pick of a shared photo: re-picking the second card from the library was the other
+ // half of the card/detail mismatch (the card showed a library photo its own page never showed).
+ // Duplicates are prevented by construction now — same-title events at different venues seed their
+ // library photo differently — and the audit's duplicate-image finding still flags any that remain,
+ // instead of papering over them with a photo the detail page doesn't show. A photo several
+ // differently named events share is already dropped above (the `shared` query); two cards sharing
+ // one real banner photo keep it, and agree with their pages.
  events=kept.sort((a:any,b:any)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))||((a.source==="Ticketmaster"?1:0)-(b.source==="Ticketmaster"?1:0)));
  // A listing marked cancelled ("CANCELLED: Downtown Hollywood ArtWalk") also hides other sources' copies of that event
  // and its parts ("POP-UP at ArtWalk"): same day, same town, and the title carries its distinctive name.
