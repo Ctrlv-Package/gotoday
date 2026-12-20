@@ -1,6 +1,7 @@
 import {db} from "./db";
 import {bestPicture,isGenericPicture} from "./pictures";
 import {stockPicture} from "./stockPhotos";
+import {isAdminPhotoSource} from "./images";
 import {choosePlace} from "./places";
 import {isPaid,feeInText} from "./facets";
 
@@ -105,12 +106,21 @@ export async function fillFromCopies<T extends Fillable>(e:T):Promise<T>{
  const timesOk=(r:any)=>{const a=hm(e.start),b=hm(new Date(r.start_at));return a==="00:00"||b==="00:00"||a===b};
  const copies=rows.filter((r:any)=>near(r)&&sameEvent(e.title,r.title)&&(ig(e.source)||ig(r.source)?timesOk(r):new Date(r.start_at).getTime()===e.start.getTime())).sort((a:any,b:any)=>(roundup(a.source)?1:0)-(roundup(b.source)?1:0));
  const out={...e};
+ // A photo the admin set for this listing is an explicit choice: it wins over any
+ // copy's picture, and it is never an "Illustrative photo" (stockImage stays unset).
+ // The stored bytes are checked below like every other /img/ picture, so a copy
+ // whose bytes are gone still falls through to a library photo.
+ let adminPhoto:string|null=null;
+ if(e.image&&/^\/img\/[0-9a-f]{24}$/.test(e.image)){
+  const r=await db.query("select source_url from images where key=$1",[e.image.slice(5)]).catch(()=>({rows:[]}));
+  if(isAdminPhotoSource(String((r as any).rows[0]?.source_url||"")))adminPhoto=e.image;
+ }
  // The picture: the same rule the card uses (lib/pictures), over this listing and all its copies.
  const all=[{id:e.id,image:e.image||"",source:e.source,title:e.title},...copies.map((r:any)=>({id:r.id,image:r.image_url||"",source:r.source,title:r.title}))]
   .filter(p=>p.image&&!expired(p.image)&&!/ticketm\.net\/dam\/c\//.test(p.image)&&!isGenericPicture(p.image));
  const urls=[...new Set(all.map(p=>p.image).filter(u=>!/static\.libnet\.info|ticketm\.net/.test(u)))];
  const shared=urls.length?new Set((await db.query("select image_url from events where image_url=any($1) group by image_url having count(distinct lower(title))>=3",[urls]).catch(()=>({rows:[]}))).rows.map((r:any)=>r.image_url)):new Set();
- out.image=bestPicture(e.title,all.filter(p=>!shared.has(p.image)))||null;
+ out.image=adminPhoto||bestPicture(e.title,all.filter(p=>!shared.has(p.image)))||null;
  if(!out.image)out.image=(await familyPictures([{title:e.title,city:e.city}])).get(familyKey(e.title,e.city))||null;
  // A stored picture (/img/…) that has since been cleaned out of storage is no picture.
  if(out.image&&/^\/img\//.test(out.image)){const r:any=await db.query("select 1 from images where key=$1",[out.image.slice(5)]).catch(()=>null);if(r&&r.rowCount===0)out.image=null}
