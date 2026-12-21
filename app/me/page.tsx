@@ -70,10 +70,14 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
  const picRows=[...upcoming,...past,...following.map(f=>f.next).filter((x):x is MyEventRow=>!!x),...following.map(f=>f.last).filter((x):x is MyEventRow=>!!x)];
  const picById=new Map(picRows.map(r=>[r.id,r]));
  const savedPics=new Map<number,string>(),savedBackup=new Map<number,string>();
+ // Which rows show a library substitute rather than their own stored photo — so
+ // the card can say so, the same caption the search cards carry.
+ const stockIds=new Set<number>();
  const stockFor=(r:MyEventRow,avoid?:Set<string>)=>stockPicture({title:r.title,desc:r.description,source:r.source,venue:r.venue},avoid).catch(()=>"");
  await Promise.all(picRows.map(async r=>{
-  const p=r.image&&!/^https?:/.test(r.image)?r.image:await stockFor(r);
-  if(p)savedPics.set(r.id,p);
+  const own=r.image&&!/^https?:/.test(r.image);
+  const p=own?r.image:await stockFor(r);
+  if(p){savedPics.set(r.id,p);if(!own)stockIds.add(r.id)}
  }));
  const ownKeys=[...new Set([...savedPics.values()].map(v=>{const m=/^\/img\/([0-9a-f]{24})$/.exec(v||"");return m?m[1]:null}).filter((x):x is string=>!!x))];
  if(ownKeys.length){
@@ -83,7 +87,7 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
    if(m&&!have.has(m[1])){
     const r=picById.get(id)!;
     const p=await stockFor(r,new Set([img]));
-    if(p)savedPics.set(id,p);else savedPics.delete(id);
+    if(p){savedPics.set(id,p);stockIds.add(id)}else savedPics.delete(id);
    }
   }
  }
@@ -106,7 +110,7 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
  const upcomingOnce=rest.filter(c=>!isPast(c)&&!isRepeating(c)).sort((a,b)=>a.date.localeCompare(b.date));   // one-time events still to come
  const feed=`${SITE.replace(/^https?:\/\//,"")}/cal/${token}.ics`;
  // One card for any saved/followed event row: same photo, Free/Paid overlay and chips.
- const rowCard=(r:MyEventRow)=>({id:`db-${r.id}`,title:r.cancelled?t("Cancelled")+": "+r.title:r.title,city:r.city,venue:r.venue||undefined,date:r.date,time:r.time,image:savedPics.get(r.id)||"",backupImage:savedBackup.get(r.id)||undefined,category:r.category,genre:r.genre,desc:r.description,tags:r.tags,source:r.source,isFree:r.isFree,facets:r.facets,ageMin:r.ageMin,ageMax:r.ageMax,registration:r.registration});
+ const rowCard=(r:MyEventRow)=>({id:`db-${r.id}`,title:r.cancelled?t("Cancelled")+": "+r.title:r.title,city:r.city,venue:r.venue||undefined,date:r.date,time:r.time,image:savedPics.get(r.id)||"",stockImage:stockIds.has(r.id)||undefined,backupImage:savedBackup.get(r.id)||undefined,category:r.category,genre:r.genre,desc:r.description,tags:r.tags,source:r.source,isFree:r.isFree,facets:r.facets,ageMin:r.ageMin,ageMax:r.ageMax,registration:r.registration});
  // The guest view for an expanded card: what a visitor sees — the full description
  // (the card clamps it to three lines), where it is with directions, and cost/ages.
  // It mirrors the event page's facts, without the map or the RSVP form.
@@ -189,7 +193,7 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
    </>} />;
   }
   const desc=`${f.last?`${t("last time")} ${longDate(f.last.date,loc)} · `:""}${t("We'll add it as soon as it's listed.")}`;
-  const p=followedPlaceholder(f,desc,t("Photo coming once the next date is announced"),f.last?savedPics.get(f.last.id):undefined,f.last?savedBackup.get(f.last.id):undefined);
+  const p=followedPlaceholder(f,desc,t("Photo coming once the next date is announced"),f.last?savedPics.get(f.last.id):undefined,f.last?savedBackup.get(f.last.id):undefined,f.last?stockIds.has(f.last.id):undefined);
   return <MeExpandableCard key={f.seriesId} id={`series-${f.seriesId}`} title={f.title} e={p.card} hideCost={p.hideCost} photoNote={p.photoNote} detail={tbaDetail(f)} actions={<Unfollow series={f.seriesId}/>}/>;
  };
  // My events use the same card; the status that used to be a sentence in the row is a
