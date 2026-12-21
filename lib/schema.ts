@@ -132,6 +132,10 @@ const STATEMENTS=[
  // What the source says you need in order to attend (proof of residency, an ID, an age limit,
  // tickets/registration required): read at ingestion, shown as a "Good to know" callout on the page.
  `alter table events add column if not exists good_to_know text`,
+ // Whether the Free mark is a last-resort default (reader + market rule + enrichment found no price):
+ // the detail page warns the reader to confirm with the organizer. False for every row saved
+ // before this column existed — those keep their existing Free/Paid reading with no warning.
+ `alter table events add column if not exists free_assumed boolean not null default false`,
  // Per-IP rate-limit counters for the anonymous write endpoints (lib/rateLimit.ts): one row per
  // endpoint + hashed IP, fixed one-hour window. Old rows are pruned whenever the schema check runs.
  `create table if not exists rate_limits(key text primary key,count int not null,window_start timestamptz not null default now())`,
