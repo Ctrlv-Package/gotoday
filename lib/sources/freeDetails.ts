@@ -1,6 +1,7 @@
 import {db} from "../db";
 import {ensureSchema} from "../schema";
 import {slug,stripHtml} from "../ingestion/utils";
+import {isGenericPicture} from "../pictures";
 import type {Details} from "./eventDetails";
 
 // Free way to fill in an Instagram event that only has a name: look on the websites the post points to
@@ -16,6 +17,8 @@ async function get(url:string,ms=12000):Promise<string>{
  try{const r=await fetch(url,{headers:{"user-agent":UA,accept:"text/html,application/xml;q=0.9,*/*;q=0.8"},signal:AbortSignal.timeout(ms),redirect:"follow"});
   if(!r.ok)return"";const t=r.headers.get("content-type")||"";if(/image|video|audio|pdf|zip|font|octet-stream/.test(t)&&!/html|xml|text/.test(t)&&!/\/$|\.(html?|xml)$|\/[^.]*$/.test(new URL(url).pathname))return"";return(await r.text()).slice(0,1500000)}catch{return""}
 }
+/** Fetch a page the way the free look-up does (same UA, timeouts, content guard). */
+export const fetchPageHtml=get;
 const origin=(u:string)=>{try{const x=new URL(/^https?:/.test(u)?u:`https://${u}`);return x.origin}catch{return""}};
 
 /** Every page URL in a site's sitemap (follows sitemap indexes a little). */
@@ -39,7 +42,11 @@ async function sitemapUrls(site:string):Promise<string[]>{
  sitemapCache.set(o,out);return out;
 }
 
-function pageFacts(html:string){
+/** Facts pulled from an event's own web page (or the venue's): title, date/time,
+ *  place, address, price, free, plus the page's own share image. A logo, banner or
+ *  generic share graphic is not the event's picture — the same rejection the cards
+ *  use (lib/pictures) applies here, so a generic og:image never becomes a stored copy. */
+export function pageFacts(html:string){
  const meta=(k:string)=>{const a=new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]+content=(["'])([\\s\\S]*?)\\1`,"i").exec(html)?.[2];const b=new RegExp(`<meta[^>]+content=(["'])([\\s\\S]*?)\\1[^>]+(?:property|name)=["']${k}["']`,"i").exec(html)?.[2];return stripHtml((a||b||"").replace(/&#39;/g,"'"))};
  let ev:any=null;
  for(const m of html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)){
@@ -57,7 +64,12 @@ function pageFacts(html:string){
  // price reads as itself; several read as a range.
  const prices=[...new Set(offers.map((o:any)=>Number(o?.price)).filter((n:number)=>Number.isFinite(n)&&n>0))].sort((a,b)=>a-b);
  const price=prices.length===1?`$${prices[0]}`:prices.length>1?`$${prices[0]}–$${prices[prices.length-1]}`:undefined;
- return{title,desc,start:ev?.startDate as string|undefined,startTime:hm(ev?.startDate),endTime:hm(ev?.endDate),place:place?stripHtml(place):undefined,address,free,price,text:stripHtml(html).slice(0,20000)};
+ // The page's own share image — the organizer's photo for the event. It must be an
+ // absolute http(s) URL and survive the generic-picture rejection; a logo or a
+ // banner falls through to the library substitute instead of being stored.
+ const og=(meta("og:image")||meta("twitter:image")||"").replace(/&amp;/g,"&");
+ const image=og&&/^https?:\/\//.test(og)&&!isGenericPicture(og)?og:undefined;
+ return{title,desc,start:ev?.startDate as string|undefined,startTime:hm(ev?.startDate),endTime:hm(ev?.endDate),place:place?stripHtml(place):undefined,address,free,price,image,text:stripHtml(html).slice(0,20000)};
 }
 
 const MONTHS=["january","february","march","april","may","june","july","august","september","october","november","december"];
@@ -89,7 +101,7 @@ export async function freeLookup(a:{title:string;date:string;city:string;sites:s
    const titleHit=w.filter(x=>slug(f.title).includes(x)).length>=need;
    const dateOk=f.start?f.start.slice(0,10)===a.date:mentionsDate(f.text,a.date);
    if(!titleHit||!dateOk||f.desc.length<40)continue;
-   found={found:true,url:c.u,summary:f.desc.slice(0,700),start:f.startTime,end:f.endTime,place:f.place,address:f.address,free:f.free,price:f.price};
+   found={found:true,url:c.u,summary:f.desc.slice(0,700),start:f.startTime,end:f.endTime,place:f.place,address:f.address,free:f.free,price:f.price,image:f.image};
    break;
   }
  }
