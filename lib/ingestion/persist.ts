@@ -32,7 +32,11 @@ function genericVenue(e:EventRecord){return !/ · instagram$/i.test(String(e.sou
 export const IMAGE_UPSERT=`case when excluded.image_url like '/img/%' then excluded.image_url when events.image_url like '/img/%' then events.image_url else coalesce(excluded.image_url,events.image_url) end`;
 // Prices, photos, descriptions and "Good to know" notes read from event pages (morning run) are kept by later
 // runs that don't open pages.
-async function saveEvent(sourceId:number,e:EventRecord,tz:string,quarantine?:string|null){const v=await venueRow(e),fingerprint=dedupeKey(e);
+// Exported for the Weekend Broward backfill (lib/weekendBrowardBackfill.ts), which re-saves
+// stored rows through this same path — the upsert is what applies an enriched end time,
+// street address and Free to a row the reader will never re-read. Callers pass a record
+// built from the stored row, so every field round-trips and only the enrichment changes.
+export async function saveEvent(sourceId:number,e:EventRecord,tz:string,quarantine?:string|null){const v=await venueRow(e),fingerprint=dedupeKey(e);
  const prev=(await db.query(`select status from events where fingerprint=$1 limit 1`,[fingerprint])).rows[0]?.status as string|undefined;
  const status=!prev||prev==="stale"||prev==="quarantine"?(quarantine?"quarantine":"active"):"active";
  // Every event gets coordinates: exact venue location when known, otherwise its city center.
