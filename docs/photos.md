@@ -6,6 +6,8 @@ GoToday shows, in order of preference:
    when the organizer's photo is missing, blocked, or a generic banner/logo.
 3. Nothing — a card without a photo beats a misleading photo.
 
+The library holds 12 photos per event type (24 for busy types — storytime, kids, food, markets), so two events of the same type share a photo about 1 time in 12.
+
 ## When to stop tuning
 
 Photo selection is *done* for a category when a card with the category photo gets
