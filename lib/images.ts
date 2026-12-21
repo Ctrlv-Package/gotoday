@@ -1,5 +1,6 @@
 import {createHash} from "crypto";
 import {db} from "./db";
+import {isGenericPicture} from "./pictures";
 
 // Instagram's picture links are signed and stop working after a few days, and each update only re-reads an
 // account's latest posts, so a flyer posted a while back would lose its picture before the event happens.
@@ -53,6 +54,17 @@ export async function saveImageData(buf:Buffer,name:string,source:string):Promis
  }catch{return}
 }
 export let lastPhotoStoreError="";
+/** The read-time shared-image rule, applied before a photo is stored: one URL on 3+
+ *  differently-titled events is a cover or placeholder (a city's generic banner),
+ *  not any one event's picture. Same query shape as the listing route — it checks
+ *  both the raw URL and the /img/ form, since a stored copy keeps the event pointing
+ *  at the raw URL until the pointer is updated. No index on image_url, so this is a
+ *  scan of the events table; callers keep the attempts bounded (heal cap, backfill cap). */
+export async function isSharedImageUrl(url:string):Promise<boolean>{
+ const key=imageKey(url);
+ const {rows}=await db.query("select image_url from events where image_url=$1 or image_url=$2 group by image_url having count(distinct lower(title))>=3",[url,`/img/${key}`]).catch(()=>({rows:[]}));
+ return rows.length>0;
+}
 /** Store a photo from any public URL the normal way: our own small copy (≤800px, WebP,
  *  the same profile as keepImage's Instagram copies — about 60 KB), filed under the
  *  origin URL, so the normal 90-day purge rule applies. Unlike the admin path there is
@@ -67,6 +79,13 @@ export async function storePhotoFromUrl(url:string):Promise<string|undefined>{
  if(u.protocol!=="http:"&&u.protocol!=="https:"){lastPhotoStoreError="not a public http(s) URL";return}
  const key=imageKey(url),local=`/img/${key}`;
  if((await db.query("select 1 from images where key=$1",[key]).catch(()=>({rowCount:0}))).rowCount)return local;
+ // A logo, banner or generic share graphic is not the event's picture — the same
+ // rejection the cards already apply at read time, so storing it would only waste
+ // bytes the listing would never show. A photo shared by 3+ differently-titled
+ // events is a cover/placeholder, not this event's picture. Either way store
+ // nothing; the caller falls through to the library substitute.
+ if(isGenericPicture(url)){lastPhotoStoreError="that photo looks like a logo or banner, not the event";return}
+ if(await isSharedImageUrl(url)){lastPhotoStoreError="that photo is shared by several different events, not this one";return}
  try{
   const r=await fetch(url,{signal:AbortSignal.timeout(20000),headers:{"user-agent":"Mozilla/5.0 (compatible; GoToday/1.0; +https://www.mygotoday.com)"}});
   if(!r.ok){lastPhotoStoreError=`could not fetch that image (HTTP ${r.status})`;return}
