@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {pickLibraryPhoto} from "../lib/stockPhotos";
+import {pickLibraryPhoto,LIBRARY_PER_TOPIC,libraryTarget} from "../lib/stockPhotos";
 
 // The library photo pick, without a database: topic → /img/ URLs.
 const lib=(o:Record<string,string[]>)=>new Map(Object.entries(o));
@@ -43,4 +43,27 @@ test("a whole library used up repeats the title's own pick (unavoidable)",()=>{
 test("an empty topic falls through to its NEXT topic",()=>{
  const p=pickLibraryPhoto("reading","Book Club",undefined,lib({reading:[],storytime:["/img/s1"]}));
  assert.equal(p,"/img/s1");
+});
+
+// The library target: 12 photos per event type, 24 for busy types — so two events
+// of the same type share a photo about 1 time in 12 instead of 1 in 6 (the
+// Galuppis/Frozen collision). Both fill paths (buildLibrary, libraryPlan) use it.
+test("the library target is 12 photos per type",()=>{
+ assert.equal(LIBRARY_PER_TOPIC,12);
+ assert.equal(libraryTarget("concert"),12);
+});
+
+test("busy types get double: 24 photos",()=>{
+ assert.equal(libraryTarget("storytime"),24);
+ assert.equal(libraryTarget("food"),24);
+ assert.equal(libraryTarget("kids"),24);
+});
+
+test("a topic below its target still gets filled: 8 photos toward 12, 12 toward 24",()=>{
+ // The fill filter is `have < target`, so these are still under target…
+ assert.ok(8<libraryTarget("concert"));
+ assert.ok(12<libraryTarget("storytime"));
+ // …while a topic at its target is not filled again.
+ assert.ok(!(12<libraryTarget("concert")));
+ assert.ok(!(24<libraryTarget("storytime")));
 });

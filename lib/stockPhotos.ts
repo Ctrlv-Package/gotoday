@@ -118,8 +118,12 @@ export function pickLibraryPhoto(topic:string,seed:string,avoid:Set<string>|unde
 // Sunday list, so they get the doubled library too.
 const BIG=new Set(["storytime","baby","library","kids","workshop","crafts","kidsart","discussion","reading","tech","stem","games","seniors","language","community","food","farmersmarket","market"]);
 const want=(k:string,per:number)=>BIG.has(k)?per*2:per;
+/** Photos per event type in the substitute library (busy types get double). */
+export const LIBRARY_PER_TOPIC=12;
+/** The fill target for a topic at the default size: 12, or 24 for busy types. */
+export const libraryTarget=(k:string)=>want(k,LIBRARY_PER_TOPIC);
 /** Fill the library: up to `max` topics per call that have fewer than `per` photos. */
-export async function buildLibrary(max=20,per=6){
+export async function buildLibrary(max=20,per=LIBRARY_PER_TOPIC){
  const key=process.env.PIXABAY_API_KEY;if(!key)return{ok:false,error:"PIXABAY_API_KEY not set"};
  const by=await library(),done:string[]=[],fails:string[]=[];let added=0;
  const started=Date.now();
@@ -131,7 +135,7 @@ export async function buildLibrary(max=20,per=6){
   const have=new Set((by.get(t.key)||[]).length?(await db.query("select photo_id from stock_photos where topic=$1",[t.key])).rows.map((r:any)=>Number(r.photo_id)):[]);
   // Photos the recheck already dropped are never fetched again (the plan already skips them; this fill path didn't).
   const rejected=new Set((await db.query("select photo_id from stock_rejected").catch(()=>({rows:[]}))).rows.map((r:any)=>Number(r.photo_id)));
-  const hits=(d?.hits||[]).filter((h:any)=>h.webformatURL&&h.imageWidth>=h.imageHeight*1.2&&t.must.test(String(h.tags||""))&&!NEVER.test(String(h.tags||""))&&!have.has(Number(h.id))&&!rejected.has(Number(h.id))).slice(0,per-have.size);
+  const hits=(d?.hits||[]).filter((h:any)=>h.webformatURL&&h.imageWidth>=h.imageHeight*1.2&&t.must.test(String(h.tags||""))&&!NEVER.test(String(h.tags||""))&&!have.has(Number(h.id))&&!rejected.has(Number(h.id))).slice(0,want(t.key,per)-have.size);   // top up toward the topic's target (24 for busy types), not just `per`
   for(const h of hits){
    // The 960px version (enough for cards and pages); the full-size link as a fallback.
    // Pixabay's image server allows a slow pace: one download every ~1.5 s, and a pause when it says "too many".
@@ -151,7 +155,7 @@ export async function buildLibrary(max=20,per=6){
 }
 
 /** For the GitHub job: which photos to fetch next (Pixabay search done here, with our key). */
-export async function libraryPlan(max=60,per=6,part=0,of=1){
+export async function libraryPlan(max=60,per=LIBRARY_PER_TOPIC,part=0,of=1){
  const key=process.env.PIXABAY_API_KEY;if(!key)return{ok:false,error:"PIXABAY_API_KEY not set",items:[]};
  await schema();
  const have=new Map<string,Set<number>>();
