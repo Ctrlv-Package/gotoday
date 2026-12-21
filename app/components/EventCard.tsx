@@ -39,6 +39,9 @@ export default function EventCard({e,href,statusBadge,cancelled,extra,actions,sh
    :<span><i>{artFor(e).icon}</i></span>}
   {!hideCost&&(()=>{const c=costLabel(!!e.isFree,(e.facets||[]) as any);return <em className={`freeBadge${c==="Paid"?" paid":""}`}>{t(c)}</em>})()}
   {statusBadge&&<em className="statusBadge">{statusBadge}</em>}
+  {/* A library substitute photo says so on the card, the same wording as the detail
+   *  page — a real stored photo never carries the caption. */}
+  {e.stockImage&&e.image&&<span className="stockNote">{t("Illustrative photo")}</span>}
  </>;
  const body=<>
   <h3>{href&&!expandable?<a href={href}>{e.title}</a>:e.title}</h3>
