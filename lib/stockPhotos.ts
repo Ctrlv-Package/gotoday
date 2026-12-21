@@ -70,40 +70,63 @@ export async function stockPicture(e:{title:string;desc?:string;category?:string
  const by=await library();
  // The AI reader's choice for this title (lib/photoTopic) wins; keyword rules are the fallback until it's read.
  const ai=(await decidedTopics().catch(()=>new Map<string,string>())).get(titleKey(e.title));
- // A very specific photo (chess, LEGO, golf…) only when the event itself names that subject: the reader once put
- // chess pieces on a Pokémon club.
- const named=(k:string)=>{const t=TOPICS.find(x=>x.key===k);return!t||t.re.test(`${e.title} ${String(e.desc||"").slice(0,400)}`)};
- const byWords=topicFor({...e,venue:e.venue||undefined});
- // …and the other way round: when the event names a specific subject (Pokémon cards), that beats a general reading.
- let topic=SPECIFIC.has(byWords)&&!SPECIFIC.has(ai||"")?byWords:ai&&ai!=="none"&&(!SPECIFIC.has(ai)||named(ai))?ai:byWords;
- if(forSeniors(e)&&SENIOR_SWAP.has(topic)&&(!ai||ai==="none"))topic="seniors";
- else if(forKids(e)&&KID_VERSION[topic])topic=KID_VERSION[topic];
+ const topic=pickTopic(e,ai);
+ if(!topic)return "";
  // A named subject with no photo in the library gets nothing, not a borrowed photo
  // from an unrelated type: a Day of the Dead card with a park path (or dancers) is
  // worse than no photo at all — the card then shows its "photo coming" note instead.
- // Generic types still borrow from their related types below.
  if(SPECIFIC.has(topic)&&!(by.get(topic)||[]).length)return "";
- for(let i=0;i<6&&!by.get(topic)?.length&&NEXT[topic];i++)topic=NEXT[topic];
  return pickLibraryPhoto(topic,`${e.title}\n${e.venue||""}`,avoid,by);
+}
+
+// Whether the event itself names a topic's subject (title + description): a very
+// specific photo (chess, LEGO, golf…) only when the event names that subject —
+// the reader once put chess pieces on a Pokémon club.
+const namedTopic=(e:{title?:string;desc?:string},k:string)=>{const t=TOPICS.find(x=>x.key===k);return!t||t.re.test(`${e.title} ${String(e.desc||"").slice(0,400)}`)};
+
+/** The library topic for an event, or "" when no photo fits well enough to show.
+ *  Pure (no I/O): the AI decision (`ai`, from lib/photoTopic) is an input, so tests
+ *  can drive it without a database. The AI reader's choice wins; keyword rules are
+ *  the fallback until it's read; a specific subject the event itself names beats a
+ *  general reading; kids' and seniors' events get their age's version of the topic.
+ *  The weak-match gate: when neither reading found a real subject — the keyword
+ *  rules fell through to the "community" catch-all (no topic regex matched the
+ *  event at all) and the AI did not itself choose "community" — the event gets no
+ *  library photo. A generic crowd shot is not this event's picture; no photo beats
+ *  a wrong photo, and the card shows its "photo coming" note instead. An explicit
+ *  AI choice of "community" still counts (Gemini read the title and description
+ *  and chose it), and the age swaps above still rescue a kids' or seniors' event
+ *  the readings couldn't classify. */
+export function pickTopic(e:{title?:string;desc?:string;category?:string;tags?:string[];ageMax?:number|null;source?:string;venue?:string|null},ai:string|undefined):string{
+ const byWords=topicFor({...e,venue:e.venue||undefined});
+ // …and the other way round: when the event names a specific subject (Pokémon cards), that beats a general reading.
+ let topic=SPECIFIC.has(byWords)&&!SPECIFIC.has(ai||"")?byWords:ai&&ai!=="none"&&(!SPECIFIC.has(ai)||namedTopic(e,ai))?ai:byWords;
+ if(forSeniors(e)&&SENIOR_SWAP.has(topic)&&(!ai||ai==="none"))topic="seniors";
+ else if(forKids(e)&&KID_VERSION[topic])topic=KID_VERSION[topic];
+ if(topic==="community"&&ai!=="community")return "";
+ return topic;
 }
 
 /** The library photo for a title, from a loaded library (`by` maps topic → /img/ URLs).
  *  Pure (no I/O) so the pick can be tested without a database. Deterministic for one event:
  *  the seed is the event's stable identity (title + venue — stockPicture passes both), the
- *  walk is the topic's NEXT chain over distinct topics (kids↔baby used to cycle and waste
- *  the walk), and `avoid` holds only the event's own picture (so a backup never equals the
- *  primary). A page never gets the same photo twice while any photo in the library is still
- *  free — a different photo beats the same photo twice, which the audit flags as a duplicate
- *  and which reads as one event twice. Only when the whole library is already on the page
- *  does it repeat the title's own pick.
- *  The walk stays inside related topics: when the topic and its related types have no free
- *  photo, it returns "" instead of borrowing a photo from an unrelated type — a Day of the
- *  Dead card with a park path (or dancers) is worse than no photo at all. */
+ *  walk goes at most one NEXT hop from the decided topic (the closest related type), and
+ *  `avoid` holds only the event's own picture (so a backup never equals the primary). A page
+ *  never gets the same photo twice while any photo in the library is still free — a different
+ *  photo beats the same photo twice, which the audit flags as a duplicate and which reads as
+ *  one event twice. Only when the whole library is already on the page does it repeat the
+ *  title's own pick.
+ *  The walk is capped at one hop — the weak-match gate: further along the chain the photo
+ *  stops being this event's picture (a library program borrowing a baby photo, a health
+ *  screening borrowing a concert crowd), so the walk ends there and the event gets no photo
+ *  instead of a wrong one. When the topic and its one related type have no free photo, it
+ *  returns "" instead of borrowing from an unrelated type — a Day of the Dead card with a
+ *  park path (or dancers) is worse than no photo at all. */
 export function pickLibraryPhoto(topic:string,seed:string,avoid:Set<string>|undefined,by:Map<string,string[]>):string{
  const seedHash=hash(seed);
  const pickFrom=(list:string[])=>{for(let k=0;k<list.length;k++){const c=list[(seedHash+k)%list.length];if(!avoid?.has(c))return c}return ""};
  const seen=new Set<string>();let t=topic;
- for(let i=0;i<12;i++){
+ for(let i=0;i<2;i++){
   if(seen.has(t))break;seen.add(t);
   const p=pickFrom(by.get(t)||[]);if(p)return p;
   const nt=NEXT[t];if(!nt)break;t=nt;
