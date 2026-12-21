@@ -170,9 +170,15 @@ export function mapboxSuggestion(f:any):PlaceSuggestion|null{
 }
 /** The place an event shows, from all its listings (cards and event pages use this same choice): the most specific
  *  (street address > named place > town only), ties to the oldest listing; a bare street address takes the place name
- *  another listing gives ("Sanctuary Park" + "16290 Griffin Road"). */
-export function choosePlace(list:Place[]):Place|null{
- const scored=list.filter(Boolean).map(p=>({p,sc:placeScore(p)})).sort((a,b)=>b.sc-a.sc||a.p.id-b.p.id);
+ *  another listing gives ("Sanctuary Park" + "16290 Griffin Road").
+ *  `preferId` (cards only): the card's own row. A program on one day at several places of one organizer
+ *  (library branches) is one card, and every branch scores the same — so the lowest-id tie-break used to show
+ *  the earliest-ingested session's venue with the card's own time, a session that doesn't exist ("Southwest
+ *  Regional Library" with Weston's 12:30 time). Within a score tier the card's own row wins; a more specific
+ *  place still beats it, and without a preferred row the oldest listing wins as before. The event page
+ *  doesn't pass one: its copies already share a start time, so its own row is the choice by construction. */
+export function choosePlace(list:Place[],preferId?:number):Place|null{
+ const scored=list.filter(Boolean).map(p=>({p,sc:placeScore(p)})).sort((a,b)=>b.sc-a.sc||(preferId!=null?((a.p.id===preferId?0:1)-(b.p.id===preferId?0:1)):0)||a.p.id-b.p.id);
  if(!scored.length)return null;
  const best={...scored[0].p};
  // "City of Boca Raton" + "1801 North Ocean Blvd": the street is the place; the city's own name isn't.
