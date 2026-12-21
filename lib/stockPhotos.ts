@@ -7,8 +7,10 @@ import {decidedTopics,titleKey} from "./photoTopic";
 
 // Events with no picture of their own (a library program, a city class) get a real photo of that kind of event from
 // Pixabay (free; copies may be kept). A small library is built once: several photos per event type, saved on our side.
-// Which photo an event gets depends only on its title, so its card and its page (and every date of a recurring
-// event) show the same one, while different events of the same type rotate through different photos.
+// Which photo an event gets depends only on the event itself — its title and its venue — so its card and its page
+// (and every date of a recurring event) show the same one, while different events of the same type rotate through
+// different photos. The pick never consults what else is on the page: a feed card and the event's own page resolve
+// the same photo, because the same event fed through either route carries the same title and venue.
 // Real event photos always come first; these only replace the plain emoji tiles.
 // must: the photo's own tags on Pixabay have to name the subject (a train ride's photo must be tagged train).
 const DESC_OK=new Set(["halloween","pumpkin","oktoberfest","christmas","easter","fireworks","chess","lego","videogames","knitting","train","garden","cars","pets","farmersmarket","yoga","soccer","basketball","baseball","tennis","swim","golf","dance","concert","theater","movie","painting","stem"]);
@@ -58,9 +60,12 @@ export const forKids=(e:{title?:string;desc?:string;tags?:string[];ageMax?:numbe
  (e.ageMax!=null&&e.ageMax<=12)||/\b(toddlers?|preschool\w*|pre-?k|kids?|children'?s?|child|bab(y|ies)|infants?|story ?time|tots|little ones|tweens?|kinder\w*|ages? [0-9])\b/i.test(`${e.title||""} ${String(e.desc||"").slice(0,300)} ${(e.tags||[]).join(" ")}`);
 
 /** The library photo for an event with no picture ("" if the library isn't built yet).
- *  `avoid`: photos already used on this page — the pick skips them, so one day's list never
- *  shows the same library photo on two different events. When the whole type is used up it
- *  borrows from the closest related type; a repeated photo still beats the emoji tile. */
+ *  `avoid`: the event's own picture only — so a backup never equals the primary. Never a
+ *  page's used photos: the pick is a pure function of the event (title + venue), so the feed
+ *  card, the detail page and /me all resolve the same photo for the same event. Two events
+ *  with the same title at different venues seed differently by construction, so a day's list
+ *  does not show one photo on two different events; the same title at the same venue is one
+ *  recurring event and keeps one photo on every date. */
 export async function stockPicture(e:{title:string;desc?:string;category?:string;tags?:string[];ageMax?:number|null;source?:string;venue?:string|null},avoid?:Set<string>):Promise<string>{
  const by=await library();
  // The AI reader's choice for this title (lib/photoTopic) wins; keyword rules are the fallback until it's read.
@@ -79,22 +84,24 @@ export async function stockPicture(e:{title:string;desc?:string;category?:string
  // Generic types still borrow from their related types below.
  if(SPECIFIC.has(topic)&&!(by.get(topic)||[]).length)return "";
  for(let i=0;i<6&&!by.get(topic)?.length&&NEXT[topic];i++)topic=NEXT[topic];
- return pickLibraryPhoto(topic,e.title,avoid,by);
+ return pickLibraryPhoto(topic,`${e.title}\n${e.venue||""}`,avoid,by);
 }
 
 /** The library photo for a title, from a loaded library (`by` maps topic → /img/ URLs).
- *  Pure (no I/O) so the pick can be tested without a database. Deterministic for one title
- *  and one page: the seed is the title, the walk is the topic's NEXT chain over distinct
- *  topics (kids↔baby used to cycle and waste the walk), and a page never gets the same photo
- *  twice while any photo in the library is still free — a different photo beats the same photo
- *  twice, which the audit flags as a duplicate and which reads as one event twice. Only when
- *  the whole library is already on the page does it repeat the title's own pick.
+ *  Pure (no I/O) so the pick can be tested without a database. Deterministic for one event:
+ *  the seed is the event's stable identity (title + venue — stockPicture passes both), the
+ *  walk is the topic's NEXT chain over distinct topics (kids↔baby used to cycle and waste
+ *  the walk), and `avoid` holds only the event's own picture (so a backup never equals the
+ *  primary). A page never gets the same photo twice while any photo in the library is still
+ *  free — a different photo beats the same photo twice, which the audit flags as a duplicate
+ *  and which reads as one event twice. Only when the whole library is already on the page
+ *  does it repeat the title's own pick.
  *  The walk stays inside related topics: when the topic and its related types have no free
  *  photo, it returns "" instead of borrowing a photo from an unrelated type — a Day of the
  *  Dead card with a park path (or dancers) is worse than no photo at all. */
-export function pickLibraryPhoto(topic:string,title:string,avoid:Set<string>|undefined,by:Map<string,string[]>):string{
- const seed=hash(title);
- const pickFrom=(list:string[])=>{for(let k=0;k<list.length;k++){const c=list[(seed+k)%list.length];if(!avoid?.has(c))return c}return ""};
+export function pickLibraryPhoto(topic:string,seed:string,avoid:Set<string>|undefined,by:Map<string,string[]>):string{
+ const seedHash=hash(seed);
+ const pickFrom=(list:string[])=>{for(let k=0;k<list.length;k++){const c=list[(seedHash+k)%list.length];if(!avoid?.has(c))return c}return ""};
  const seen=new Set<string>();let t=topic;
  for(let i=0;i<12;i++){
   if(seen.has(t))break;seen.add(t);
@@ -103,7 +110,7 @@ export function pickLibraryPhoto(topic:string,title:string,avoid:Set<string>|und
  }
  // No free photo in the topic or any related type: nothing, not a random topic's photo.
  const l=by.get(topic)||[];
- return l.length?l[seed%l.length]:"";
+ return l.length?l[seedHash%l.length]:"";
 }
 
 // Busy event types (many storytimes on one day) get more photos so neighboring cards don't repeat.
