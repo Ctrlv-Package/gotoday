@@ -4,10 +4,11 @@ import {db} from "../db";
 import {ensureSchema} from "../schema";
 import {fetchRetry} from "../http";
 import {slug} from "../ingestion/utils";
-import {lookupDetails,thinSummary} from "./eventDetails";
+import {lookupDetails,thinSummary,type Details} from "./eventDetails";
 import {freeLookup,captionSites} from "./freeDetails";
 import {keepImages} from "../images";
 import {paidReadAllowed} from "../readerCounts";
+import {resolveCost} from "../facets";
 import {priceFromText} from "../ingestion/utils";
 import {enrichFlyerEvents} from "./feedEnrich";
 import type {FeedEvent} from "./feedEnrich";
@@ -24,8 +25,14 @@ import {fetchWeekendBrowardFeed,enrichWeekendBrowardEvents,WEEKEND_BROWARD_USERN
 // results are cached in social_posts so reruns cost nothing. Without ANTHROPIC_API_KEY, captions only.
 
 export type InstagramConfig={username:string;source:string;idPrefix:string;city:string;venue:string;address?:string;tz?:string;maxAgeDays?:number};
-type Extracted={slide?:number;place?:string;town?:string;title:string;date:string;start?:string;end?:string;summary?:string;goodToKnow?:string;price?:string;free?:boolean;kids?:boolean;forKids?:boolean;cancelled?:boolean;rsvp?:{name?:string;phone?:string;email?:string;by?:string}};
+type Extracted={slide?:number;place?:string;town?:string;title:string;date:string;start?:string;end?:string;summary?:string;goodToKnow?:string;price?:string;free?:boolean;kids?:boolean;forKids?:boolean;cancelled?:boolean;rsvp?:{name?:string;phone?:string;email?:string;by?:string};
+/** allDay: the post/flyer explicitly says the event runs all day (no hours because it is open all day).
+ *  coverShowsEvent: for a VIDEO post, the cover frame shows the event itself (the performers, the
+ *  market, the venue) rather than a person talking to the camera. Both are the model's own call,
+ *  made from the image it was sent — never guessed by the code. */
+allDay?:boolean;coverShowsEvent?:boolean};
 type Post={id:string;like_count?:number;comments_count?:number;caption?:string;media_type:string;media_url?:string;thumbnail_url?:string;permalink:string;timestamp:string;children?:{data:{media_url?:string;media_type:string}[]}};
+export type ReaderPost=Post;
 
 const GRAPH="https://graph.facebook.com/v26.0";
 const MODEL=process.env.EVENT_EXTRACT_MODEL||"claude-haiku-4-5-20251001";
@@ -87,6 +94,34 @@ async function loadPosts(username:string):Promise<{posts:Post[];website:string}>
 const slides=(p:Post)=>(p.children?.data||[]).filter(c=>c.media_type==="IMAGE"&&c.media_url).map(c=>c.media_url!);
 const imageOf=(p:Post)=>p.media_type==="VIDEO"?p.thumbnail_url:p.media_type==="CAROUSEL_ALBUM"?(p.children?.data.find(c=>c.media_type==="IMAGE")?.media_url||p.media_url):p.media_url;
 
+export type PictureChoice={url?:string;borrowed:boolean};
+/** Which picture an event gets, as a pure choice (tested directly). The event's own slide first;
+ *  then, for a video, a flyer the account posted for the same day and subject — and with none,
+ *  the video's own cover frame, but only when the reader says the frame shows the event
+ *  (coverShowsEvent): a talking-head frame is never the event's picture. A round-up's one cover
+ *  is never stamped on its many events (the `many` rule): those get no picture here and the card
+ *  falls back to a matching library photo. A borrowed picture is marked so the quarantine gate
+ *  can hold it (autoFix strips it before save); the frame is the post's own picture, so it is
+ *  not borrowed and survives. */
+export function pictureForEvent(
+ e:{post:Post;slide?:number;coverShowsEvent?:boolean;cancelled?:boolean},
+ ctx:{eventsInPost:number;slideEvents:number;isRoundupAccount:boolean;flyerFor:(e:{post:Post;slide?:number;coverShowsEvent?:boolean;cancelled?:boolean})=>string|undefined}
+):PictureChoice{
+ // A post announcing a cancellation or a change ("CANCELED this Sunday — see you Nov 8") shows that notice on its
+ // flyer: never the picture of the event it points to. The card gets its own photo instead.
+ if(/\b(cancel+ed|canceling|postponed|rain ?out|called off)\b/i.test(String(e.post.caption||""))&&!e.cancelled)return{url:undefined,borrowed:false};
+ const many=ctx.eventsInPost>=3||(ctx.isRoundupAccount&&ctx.eventsInPost>=2);
+ const own=e.slide&&e.post.media_type==="CAROUSEL_ALBUM"&&ctx.slideEvents===1&&!(many&&e.slide===1)?slides(e.post)[e.slide-1]:undefined;
+ if(own)return{url:own,borrowed:false};
+ if(e.post.media_type==="VIDEO"){
+  const borrowed=ctx.flyerFor(e);
+  if(borrowed)return{url:borrowed,borrowed:true};
+  if(!many&&e.coverShowsEvent===true)return{url:imageOf(e.post),borrowed:false};
+  return{url:undefined,borrowed:false};
+ }
+ return{url:many?undefined:imageOf(e.post),borrowed:false};
+}
+
 const PROMPT=(p:Post,venue:string,city:string)=>(p.media_type==="TEXT"?`This is the text of a web page from ${venue} (${city}): ${p.permalink}. Today is ${p.timestamp.slice(0,10)}.
 Page text:
 """${(p.caption||"").slice(0,6000)}"""
@@ -115,8 +150,10 @@ Rules:
 - "goodToKnow": only when the post states a requirement for attending — proof of residency, an ID, an age limit, or tickets/registration required. One or two sentences, naming what is required and who it applies to (e.g. "Kids' free activities require proof of Sunrise residency; the concert and drone show are open to everyone."). Omit when the post states none. Never guess: if the post doesn't state it, leave it out.
 - "summary": two or three sentences covering what happens, the hours, and any performances, ticket details or special features the post states — not a one-liner when the post says more. Include the hours ("5:30–9:30 PM nightly") and named performances when stated. (Winter Wonderland, Dec 2026: the post stated hours, prices and a Friday performance, and the listing still showed one sentence.)
 - "price": REQUIRED whenever the post states any price — copy the amounts verbatim (e.g. "$24 adults (12+), $17 children (3-11), under 2 free"); a "Members save 25%" note rides along when stated. A listing must never show "Paid" with no amount when the post stated one. Omit only when the post states no price. Never guess: a venue's usual admission is not this event's price.
+- "allDay": true only when the post/flyer explicitly says the event runs all day (e.g. "all day", "open all day", "drop in anytime") — an event with stated hours is never allDay, and an event with no hours stated is NOT allDay either (omit it): allDay means the source said so, not that the time is unknown.
+- "coverShowsEvent": for a VIDEO post only — true when the video's cover frame shows the event itself (the performers on stage, the market stalls, the venue, the crowd at the event) rather than a person talking to the camera, a logo, or a text card. false when the frame does not show the event. Omit for photos and carousels.
 - "slide": if several images are attached, the number (1 = first) of the image that shows THIS event best (its own flyer or photo); omit if none does.
-Reply with JSON only: {"events":[{"title":"","date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","slide":1,"place":"","town":"","summary":"two or three sentences","goodToKnow":"one or two sentences","price":"$24 adults (12+), $17 children (3-11), under 2 free","free":true|false|null,"kids":true|false|null,"forKids":true|false,"cancelled":false}]} — omit start/end when not stated.`;
+Reply with JSON only: {"events":[{"title":"","date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","allDay":true,"coverShowsEvent":true,"slide":1,"place":"","town":"","summary":"two or three sentences","goodToKnow":"one or two sentences","price":"$24 adults (12+), $17 children (3-11), under 2 free","free":true|false|null,"kids":true|false|null,"forKids":true|false,"cancelled":false}]} — omit start/end when not stated.`;
 
 /** Instagram's image links are signed CDN URLs that outside services may not be allowed to open, so download
  *  the flyer here and send the bytes. */
@@ -268,7 +305,7 @@ async function paidToday():Promise<number>{
 async function cached(p:Post,venue:string,city:string,roundup=false,allowNew=true):Promise<Extracted[]>{
  if(!process.env.ANTHROPIC_API_KEY&&!process.env.GEMINI_API_KEY)return captionOnly(p);   // don't cache the weaker caption-only reading
  let prev:Extracted[]|null=null;   // an earlier reading, kept if a new one can't be done today
- const id=`${p.id}:v6`;   // bump when the reading logic changes, so posts are read again (v6: price field + fuller summaries + everyday-attraction rule)
+ const id=`${p.id}:v7`;   // bump when the reading logic changes, so posts are read again (v7: allDay + coverShowsEvent fields)
  const {rows}=await db.query("select extracted from social_posts where id=$1",[id]);
  // A saved reading whose title is the post's headline ("Get a head start on holiday shopping") is read again with the
  // current instructions, which name the event itself.
@@ -303,6 +340,60 @@ async function cached(p:Post,venue:string,city:string,roundup=false,allowNew=tru
  if(ev.length&&new Set(ev.map(e=>slug(e.title))).size===1){const cp=priceFromText(p.caption||"");if(cp)for(const e of ev)if(!e.price)e.price=cp}
  await db.query("insert into social_posts(id,permalink,posted_at,extracted,reader) values($1,$2,$3,$4,$5) on conflict(id) do update set extracted=excluded.extracted,reader=excluded.reader",[id,p.permalink,p.timestamp,JSON.stringify(ev.map((e:any)=>({...e,hookChecked:true}))),read.reader]);   // read with the headline rule: not re-read again
  return ev;
+}
+
+/** The town in a street address ("1103 N Federal Hwy, Pompano Beach, FL 33062" → "Pompano Beach, FL"):
+ *  the middle segment of a 3+ part address, when it reads as a town name. */
+export function townFromAddress(addr?:string):string|undefined{
+ const parts=(addr||"").split(",").map(s=>s.trim()).filter(Boolean);
+ if(parts.length<3)return undefined;
+ const town=parts[parts.length-2];
+ if(!/^[A-Za-z][A-Za-z .'-]{1,39}$/.test(town)||/\d/.test(town))return undefined;
+ const st=parts[parts.length-1].match(/^([A-Z]{2})\b/)?.[1];
+ return st?`${town}, ${st}`:town;
+}
+
+/** Apply one web look-up's answer to a flyer-read record. The look-up only ever ADDS: a real
+ *  description for a thin one, the official page, a start/end time the flyer never stated, the
+ *  venue's own place and street address (and the town in it), and a price it states — a price
+ *  wins over a Free guess, so the record becomes Paid with the amount. */
+export function applyDetailsToRecord(e:EventRecord,d:Details,accountVenue?:string):EventRecord{
+ if(d.summary&&d.summary.length>40)e.desc=d.summary.trim().slice(0,1000);
+ if(d.goodToKnow)e.goodToKnow=d.goodToKnow;
+ if(d.url){e.url=d.url}
+ const t=(x?:string)=>x&&/^\d{2}:\d{2}$/.test(x)?x+":00":undefined;
+ if(!e.time&&t(d.start))e.time=t(d.start)!;
+ if(!e.endTime&&t(d.end)&&e.time&&t(d.end)!>e.time)e.endTime=t(d.end);
+ // The post named no place (we fell back to the account's home venue): use the event page's place.
+ if(d.place&&(e.venue===accountVenue||!e.venue)&&d.place.trim()!==accountVenue){e.venue=d.place.trim().slice(0,120);e.address=d.address||undefined}
+ else if(d.address&&!e.address)e.address=d.address;
+ if(d.price&&!e.priceText){e.priceText=d.price;e.isFree=false;e.tags=(e.tags||[]).filter(x=>!/^free$/i.test(x.trim()));if(!e.tags.some(x=>/^paid$/i.test(x.trim())))e.tags.push("Paid")}
+ else if(d.free===true){e.isFree=true;if(!e.tags.includes("Free"))e.tags.push("Free")}
+ if(d.kids===true&&!e.tags.includes("Family"))e.tags.push("Family");
+ // A street address names its town ("1103 N Federal Hwy, Pompano Beach, FL 33062"): take it when
+ // the record has no town yet (a round-up leaves the city blank rather than borrowing the account's).
+ if(!e.city&&e.address){const town=townFromAddress(e.address);if(town)e.city=town}
+ return e;
+}
+
+/** Whether this record is worth a web look-up this run: enrichment is what rescues events the
+ *  reader left incomplete, so an event missing its time or its place goes first, then a record
+ *  that is only a name (thin summary). Look-ups are cached, so the rest are picked up on later runs. */
+export function needsVenueLookup(e:EventRecord,isRoundupAccount:boolean,accountVenue:string):boolean{
+ if(!e.time&&!e.allDay)return true;
+ if(isRoundupAccount&&!e.city&&e.venue===accountVenue)return true;
+ return thinSummary(e.title,e.desc&&!/^Posted by @/.test(e.desc)?e.desc:"");
+}
+
+/** The publish gate, computed on the enriched record: no known time (and the source did not say
+ *  all-day) or no known place at all. A round-up account's own name and home city are not the
+ *  event's place — only a venue or town the post or enrichment actually named counts. An
+ *  organizer account's own venue is its place. */
+export function publishGateFlags(e:EventRecord,opts:{isRoundupAccount:boolean;accountVenue:string}):{timeUnknown?:boolean;placeUnknown?:boolean}{
+ const timeUnknown=!e.time&&!e.allDay;
+ const venueReal=!!e.venue&&(!opts.isRoundupAccount||e.venue!==opts.accountVenue);
+ const placeUnknown=!venueReal&&!e.city;
+ return{timeUnknown:timeUnknown||undefined,placeUnknown:placeUnknown||undefined};
 }
 
 export async function fetchInstagram(cfg:InstagramConfig,startDate:string,endDate:string):Promise<EventRecord[]>{
@@ -373,17 +464,9 @@ export async function fetchInstagram(cfg:InstagramConfig,startDate:string,endDat
  };
  // A video's own cover is a talking head, so a video event borrows a flyer from another post:
  // that borrow is exactly the "wrong picture on the card" failure, so it is marked here and the
- // quarantine gate holds it for review instead of publishing on the guess.
- const pictureFor=(e:any):{url?:string;borrowed:boolean}=>{
-  // A post announcing a cancellation or a change ("CANCELED this Sunday — see you Nov 8") shows that notice on its
-  // flyer: never the picture of the event it points to. The card gets its own photo instead.
-  if(/\b(cancel+ed|canceling|postponed|rain ?out|called off)\b/i.test(String(e.post.caption||""))&&!e.cancelled)return{url:undefined,borrowed:false};
-  const many=(perPost.get(e.post.id)||0)>=3||ROUNDUP_USERNAMES.has(cfg.username)&&(perPost.get(e.post.id)||0)>=2;
-  const own=e.slide&&e.post.media_type==="CAROUSEL_ALBUM"&&(perSlide.get(`${e.post.id}#${e.slide}`)||0)===1&&!(many&&e.slide===1)?slides(e.post)[e.slide-1]:undefined;
-  if(own)return{url:own,borrowed:false};
-  if(e.post.media_type==="VIDEO"){const url=flyerFor(e);return{url,borrowed:!!url}}
-  return{url:many?undefined:imageOf(e.post),borrowed:false};
- };
+ // quarantine gate holds it for review instead of publishing on the guess. The choice itself
+ // (pictureForEvent, above) is pure and tested directly.
+ const pictureFor=(e:any):{url?:string;borrowed:boolean}=>pictureForEvent(e,{eventsInPost:perPost.get(e.post.id)||0,slideEvents:e.slide?(perSlide.get(`${e.post.id}#${e.slide}`)||0):0,isRoundupAccount:ROUNDUP_USERNAMES.has(cfg.username),flyerFor});
  for(const e of found){
   const k=key(e);if(e.cancelled||cancelled.has(k)||partOfCancelled(e)||seen.has(k)||e.date<startDate||e.date>endDate)continue;seen.add(k);
   // Round-up accounts aren't a place: an event from them must name where it is, and the round-up itself isn't an event.
@@ -400,9 +483,12 @@ export async function fetchInstagram(cfg:InstagramConfig,startDate:string,endDat
   // town itself (a case-insensitive two-letter match once turned "Weston" into "West" and "Davie" into "Dav").
   const town=(e.town||"").trim().replace(/(?:,\s*|\s+)(?:AL|CT|DC|DE|FL|GA|MA|MD|ME|NC|NH|NJ|NY|PA|RI|SC|VA|VT|WV)$/,"").replace(/,?\s+(?:Florida|New Jersey|New York|Georgia|Virginia|Maryland|Pennsylvania|Connecticut|Massachusetts|North Carolina|South Carolina|Delaware|Rhode Island|New Hampshire|Vermont|Maine)$/i,"").trim();
   const pic=pictureFor(e);
-  out.push({id:`${cfg.idPrefix}-${slug(e.title)}-${e.date}`,title:e.title.trim(),city:town&&/^[A-Za-z .'-]{3,40}$/.test(town)?`${town}, ${cfg.city.split(",")[1]?.trim()||"FL"}`:cfg.city,
+  out.push({id:`${cfg.idPrefix}-${slug(e.title)}-${e.date}`,title:e.title.trim(),city:town&&/^[A-Za-z .'-]{3,40}$/.test(town)?`${town}, ${cfg.city.split(",")[1]?.trim()||"FL"}`:ROUNDUP_USERNAMES.has(cfg.username)?"":cfg.city,
    // City and parks accounts post events all over town: use the place the post names, else the account's own venue.
-   venue:(e.place||"").split(",")[0].trim().slice(0,120)||cfg.venue,address:e.place&&/\d/.test(e.place)?e.place.split(",").slice(1).join(",").trim()||e.place:e.place?undefined:cfg.address,date:e.date,time,endTime:end&&time&&end>time?end:undefined,
+   // A round-up account's home city is NOT the event's town: leave it blank for enrichment or
+   // geocoding to fill (from a street address, a venue lookup) rather than publishing the wrong
+   // town — Fort Lauderdale on a Pompano Beach brunch.
+   venue:(e.place||"").split(",")[0].trim().slice(0,120)||cfg.venue,address:e.place&&/\d/.test(e.place)?e.place.split(",").slice(1).join(",").trim()||e.place:e.place?undefined:cfg.address,date:e.date,time,endTime:end&&time&&end>time?end:undefined,allDay:e.allDay===true||undefined,
    url:e.post.permalink,sourceUrl:`https://www.instagram.com/${cfg.username}/`,image:pic.url,imageBorrowed:pic.borrowed||undefined,
    category:family?"Family":arts?"Arts & Theatre":"Local",genre:"Venue Event",desc:(e.summary||"").trim()||`Posted by @${cfg.username}.`,goodToKnow:e.goodToKnow||undefined,
    tags:[...(family?["Family"]:[]),...(forKids?["Kids"]:[]),...(arts?["Arts & Theatre"]:[]),...(e.free?["Free"]:e.free===false?["Paid"]:[]),"Local"],
@@ -436,9 +522,15 @@ export async function fetchInstagram(cfg:InstagramConfig,startDate:string,endDat
    console.log(`weekend broward calendar feed: ${feed.length} events in window, ${r.matched}/${out.length} flyer events matched${r.unmatched.length?` (unmatched: ${r.unmatched.join("; ")})`:""}, ${r.freed} marked free by the site rule`);
   }catch(err:any){console.log(`weekend broward calendar feed unavailable (${String(err?.message||err).slice(0,200)}); flyer data kept`)}
  }
- // Flyers that only name the event: look it up on the web for the official page and a real description.
- // Soonest first, a few per account per run (each look-up is cached, so the rest are done on later runs).
- const thin=out.filter(e=>thinSummary(e.title,e.desc&&!/^Posted by @/.test(e.desc)?e.desc:"")).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,Number(process.env.EVENT_DETAILS_PER_ACCOUNT||4));
+ // Flyers that only name the event — or leave its time or place unknown: look it up on the web
+ // for the official page (the venue's own page first) and a real description. Events missing
+ // their time or place go first: enrichment is what rescues them, and without it they do not
+ // publish. Soonest first, a few per account per run (each look-up is cached, so the rest are
+ // done on later runs). The cap is 8, not 4: the publish gate makes enrichment load-bearing,
+ // and a cached look-up costs nothing the second time; the paid web search stays off by default.
+ const isRoundup=ROUNDUP_USERNAMES.has(cfg.username);
+ const missing=(x:EventRecord)=>(!x.time&&!x.allDay)||(isRoundup&&!x.city&&x.venue===cfg.venue)?0:1;
+ const thin=out.filter(e=>needsVenueLookup(e,isRoundup,cfg.venue)).sort((a,b)=>missing(a)-missing(b)||a.date.localeCompare(b.date)).slice(0,Number(process.env.EVENT_DETAILS_PER_ACCOUNT||8));
  for(const e of thin){
   if(spent()>210e3)break;
   try{
@@ -449,18 +541,20 @@ export async function fetchInstagram(cfg:InstagramConfig,startDate:string,endDat
    // Already-paid look-ups are still used from the cache; new ones only when switched on.
    if(!d)d=await lookupDetails({title:e.title,date:e.date,city:cfg.city,place:e.venue!==cfg.venue?e.venue:undefined,account:cfg.username},process.env.EVENT_DETAILS_WEB_SEARCH!=="on");
    if(!d)continue;
-   if(d.summary&&d.summary.length>40)e.desc=d.summary.trim().slice(0,1000);
-   if(d.goodToKnow)e.goodToKnow=d.goodToKnow;
-   if(d.url){e.url=d.url}
-   const t=(x?:string)=>x&&/^\d{2}:\d{2}$/.test(x)?x+":00":undefined;
-   if(!e.time&&t(d.start))e.time=t(d.start)!;
-   if(!e.endTime&&t(d.end)&&e.time&&t(d.end)!>e.time)e.endTime=t(d.end);
-   // The post named no place (we fell back to the account's home venue): use the event page's place.
-   if(d.place&&(e.venue===cfg.venue||!e.venue)&&d.place.trim()!==cfg.venue){e.venue=d.place.trim().slice(0,120);e.address=d.address||undefined}
-   else if(d.address&&!e.address)e.address=d.address;
-   if(d.free===true){e.isFree=true;if(!e.tags.includes("Free"))e.tags.push("Free")}
-   if(d.kids===true&&!e.tags.includes("Family"))e.tags.push("Family");   // children welcome, not a kids' event
+   applyDetailsToRecord(e,d,cfg.venue);
   }catch(err:any){console.log(`event details ${e.title}: ${err?.message||err}`)}
+ }
+ // Final pass, after every enrichment step has had its chance: the cost default and the publish
+ // gate are decided here, on the enriched record, so neither fires on an event enrichment could
+ // still rescue.
+ for(const e of out){
+  // A street address names its town: take it when the record has no town yet (a round-up leaves
+  // the city blank rather than borrowing the account's).
+  if(!e.city&&e.address){const town=townFromAddress(e.address);if(town)e.city=town}
+  const cost=resolveCost(e);
+  e.isFree=cost.isFree;e.freeAssumed=cost.freeAssumed||undefined;
+  const flags=publishGateFlags(e,{isRoundupAccount:isRoundup,accountVenue:cfg.venue});
+  e.timeUnknown=flags.timeUnknown;e.placeUnknown=flags.placeUnknown;
  }
  // Nothing upcoming is fine; only report a failure when posts couldn't be read.
  if(!out.length&&errors>0&&errors>=recent.length/2)throw new Error(`@${cfg.username}: ${posts.length} posts read, ${found.length} dated events found, none in ${startDate}..${endDate}${errors?`; ${errors} posts failed (${firstError.slice(0,200)})`:""}${process.env.ANTHROPIC_API_KEY?"":"; ANTHROPIC_API_KEY not set (captions only)"}`);
