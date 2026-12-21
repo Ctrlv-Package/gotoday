@@ -28,15 +28,18 @@ import {backfillWeekendBroward,WB_SOURCE_NAME,MAX_WB_BACKFILLS_PER_RUN} from "..
 
 // ---- Fix 1: choosePlace prefers the card's own row ----
 
-const branch=(id:number,venue:string)=>({id,venue,address:"",city:"Weston, FL",source:"Broward County Library"});
-const twoBranches=[branch(9838000,"Southwest Regional Library"),branch(9838151,"Weston Branch")];
+// Listing ids are strings in production: pg returns bigint as string (events.id is
+// bigint), while the route passes a numeric preferId. The mocks must carry string
+// ids or the preference matches in tests and never matches live.
+const branch=(id:string,venue:string)=>({id,venue,address:"",city:"Weston, FL",source:"Broward County Library"});
+const twoBranches=[branch("9838000","Southwest Regional Library"),branch("9838151","Weston Branch")];
 
 test("card venue: the card's own row wins a score tie (Weston 12:30, not Southwest 10:30)",()=>{
  assert.equal(choosePlace(twoBranches,9838151)?.venue,"Weston Branch");
 });
 
 test("card venue: a more specific place still beats the preferred row",()=>{
- const places=[branch(9838151,"Weston Branch"),{id:9838000,venue:"Southwest Regional Library",address:"1400 W Sunrise Blvd",city:"Weston, FL",source:"Broward County Library"}];
+ const places=[branch("9838151","Weston Branch"),{id:"9838000",venue:"Southwest Regional Library",address:"1400 W Sunrise Blvd",city:"Weston, FL",source:"Broward County Library"}];
  assert.equal(choosePlace(places,9838151)?.venue,"Southwest Regional Library");
 });
 
@@ -49,8 +52,17 @@ test("card venue: a preferred id that isn't in the list changes nothing",()=>{
 });
 
 test("card venue: a single-venue card is unchanged",()=>{
- assert.equal(choosePlace([branch(9838151,"Weston Branch")],9838151)?.venue,"Weston Branch");
- assert.equal(choosePlace([branch(9838151,"Weston Branch")])?.venue,"Weston Branch");
+ assert.equal(choosePlace([branch("9838151","Weston Branch")],9838151)?.venue,"Weston Branch");
+ assert.equal(choosePlace([branch("9838151","Weston Branch")])?.venue,"Weston Branch");
+});
+
+// Regression (PR #94 card venue): the preference compared a numeric preferId with
+// strict equality against string listing ids, so it never matched live and the card
+// fell through to the oldest listing (Southwest). String ids + numeric preferId
+// must return the preferred row.
+test("card venue: string listing ids still match a numeric preferId (pg bigint)",()=>{
+ const places=[{id:"9838000",venue:"Southwest Regional Library",address:"",city:"Weston, FL",source:"Broward County Library"},{id:"9838151",venue:"Weston Branch",address:"",city:"Weston, FL",source:"Broward County Library"}];
+ assert.equal(choosePlace(places,9838151)?.venue,"Weston Branch");
 });
 
 // ---- Fix 1: the grouped card, through the route's own merge + place lines ----
@@ -72,12 +84,12 @@ function groupCard(rows:any[]){
  return{card,oldVenue};
 }
 
-const libRow=(over:any)=>({id:"db-9838151",title:"English Café",date:"2027-01-05",time:"12:30",venue:"Weston Branch",address:"",city:"Weston, FL",source:"Broward County Library",desc:"English conversation practice.",tags:["Classes"],facets:[],labels:[],distanceMiles:1,_pics:[],_likes:0,_series:[],_places:[{id:9838151,venue:"Weston Branch",address:"",city:"Weston, FL",source:"Broward County Library"}],...over});
+const libRow=(over:any)=>({id:"db-9838151",title:"English Café",date:"2027-01-05",time:"12:30",venue:"Weston Branch",address:"",city:"Weston, FL",source:"Broward County Library",desc:"English conversation practice.",tags:["Classes"],facets:[],labels:[],distanceMiles:1,_pics:[],_likes:0,_series:[],_places:[{id:"9838151",venue:"Weston Branch",address:"",city:"Weston, FL",source:"Broward County Library"}],...over});
 
 test("grouped card: one card per program per day shows its own row's venue and time, other branches under +N more",()=>{
  const {card,oldVenue}=groupCard([
   libRow({}),
-  libRow({id:"db-9838000",time:"10:30",venue:"Southwest Regional Library",distanceMiles:5,_places:[{id:9838000,venue:"Southwest Regional Library",address:"",city:"Weston, FL",source:"Broward County Library"}]}),
+  libRow({id:"db-9838000",time:"10:30",venue:"Southwest Regional Library",distanceMiles:5,_places:[{id:"9838000",venue:"Southwest Regional Library",address:"",city:"Weston, FL",source:"Broward County Library"}]}),
  ]);
  // The defect this fixes: the old line showed the earliest-ingested session's venue.
  assert.equal(oldVenue,"Southwest Regional Library");
