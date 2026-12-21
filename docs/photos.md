@@ -23,3 +23,7 @@ category:
   bugs, fixed immediately, and the fix is a rejection rule, not a new picture.
 
 If a category has no honest library photo, it ships without one.
+
+The weak-match gate (Dec 2026, lib/stockPhotos): a substitute comes only from the
+decided topic or its closest related type (one NEXT hop); when neither the AI reader
+nor the keyword rules find a real subject, the event ships with no photo.
