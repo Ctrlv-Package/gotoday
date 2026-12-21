@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {pickLibraryPhoto} from "../lib/stockPhotos";
+import {pickLibraryPhoto,pickTopic} from "../lib/stockPhotos";
 
 // The library photo pick, without a database: topic → /img/ URLs.
 const lib=(o:Record<string,string[]>)=>new Map(Object.entries(o));
@@ -43,4 +43,51 @@ test("a whole library used up repeats the title's own pick (unavoidable)",()=>{
 test("an empty topic falls through to its NEXT topic",()=>{
  const p=pickLibraryPhoto("reading","Book Club",undefined,lib({reading:[],storytime:["/img/s1"]}));
  assert.equal(p,"/img/s1");
+});
+
+// The weak-match gate: the NEXT walk goes at most one hop from the decided topic.
+// A library program must not end up with a baby photo (library→reading→storytime→
+// kids→baby is four hops), and a community meeting must not end up with a
+// block-party photo (community→festival→blockparty is two). The old code walked
+// up to 12 hops and returned those wrong photos; the gate returns nothing instead
+// and the card shows its "photo coming" note.
+test("a four-hop borrow is not made: an empty library topic gets no baby photo",()=>{
+ assert.equal(pickLibraryPhoto("library","Library Board Meeting",undefined,lib({baby:["/img/b1"]})),"");
+});
+
+test("a two-hop borrow is not made: an empty community topic gets no block-party photo",()=>{
+ assert.equal(pickLibraryPhoto("community","Neighborhood Meeting",undefined,lib({blockparty:["/img/bp1"]})),"");
+});
+
+test("a one-hop borrow still works: an empty health topic borrows from community",()=>{
+ assert.equal(pickLibraryPhoto("health","Free Health Screening",undefined,lib({community:["/img/c1"]})),"/img/c1");
+});
+
+// The dual no-fit gate (pickTopic): when neither reading found a real subject —
+// the AI reader said "none" (or hasn't read the title yet) and the keyword rules
+// fell through to the "community" catch-all — the event gets no library photo.
+// A generic crowd shot is not this event's picture.
+const board={title:"Quarterly Board Meeting",desc:"",tags:[],source:"City of Sunrise",venue:"City Hall"};
+test("pickTopic: AI none + keyword fall-through to community → no topic",()=>{
+ assert.equal(pickTopic(board,"none"),"");
+});
+
+test("pickTopic: AI undecided + keyword fall-through to community → no topic",()=>{
+ assert.equal(pickTopic(board,undefined),"");
+});
+
+test("pickTopic: an explicit AI choice of community is respected",()=>{
+ assert.equal(pickTopic({title:"Neighborhood Gathering",desc:"",tags:[],source:"City of Sunrise",venue:"City Hall"},"community"),"community");
+});
+
+test("pickTopic: AI none + a keyword real match → the keyword topic",()=>{
+ assert.equal(pickTopic({title:"Chess Club",desc:"",tags:[],source:"City of Weston",venue:"Weston Branch"},"none"),"chess");
+});
+
+test("pickTopic: a real AI topic wins",()=>{
+ assert.equal(pickTopic({title:"Yoga in the Park",desc:"",tags:[],source:"City of Weston",venue:"Esplanade Park"},"yoga"),"yoga");
+});
+
+test("pickTopic: the kid swap still rescues an unclassified kids event",()=>{
+ assert.equal(pickTopic({title:"Saturday Club",desc:"Ages 5-10",tags:[],source:"City of Weston",venue:"Community Center"},"none"),"kids");
 });
