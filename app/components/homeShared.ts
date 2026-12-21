@@ -4,7 +4,7 @@
 import {FACET_WORD_JS,FACET_WORD_KEY} from "../../lib/facets";
 export type T=(s:string,v?:Record<string,string|number>)=>string;
 
-export type EventItem={id?:string;title:string;city:string;venue?:string;date?:string;time?:string;image?:string;url?:string;category?:string;genre?:string;minPrice?:number|null;desc?:string;tags?:string[];emoji?:string;source?:string;distanceMiles?:number;distanceAccuracy?:string;ageMin?:number;ageMax?:number;registration?:string;moreLocations?:number;otherVenues?:string[];isFree?:boolean;freeAssumed?:boolean;facets?:string[];labels?:string[];live?:boolean};
+export type EventItem={id?:string;title:string;city:string;venue?:string;date?:string;time?:string;image?:string;stockImage?:boolean;url?:string;category?:string;genre?:string;minPrice?:number|null;desc?:string;tags?:string[];emoji?:string;source?:string;distanceMiles?:number;distanceAccuracy?:string;ageMin?:number;ageMax?:number;registration?:string;moreLocations?:number;otherVenues?:string[];isFree?:boolean;freeAssumed?:boolean;facets?:string[];labels?:string[];live?:boolean};
 
 export const AGE_BANDS:[string,number,number][]=[["All ages",0,99],["Babies & toddlers",0,2],["Preschool 3–5",3,5],["Ages 6–9",6,9],["Tweens 10–12",10,12],["Teens 13–17",13,17]];
 // Interest chips combine with OR; "Free" and the More-filters options always narrow the results.
