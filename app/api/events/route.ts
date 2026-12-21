@@ -235,9 +235,11 @@ export async function GET(request:NextRequest){
   }
  }
  for(const e of kept){e.image=bestPicture(e.title,e._pics||[]);delete e._pics;delete e.lat;delete e.lng
-  // The place: same shared choice as the event page (lib/places).
+  // The place: same shared choice as the event page (lib/places) — but the card shows its
+  // own row's venue: one card per program per day at several places (library branches)
+  // would otherwise show the earliest-ingested session's venue with this session's time.
   e._ids=[...new Set([Number(String(e.id).replace(/^db-/,"")),...(e._places||[]).map((x:any)=>Number(x.id))])].filter(Number.isFinite);e._sources=new Set((e._places||[]).map((x:any)=>x.source)).size||1;
-  const pl=choosePlace(e._places||[]);if(pl){e.venue=pl.venue||"";e.address=pl.address||""}delete e._places
+  const ownId=Number(String(e.id).replace(/^db-/,""));const pl=choosePlace(e._places||[],Number.isFinite(ownId)?ownId:undefined);if(pl){e.venue=pl.venue||"";e.address=pl.address||""}delete e._places
   // Indoor/Outdoor from the place the card finally shows (the same call the quality check makes).
   {const st=settingFor(e);e.tags=[...(e.tags||[]).filter((t:string)=>t!=="Indoor"&&t!=="Outdoor"),...(st?[st]:[])]}}
  // No picture from any copy: the same event's picture from another date (recurring events), same rule as event pages.
