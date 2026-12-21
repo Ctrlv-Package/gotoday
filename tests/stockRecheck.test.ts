@@ -32,9 +32,10 @@ test("the girl-reading photo's real tags pass the tag filter, so it is rejected 
  assert.equal(REJECTED_PHOTO_IDS.has(123),false);
 });
 
-// One day's list never shows the same library photo twice: the pick skips photos already used
-// on the page (Nov 22, 2026: "Brunch at Earls" and "Feed the City Experience" shared one photo).
-test("stockPicture skips photos already used on the page, borrowing a neighboring type when the type is used up",async()=>{
+// The pick still skips an explicitly avoided photo — that is how a backup avoids the event's own
+// picture. It is no longer how a page avoids duplicates: the venue in the seed does that
+// (Dec 20, 2026: the page-level avoid set made the card and the detail page show different photos).
+test("stockPicture skips an avoided photo, borrowing a neighboring type when the type is used up",async()=>{
  const {stockPicture}=await import("../lib/stockPhotos");
  const {db}=await import("../lib/db");
  const orig=(db as any).query;
@@ -59,7 +60,7 @@ test("stockPicture skips photos already used on the page, borrowing a neighborin
   // instead of showing the same photo a third time.
   const third=await stockPicture({title:"Taste of the Town"},new Set(["/img/food1","/img/food2"]));
   assert.equal(third,"/img/market1");
-  // Storytime has only one photo: the second storytime on the page borrows a kids photo.
+  // Storytime has only one photo: avoiding it borrows a kids photo.
   assert.equal(await stockPicture({title:"Baby Storytime"}),"/img/story1");
   assert.equal(await stockPicture({title:"Preschool Storytime"},new Set(["/img/story1"])),"/img/kids1");
  }finally{(db as any).query=orig}
