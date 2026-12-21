@@ -1,0 +1,2522 @@
+{
+ "base": "https://www.mygotoday.com",
+ "today": "2026-12-21",
+ "days": 14,
+ "gate": {
+  "minLocal": 5,
+  "minDays": 10
+ },
+ "report": [
+  {
+   "area": "Sunrise, FL",
+   "zip": "33326",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 709,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 78,
+     "local": 76,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-22",
+     "total": 90,
+     "local": 88,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-23",
+     "total": 79,
+     "local": 76,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-24",
+     "total": 45,
+     "local": 45,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-25",
+     "total": 6,
+     "local": 5,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 60,
+     "local": 54,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-27",
+     "total": 37,
+     "local": 32,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-28",
+     "total": 69,
+     "local": 64,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-29",
+     "total": 72,
+     "local": 69,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-30",
+     "total": 67,
+     "local": 63,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-31",
+     "total": 71,
+     "local": 64,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2027-01-01",
+     "total": 13,
+     "local": 12,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-02",
+     "total": 51,
+     "local": 45,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2027-01-03",
+     "total": 20,
+     "local": 16,
+     "ticketmaster": 4
+    }
+   ]
+  },
+  {
+   "area": "Fort Lauderdale, FL",
+   "zip": "33301",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 946,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 109,
+     "local": 106,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-22",
+     "total": 125,
+     "local": 121,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-23",
+     "total": 112,
+     "local": 107,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-24",
+     "total": 67,
+     "local": 65,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-25",
+     "total": 11,
+     "local": 10,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 75,
+     "local": 67,
+     "ticketmaster": 8
+    },
+    {
+     "date": "2026-12-27",
+     "total": 47,
+     "local": 40,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2026-12-28",
+     "total": 91,
+     "local": 86,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-29",
+     "total": 97,
+     "local": 92,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-30",
+     "total": 84,
+     "local": 79,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-31",
+     "total": 90,
+     "local": 80,
+     "ticketmaster": 10
+    },
+    {
+     "date": "2027-01-01",
+     "total": 17,
+     "local": 15,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2027-01-02",
+     "total": 65,
+     "local": 57,
+     "ticketmaster": 8
+    },
+    {
+     "date": "2027-01-03",
+     "total": 25,
+     "local": 21,
+     "ticketmaster": 4
+    }
+   ]
+  },
+  {
+   "area": "Coral Springs, FL",
+   "zip": "33065",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 630,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 68,
+     "local": 66,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-22",
+     "total": 80,
+     "local": 78,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-23",
+     "total": 67,
+     "local": 64,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-24",
+     "total": 40,
+     "local": 40,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-25",
+     "total": 8,
+     "local": 7,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 51,
+     "local": 45,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-27",
+     "total": 35,
+     "local": 30,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-28",
+     "total": 60,
+     "local": 55,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-29",
+     "total": 65,
+     "local": 62,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-30",
+     "total": 61,
+     "local": 58,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-31",
+     "total": 67,
+     "local": 62,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2027-01-01",
+     "total": 14,
+     "local": 13,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-02",
+     "total": 43,
+     "local": 37,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2027-01-03",
+     "total": 17,
+     "local": 13,
+     "ticketmaster": 4
+    }
+   ]
+  },
+  {
+   "area": "Hollywood, FL",
+   "zip": "33020",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 957,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 109,
+     "local": 105,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-22",
+     "total": 125,
+     "local": 120,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-23",
+     "total": 118,
+     "local": 113,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-24",
+     "total": 68,
+     "local": 66,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-25",
+     "total": 9,
+     "local": 8,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 77,
+     "local": 68,
+     "ticketmaster": 9
+    },
+    {
+     "date": "2026-12-27",
+     "total": 47,
+     "local": 40,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2026-12-28",
+     "total": 94,
+     "local": 88,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-29",
+     "total": 99,
+     "local": 93,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-30",
+     "total": 87,
+     "local": 82,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-31",
+     "total": 90,
+     "local": 80,
+     "ticketmaster": 10
+    },
+    {
+     "date": "2027-01-01",
+     "total": 16,
+     "local": 14,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2027-01-02",
+     "total": 68,
+     "local": 60,
+     "ticketmaster": 8
+    },
+    {
+     "date": "2027-01-03",
+     "total": 25,
+     "local": 20,
+     "ticketmaster": 5
+    }
+   ]
+  },
+  {
+   "area": "Pembroke Pines, FL",
+   "zip": "33024",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 960,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 111,
+     "local": 107,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-22",
+     "total": 126,
+     "local": 121,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-23",
+     "total": 120,
+     "local": 115,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-24",
+     "total": 68,
+     "local": 66,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-25",
+     "total": 9,
+     "local": 8,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 74,
+     "local": 65,
+     "ticketmaster": 9
+    },
+    {
+     "date": "2026-12-27",
+     "total": 45,
+     "local": 38,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2026-12-28",
+     "total": 96,
+     "local": 90,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-29",
+     "total": 100,
+     "local": 94,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-30",
+     "total": 89,
+     "local": 84,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-31",
+     "total": 89,
+     "local": 79,
+     "ticketmaster": 10
+    },
+    {
+     "date": "2027-01-01",
+     "total": 16,
+     "local": 14,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2027-01-02",
+     "total": 67,
+     "local": 59,
+     "ticketmaster": 8
+    },
+    {
+     "date": "2027-01-03",
+     "total": 25,
+     "local": 20,
+     "ticketmaster": 5
+    }
+   ]
+  },
+  {
+   "area": "Miramar, FL",
+   "zip": "33025",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 1092,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 132,
+     "local": 128,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-22",
+     "total": 148,
+     "local": 143,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-23",
+     "total": 137,
+     "local": 132,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-24",
+     "total": 82,
+     "local": 80,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-25",
+     "total": 9,
+     "local": 8,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 83,
+     "local": 74,
+     "ticketmaster": 9
+    },
+    {
+     "date": "2026-12-27",
+     "total": 46,
+     "local": 39,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2026-12-28",
+     "total": 107,
+     "local": 102,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-29",
+     "total": 115,
+     "local": 109,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-30",
+     "total": 100,
+     "local": 95,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-31",
+     "total": 94,
+     "local": 86,
+     "ticketmaster": 8
+    },
+    {
+     "date": "2027-01-01",
+     "total": 16,
+     "local": 14,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2027-01-02",
+     "total": 72,
+     "local": 64,
+     "ticketmaster": 8
+    },
+    {
+     "date": "2027-01-03",
+     "total": 23,
+     "local": 18,
+     "ticketmaster": 5
+    }
+   ]
+  },
+  {
+   "area": "Plantation, FL",
+   "zip": "33324",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 946,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 109,
+     "local": 106,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-22",
+     "total": 125,
+     "local": 121,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-23",
+     "total": 114,
+     "local": 109,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-24",
+     "total": 66,
+     "local": 64,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-25",
+     "total": 9,
+     "local": 8,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 74,
+     "local": 66,
+     "ticketmaster": 8
+    },
+    {
+     "date": "2026-12-27",
+     "total": 47,
+     "local": 40,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2026-12-28",
+     "total": 92,
+     "local": 87,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-29",
+     "total": 96,
+     "local": 91,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-30",
+     "total": 86,
+     "local": 81,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-31",
+     "total": 89,
+     "local": 79,
+     "ticketmaster": 10
+    },
+    {
+     "date": "2027-01-01",
+     "total": 17,
+     "local": 15,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2027-01-02",
+     "total": 66,
+     "local": 58,
+     "ticketmaster": 8
+    },
+    {
+     "date": "2027-01-03",
+     "total": 25,
+     "local": 21,
+     "ticketmaster": 4
+    }
+   ]
+  },
+  {
+   "area": "Davie, FL",
+   "zip": "33314",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 967,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 111,
+     "local": 107,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-22",
+     "total": 129,
+     "local": 124,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-23",
+     "total": 118,
+     "local": 113,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-24",
+     "total": 67,
+     "local": 65,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-25",
+     "total": 9,
+     "local": 8,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 77,
+     "local": 68,
+     "ticketmaster": 9
+    },
+    {
+     "date": "2026-12-27",
+     "total": 48,
+     "local": 41,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2026-12-28",
+     "total": 95,
+     "local": 89,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-29",
+     "total": 101,
+     "local": 95,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-30",
+     "total": 88,
+     "local": 83,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-31",
+     "total": 90,
+     "local": 80,
+     "ticketmaster": 10
+    },
+    {
+     "date": "2027-01-01",
+     "total": 16,
+     "local": 14,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2027-01-02",
+     "total": 68,
+     "local": 60,
+     "ticketmaster": 8
+    },
+    {
+     "date": "2027-01-03",
+     "total": 25,
+     "local": 20,
+     "ticketmaster": 5
+    }
+   ]
+  },
+  {
+   "area": "Weston, FL",
+   "zip": "33327",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 651,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 73,
+     "local": 71,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-22",
+     "total": 81,
+     "local": 79,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-23",
+     "total": 77,
+     "local": 74,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-24",
+     "total": 44,
+     "local": 44,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-25",
+     "total": 6,
+     "local": 5,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 56,
+     "local": 50,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-27",
+     "total": 30,
+     "local": 25,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-28",
+     "total": 63,
+     "local": 59,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-29",
+     "total": 65,
+     "local": 62,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-30",
+     "total": 65,
+     "local": 61,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-31",
+     "total": 65,
+     "local": 61,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2027-01-01",
+     "total": 13,
+     "local": 12,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-02",
+     "total": 46,
+     "local": 40,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2027-01-03",
+     "total": 12,
+     "local": 8,
+     "ticketmaster": 4
+    }
+   ]
+  },
+  {
+   "area": "Pompano Beach, FL",
+   "zip": "33060",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 654,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 69,
+     "local": 67,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-22",
+     "total": 84,
+     "local": 82,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-23",
+     "total": 71,
+     "local": 68,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-24",
+     "total": 41,
+     "local": 41,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-25",
+     "total": 8,
+     "local": 7,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 52,
+     "local": 46,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-27",
+     "total": 35,
+     "local": 30,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-28",
+     "total": 64,
+     "local": 59,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-29",
+     "total": 67,
+     "local": 64,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-30",
+     "total": 65,
+     "local": 62,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-31",
+     "total": 68,
+     "local": 63,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2027-01-01",
+     "total": 15,
+     "local": 14,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-02",
+     "total": 44,
+     "local": 38,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2027-01-03",
+     "total": 17,
+     "local": 13,
+     "ticketmaster": 4
+    }
+   ]
+  },
+  {
+   "area": "Deerfield Beach, FL",
+   "zip": "33441",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 593,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 63,
+     "local": 61,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-22",
+     "total": 70,
+     "local": 68,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-23",
+     "total": 61,
+     "local": 58,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-24",
+     "total": 36,
+     "local": 36,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-25",
+     "total": 8,
+     "local": 7,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 49,
+     "local": 43,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-27",
+     "total": 36,
+     "local": 32,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-28",
+     "total": 57,
+     "local": 52,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-29",
+     "total": 59,
+     "local": 56,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-30",
+     "total": 55,
+     "local": 52,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-31",
+     "total": 64,
+     "local": 59,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2027-01-01",
+     "total": 15,
+     "local": 14,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-02",
+     "total": 43,
+     "local": 37,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2027-01-03",
+     "total": 21,
+     "local": 18,
+     "ticketmaster": 3
+    }
+   ]
+  },
+  {
+   "area": "Miami, FL",
+   "zip": "33101",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 939,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 115,
+     "local": 112,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-22",
+     "total": 130,
+     "local": 125,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-23",
+     "total": 117,
+     "local": 112,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-24",
+     "total": 72,
+     "local": 70,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-25",
+     "total": 9,
+     "local": 8,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 64,
+     "local": 57,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2026-12-27",
+     "total": 43,
+     "local": 36,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2026-12-28",
+     "total": 91,
+     "local": 87,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-29",
+     "total": 102,
+     "local": 97,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-30",
+     "total": 87,
+     "local": 83,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-31",
+     "total": 80,
+     "local": 73,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2027-01-01",
+     "total": 12,
+     "local": 10,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2027-01-02",
+     "total": 60,
+     "local": 53,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2027-01-03",
+     "total": 21,
+     "local": 16,
+     "ticketmaster": 5
+    }
+   ]
+  },
+  {
+   "area": "Miami Beach, FL",
+   "zip": "33139",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 939,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 115,
+     "local": 112,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-22",
+     "total": 130,
+     "local": 125,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-23",
+     "total": 117,
+     "local": 112,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-24",
+     "total": 72,
+     "local": 70,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-25",
+     "total": 9,
+     "local": 8,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 64,
+     "local": 57,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2026-12-27",
+     "total": 43,
+     "local": 36,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2026-12-28",
+     "total": 91,
+     "local": 87,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-29",
+     "total": 102,
+     "local": 97,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-30",
+     "total": 87,
+     "local": 83,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-31",
+     "total": 80,
+     "local": 73,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2027-01-01",
+     "total": 12,
+     "local": 10,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2027-01-02",
+     "total": 60,
+     "local": 53,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2027-01-03",
+     "total": 21,
+     "local": 16,
+     "ticketmaster": 5
+    }
+   ]
+  },
+  {
+   "area": "Coral Gables, FL",
+   "zip": "33134",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 863,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 108,
+     "local": 106,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-22",
+     "total": 121,
+     "local": 118,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-23",
+     "total": 108,
+     "local": 106,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-24",
+     "total": 67,
+     "local": 65,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-25",
+     "total": 6,
+     "local": 6,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-26",
+     "total": 56,
+     "local": 52,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-27",
+     "total": 30,
+     "local": 26,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-28",
+     "total": 85,
+     "local": 83,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-29",
+     "total": 95,
+     "local": 91,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-30",
+     "total": 82,
+     "local": 80,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-31",
+     "total": 67,
+     "local": 62,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2027-01-01",
+     "total": 9,
+     "local": 8,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-02",
+     "total": 51,
+     "local": 47,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2027-01-03",
+     "total": 17,
+     "local": 13,
+     "ticketmaster": 4
+    }
+   ]
+  },
+  {
+   "area": "Hialeah, FL",
+   "zip": "33010",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 979,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 119,
+     "local": 116,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-22",
+     "total": 134,
+     "local": 129,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-23",
+     "total": 123,
+     "local": 118,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-24",
+     "total": 75,
+     "local": 73,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-25",
+     "total": 9,
+     "local": 8,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 70,
+     "local": 63,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2026-12-27",
+     "total": 44,
+     "local": 37,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2026-12-28",
+     "total": 95,
+     "local": 91,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-29",
+     "total": 105,
+     "local": 100,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-30",
+     "total": 89,
+     "local": 85,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-31",
+     "total": 82,
+     "local": 75,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2027-01-01",
+     "total": 14,
+     "local": 12,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2027-01-02",
+     "total": 63,
+     "local": 56,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2027-01-03",
+     "total": 21,
+     "local": 16,
+     "ticketmaster": 5
+    }
+   ]
+  },
+  {
+   "area": "Boca Raton, FL",
+   "zip": "33432",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 541,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 55,
+     "local": 53,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-22",
+     "total": 65,
+     "local": 63,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-23",
+     "total": 52,
+     "local": 49,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-24",
+     "total": 32,
+     "local": 32,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-25",
+     "total": 9,
+     "local": 8,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 48,
+     "local": 41,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2026-12-27",
+     "total": 35,
+     "local": 31,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-28",
+     "total": 49,
+     "local": 44,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-29",
+     "total": 55,
+     "local": 52,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-30",
+     "total": 50,
+     "local": 47,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-31",
+     "total": 61,
+     "local": 56,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2027-01-01",
+     "total": 14,
+     "local": 13,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-02",
+     "total": 39,
+     "local": 34,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2027-01-03",
+     "total": 20,
+     "local": 18,
+     "ticketmaster": 2
+    }
+   ]
+  },
+  {
+   "area": "Delray Beach, FL",
+   "zip": "33444",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 461,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 43,
+     "local": 41,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-22",
+     "total": 59,
+     "local": 57,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-23",
+     "total": 46,
+     "local": 43,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-24",
+     "total": 25,
+     "local": 25,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-25",
+     "total": 6,
+     "local": 5,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-26",
+     "total": 42,
+     "local": 36,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-27",
+     "total": 31,
+     "local": 28,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-28",
+     "total": 42,
+     "local": 37,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-29",
+     "total": 51,
+     "local": 49,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-30",
+     "total": 44,
+     "local": 41,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-31",
+     "total": 50,
+     "local": 45,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2027-01-01",
+     "total": 10,
+     "local": 8,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2027-01-02",
+     "total": 34,
+     "local": 29,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2027-01-03",
+     "total": 19,
+     "local": 17,
+     "ticketmaster": 2
+    }
+   ]
+  },
+  {
+   "area": "West Palm Beach, FL",
+   "zip": "33401",
+   "verdict": "READY",
+   "goodDays": 13,
+   "totalLocal": 185,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 19,
+     "local": 18,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-22",
+     "total": 28,
+     "local": 27,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-23",
+     "total": 15,
+     "local": 14,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-24",
+     "total": 5,
+     "local": 5,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-25",
+     "total": 6,
+     "local": 6,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-26",
+     "total": 13,
+     "local": 12,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-27",
+     "total": 13,
+     "local": 11,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-28",
+     "total": 15,
+     "local": 13,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-29",
+     "total": 23,
+     "local": 23,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-30",
+     "total": 17,
+     "local": 17,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-31",
+     "total": 14,
+     "local": 13,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-01",
+     "total": 4,
+     "local": 3,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-02",
+     "total": 12,
+     "local": 11,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-03",
+     "total": 14,
+     "local": 12,
+     "ticketmaster": 2
+    }
+   ]
+  },
+  {
+   "area": "Boynton Beach, FL",
+   "zip": "33435",
+   "verdict": "READY",
+   "goodDays": 12,
+   "totalLocal": 303,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 32,
+     "local": 31,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-22",
+     "total": 42,
+     "local": 41,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-23",
+     "total": 29,
+     "local": 28,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-24",
+     "total": 12,
+     "local": 12,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-25",
+     "total": 4,
+     "local": 4,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-26",
+     "total": 23,
+     "local": 22,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-27",
+     "total": 14,
+     "local": 12,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-28",
+     "total": 28,
+     "local": 26,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-29",
+     "total": 36,
+     "local": 35,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-30",
+     "total": 30,
+     "local": 30,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-31",
+     "total": 29,
+     "local": 27,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2027-01-01",
+     "total": 5,
+     "local": 4,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-02",
+     "total": 17,
+     "local": 16,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-03",
+     "total": 17,
+     "local": 15,
+     "ticketmaster": 2
+    }
+   ]
+  },
+  {
+   "area": "Wellington, FL",
+   "zip": "33414",
+   "verdict": "READY",
+   "goodDays": 13,
+   "totalLocal": 227,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 21,
+     "local": 20,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-22",
+     "total": 34,
+     "local": 33,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-23",
+     "total": 17,
+     "local": 16,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-24",
+     "total": 7,
+     "local": 7,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-25",
+     "total": 6,
+     "local": 6,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-26",
+     "total": 15,
+     "local": 14,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-27",
+     "total": 14,
+     "local": 12,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-28",
+     "total": 20,
+     "local": 18,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-29",
+     "total": 30,
+     "local": 30,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-30",
+     "total": 23,
+     "local": 23,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-31",
+     "total": 20,
+     "local": 18,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2027-01-01",
+     "total": 4,
+     "local": 3,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-02",
+     "total": 13,
+     "local": 12,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-03",
+     "total": 17,
+     "local": 15,
+     "ticketmaster": 2
+    }
+   ]
+  },
+  {
+   "area": "Jupiter, FL",
+   "zip": "33458",
+   "verdict": "READY",
+   "goodDays": 13,
+   "totalLocal": 136,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 15,
+     "local": 14,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-22",
+     "total": 20,
+     "local": 19,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-23",
+     "total": 11,
+     "local": 10,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-24",
+     "total": 5,
+     "local": 5,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-25",
+     "total": 6,
+     "local": 6,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-26",
+     "total": 8,
+     "local": 7,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-27",
+     "total": 8,
+     "local": 6,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-28",
+     "total": 12,
+     "local": 11,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-29",
+     "total": 16,
+     "local": 16,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-30",
+     "total": 11,
+     "local": 11,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-31",
+     "total": 11,
+     "local": 11,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2027-01-01",
+     "total": 5,
+     "local": 4,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-02",
+     "total": 9,
+     "local": 8,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-03",
+     "total": 10,
+     "local": 8,
+     "ticketmaster": 2
+    }
+   ]
+  },
+  {
+   "area": "Orlando, FL",
+   "zip": "32801",
+   "verdict": "READY",
+   "goodDays": 13,
+   "totalLocal": 626,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 64,
+     "local": 60,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-22",
+     "total": 102,
+     "local": 96,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-23",
+     "total": 95,
+     "local": 88,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2026-12-24",
+     "total": 11,
+     "local": 7,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-25",
+     "total": 7,
+     "local": 3,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-26",
+     "total": 52,
+     "local": 43,
+     "ticketmaster": 9
+    },
+    {
+     "date": "2026-12-27",
+     "total": 28,
+     "local": 22,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-28",
+     "total": 63,
+     "local": 60,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-29",
+     "total": 83,
+     "local": 78,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-30",
+     "total": 68,
+     "local": 63,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-31",
+     "total": 26,
+     "local": 15,
+     "ticketmaster": 11
+    },
+    {
+     "date": "2027-01-01",
+     "total": 15,
+     "local": 10,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2027-01-02",
+     "total": 61,
+     "local": 53,
+     "ticketmaster": 8
+    },
+    {
+     "date": "2027-01-03",
+     "total": 31,
+     "local": 28,
+     "ticketmaster": 3
+    }
+   ]
+  },
+  {
+   "area": "Winter Park, FL",
+   "zip": "32789",
+   "verdict": "READY",
+   "goodDays": 13,
+   "totalLocal": 638,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 64,
+     "local": 60,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-22",
+     "total": 104,
+     "local": 98,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-23",
+     "total": 98,
+     "local": 91,
+     "ticketmaster": 7
+    },
+    {
+     "date": "2026-12-24",
+     "total": 13,
+     "local": 9,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-25",
+     "total": 7,
+     "local": 3,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-26",
+     "total": 52,
+     "local": 43,
+     "ticketmaster": 9
+    },
+    {
+     "date": "2026-12-27",
+     "total": 28,
+     "local": 22,
+     "ticketmaster": 6
+    },
+    {
+     "date": "2026-12-28",
+     "total": 64,
+     "local": 61,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-29",
+     "total": 84,
+     "local": 79,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-30",
+     "total": 70,
+     "local": 65,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-31",
+     "total": 27,
+     "local": 16,
+     "ticketmaster": 11
+    },
+    {
+     "date": "2027-01-01",
+     "total": 15,
+     "local": 10,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2027-01-02",
+     "total": 61,
+     "local": 53,
+     "ticketmaster": 8
+    },
+    {
+     "date": "2027-01-03",
+     "total": 31,
+     "local": 28,
+     "ticketmaster": 3
+    }
+   ]
+  },
+  {
+   "area": "Tampa, FL",
+   "zip": "33602",
+   "verdict": "READY",
+   "goodDays": 12,
+   "totalLocal": 237,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 34,
+     "local": 32,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-22",
+     "total": 46,
+     "local": 42,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-23",
+     "total": 19,
+     "local": 17,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-24",
+     "total": 7,
+     "local": 7,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-25",
+     "total": 1,
+     "local": 1,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-26",
+     "total": 13,
+     "local": 9,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-27",
+     "total": 10,
+     "local": 5,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-28",
+     "total": 25,
+     "local": 23,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-29",
+     "total": 32,
+     "local": 29,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-30",
+     "total": 28,
+     "local": 27,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-31",
+     "total": 34,
+     "local": 30,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2027-01-01",
+     "total": 7,
+     "local": 5,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2027-01-02",
+     "total": 11,
+     "local": 7,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2027-01-03",
+     "total": 6,
+     "local": 3,
+     "ticketmaster": 3
+    }
+   ]
+  },
+  {
+   "area": "St. Petersburg, FL",
+   "zip": "33701",
+   "verdict": "READY",
+   "goodDays": 12,
+   "totalLocal": 194,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 29,
+     "local": 28,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-22",
+     "total": 39,
+     "local": 36,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-23",
+     "total": 11,
+     "local": 10,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-24",
+     "total": 7,
+     "local": 7,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-25",
+     "total": 1,
+     "local": 1,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-26",
+     "total": 9,
+     "local": 7,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2026-12-27",
+     "total": 9,
+     "local": 5,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-28",
+     "total": 20,
+     "local": 19,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-29",
+     "total": 25,
+     "local": 22,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-30",
+     "total": 20,
+     "local": 20,
+     "ticketmaster": 0
+    },
+    {
+     "date": "2026-12-31",
+     "total": 27,
+     "local": 23,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2027-01-01",
+     "total": 7,
+     "local": 6,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-02",
+     "total": 11,
+     "local": 7,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2027-01-03",
+     "total": 6,
+     "local": 3,
+     "ticketmaster": 3
+    }
+   ]
+  },
+  {
+   "area": "Manhattan, NY",
+   "zip": "10001",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 1453,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 280,
+     "local": 217,
+     "ticketmaster": 63
+    },
+    {
+     "date": "2026-12-22",
+     "total": 315,
+     "local": 231,
+     "ticketmaster": 84
+    },
+    {
+     "date": "2026-12-23",
+     "total": 272,
+     "local": 185,
+     "ticketmaster": 87
+    },
+    {
+     "date": "2026-12-24",
+     "total": 93,
+     "local": 57,
+     "ticketmaster": 36
+    },
+    {
+     "date": "2026-12-25",
+     "total": 16,
+     "local": 11,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-26",
+     "total": 81,
+     "local": 78,
+     "ticketmaster": 3
+    },
+    {
+     "date": "2026-12-27",
+     "total": 45,
+     "local": 40,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-28",
+     "total": 203,
+     "local": 125,
+     "ticketmaster": 78
+    },
+    {
+     "date": "2026-12-29",
+     "total": 232,
+     "local": 149,
+     "ticketmaster": 83
+    },
+    {
+     "date": "2026-12-30",
+     "total": 237,
+     "local": 147,
+     "ticketmaster": 90
+    },
+    {
+     "date": "2026-12-31",
+     "total": 98,
+     "local": 77,
+     "ticketmaster": 21
+    },
+    {
+     "date": "2027-01-01",
+     "total": 24,
+     "local": 20,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2027-01-02",
+     "total": 80,
+     "local": 76,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2027-01-03",
+     "total": 42,
+     "local": 40,
+     "ticketmaster": 2
+    }
+   ]
+  },
+  {
+   "area": "Brooklyn, NY",
+   "zip": "11201",
+   "verdict": "READY",
+   "goodDays": 14,
+   "totalLocal": 1342,
+   "days": [
+    {
+     "date": "2026-12-21",
+     "total": 262,
+     "local": 199,
+     "ticketmaster": 63
+    },
+    {
+     "date": "2026-12-22",
+     "total": 295,
+     "local": 210,
+     "ticketmaster": 85
+    },
+    {
+     "date": "2026-12-23",
+     "total": 258,
+     "local": 172,
+     "ticketmaster": 86
+    },
+    {
+     "date": "2026-12-24",
+     "total": 88,
+     "local": 52,
+     "ticketmaster": 36
+    },
+    {
+     "date": "2026-12-25",
+     "total": 16,
+     "local": 11,
+     "ticketmaster": 5
+    },
+    {
+     "date": "2026-12-26",
+     "total": 76,
+     "local": 75,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2026-12-27",
+     "total": 42,
+     "local": 38,
+     "ticketmaster": 4
+    },
+    {
+     "date": "2026-12-28",
+     "total": 194,
+     "local": 116,
+     "ticketmaster": 78
+    },
+    {
+     "date": "2026-12-29",
+     "total": 214,
+     "local": 133,
+     "ticketmaster": 81
+    },
+    {
+     "date": "2026-12-30",
+     "total": 226,
+     "local": 136,
+     "ticketmaster": 90
+    },
+    {
+     "date": "2026-12-31",
+     "total": 91,
+     "local": 71,
+     "ticketmaster": 20
+    },
+    {
+     "date": "2027-01-01",
+     "total": 20,
+     "local": 19,
+     "ticketmaster": 1
+    },
+    {
+     "date": "2027-01-02",
+     "total": 74,
+     "local": 72,
+     "ticketmaster": 2
+    },
+    {
+     "date": "2027-01-03",
+     "total": 39,
+     "local": 38,
+     "ticketmaster": 1
+    }
+   ]
+  }
+ ]
+}
