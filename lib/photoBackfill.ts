@@ -1,6 +1,7 @@
 import {db} from "./db";
-import {imageKey,isOwnImage,storePhotoFromUrl,lastPhotoStoreError} from "./images";
+import {imageKey,isOwnImage,storePhotoFromUrl,lastPhotoStoreError,existingImageKeys} from "./images";
 import {dedupeKey} from "./ingestion/utils";
+import {fetchPageHtml,pageFacts} from "./sources/freeDetails";
 import type {EventRecord} from "./ingestion/types";
 
 // Automatic photo repair — no admin page, no secret, no manual step.
@@ -75,6 +76,72 @@ export async function backfillEventPhotos(site:string):Promise<{fixed:number;ski
  *  self-heal adds: the photo-less backlog drains over runs, and most events
  *  already have a stored photo, so the cap is rarely reached. */
 export const MAX_PHOTO_HEALS_PER_SOURCE=10;
+
+/** General photo backfill over the photo-less backlog — the PR #89 backfill, but
+ *  for every event, not named ones. Two kinds of upcoming active events:
+ *  - an external image_url with no stored /img/ copy: store the copy;
+ *  - no image at all: try the event's official_url og:image (same rejection checks).
+ *  Bounded per run (attempt cap + time budget) and recorded in photo_backfills by
+ *  (event_id, source URL) once fixed, so a fixed event is never touched again and
+ *  a changed photo is attempted once. A failed fetch is NOT recorded (retried on
+ *  the next run, like the named backfill above) and never fails the run — a missed
+ *  photo falls back to the library substitute, which is the status quo. Instagram
+ *  links and Ticketmaster dam/c/ placeholders are skipped: keepImages already
+ *  attempted the first at read time, and the second is dropped at read time. */
+export const MAX_GENERAL_PHOTO_BACKFILLS_PER_RUN=20;
+export const MAX_GENERAL_PHOTO_BACKFILL_MS=20000;
+const SOCIAL_OFFICIAL=/instagram\.com|facebook\.com/i;
+export async function backfillMissingPhotos():Promise<{fixed:number;skipped:number;failed:number}>{
+ const out={fixed:0,skipped:0,failed:0};
+ const t0=Date.now();
+ try{await ensurePhotoBackfills()}catch(e:any){console.log(`photo backfill: ${e?.message||e}`);return out}
+ let rows:any[]=[];
+ try{
+  rows=(await db.query(`select id,title,image_url,official_url from events where status='active' and local_date>=current_date and ((image_url is not null and image_url not like '/img/%' and image_url not like '%cdninstagram.com%' and image_url not like '%fbcdn.net%' and image_url not like '%ticketm.net/dam/c/%') or image_url is null) order by local_date asc,id asc limit 60`)).rows;
+ }catch(e:any){console.log(`photo backfill: ${e?.message||e}`);return out}
+ // Batch-check which external URLs already have a stored copy (the copy exists but
+ // the pointer was never updated — that fix costs no fetch and no attempt).
+ const ext=rows.filter(r=>r.image_url);
+ const keys=new Map(ext.map(r=>[imageKey(r.image_url),r.image_url]));
+ let have=new Set<string>();
+ try{have=await existingImageKeys([...keys.keys()])}catch{}
+ const record=async(id:number,url:string)=>{await db.query("insert into photo_backfills(event_id,image_url) values($1,$2) on conflict(event_id) do update set image_url=excluded.image_url,fixed_at=now()",[id,url]).catch(()=>{})};
+ const done=async(id:number,url:string)=>{const r=(await db.query("select image_url from photo_backfills where event_id=$1",[id]).catch(()=>({rows:[]}))).rows[0];return r?.image_url===url};
+ let attempts=0;
+ for(const r of rows){
+  if(attempts>=MAX_GENERAL_PHOTO_BACKFILLS_PER_RUN||Date.now()-t0>MAX_GENERAL_PHOTO_BACKFILL_MS)break;
+  try{
+   if(r.image_url){
+    // Kind (a): external photo, no stored copy yet.
+    if(have.has(imageKey(r.image_url))){
+     await db.query("update events set image_url=$1,updated_at=now() where id=$2",[`/img/${imageKey(r.image_url)}`,r.id]).catch(()=>{});
+     await record(r.id,r.image_url);out.fixed++;continue;
+    }
+    if(await done(r.id,r.image_url)){out.skipped++;continue}
+    attempts++;
+    const stored=await storePhotoFromUrl(r.image_url);
+    if(!stored){console.log(`photo backfill db-${r.id}: ${lastPhotoStoreError}`);out.failed++;continue}
+    await db.query("update events set image_url=$1,updated_at=now() where id=$2",[stored,r.id]).catch(()=>{});
+    await record(r.id,r.image_url);out.fixed++;
+   }else{
+    // Kind (b): no photo at all — try the organizer's page.
+    const u=String(r.official_url||"");
+    if(!u||SOCIAL_OFFICIAL.test(u)){out.skipped++;continue}
+    if(await done(r.id,u)){out.skipped++;continue}
+    attempts++;
+    const html=await fetchPageHtml(u);
+    const img=html?pageFacts(html).image:undefined;
+    if(!img){out.failed++;continue}
+    if(await done(r.id,img)){out.skipped++;continue}
+    const stored=await storePhotoFromUrl(img);
+    if(!stored){console.log(`photo backfill db-${r.id}: ${lastPhotoStoreError}`);out.failed++;continue}
+    await db.query("update events set image_url=$1,updated_at=now() where id=$2",[stored,r.id]).catch(()=>{});
+    await record(r.id,img);out.fixed++;
+   }
+  }catch(e:any){console.log(`photo backfill db-${r.id}: ${e?.message||e}`);out.failed++}
+ }
+ return out;
+}
 
 /** Self-heal for one ingested record, before it is saved. A website source's photo
  *  is an external link, which /me never shows and which can break — when the event

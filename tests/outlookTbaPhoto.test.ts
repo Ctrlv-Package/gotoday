@@ -87,7 +87,7 @@ test("page resolves last-occurrence photos and passes photoNote to the card",()=
  const page=src("../app/me/page.tsx");
  assert.ok(page.includes("...following.map(f=>f.last).filter((x):x is MyEventRow=>!!x)"),"last rows join the picture lookup");
  assert.ok(page.includes('t("Photo coming once the next date is announced")'));
- assert.ok(page.includes("followedPlaceholder(f,desc,t(\"Photo coming once the next date is announced\"),f.last?savedPics.get(f.last.id):undefined,f.last?savedBackup.get(f.last.id):undefined)"));
+ assert.ok(page.includes("followedPlaceholder(f,desc,t(\"Photo coming once the next date is announced\"),f.last?savedPics.get(f.last.id):undefined,f.last?savedBackup.get(f.last.id):undefined,f.last?stockIds.has(f.last.id):undefined)"));
  assert.ok(page.includes("photoNote={p.photoNote}"));
 });
 

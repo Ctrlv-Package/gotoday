@@ -8,7 +8,7 @@ import {slug} from "../ingestion/utils";
 // description. Each event is looked up once (results are cached in event_details), and only a few per
 // account per run, so the cost stays small.
 
-export type Details={url?:string;summary?:string;goodToKnow?:string;start?:string;end?:string;place?:string;address?:string;free?:boolean|null;kids?:boolean|null;price?:string};
+export type Details={url?:string;summary?:string;goodToKnow?:string;start?:string;end?:string;place?:string;address?:string;free?:boolean|null;kids?:boolean|null;price?:string;image?:string};
 type Ask={title:string;date:string;city:string;place?:string;account:string};
 
 const MODEL=process.env.EVENT_DETAILS_MODEL||process.env.EVENT_EXTRACT_MODEL||"claude-haiku-4-5-20251001";
@@ -22,7 +22,7 @@ Seen on Instagram: @${a.account}
 
 Search the web. Only use a page that is clearly about THIS event on THIS date (the organizer's site, the venue's site, the city's calendar, Eventbrite, etc.). Prefer the organizer's own page. If you can't find one, say so — never guess.
 Reply with JSON only:
-{"found":true|false,"url":"https://...","summary":"2–3 plain sentences: what it is and what there is to do","goodToKnow":"one or two sentences, only when the official page states a requirement for attending (proof of residency, ID, age limit, tickets/registration required)","start":"HH:MM","end":"HH:MM","place":"venue name","address":"street, city","price":"$39.99 adults, $19.99 children","free":true|false|null,"kids":true|false|null}
+{"found":true|false,"url":"https://...","summary":"2–3 plain sentences: what it is and what there is to do","goodToKnow":"one or two sentences, only when the official page states a requirement for attending (proof of residency, ID, age limit, tickets/registration required)","start":"HH:MM","end":"HH:MM","place":"venue name","address":"street, city","price":"$39.99 adults, $19.99 children","free":true|false|null,"kids":true|false|null,"image":"the official page's og:image or main event photo URL, only when the page actually has one"}
 Omit fields you don't know. "price": copy the amounts verbatim whenever the page states any price — a listing must never show "Paid" with no amount when the page stated one. Never guess: a venue's usual admission is not this event's price.`;
 
 export async function lookupDetails(a:Ask,cacheOnly=false):Promise<Details|null>{

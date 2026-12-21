@@ -7,6 +7,7 @@ import {slug} from "../ingestion/utils";
 import {lookupDetails,thinSummary,type Details} from "./eventDetails";
 import {freeLookup,captionSites} from "./freeDetails";
 import {keepImages} from "../images";
+import {isGenericPicture} from "../pictures";
 import {paidReadAllowed} from "../readerCounts";
 import {resolveCost} from "../facets";
 import {priceFromText} from "../ingestion/utils";
@@ -370,6 +371,15 @@ export function applyDetailsToRecord(e:EventRecord,d:Details,accountVenue?:strin
  if(d.price&&!e.priceText){e.priceText=d.price;e.isFree=false;e.tags=(e.tags||[]).filter(x=>!/^free$/i.test(x.trim()));if(!e.tags.some(x=>/^paid$/i.test(x.trim())))e.tags.push("Paid")}
  else if(d.free===true){e.isFree=true;if(!e.tags.includes("Free"))e.tags.push("Free")}
  if(d.kids===true&&!e.tags.includes("Family"))e.tags.push("Family");
+ // The official page's own photo, when the record has none — or only a borrowed one the
+ // quarantine gate would strip anyway: the organizer's picture beats a library substitute.
+ // A logo or banner never counts (same rejection as the cards), a relative path resolves
+ // against the official page, and a real own-slide Instagram photo is never replaced.
+ if(d.image){
+  let img:string|undefined;
+  try{const u=new URL(d.image,d.url||undefined);if(u.protocol==="http:"||u.protocol==="https:")img=u.href}catch{}
+  if(img&&!isGenericPicture(img)&&(!e.image||e.imageBorrowed)){e.image=img;e.imageBorrowed=undefined}
+ }
  // A street address names its town ("1103 N Federal Hwy, Pompano Beach, FL 33062"): take it when
  // the record has no town yet (a round-up leaves the city blank rather than borrowing the account's).
  if(!e.city&&e.address){const town=townFromAddress(e.address);if(town)e.city=town}

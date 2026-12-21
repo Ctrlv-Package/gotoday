@@ -9,7 +9,7 @@ import {cityCoords} from "../../../lib/ingestion/geocode";
 import {assignSeries} from "../../../lib/series";
 import {purgeImages} from "../../../lib/images";
 import {buildLibrary} from "../../../lib/stockPhotos";
-import {backfillEventPhotos} from "../../../lib/photoBackfill";
+import {backfillEventPhotos,backfillMissingPhotos} from "../../../lib/photoBackfill";
 import {ensureSchema} from "../../../lib/schema";
 import {isMiddayIngest} from "../../../lib/ingestion/midday";
 // Call the site by its public address: a scheduled run may arrive on an internal Vercel URL that
@@ -78,6 +78,7 @@ async function run(req:NextRequest){
   if(left()>210e3)await Promise.race([purgeImages().catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // saved pictures of events that are over
   if(left()>210e3)await Promise.race([buildLibrary(10).catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // stock photo library: fill any event type still missing photos
   if(left()>210e3)await Promise.race([backfillEventPhotos(SITE).catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // one-time photo backfill for two past events whose flyers were never stored (then a no-op)
+  if(left()>210e3)await Promise.race([backfillMissingPhotos().catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // general photo backfill: photo-less upcoming events get their organizer's photo (then a no-op per URL)
   if(left()>210e3)await Promise.race([refreshRepeating(SITE).catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // repeating community events: list the next dates
   if(left()>210e3)await Promise.race([decidePending(6).catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // photo types for new event titles (AI, free tier)
   if(left()>210e3)await Promise.race([assignSeries().catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // annual-event families for listings added since the last run
