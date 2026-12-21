@@ -52,7 +52,12 @@ function pageFacts(html:string){
  const hm=(s?:string)=>s&&/T(\d{2}:\d{2})/.exec(s)?.[1];
  const offers=[ev?.offers].flat().filter(Boolean);
  const free=offers.length?offers.every((o:any)=>Number(o?.price)===0):(ev?.isAccessibleForFree===true?true:null);
- return{title,desc,start:ev?.startDate as string|undefined,startTime:hm(ev?.startDate),endTime:hm(ev?.endDate),place:place?stripHtml(place):undefined,address,free,text:stripHtml(html).slice(0,20000)};
+ // A price the page states in its own structured data (adult/child tickets): the amounts,
+ // so enrichment can settle the cost instead of leaving it to the Free default. One distinct
+ // price reads as itself; several read as a range.
+ const prices=[...new Set(offers.map((o:any)=>Number(o?.price)).filter((n:number)=>Number.isFinite(n)&&n>0))].sort((a,b)=>a-b);
+ const price=prices.length===1?`$${prices[0]}`:prices.length>1?`$${prices[0]}–$${prices[prices.length-1]}`:undefined;
+ return{title,desc,start:ev?.startDate as string|undefined,startTime:hm(ev?.startDate),endTime:hm(ev?.endDate),place:place?stripHtml(place):undefined,address,free,price,text:stripHtml(html).slice(0,20000)};
 }
 
 const MONTHS=["january","february","march","april","may","june","july","august","september","october","november","december"];
@@ -84,7 +89,7 @@ export async function freeLookup(a:{title:string;date:string;city:string;sites:s
    const titleHit=w.filter(x=>slug(f.title).includes(x)).length>=need;
    const dateOk=f.start?f.start.slice(0,10)===a.date:mentionsDate(f.text,a.date);
    if(!titleHit||!dateOk||f.desc.length<40)continue;
-   found={found:true,url:c.u,summary:f.desc.slice(0,700),start:f.startTime,end:f.endTime,place:f.place,address:f.address,free:f.free};
+   found={found:true,url:c.u,summary:f.desc.slice(0,700),start:f.startTime,end:f.endTime,place:f.place,address:f.address,free:f.free,price:f.price};
    break;
   }
  }

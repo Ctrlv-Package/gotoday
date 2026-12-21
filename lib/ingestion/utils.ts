@@ -106,9 +106,16 @@ const CAMPUS_TAG=/(^|\|)\s*(academic\/registrar|training and development|profess
 // permanent exhibit ("Dinosaur Hall", "Ongoing. See the T-Rex.") keeps that reason.
 const ATTRACTION_INVITE=/\b(stop by|come (by|see|visit|check out|say hi)|drop by|swing by|visit (us|the|our)|come and see|see (the|our|some)|check out (the|our|some)|say hello to)\b/i;
 const SCHEDULED_THING=/\b(show|performance|concert|tour|feeding|encounter|demonstration|program|workshop|class|talk|story ?time|ceremony|parade|festival|fair|market|movie|exhibit(ion)?|tickets?|registration|food trucks?|santa|easter bunny|character|meet and greet|\d{1,2}(:\d{2})?\s*(am|pm))\b/i;
-export type DiscoveryReason="announcement"|"meeting"|"passive-display"|"service-or-support"|"fitness-class"|"recurring-instruction"|"marked-ineligible"|"everyday-attraction";
+export type DiscoveryReason="announcement"|"meeting"|"passive-display"|"service-or-support"|"fitness-class"|"recurring-instruction"|"marked-ineligible"|"everyday-attraction"|"missing-time"|"missing-place";
 export function discoveryRejection(e:EventRecord):DiscoveryReason|null{
  if(e.isDiscoveryEligible===false)return"marked-ineligible";
+ // A reader that states the time or the place was not stated: the event cannot publish on a
+ // guess — no midnight "All day", no borrowed home city. After enrichment has tried, an event
+ // with no known time or place is rejected (recorded in rejected_events, visible for review)
+ // instead of published. The flags are set only at ingest, on the record itself; stored rows
+ // never carry them, so this never hides a row at read time.
+ if(e.timeUnknown)return"missing-time";
+ if(e.placeUnknown)return"missing-place";
  const title=e.title.replace(/\bboard[- ]?games?\b/gi,"games");
  const tagText=(e.tags||[]).join(" | ");
  // Library calendars list real public programs (chair yoga, language cafés, citizenship
@@ -336,6 +343,9 @@ export function normalize(e:EventRecord):EventRecord{
  // $24/$17 and the row still carried no Paid marker from the price alone).
  if(paid&&!free){tags=tags.filter(t=>!/^free$/i.test(t.trim()));if(!tags.some(t=>/^paid$/i.test(t.trim())))tags.push("Paid")}
  return{...e,title:e.title.trim(),venue:e.venue.trim(),city:e.city.trim(),tags:Array.from(new Set(tags)),isFree:free,
+  // An assumed-Free mark only ever rides on a Free listing: a venue admission price or a stated
+  // price found later in this same pass flips the listing to Paid, and the assumption goes with it.
+  freeAssumed:free?!!e.freeAssumed:false,
   ageMin:ages?.[0],ageMax:ages?.[1],lastVerified:e.lastVerified||new Date().toISOString()};
 }
 

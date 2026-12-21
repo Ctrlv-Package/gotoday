@@ -60,7 +60,7 @@ export function kidAgeRange(e:In):[number,number]|null{
 
 /** Indoors or outdoors, from what the event is (a 5K, a festival) first, then where it is. undefined = can't tell. */
 const OUT_WHAT=/\b(5k|10k|fun run|run(ning)?|walk(athon)?|race|trot|dash|marathon|triathlon|parade|fireworks|festival|fest|fair|carnival|farmers market|market|pumpkin patch|hayrides?|trunk[- ]or[- ]treat|block party|egg hunt|food trucks?|movie (in|at) the park|moonlight movie|kayak\w*|paddle\w*|bike ride|fishing|camping|hike|hiking|nature walk|outdoors?|picnic|beach clean ?up|car show|golf|soccer|baseball|softball|flag football|regatta|boat parade)\b/i;
-const OUT_WHERE=/\b(park|parks|beach|trail|garden|gardens|farm|stables|lake|nature (area|center|preserve)|natural area|preserve|amphithea\w*|pier|marina|campground|field|fields|plaza|promenade|boulevard|blvd|street|stadium|ranch|ranches|sanctuary|pool|splash pad|zoo|outdoors?)\b/i;
+const OUT_WHERE=/\b(park|parks|beach|trail|garden|gardens|farm|stables|lake|nature (area|center|preserve)|natural area|preserve|amphithea\w*|pier|marina|campground|field|fields|plaza|promenade|boulevard|blvd|street|stadium|ranch|ranches|sanctuary|pool|splash pad|zoo|outdoors?|town center|shopping center|outlet center|marketplace|artisan market)\b/i;
 const IN_WHERE=/\b(building|level \d\w*|floor|library|branch|museum|theat(re|er)|gallery|auditorium|room|indoors?|studio|mall|arena|hall|center|centre|church|school|cinema|bowling|skating rink|ice rink)\b/i;
 export function settingFor(e:{title?:string;venue?:string;source?:string;desc?:string}):"Indoor"|"Outdoor"|undefined{
  const t=e.title||"",v=e.venue||"";
@@ -75,6 +75,11 @@ export function settingFor(e:{title?:string;venue?:string;source?:string;desc?:s
  const libSrc=/library|libraries/i.test(e.source||"");
  const lib=libSrc?!/\b(lawn|garden|courtyard|patio|pavilion|amphithea\w*|outdoors?|outside|trail|beach)\b/i.test(v):!/\bpark\b/i.test(v)&&/\b(library|branch)\b/i.test(v);
  if(OUT_WHAT.test(t)&&!(lib&&!/\b(outdoors?|garden|nature walk|in the park)\b/i.test(t)))return"Outdoor";
+ // The write-up names the market even when the title doesn't ("Yuletide Carolers" at the
+ // "Holiday Artisan Market"): a market is outdoors, unless the venue is a building. A
+ // town/shopping/outlet center is an open-air place, not a building, so it doesn't block —
+ // and OUT_WHERE above already calls those Outdoor. A community/recreation center does block.
+ if(!lib&&/\bmarket\b/i.test(e.desc||"")&&!/\b(building|library|branch|museum|theat(re|er)|gallery|auditorium|room|studio|mall|arena|hall|church|school|cinema)\b/i.test(v)&&!/\b(community|recreation|cultural|senior|youth) center\b/i.test(v))return"Outdoor";
  if(lib)return"Indoor";
  if(libSrc&&/\b(lawn|garden|courtyard|patio|pavilion|amphithea\w*|outdoors?|outside|trail|beach)\b/i.test(v))return"Outdoor";
  // A street address as the venue ("835 NE 132 Street") says nothing about indoors or out.
@@ -199,7 +204,11 @@ export function facetsFor(e:In):Facet[]{
   &&has(/\b(festivals?|fests?|fair|parades?|carnivals?|celebrations?|block party|fun day|family day|trunk[- ]or[- ]treat|tree lighting|lights? up|egg hunt|day of the dead|d[ií]a de (los )?muertos|touch[- ]a[- ]truck|movie (night|in the park))\b/i,t)
   &&!has(/\$\s?\d|\b(tickets?|admission|entry fee|cover charge|per person|wristbands?|pre-?sale|early bird|vip|gala|registration fee|\bfee\b)\b/i,`${t} ${d}`)
   &&!tagHas(/^(tickets|paid)$/i);
- if(!dine&&(!paid&&(e.isFree||tagHas(/^free$/i)||freeTitle||freeSaid||parkMovie||publicFest)||!paid&&(gov&&!showLike&&e.source!=="Ticketmaster"&&!priced&&!tagHas(/^tickets$/i))))out.add("Free");
+ // A market at a town center, marketplace or plaza is free to walk into on the same reasoning —
+ // generalises publicFest beyond its title words: the place says free, not the event's name
+ // ("Yuletide Carolers" is carolers, not a festival word, but the Holiday Artisan Market is).
+ const communityMarket=communityMarketFree(e);
+ if(!dine&&(!paid&&(e.isFree||tagHas(/^free$/i)||freeTitle||freeSaid||parkMovie||publicFest||communityMarket)||!paid&&(gov&&!showLike&&e.source!=="Ticketmaster"&&!priced&&!tagHas(/^tickets$/i))))out.add("Free");
  // Paid and the setting are facets like the rest, so the chips, the detail badges
  // and search all read the same answer: a listing that costs money is Paid (never
  // Free at the same time — `paid` above already excludes free titles), and the
@@ -219,6 +228,35 @@ export function diningNotFree(e:{title?:string;desc?:string|null;source?:string}
  // City and parks pancake breakfasts and community dinners are still free when the city says so via its own feed.
  if(CITY_SOURCE(e.source)&&!/\b(reservations?|book (now|a table)|per person|menu|seatings?)\b/i.test(x))return false;
  return true;
+}
+
+/** A public community market at a town center, marketplace, plaza or similar open place — free to
+ *  walk into unless something says otherwise: no price, no tickets, not a ticketed show, not a
+ *  meal out. The place says free, not the event's name, so it also covers events whose titles
+ *  carry no festival word ("Yuletide Carolers" at the Holiday Artisan Market). */
+export function communityMarketFree(e:In):boolean{
+ if(e.source==="Ticketmaster")return false;
+ const t=e.title||"",d=e.desc||"";
+ // No price anywhere, no tickets/admission/fee named.
+ if(/\$\s?\d|\btickets?\b|\badmission\b|\bfees?\b|\bcost\b|\bprice\b|\bpurchase\b|\bpaid\b|\bper person\b/i.test(`${t} ${d}`))return false;
+ // Not a ticketed show (a musical, play, concert, gala) and not a meal out.
+ if(/\b(musical|the musical|play|theat(er|re)|broadway|concert|symphony|orchestra|ballet|opera|recital|comedy|comedian|gala|dinner|tribute|live in concert|performance|presents|on stage|productions?|tour)\b/i.test(t))return false;
+ if(diningNotFree(e))return false;
+ // The venue or the source is a town center, a market, or a plaza.
+ return /\b(town center|shopping center|outlet center|marketplace|artisan market|farmers? market|flea market|plaza|town square)\b/i.test(`${e.venue||""} ${e.source||""}`);
+}
+
+/** The last-resort cost call, made at ingest after the reader, the community-market rule and
+ *  enrichment have all had their chance (lib/sources/instagram.ts). A stated price, a named fee
+ *  or an explicit not-free reading settles it as Paid. A verified Free — the reader or enrichment
+ *  said free, the text says free, or a confident rule (facetsFor) fires — stays Free with no
+ *  warning. Only when nothing anywhere said what it costs does the event default to Free,
+ *  flagged as assumed: the detail page then says so and asks the reader to confirm with the
+ *  organizer, instead of the card pretending Paid. */
+export function resolveCost(e:In):{isFree:boolean;freeAssumed:boolean}{
+ if(isPaid(e)||feeInText(e)||(e.tags||[]).some(t=>/^paid$/i.test(t.trim())))return{isFree:false,freeAssumed:false};
+ if(e.isFree===true||facetsFor(e).includes("Free"))return{isFree:true,freeAssumed:false};
+ return{isFree:true,freeAssumed:true};
 }
 
 /** Big events: the once-a-season community happenings worth a drive (festivals, fairs, parades, carnivals, yearly

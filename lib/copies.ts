@@ -35,7 +35,7 @@ export function sameEvent(a:string,b:string){
 const thin=(d:string)=>!d||/^Official .* event\.$/.test(d)||/^Posted by @/.test(d)||d.length<40;
 export const expired=(u:string)=>{const oe=/cdninstagram\.com|fbcdn\.net/.test(u)&&u.match(/[?&]oe=([0-9A-Fa-f]{8})/);return!!oe&&parseInt(oe[1],16)*1000<Date.now()};
 
-type Fillable={id:number;source:string;title:string;venue?:string|null;address?:string|null;category?:string|null;tags?:string[];stockImage?:boolean;backupImage?:string;description:string;image:string|null;city:string;lat:number|null;lng:number|null;ageMin:number|null;ageMax:number|null;start:Date;end?:Date|null;tz:string;goodToKnow?:string|null;isFree?:boolean;priceText?:string|null};
+type Fillable={id:number;source:string;title:string;venue?:string|null;address?:string|null;category?:string|null;tags?:string[];stockImage?:boolean;backupImage?:string;description:string;image:string|null;city:string;lat:number|null;lng:number|null;ageMin:number|null;ageMax:number|null;start:Date;end?:Date|null;tz:string;goodToKnow?:string|null;isFree?:boolean;priceText?:string|null;freeAssumed?:boolean};
 // The day scan below is the site's heaviest read: every event page used to run it fresh (Neon showed it at
 // 172k calls in 3 days, ~1 MB a call, against a 0.49 GB database). The rows for one day barely change between
 // ingestion runs, so they are cached per day, in the same module-level style as lib/stockPhotos caches its
@@ -50,7 +50,7 @@ async function dayRows(day:string):Promise<any[]>{
  const hit=dayCache.get(day);
  if(hit&&Date.now()-hit.at<DAY_CACHE_TTL_MS)return hit.rows;
  let rows:any[];
- try{rows=(await db.query(`select e.id,e.title,e.description,e.good_to_know,e.image_url,e.city,e.age_min,e.age_max,e.start_at,e.end_at,e.is_free,e.price_text,e.tags,s.name as source,v.name as venue,v.address,
+ try{rows=(await db.query(`select e.id,e.title,e.description,e.good_to_know,e.image_url,e.city,e.age_min,e.age_max,e.start_at,e.end_at,e.is_free,e.free_assumed,e.price_text,e.tags,s.name as source,v.name as venue,v.address,
    coalesce(v.latitude,e.latitude) as lat,coalesce(v.longitude,e.longitude) as lng
   from events e join sources s on s.id=e.source_id left join venues v on v.id=e.venue_id
   where e.local_date=$1::date and e.status='active' limit 3000`,[day])).rows}catch{return []}
@@ -59,7 +59,7 @@ async function dayRows(day:string):Promise<any[]>{
  while(dayCache.size>DAY_CACHE_MAX_DAYS){const oldest=[...dayCache.entries()].sort((a,b)=>a[1].at-b[1].at)[0];if(!oldest)break;dayCache.delete(oldest[0])}
  return rows;
 }
-export type CostEvidence={isFree?:boolean;priceText?:string|null;title?:string;desc?:string;tags?:string[]};
+export type CostEvidence={isFree?:boolean;priceText?:string|null;title?:string;desc?:string;tags?:string[];freeAssumed?:boolean};
 /** The organizer's stated cost for one listing, the same reading the list route
  *  makes per row (app/api/events/route.ts): a $ amount or a named fee is "paid",
  *  a "free"/"no cost" price is "free". */
@@ -77,7 +77,7 @@ function rowCost(c:CostEvidence):{stated:"paid"|"free"|null;paid:boolean}{
  *  always wins, so a city calendar that just doesn't mention the $5 doesn't make
  *  a ticketed show free — and a copy that states "Free admission" settles it
  *  free. Pure, so tests can drive it directly. */
-export function mergeCost(self:CostEvidence,copies:CostEvidence[]):{isFree:boolean;priceText?:string}{
+export function mergeCost(self:CostEvidence,copies:CostEvidence[]):{isFree:boolean;priceText?:string;freeAssumed?:boolean}{
  const rows=[self,...copies].map(c=>({...c,...rowCost(c)}));
  let m={isFree:!!self.isFree,priceText:self.priceText||undefined,stated:rows[0].stated,paid:rows[0].paid};
  for(const o of rows.slice(1)){
@@ -93,6 +93,12 @@ export function mergeCost(self:CostEvidence,copies:CostEvidence[]):{isFree:boole
   if(stated!=="free"&&(keepPaid||o.paid)){m.paid=true;m.isFree=false;}
   if(!m.isFree&&o.isFree&&!m.paid)m.isFree=true;
  }
+ // Assumed-Free survives only when nothing says otherwise: a stated price on any copy, or a
+ // verified Free on any copy, clears it. Rows saved before the flag existed read as verified
+ // (freeAssumed undefined), so they never gain a warning from a merge. Absent means verified:
+ // the flag is only ever present when true.
+ const verifiedFree=rows.some(r=>r.isFree&&!r.freeAssumed)||m.stated==="free";
+ if(m.isFree&&!m.paid&&!verifiedFree&&rows.some(r=>r.isFree))return{isFree:m.isFree,priceText:m.priceText,freeAssumed:true};
  return{isFree:m.isFree,priceText:m.priceText};
 }
 export async function fillFromCopies<T extends Fillable>(e:T):Promise<T>{
@@ -124,12 +130,14 @@ export async function fillFromCopies<T extends Fillable>(e:T):Promise<T>{
  if(!out.image)out.image=(await familyPictures([{title:e.title,city:e.city}])).get(familyKey(e.title,e.city))||null;
  // A stored picture (/img/…) that has since been cleaned out of storage is no picture.
  if(out.image&&/^\/img\//.test(out.image)){const r:any=await db.query("select 1 from images where key=$1",[out.image.slice(5)]).catch(()=>null);if(r&&r.rowCount===0)out.image=null}
- // Always keep a library photo ready as the backup, for any picture that fails to load in the browser.
- {const p=true?await stockPicture({title:e.title,desc:e.description,category:e.category||undefined,tags:e.tags,ageMax:e.ageMax,source:e.source,venue:e.venue}):"";
-  if(p&&!out.image){out.image=p;out.stockImage=true}else if(p)out.backupImage=p}
  // The place: the shared choice (lib/places) over this listing and all its copies.
  {const pl=choosePlace([{id:e.id,venue:e.venue,address:e.address,city:e.city,source:e.source,lat:e.lat,lng:e.lng},...copies.map((r:any)=>({id:r.id,venue:r.venue,address:r.address,city:r.city,source:r.source,lat:r.lat!=null?Number(r.lat):null,lng:r.lng!=null?Number(r.lng):null}))]);
   if(pl&&pl.id!==e.id||pl&&pl.venue!==e.venue){out.venue=pl.venue||null;out.address=pl.address||null;if(pl.lat!=null){out.lat=pl.lat;out.lng=pl.lng??out.lng}if(pl.city)out.city=pl.city}}
+ // Always keep a library photo ready as the backup, for any picture that fails to load in the browser.
+ // The pick is a pure function of the event (title + final venue — the same call the feed route makes),
+ // so the card and this page resolve the same photo; the backup avoids only this event's own picture.
+ {const p=await stockPicture({title:e.title,desc:e.description,category:e.category||undefined,tags:e.tags,ageMax:e.ageMax,source:e.source,venue:out.venue||e.venue},out.image?new Set([out.image]):undefined);
+  if(p&&!out.image){out.image=p;out.stockImage=true}else if(p)out.backupImage=p}
  if(!copies.length)return out;
 
  // The cost call the list route makes when it merges copies (see mergeCost): the page
@@ -137,8 +145,8 @@ export async function fillFromCopies<T extends Fillable>(e:T):Promise<T>{
  // db-3981018's own row says not-free while the card says Free from another copy of
  // the same concert. Facets are untouched (display only, like the card's chip row).
  if("isFree" in out){
-  const m=mergeCost({isFree:out.isFree,priceText:out.priceText,title:out.title,desc:out.description,tags:out.tags},copies.map((r:any)=>({isFree:!!r.is_free,priceText:r.price_text,title:r.title,desc:r.description,tags:Array.isArray(r.tags)?r.tags:[]})));
-  out.isFree=m.isFree;out.priceText=m.priceText??null;
+  const m=mergeCost({isFree:out.isFree,priceText:out.priceText,title:out.title,desc:out.description,tags:out.tags,freeAssumed:out.freeAssumed},copies.map((r:any)=>({isFree:!!r.is_free,priceText:r.price_text,title:r.title,desc:r.description,tags:Array.isArray(r.tags)?r.tags:[],freeAssumed:!!r.free_assumed})));
+  out.isFree=m.isFree;out.priceText=m.priceText??null;out.freeAssumed=m.freeAssumed;
  }
 
  // No time on this listing ("all day"): use the time another copy states.

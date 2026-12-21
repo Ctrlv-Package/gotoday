@@ -49,6 +49,7 @@ export default function EventCard({e,href,statusBadge,cancelled,extra,actions,sh
   <TrustRow worthGoing={!!e.worthGoing} loves={e.loves||0} lovedBefore={e.lovedBefore||0} saves={showSaves?0:(e.saves||0)} follows={e.follows||0}/>
   {e.desc&&<p className="desc">{e.desc}</p>}
   {(e.tags||[]).includes("Drop-in")?<div className="hint ok">✓ {t("Drop-in, no registration")}</div>:e.registration&&e.source!=="Ticketmaster"?<div className="hint">{e.registration.split(" · ").map(x=>t(x)).join(" · ")}</div>:null}
+  {e.freeAssumed&&e.isFree&&<div className="hint">⚠️ {t("Free — price not confirmed")}</div>}
   <div className="tags">{cardBadges({isFree:!!e.isFree,facets:(e.facets||[]) as any,ages:ageLabel(e,t)||undefined,category:e.category}).map(b=><span key={b.label} className={b.cls||undefined}>{t(b.label)}</span>)}</div>
  </>;
  if(!expandable)return <article className={`card${cancelled?" cancelled":""}`}>

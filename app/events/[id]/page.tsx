@@ -111,6 +111,8 @@ export default async function EventPage({params}:{params:Promise<{id:string}>}){
       {(cost||ages)&&<div className="fact"><div className="k">{ages?t("Cost & ages"):t("Cost")}</div><div className="v">{cost||t("See event page")}</div>{ages&&<div className="s">{ages}</div>}</div>}
      </div>
 
+     {e.freeAssumed&&e.isFree&&<div className="goodToKnow" role="note"><span className="gtkIcon" aria-hidden="true">⚠️</span><div><b>{t("Marked as free")}</b><p>{t("No price information was found. Please confirm with the organizer.")}</p></div></div>}
+
      {e.registrationText&&<div className={`reg${regFull?" full":""}`}>
       <div><b>{t(e.registrationText.split(" · ")[0])}</b>{e.registrationText.includes(" · ")&&<span> · {e.registrationText.split(" · ").slice(1).map(x=>t(x)).join(" · ")}</span>}
        {!directReg&&e.source!=="Ticketmaster"&&<div className="regHow">{t(regWhere==="library"?"Tap Register on the library page to sign up.":regWhere==="parks"?"Tap Register on the parks page to sign up.":"Tap Register on the event page to sign up.")}</div>}</div>
