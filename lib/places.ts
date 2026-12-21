@@ -17,7 +17,9 @@ export function placeScore(p:{venue?:string|null;address?:string|null;city?:stri
  return isGenericVenue(p.venue,p.city,p.source)?0:2;
 }
 
-export type Place={id:number;venue?:string|null;address?:string|null;city?:string|null;source?:string|null;lat?:number|null;lng?:number|null};
+// id is number|string: pg returns bigint columns as strings (events.id is bigint),
+// so listing ids arrive as "9838151" from the route; choosePlace coerces them.
+export type Place={id:number|string;venue?:string|null;address?:string|null;city?:string|null;source?:string|null;lat?:number|null;lng?:number|null};
 /** The street part of a venue address: venues often store the full address ("1675 Market St,
  *  Weston, FL 33326") next to the town, so the street box and the suggestion line strip the
  *  town/state/zip tail instead of showing it twice. A clean street address passes through. */
@@ -176,9 +178,12 @@ export function mapboxSuggestion(f:any):PlaceSuggestion|null{
  *  the earliest-ingested session's venue with the card's own time, a session that doesn't exist ("Southwest
  *  Regional Library" with Weston's 12:30 time). Within a score tier the card's own row wins; a more specific
  *  place still beats it, and without a preferred row the oldest listing wins as before. The event page
- *  doesn't pass one: its copies already share a start time, so its own row is the choice by construction. */
+ *  doesn't pass one: its copies already share a start time, so its own row is the choice by construction.
+ *  `preferId` is numeric, but listing ids may arrive as strings (pg returns bigint as string), so the
+ *  comparison coerces them — strict equality across types never matched, and the preference silently
+ *  fell through to the oldest listing. */
 export function choosePlace(list:Place[],preferId?:number):Place|null{
- const scored=list.filter(Boolean).map(p=>({p,sc:placeScore(p)})).sort((a,b)=>b.sc-a.sc||(preferId!=null?((a.p.id===preferId?0:1)-(b.p.id===preferId?0:1)):0)||a.p.id-b.p.id);
+ const scored=list.filter(Boolean).map(p=>({p,sc:placeScore(p)})).sort((a,b)=>b.sc-a.sc||(preferId!=null?((Number(a.p.id)===preferId?0:1)-(Number(b.p.id)===preferId?0:1)):0)||Number(a.p.id)-Number(b.p.id));
  if(!scored.length)return null;
  const best={...scored[0].p};
  // "City of Boca Raton" + "1801 North Ocean Blvd": the street is the place; the city's own name isn't.
