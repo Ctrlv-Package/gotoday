@@ -55,10 +55,10 @@ export type Followed={seriesId:number;title:string;town:string|null;next:MyEvent
  *  pin tile). Links to the last occurrence when there is one; null when there
  *  isn't (then the card is not a link at all). A backup library photo rides along
  *  so a stored picture that fails to load falls back to a real photo, not the tile. */
-export function followedPlaceholder(f:Followed,desc:string,photoNote:string,image?:string,backupImage?:string){
+export function followedPlaceholder(f:Followed,desc:string,photoNote:string,image?:string,backupImage?:string,stock?:boolean){
  const last=f.last;
  return{card:{id:`series-${f.seriesId}`,title:f.title,city:last?.city||f.town||"",venue:last?.venue||undefined,date:"",time:"",
-  image:image||undefined,backupImage:backupImage||undefined,category:last?.category||"Local",genre:last?.genre||"",desc,tags:last?.tags||[],source:last?.source||"",
+  image:image||undefined,stockImage:stock||undefined,backupImage:backupImage||undefined,category:last?.category||"Local",genre:last?.genre||"",desc,tags:last?.tags||[],source:last?.source||"",
   isFree:last?.isFree??true,priceText:last?.priceText,facets:last?.facets||[]},
   href:last?`/events/db-${last.id}`:null,hideCost:true,photoNote:image?undefined:photoNote};
 }
