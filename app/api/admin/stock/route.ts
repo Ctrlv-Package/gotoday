@@ -1,13 +1,13 @@
 import {NextRequest,NextResponse} from "next/server";
 import {requireAdmin} from "../../../../lib/adminAuth";
 import {db} from "../../../../lib/db";
-import {buildLibrary,libraryPlan,libraryPut,recheckLibrary,TOPICS} from "../../../../lib/stockPhotos";
+import {buildLibrary,libraryPlan,libraryPut,recheckLibrary,TOPICS,LIBRARY_PER_TOPIC} from "../../../../lib/stockPhotos";
 export const dynamic="force-dynamic";
 export const maxDuration=300;
 // GET: how many library photos each event type has. POST: fill the library from Pixabay (a batch of types per call).
 export async function GET(req:NextRequest){
  const denied=requireAdmin(req);if(denied)return denied;
- if(req.nextUrl.searchParams.get("plan")){const q=req.nextUrl.searchParams;return NextResponse.json(await libraryPlan(60,6,Number(q.get("part"))||0,Number(q.get("of"))||1))}
+ if(req.nextUrl.searchParams.get("plan")){const q=req.nextUrl.searchParams;return NextResponse.json(await libraryPlan(60,LIBRARY_PER_TOPIC,Number(q.get("part"))||0,Number(q.get("of"))||1))}
  // ?sheet=<page>: a contact sheet (JPEG) of the library, 15 event types per page, to look over every photo at once.
  if(req.nextUrl.searchParams.get("sheet")!=null){
   const page=Number(req.nextUrl.searchParams.get("sheet"))||0,keys=TOPICS.map(t=>t.key).slice(page*15,page*15+15);
