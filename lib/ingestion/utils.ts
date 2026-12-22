@@ -224,6 +224,68 @@ export function discoveryRejection(e:EventRecord):DiscoveryReason|null{
  if(!isLibrary&&(MULTI_SESSION.test(title)||INSTRUCTION.test(title)))return"recurring-instruction";
  return null;
 }
+// ---------- Cancellation notices ----------
+// A listing that says the event is NOT happening ("No Mid-Week Services TONIGHT",
+// "There will be no mid-week services held this evening" — Plantation Baptist Church,
+// Wed Dec 23 2026, db-10260077) is a notice, not an event: it must never be published
+// as one. Individual readers already flag cancellations they recognize (Instagram's
+// cancelled flag, JSON-LD eventStatus), but a reader can miss one — the webpage reader
+// did here — and the notice then lands on the feed as a real event. This is the
+// class-wide backstop, checked in runSource so every platform passes through it.
+// Skipped records land in rejected_events with reason "cancelled", visible for review
+// like every other rejection. The already-stored row goes stale on the next ingest:
+// it is not re-verified, so the run's stale-marking removes it from the feed.
+//
+// Precision matters more than recall here: a false positive hides a real event, so
+// every pattern asserts non-occurrence, and the bare word "no" is never enough.
+// Deliberately NOT caught:
+//   "No registration required" / "No cost" / "No pets allowed" — "no" + a word that
+//   isn't a gathering noun (registration, cost, pets, ...).
+//   "Noel", "Noche de...", "Know Your Rights", "Noon ..." — "no" inside another word.
+//   "This event was postponed from last week to this Friday" — a reschedule, not a
+//   cancellation: the event IS happening, on the new date.
+//   "We will not meet at the usual place" — a moved meeting, not a cancelled one
+//   (only "will not meet tonight/today/this evening" counts).
+//   "The concert will not be held at the park; it moves indoors" — a relocation,
+//   not a cancellation (only "will not be held tonight/due to/…" or a bare
+//   "will not be held." counts).
+//   "Canceling Cable TV 101" — the gerund is a topic, not a cancellation.
+// Known trade-off: a title that merely contains "cancelled"/"postponed" anywhere
+// ("Winter Gala — Postponed to Jan 5") is treated as a notice about the listed date;
+// the rescheduled date must arrive as its own listing, which is how sources list it.
+const CANCEL_NOUN="(?:service|services|class|classes|meeting|meetings|worship|mass|school|practice|rehearsal|program|programme|programs|event|events|gathering|session|sessions|activit(?:y|ies))";
+const CANCEL_WORD=/\b(cancel+ed|canceled|postponed)\b/i;
+const NO_GATHERING_TITLE=new RegExp(`^\\W*no\\s+(?:mid-?week\\s+)?${CANCEL_NOUN}\\b`,"i");
+const NO_GATHERING_DESC=new RegExp(`\\bno\\s+(?:mid-?week\\s+)?${CANCEL_NOUN}\\b[^.!?]{0,50}\\b(held|tonight|today|this evening|this week)\\b`,"i");
+const CANCEL_AUX=/\b(has been|have been|is|was|will be)\s+(cancel+ed|canceled|postponed)\b/i;
+const CANCEL_LEAD=/^\W*(cancel+ed|canceled|postponed)\b/i;
+// "Postponed to this Friday" / "postponed from last week to next Saturday": the event
+// was moved, not called off — it IS happening, on the new date. Exempts the description
+// rule only; a title that says postponed is still a notice about the listed date.
+// "Postponed to a later date" names no date, so it does NOT exempt: the event is not
+// happening on the listed date.
+const RESCHEDULED=/\bpostponed\b[^.!?]{0,80}\bto\s+(?:the\s+|a\s+|this\s+|next\s+)?(?:\d|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)\b/i;
+const NOT_HELD_TAIL="(?:tonight|today|this evening|this week|this month|this year|due to|because|until|anymore|indefinitely)";
+const NOT_HELD=new RegExp(`\\b(will not|won'?t|will no longer)\\s+be\\s+(held|taking place|happen(?:ing)?)\\b(?:[^.!?]{0,40}\\b${NOT_HELD_TAIL}\\b|\\s*[.!?]|\\s*$)`,"i");
+const NOT_BEING_HELD=new RegExp(`\\b(is|are|was|were)\\s+not\\s+being\\s+held\\b(?:[^.!?]{0,40}\\b${NOT_HELD_TAIL}\\b|\\s*[.!?]|\\s*$)`,"i");
+const NOT_MEETING=/\b(will not|won'?t)\s+meet\b[^.!?]{0,30}\b(tonight|today|this evening|this week)\b/i;
+const CALLED_OFF=/\bcalled off\b/i;
+const RAIN_OUT=/^\W*rain ?out\b/i;
+
+/** Whether this title/description says the event is NOT happening — a cancellation
+ *  notice, not an event. */
+export function isCancellationNotice(title:string,description?:string|null):boolean{
+ const t=String(title||""),d=String(description||"");
+ if(CANCEL_WORD.test(t)||NO_GATHERING_TITLE.test(t)||CALLED_OFF.test(t)||RAIN_OUT.test(t))return true;
+ if(!d)return false;
+ if(CALLED_OFF.test(d))return true;
+ if(NO_GATHERING_DESC.test(d))return true;
+ if(NOT_HELD.test(d)||NOT_BEING_HELD.test(d)||NOT_MEETING.test(d))return true;
+ // "has been cancelled" / "is postponed" / a description that opens with "Cancelled: …" —
+ // but not a reschedule ("postponed … to …"), which still happens on the new date.
+ if((CANCEL_AUX.test(d)||CANCEL_LEAD.test(d))&&!RESCHEDULED.test(d))return true;
+ return false;
+}
 export function isDiscoveryEvent(e:EventRecord){return discoveryRejection(e)===null}
 export function classifyEventType(e:EventRecord):EventRecord["eventType"]{
  const r=discoveryRejection(e);

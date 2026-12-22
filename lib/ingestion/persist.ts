@@ -2,7 +2,7 @@ import {placeholderVenue} from "../sources/pageCost";
 import {sourceEnd} from "./horizon";
 import {db} from "../db";
 import {activeSources} from "./registry";
-import {normalize,discoveryRejection,classifyEventType,dedupeKey} from "./utils";
+import {normalize,discoveryRejection,classifyEventType,dedupeKey,isCancellationNotice} from "./utils";
 import {quarantineReasons,autoFix} from "./quarantine";
 import {healRecordPhoto,MAX_PHOTO_HEALS_PER_SOURCE} from "../photoBackfill";
 import {ensureSchema} from "../schema";
@@ -90,6 +90,10 @@ export async function runSource(s:EventSource,getRaw:()=>Promise<EventRecord[]>)
    if(handRejected.size&&(handRejected.has(noKey(item.title))||handRejected.has(noKey(normalize(item).title)))){rejected++;continue}
    if(isDailyOffering(item,daily,s.name,s.platform)){rejected++;await db.query("insert into rejected_events(source_id,ingestion_run_id,raw_title,raw_data,rejection_reason) values($1,$2,$3,$4,$5)",[sourceId,runId,item.title,JSON.stringify({date:item.date,url:item.url}),"not-discovery:daily-attraction"]);continue}
    const e=normalize(item);e.eventType=classifyEventType(e);
+   // A cancellation notice is not an event: never publish it, on any source. (See
+   // isCancellationNotice — "No Mid-Week Services TONIGHT", Plantation Baptist,
+   // Dec 23 2026, db-10260077, reached the feed because the webpage reader missed it.)
+   if(isCancellationNotice(e.title,e.desc)){rejected++;await db.query("insert into rejected_events(source_id,ingestion_run_id,raw_title,raw_data,rejection_reason) values($1,$2,$3,$4,$5)",[sourceId,runId,e.title,JSON.stringify({date:e.date,time:e.time,url:e.url,venue:e.venue,city:e.city}),"cancelled"]);continue}
    const errors=validationErrors(e),why=discoveryRejection(e);
    if(why)errors.push(`not-discovery:${why}`);
    if(errors.length){rejected++;await db.query("insert into rejected_events(source_id,ingestion_run_id,raw_title,raw_data,rejection_reason) values($1,$2,$3,$4,$5)",[sourceId,runId,e.title,JSON.stringify({date:e.date,time:e.time,url:e.url,venue:e.venue,city:e.city}),Array.from(new Set(errors)).join(",")]);continue}
