@@ -49,9 +49,10 @@ export function parseTime(s:string){
 /** A "5:00 PM - 6:15 PM" range printed in listing or event-page text: the first
  *  start–end pair, as 24h times. Null when there is none. A "9 AM - 5 PM" in a
  *  description is opening hours, not the event — callers check the start against
- *  the event's own start time before trusting the end. */
+ *  the event's own start time before trusting the end. "to" separates a range the
+ *  same way a dash does ("Hours: 6:00 PM to 10:00 PM"). */
 export function parseTimeRange(text:string):{start:string;end:string}|null{
- const m=stripHtml(text).match(/(\d{1,2}(?::\d{2})?\s*[AP]\.?M\.?)\s*[–—-]\s*(\d{1,2}(?::\d{2})?\s*[AP]\.?M\.?)/i);
+ const m=stripHtml(text).match(/(\d{1,2}(?::\d{2})?\s*[AP]\.?M\.?)\s*(?:[–—-]|\bto\b)\s*(\d{1,2}(?::\d{2})?\s*[AP]\.?M\.?)/i);
  if(!m)return null;
  const s=parseTime(m[1]),e=parseTime(m[2]);
  if(!s||!e)return null;
