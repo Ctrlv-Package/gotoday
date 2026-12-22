@@ -87,7 +87,9 @@ test("dayofdead, diwali and winetasting have real keyword regexes",()=>{
 // "photo coming" note. A generic type still borrows from its related types.
 test("stockPicture: a specific subject with no photos returns nothing",()=>{
  const photos=src("../lib/stockPhotos.ts");
- assert.ok(photos.includes('if(SPECIFIC.has(topic)&&!(by.get(topic)||[]).length)return "";'),"specific topics with an empty library return nothing");
+ const guard=photos.indexOf("if(SPECIFIC.has(topic)&&!(by.get(topic)||[]).length){");
+ assert.ok(guard>=0,"specific-topic guard exists");
+ assert.ok(photos.slice(guard,guard+300).includes('return "";'),"specific topics with an empty library return nothing");
  assert.ok(photos.includes("SPECIFIC.has(topic)"),"the guard uses the SPECIFIC set");
 });
 

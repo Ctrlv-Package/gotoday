@@ -51,7 +51,7 @@ export default async function CommunityEventPage({params,searchParams}:{params:P
  const fmtShort=(d:string)=>new Date(d+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"});
  const w=when(e,date),a=ages(e),where=[e.venue,e.address,e.city].filter(Boolean).join(", "),ended=(endOf(e,date)||new Date(startOf(e,date).getTime()+(e.allDay?24:3)*3600e3)).getTime()<Date.now();
  // No photo from the host: a library photo of that kind of event (marked as illustrative).
- const photo=e.image||await stockPicture({title:e.title,desc:e.description,category:e.categories.join(" "),tags:e.categories,ageMax:e.ageMax,venue:e.venue}).catch(()=>""),stock=!e.image&&!!photo;
+ const photo=e.image||await stockPicture({title:e.title,desc:e.description,category:e.categories.join(" "),tags:e.categories,ageMax:e.ageMax,venue:e.venue},undefined,{eventId:`community:${e.id}`}).catch(()=>""),stock=!e.image&&!!photo;
  // A public listing has a GoToday entry per date: Save, the calendar check and "Remind me next year" work on it.
  const listed=e.visibility==="public"&&e.status==="live";
  const row=listed?(await db.query("select id,series_id,venue_id from events where fingerprint=$1 and status='active'",[e.repeat.kind==="none"?`community|${e.id}`:`community|${e.id}|${date}`]).catch(()=>({rows:[]}))).rows[0]:null;

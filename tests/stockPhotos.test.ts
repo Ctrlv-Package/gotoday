@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {pickLibraryPhoto,pickTopic,LIBRARY_PER_TOPIC,libraryTarget} from "../lib/stockPhotos";
+import {pickLibraryPhoto,pickLibraryPhotoWithSource,pickTopic,relatedTopic,resolvePhotoTopic,missingFallback,LIBRARY_PER_TOPIC,libraryTarget} from "../lib/stockPhotos";
 
 // The library photo pick, without a database: topic → /img/ URLs.
 const lib=(o:Record<string,string[]>)=>new Map(Object.entries(o));
@@ -88,8 +88,14 @@ test("a one-hop borrow still works: an empty health topic borrows from community
 
 // The dual no-fit gate (pickTopic): when neither reading found a real subject —
 // the AI reader said "none" (or hasn't read the title yet) and the keyword rules
-// fell through to the "community" catch-all — the event gets no library photo.
-// A generic crowd shot is not this event's picture.
+// fell through to the "community" catch-all — pickTopic still says "" (that is
+// the exact-topic signal, and these tests pin it). But "" is no longer the end
+// of the story: stockPicture then tries a curated related topic
+// (resolvePhotoTopic), so a theatre character meet still gets a theatre photo
+// and a civic meeting still gets a civic one — never a blind grab, and an event
+// with no related photo at all goes on the missing-photo list instead of
+// getting a random picture. (Dec 21, 2026 correction: every event gets a
+// photo, no exceptions — "no photo beats a wrong photo" was the wrong trade.)
 const board={title:"Quarterly Board Meeting",desc:"",tags:[],source:"City of Sunrise",venue:"City Hall"};
 test("pickTopic: AI none + keyword fall-through to community → no topic",()=>{
  assert.equal(pickTopic(board,"none"),"");
@@ -113,4 +119,74 @@ test("pickTopic: a real AI topic wins",()=>{
 
 test("pickTopic: the kid swap still rescues an unclassified kids event",()=>{
  assert.equal(pickTopic({title:"Saturday Club",desc:"Ages 5-10",tags:[],source:"City of Weston",venue:"Community Center"},"none"),"kids");
+});
+
+// The corrected rule (Dec 21, 2026): every event gets a photo, no exceptions.
+// A civic proceeding names its topic outright — a city RFP conference is a
+// civic meeting, and its picture is a civic (city-hall) photo once the
+// library has one.
+test("pickTopic: a civic proceeding names its topic",()=>{
+ assert.equal(pickTopic({title:"Pre Proposal Conference RFP 26-27-02 Streetlight Pole Assessment, Repair, and Maintenance Services",desc:"",tags:[],source:"City of Hallandale Beach",venue:"City of Hallandale Beach"},"none"),"civic");
+});
+
+// The curated related topic: a theatre venue names theatre for a character
+// meet, a city government holding a meeting names civic — each an explicit,
+// genuine match, never whatever topic happens to have photos.
+test("relatedTopic: a theatre venue names theatre for a character meet",()=>{
+ assert.equal(relatedTopic({title:"Meet Violet Beauregarde",source:"Slow Burn Theatre Company · Instagram",venue:"Slow Burn Theatre Company"}),"theater");
+});
+
+test("relatedTopic: a city board meeting names civic",()=>{
+ assert.equal(relatedTopic({title:"Quarterly Board Meeting",source:"City of Sunrise",venue:"City Hall"}),"civic");
+});
+
+test("relatedTopic: no signal, no related topic",()=>{
+ assert.equal(relatedTopic({title:"Neighborhood Gathering",source:"City of Sunrise",venue:"City Hall"}),"");
+});
+
+test("resolvePhotoTopic: exact, related, none",()=>{
+ assert.deepEqual(resolvePhotoTopic({title:"Chess Club",desc:"",tags:[],source:"City of Weston",venue:"Weston Branch"},"none"),{topic:"chess",kind:"exact"});
+ assert.deepEqual(resolvePhotoTopic({title:"Meet Violet Beauregarde",desc:"",tags:[],source:"Slow Burn Theatre Company · Instagram",venue:"Slow Burn Theatre Company"},"none"),{topic:"theater",kind:"related"});
+ assert.deepEqual(resolvePhotoTopic({title:"Neighborhood Gathering",desc:"",tags:[],source:"City of Sunrise",venue:"City Hall"},"none"),{topic:"",kind:"none"});
+});
+
+// An empty civic topic borrows its meeting photo (one hop), not a random one.
+test("an empty civic topic borrows a meeting photo, not a random one",()=>{
+ assert.equal(pickLibraryPhoto("civic","Pre Proposal Conference",undefined,lib({career:["/img/m1"],community:["/img/c1"]})),"/img/m1");
+});
+
+// Proof events: neither ends up with an empty image when the library has a
+// related photo. The RFP conference is civic (exact); until civic photos
+// arrive on the next ingest it borrows a meeting photo, and that borrow is
+// logged so civic gets filled. The character meet is theatre (related, from
+// its venue) and gets a theatre photo.
+test("proof: the RFP conference resolves to a meeting photo, logged as borrowed",()=>{
+ const e={title:"Pre Proposal Conference RFP 26-27-02 Streetlight Pole Assessment, Repair, and Maintenance Services",desc:"",tags:[],source:"City of Hallandale Beach",venue:"City of Hallandale Beach"};
+ const r=resolvePhotoTopic(e,"none");
+ assert.deepEqual(r,{topic:"civic",kind:"exact"});
+ const {photo,from}=pickLibraryPhotoWithSource(r.topic,`${e.title}\n${e.venue}`,undefined,lib({career:["/img/m1","/img/m2"]}));
+ assert.equal(from,"career");
+ assert.ok(photo.startsWith("/img/"));
+ assert.equal(missingFallback(r.kind,from,r.topic,photo),"borrowed:career");
+});
+
+test("proof: the theatre character meet resolves to a theatre photo",()=>{
+ const e={title:"Meet Violet Beauregarde",desc:"",tags:[],source:"Slow Burn Theatre Company · Instagram",venue:"Slow Burn Theatre Company"};
+ const r=resolvePhotoTopic(e,"none");
+ assert.deepEqual(r,{topic:"theater",kind:"related"});
+ const {photo,from}=pickLibraryPhotoWithSource(r.topic,`${e.title}\n${e.venue}`,undefined,lib({theater:["/img/t1","/img/t2"]}));
+ assert.equal(from,"theater");
+ assert.ok(photo.startsWith("/img/"));
+ assert.equal(missingFallback(r.kind,from,r.topic,photo),"related:theater");
+});
+
+// The missing-photo log only records what is actually missing: an exact
+// topic's own photo logs nothing; a related photo, a borrowed parent photo,
+// and no photo at all all log how the card was covered.
+test("missingFallback: exact own photo logs nothing; the rest log how it was covered",()=>{
+ assert.equal(missingFallback("exact","theater","theater","/img/t1"),null);
+ assert.equal(missingFallback("related","theater","theater","/img/t1"),"related:theater");
+ assert.equal(missingFallback("exact","career","civic","/img/m1"),"borrowed:career");
+ assert.equal(missingFallback("exact","civic","civic",""),"none");
+ assert.equal(missingFallback("none","","",""),"none");
 });
