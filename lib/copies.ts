@@ -136,7 +136,7 @@ export async function fillFromCopies<T extends Fillable>(e:T):Promise<T>{
  // Always keep a library photo ready as the backup, for any picture that fails to load in the browser.
  // The pick is a pure function of the event (title + final venue — the same call the feed route makes),
  // so the card and this page resolve the same photo; the backup avoids only this event's own picture.
- {const p=await stockPicture({title:e.title,desc:e.description,category:e.category||undefined,tags:e.tags,ageMax:e.ageMax,source:e.source,venue:out.venue||e.venue},out.image?new Set([out.image]):undefined);
+ {const p=await stockPicture({title:e.title,desc:e.description,category:e.category||undefined,tags:e.tags,ageMax:e.ageMax,source:e.source,venue:out.venue||e.venue},out.image?new Set([out.image]):undefined,{eventId:String(e.id),forBackup:!!out.image});
   if(p&&!out.image){out.image=p;out.stockImage=true}else if(p)out.backupImage=p}
  if(!copies.length)return out;
 

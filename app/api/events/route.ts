@@ -252,10 +252,10 @@ export async function GET(request:NextRequest){
  // list does not show one photo on two different events; the same title at the same venue is one recurring
  // event and keeps one photo on every date.
  for(const e of kept as any[]){
-  if(!e.image){const p=await stockPicture(e);if(p){e.image=p;e.stockImage=true}}
+  if(!e.image){const p=await stockPicture(e,undefined,{eventId:e.id});if(p){e.image=p;e.stockImage=true}}
   // A picture on someone else's site can be blocked or taken down; the card switches to the library photo then.
   // The backup avoids only this event's own picture, so it never equals the primary.
-  else if(/^https?:/.test(e.image)){const p=await stockPicture(e,new Set([e.image]));if(p){e.backupImage=p}}
+  else if(/^https?:/.test(e.image)){const p=await stockPicture(e,new Set([e.image]),{eventId:e.id,forBackup:true});if(p){e.backupImage=p}}
  }
  // A stored copy can be gone (a purge deleted bytes a borrowed picture still points at): the card
  // would fall back to the emoji tile, so verify the copies this list uses and swap any missing
@@ -265,13 +265,13 @@ export async function GET(request:NextRequest){
   const have=await existingImageKeys(ownKeys);
   for(const e of kept as any[]){
    const m=/^\/img\/([0-9a-f]{24})$/.exec(e.image||"");
-   if(m&&!have.has(m[1])){const p=await stockPicture(e,new Set([e.image]));if(p){e.image=p;e.stockImage=true}else e.image="";}
+   if(m&&!have.has(m[1])){const p=await stockPicture(e,new Set([e.image]),{eventId:e.id});if(p){e.image=p;e.stockImage=true}else e.image="";}
   }
  }
  // Any picture that fails to load in the browser falls back to the library photo, not the emoji
  // tile — the same always-backup rule the event page already uses (lib/copies).
  for(const e of kept as any[]){
-  if(e.image&&!e.backupImage){const p=await stockPicture(e,new Set([e.image]));if(p){e.backupImage=p}}
+  if(e.image&&!e.backupImage){const p=await stockPicture(e,new Set([e.image]),{eventId:e.id,forBackup:true});if(p){e.backupImage=p}}
  }
  // No per-page re-pick of a shared photo: re-picking the second card from the library was the other
  // half of the card/detail mismatch (the card showed a library photo its own page never showed).

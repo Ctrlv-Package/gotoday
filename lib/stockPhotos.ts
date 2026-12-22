@@ -42,7 +42,7 @@ const hash=(s:string)=>{let h=2166136261;for(const c of s.toLowerCase().replace(
 
 // A type that has no photos yet (or lost them) borrows from the closest related type.
 const NEXT:Record<string,string>={kidshalloween:"halloween",halloweenparty:"halloween",fallfestival:"festival",kidschristmas:"christmas",holidaylights:"christmas",kidscooking:"food",winetasting:"food",dayofdead:"culture",diwali:"culture",discussion:"language",library:"reading",workshop:"career",kidsmusic:"kids",kidsdance:"kids",kidsart:"crafts",kidstheater:"kids",kidsyoga:"kids",kidssports:"kids",kidsgames:"kids",soccer:"sports",basketball:"sports",baseball:"sports",tennis:"sports",swim:"sports",golf:"sports",fitness:"sports",sports:"kids",
- pets:"animals",animals:"nature",cars:"festival",history:"culture",culture:"festival",health:"community",seniors:"community",teens:"community",career:"community",
+ pets:"animals",animals:"nature",cars:"festival",history:"culture",culture:"festival",health:"community",seniors:"community",teens:"community",career:"community",civic:"career",
  language:"reading",sensory:"baby",festival:"blockparty",kids:"baby",music:"concert",arts:"painting",community:"festival",blockparty:"concert",concert:"festival",
  dance:"theater",theater:"concert",movie:"theater",yoga:"fitness",artfair:"painting",market:"farmersmarket",food:"market",boat:"beach",beach:"nature",nature:"garden",
  crafts:"painting",painting:"crafts",tech:"stem",reading:"storytime",games:"kidsgames",cardgames:"games",videogames:"games",photography:"arts",
@@ -59,24 +59,127 @@ const SPECIFIC=new Set(["chess","cardgames","lego","videogames","knitting","trai
 export const forKids=(e:{title?:string;desc?:string;tags?:string[];ageMax?:number|null})=>
  (e.ageMax!=null&&e.ageMax<=12)||/\b(toddlers?|preschool\w*|pre-?k|kids?|children'?s?|child|bab(y|ies)|infants?|story ?time|tots|little ones|tweens?|kinder\w*|ages? [0-9])\b/i.test(`${e.title||""} ${String(e.desc||"").slice(0,300)} ${(e.tags||[]).join(" ")}`);
 
-/** The library photo for an event with no picture ("" if the library isn't built yet).
- *  `avoid`: the event's own picture only — so a backup never equals the primary. Never a
- *  page's used photos: the pick is a pure function of the event (title + venue), so the feed
- *  card, the detail page and /me all resolve the same photo for the same event. Two events
- *  with the same title at different venues seed differently by construction, so a day's list
- *  does not show one photo on two different events; the same title at the same venue is one
- *  recurring event and keeps one photo on every date. */
-export async function stockPicture(e:{title:string;desc?:string;category?:string;tags?:string[];ageMax?:number|null;source?:string;venue?:string|null},avoid?:Set<string>):Promise<string>{
+/** The library photo for an event with no picture ("" only when nothing
+ *  honest exists yet — see below). `avoid`: the event's own picture only —
+ *  so a backup never equals the primary. Never a page's used photos: the
+ *  pick is a pure function of the event (title + venue), so the feed card,
+ *  the detail page and /me all resolve the same photo for the same event.
+ *  Two events with the same title at different venues seed differently by
+ *  construction, so a day's list does not show one photo on two different
+ *  events; the same title at the same venue is one recurring event and keeps
+ *  one photo on every date.
+ *  The corrected rule (Dec 21, 2026): every event gets a photo, no
+ *  exceptions — the photo must be related; if the library has no fitting
+ *  photo, ADD one, never leave a card photo-less. So the resolution runs:
+ *  the decided topic's own photo, else the closest related type (one NEXT
+ *  hop), else a curated related topic (resolvePhotoTopic). Only when no
+ *  related photo exists at all does this return "": the event is then on the
+ *  missing-photo list (logMissingPhoto) so its type gets added on the next
+ *  ingest, and the card keeps the most related honest picture it has — the
+ *  venue/organizer photo, which the callers already prefer — until then.
+ *  `opts.forBackup`: a backup pick for an event that already has a photo —
+ *  those never log (the event is not missing a photo). */
+export async function stockPicture(e:{title:string;desc?:string;category?:string;tags?:string[];ageMax?:number|null;source?:string;venue?:string|null},avoid?:Set<string>,opts?:{eventId?:string;forBackup?:boolean}):Promise<string>{
  const by=await library();
  // The AI reader's choice for this title (lib/photoTopic) wins; keyword rules are the fallback until it's read.
  const ai=(await decidedTopics().catch(()=>new Map<string,string>())).get(titleKey(e.title));
- const topic=pickTopic(e,ai);
- if(!topic)return "";
- // A named subject with no photo in the library gets nothing, not a borrowed photo
- // from an unrelated type: a Day of the Dead card with a park path (or dancers) is
- // worse than no photo at all — the card then shows its "photo coming" note instead.
- if(SPECIFIC.has(topic)&&!(by.get(topic)||[]).length)return "";
- return pickLibraryPhoto(topic,`${e.title}\n${e.venue||""}`,avoid,by);
+ const {topic,kind}=resolvePhotoTopic(e,ai);
+ if(!topic){
+  // No exact topic and no related one: nothing honest to show. The event
+  // goes on the missing-photo list (the monthly review adds its type) and
+  // the card keeps the venue/organizer photo, or its "photo coming" note,
+  // until the type is added.
+  if(!opts?.forBackup)await logMissingPhoto({title:e.title,venue:e.venue,eventId:opts?.eventId,topic:"",fallback:"none"});
+  return "";
+ }
+ // A named subject with no photo in the library gets nothing borrowed from
+ // another type: a Day of the Dead card with a park path (or dancers) is
+ // worse than no photo at all — the type is queued to be added instead
+ // (logMissingPhoto below records it, and the fill plan serves it first).
+ if(SPECIFIC.has(topic)&&!(by.get(topic)||[]).length){
+  if(!opts?.forBackup)await logMissingPhoto({title:e.title,venue:e.venue,eventId:opts?.eventId,topic,fallback:"none"});
+  return "";
+ }
+ const {photo,from}=pickLibraryPhotoWithSource(topic,`${e.title}\n${e.venue||""}`,avoid,by);
+ if(!opts?.forBackup){
+  const fb=missingFallback(kind,from,topic,photo);
+  if(fb)await logMissingPhoto({title:e.title,venue:e.venue,eventId:opts?.eventId,topic,fallback:fb});
+ }
+ return photo;
+}
+
+// A topic the readings couldn't pin exactly still has a genuinely related
+// picture when the event itself names where or what it is: a theatre venue
+// means a theatre photo, a city government holding a meeting means a civic
+// one. Each rule is an explicit, curated signal — never an automatic grab
+// from whatever topic happens to have photos. When no rule matches, the
+// event has no related topic at all: it goes on the missing-photo list
+// instead of getting an unrelated picture.
+const THEATRE_SIGNALS=/\btheat(er|re)\b|playhouse|performing arts/i;
+const CIVIC_WORDS=/\b(rfp|request for proposal|pre[- ]proposal|city council|town council|commission\w* meeting|public hearing|town hall|budget hearing|bid opening)\b/i;
+const GOVERNMENT_SOURCE=/\bcity of\b|\btown of\b|\bcounty\b|city hall/i;
+const MEETING_WORDS=/\b(conference|meeting|summit|forum)\b/i;
+export function relatedTopic(e:{title?:string;desc?:string;source?:string;venue?:string|null}):string{
+ const where=`${e.venue||""} ${e.source||""} ${e.title||""}`;
+ if(THEATRE_SIGNALS.test(where))return "theater";
+ if(CIVIC_WORDS.test(String(e.title||""))||(GOVERNMENT_SOURCE.test(`${e.source||""} ${e.venue||""}`)&&MEETING_WORDS.test(String(e.title||""))))return "civic";
+ return "";
+}
+
+/** The library topic for an event, and how it was decided: "exact" when the
+ *  readings pinned a real subject, "related" when only a curated signal
+ *  names a genuinely related type, "none" when nothing does. Pure (no I/O),
+ *  so tests can drive it without a database. */
+export function resolvePhotoTopic(e:{title?:string;desc?:string;category?:string;tags?:string[];ageMax?:number|null;source?:string;venue?:string|null},ai:string|undefined):{topic:string;kind:"exact"|"related"|"none"}{
+ const exact=pickTopic(e,ai);
+ if(exact)return{topic:exact,kind:"exact"};
+ const rel=relatedTopic(e);
+ if(rel)return{topic:rel,kind:"related"};
+ return{topic:"",kind:"none"};
+}
+
+/** What to record for the monthly missing-photo review: null when the photo
+ *  is the decided topic's own (nothing missing), otherwise how the card was
+ *  covered — a related topic's photo, a borrowed parent photo, or nothing. */
+export function missingFallback(kind:"exact"|"related"|"none",from:string,topic:string,photo:string):string|null{
+ if(!photo)return "none";
+ if(kind==="exact"&&from===topic)return null;
+ if(from!==topic)return `borrowed:${from}`;
+ return `related:${topic}`;
+}
+
+// The monthly missing-photo review reads this table: one row per distinct
+// event (title + venue) whose photo was not its own topic's, with the topic
+// the readings settled on and how the card was covered instead. The review
+// (monthly-photo-gap-review cron, 1st of each month) groups by topic and adds
+// the missing photo types to the library. Written from the read path, so
+// repeat renders within 10 minutes are skipped in memory and the upsert is
+// one indexed write per event.
+let missingReady:Promise<unknown>|null=null;
+const missingSchema=()=>missingReady??=db.query(`create table if not exists missing_photos(event_key text primary key,event_id text,title text not null,venue text,topic text not null default '',fallback text not null default 'none',first_seen timestamptz default now(),last_seen timestamptz default now(),occurrences int not null default 1)`).catch(()=>{missingReady=null});
+let missingLogged:{at:number;keys:Set<string>}|null=null;
+const missingKey=(title:string,venue?:string|null)=>`${titleKey(title)}|${String(venue||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50)}`;
+async function logMissingPhoto(e:{title:string;venue?:string|null;eventId?:string;topic:string;fallback:string}):Promise<void>{
+ try{
+  if(missingLogged&&Date.now()-missingLogged.at>10*60e3)missingLogged=null;
+  const key=missingKey(e.title,e.venue);
+  if(missingLogged?.keys.has(key))return;
+  (missingLogged??={at:Date.now(),keys:new Set()}).keys.add(key);
+  await missingSchema();
+  await db.query(`insert into missing_photos(event_key,event_id,title,venue,topic,fallback) values($1,$2,$3,$4,$5,$6) on conflict(event_key) do update set event_id=coalesce(excluded.event_id,missing_photos.event_id),topic=excluded.topic,fallback=excluded.fallback,last_seen=now(),occurrences=missing_photos.occurrences+1`,
+   [key,e.eventId||null,e.title,e.venue||null,e.topic,e.fallback]);
+ }catch(err){console.log(`missing photo log: ${String((err as any)?.message||err).slice(0,200)}`)}
+}
+
+/** Topics the missing-photo log says are wanted: the fill plan serves these
+ *  first, so a type the gate reported missing gets its photos on the next
+ *  ingest instead of waiting behind types that already have some. */
+async function wantedTopics():Promise<Set<string>>{
+ try{
+  await missingSchema();
+  const {rows}=await db.query(`select distinct topic from missing_photos where topic<>''`);
+  return new Set(rows.map((r:any)=>String(r.topic)));
+ }catch{return new Set()}
 }
 
 // Whether the event itself names a topic's subject (title + description): a very
@@ -89,14 +192,15 @@ const namedTopic=(e:{title?:string;desc?:string},k:string)=>{const t=TOPICS.find
  *  can drive it without a database. The AI reader's choice wins; keyword rules are
  *  the fallback until it's read; a specific subject the event itself names beats a
  *  general reading; kids' and seniors' events get their age's version of the topic.
- *  The weak-match gate: when neither reading found a real subject — the keyword
- *  rules fell through to the "community" catch-all (no topic regex matched the
- *  event at all) and the AI did not itself choose "community" — the event gets no
- *  library photo. A generic crowd shot is not this event's picture; no photo beats
- *  a wrong photo, and the card shows its "photo coming" note instead. An explicit
- *  AI choice of "community" still counts (Gemini read the title and description
- *  and chose it), and the age swaps above still rescue a kids' or seniors' event
- *  the readings couldn't classify. */
+ *  This is the EXACT-topic signal only: "" means neither reading found a real
+ *  subject — the keyword rules fell through to the "community" catch-all (no
+ *  topic regex matched the event at all) and the AI did not itself choose
+ *  "community". An explicit AI choice of "community" still counts (Gemini read
+ *  the title and description and chose it), and the age swaps above still rescue
+ *  a kids' or seniors' event the readings couldn't classify. "" is not the end
+ *  of the story: stockPicture then tries a curated related topic
+ *  (resolvePhotoTopic), so a theatre character meet still gets a theatre photo
+ *  and a civic meeting still gets a civic one. */
 export function pickTopic(e:{title?:string;desc?:string;category?:string;tags?:string[];ageMax?:number|null;source?:string;venue?:string|null},ai:string|undefined):string{
  const byWords=topicFor({...e,venue:e.venue||undefined});
  // …and the other way round: when the event names a specific subject (Pokémon cards), that beats a general reading.
@@ -119,21 +223,30 @@ export function pickTopic(e:{title?:string;desc?:string;category?:string;tags?:s
  *  The walk is capped at one hop — the weak-match gate: further along the chain the photo
  *  stops being this event's picture (a library program borrowing a baby photo, a health
  *  screening borrowing a concert crowd), so the walk ends there and the event gets no photo
- *  instead of a wrong one. When the topic and its one related type have no free photo, it
+ *  from the walk instead of a wrong one. When the topic and its one related type have no free photo, it
  *  returns "" instead of borrowing from an unrelated type — a Day of the Dead card with a
- *  park path (or dancers) is worse than no photo at all. */
-export function pickLibraryPhoto(topic:string,seed:string,avoid:Set<string>|undefined,by:Map<string,string[]>):string{
+ *  park path (or dancers) is worse than no photo at all. "" here is not the end of the
+ *  story: stockPicture logs the event on the missing-photo list, so its type gets
+ *  added on the next ingest. */
+ /** Like pickLibraryPhoto, but also says which topic the photo came from, so
+ *  the caller can tell an exact-topic photo from a borrowed one (the monthly
+ *  missing-photo review needs that distinction). */
+export function pickLibraryPhotoWithSource(topic:string,seed:string,avoid:Set<string>|undefined,by:Map<string,string[]>):{photo:string;from:string}{
  const seedHash=hash(seed);
  const pickFrom=(list:string[])=>{for(let k=0;k<list.length;k++){const c=list[(seedHash+k)%list.length];if(!avoid?.has(c))return c}return ""};
  const seen=new Set<string>();let t=topic;
  for(let i=0;i<2;i++){
   if(seen.has(t))break;seen.add(t);
-  const p=pickFrom(by.get(t)||[]);if(p)return p;
+  const p=pickFrom(by.get(t)||[]);if(p)return{photo:p,from:t};
   const nt=NEXT[t];if(!nt)break;t=nt;
  }
  // No free photo in the topic or any related type: nothing, not a random topic's photo.
  const l=by.get(topic)||[];
- return l.length?l[seedHash%l.length]:"";
+ return{photo:l.length?l[seedHash%l.length]:"",from:topic};
+}
+
+export function pickLibraryPhoto(topic:string,seed:string,avoid:Set<string>|undefined,by:Map<string,string[]>):string{
+ return pickLibraryPhotoWithSource(topic,seed,avoid,by).photo;
 }
 
 // Busy event types (many storytimes on one day) get more photos so neighboring cards don't repeat.
@@ -150,7 +263,13 @@ export async function buildLibrary(max=20,per=LIBRARY_PER_TOPIC){
  const key=process.env.PIXABAY_API_KEY;if(!key)return{ok:false,error:"PIXABAY_API_KEY not set"};
  const by=await library(),done:string[]=[],fails:string[]=[];let added=0;
  const started=Date.now();
- for(const t of TOPICS.filter(t=>(by.get(t.key)?.length||0)<want(t.key,per)).slice(0,max)){
+ // Types the missing-photo log says are wanted go first: a type the gate
+ // reported missing gets its photos on this run instead of waiting behind
+ // types that already have some.
+ const wanted=await wantedTopics();
+ const cands=TOPICS.filter(t=>(by.get(t.key)?.length||0)<want(t.key,per));
+ cands.sort((a,b)=>Number(wanted.has(b.key))-Number(wanted.has(a.key)));
+ for(const t of cands.slice(0,max)){
   if(Date.now()-started>200e3)break;   // stay inside one request's time; the next call continues
   const u=new URL("https://pixabay.com/api/");
   for(const [k,v] of Object.entries({key,q:t.q,image_type:"photo",orientation:"horizontal",safesearch:"true",per_page:"60",min_width:"1000",order:"popular"}))u.searchParams.set(k,v);
@@ -186,7 +305,11 @@ export async function libraryPlan(max=60,per=LIBRARY_PER_TOPIC,part=0,of=1){
  const items:{topic:string;id:number;url:string;alt:string}[]=[];
  const rejected=new Set((await db.query("select photo_id from stock_rejected").catch(()=>({rows:[]}))).rows.map((r:any)=>Number(r.photo_id)));
   // Several jobs can split the work (each fetches every of-th missing type).
- for(const t of TOPICS.filter(t=>(have.get(t.key)?.size||0)<want(t.key,per)).filter((_,i)=>i%of===part).slice(0,max)){
+ // Types the missing-photo log says are wanted go first (see buildLibrary).
+ const wanted=await wantedTopics();
+ const cands=TOPICS.filter(t=>(have.get(t.key)?.size||0)<want(t.key,per));
+ cands.sort((a,b)=>Number(wanted.has(b.key))-Number(wanted.has(a.key)));
+ for(const t of cands.filter((_,i)=>i%of===part).slice(0,max)){
   const u=new URL("https://pixabay.com/api/");
   for(const [k,v] of Object.entries({key,q:t.q,image_type:"photo",orientation:"horizontal",safesearch:"true",per_page:"60",min_width:"1000",order:"popular"}))u.searchParams.set(k,v);
   const d:any=await fetch(u.toString(),{signal:AbortSignal.timeout(20000)}).then(r=>r.json()).catch(()=>null);

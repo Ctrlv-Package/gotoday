@@ -24,7 +24,11 @@ export async function GET(req:NextRequest){
  }
  const rows=(await db.query("select topic,count(*)::int as n from stock_photos group by topic").catch(()=>({rows:[]}))).rows;
  const m=new Map(rows.map((r:any)=>[r.topic,r.n]));
- return NextResponse.json({ok:true,topics:TOPICS.length,filled:rows.length,missing:TOPICS.filter(t=>!m.get(t.key)).map(t=>t.key),counts:Object.fromEntries(m)});
+ // The monthly missing-photo review reads this: which topics events needed
+ // but the library didn't have, how many events each, and an example title.
+ // (The table may not exist yet — before the first unmatched event is logged.)
+ const missingPhotos=(await db.query(`select topic,count(*)::int as n,max(last_seen) as last_seen,(array_agg(title order by last_seen desc))[1] as example from missing_photos group by topic order by n desc`).catch(()=>({rows:[]}))).rows;
+ return NextResponse.json({ok:true,topics:TOPICS.length,filled:rows.length,missing:TOPICS.filter(t=>!m.get(t.key)).map(t=>t.key),counts:Object.fromEntries(m),missingPhotos});
 }
 export async function POST(req:NextRequest){
  const denied=requireAdmin(req);if(denied)return denied;

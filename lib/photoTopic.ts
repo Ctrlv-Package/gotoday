@@ -22,7 +22,7 @@ const SHOWS:Record<string,string>={
  shooting:"archery / target shooting",golf:"golf",sports:"general sports",pets:"dogs (dog events, pet adoption, read to a dog)",animals:"farm / petting zoo animals",
  cars:"classic car show",discussion:"adults talking over coffee (discussion group, coffee chat, town hall chat)",history:"historic building / museum / history talk",
  culture:"cultural festival dancers in traditional dress",dayofdead:"Day of the Dead (calaveras, altars)",diwali:"Diwali lamps",health:"doctor / health screening / medical",
- seniors:"older adults together (seniors programs)",teens:"teenagers hanging out (teen programs)",career:"business / job / career workshop",language:"language class / ESL conversation",
+ seniors:"older adults together (seniors programs)",teens:"teenagers hanging out (teen programs)",career:"business / job / career workshop",civic:"city hall / council meeting / civic proceedings (RFP, proposal conference, public hearing)",language:"language class / ESL conversation",
  sensory:"children's sensory play",festival:"fairground / festival rides crowd",kids:"children playing outdoors (general kids' activity)",music:"live music",arts:"art class (colorful art)",
  kidsmusic:"young children playing music instruments (music & movement)",kidsdance:"children's dance / ballet class",kidsart:"children painting / kids' art & crafts",
  kidstheater:"children's puppet show / kids' theater",kidsyoga:"kids yoga",kidssports:"children playing sports",kidsgames:"children playing board games",

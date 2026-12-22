@@ -73,10 +73,10 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
  // Which rows show a library substitute rather than their own stored photo — so
  // the card can say so, the same caption the search cards carry.
  const stockIds=new Set<number>();
- const stockFor=(r:MyEventRow,avoid?:Set<string>)=>stockPicture({title:r.title,desc:r.description,source:r.source,venue:r.venue},avoid).catch(()=>"");
+ const stockFor=(r:MyEventRow,avoid?:Set<string>,opts?:{eventId?:string;forBackup?:boolean})=>stockPicture({title:r.title,desc:r.description,source:r.source,venue:r.venue},avoid,opts).catch(()=>"");
  await Promise.all(picRows.map(async r=>{
   const own=r.image&&!/^https?:/.test(r.image);
-  const p=own?r.image:await stockFor(r);
+  const p=own?r.image:await stockFor(r,undefined,{eventId:String(r.id)});
   if(p){savedPics.set(r.id,p);if(!own)stockIds.add(r.id)}
  }));
  const ownKeys=[...new Set([...savedPics.values()].map(v=>{const m=/^\/img\/([0-9a-f]{24})$/.exec(v||"");return m?m[1]:null}).filter((x):x is string=>!!x))];
@@ -86,14 +86,14 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
    const m=/^\/img\/([0-9a-f]{24})$/.exec(img||"");
    if(m&&!have.has(m[1])){
     const r=picById.get(id)!;
-    const p=await stockFor(r,new Set([img]));
+    const p=await stockFor(r,new Set([img]),{eventId:String(r.id)});
     if(p){savedPics.set(id,p);stockIds.add(id)}else savedPics.delete(id);
    }
   }
  }
  await Promise.all([...savedPics].map(async ([id,img])=>{
   const r=picById.get(id)!;
-  const p=await stockFor(r,new Set([img]));
+  const p=await stockFor(r,new Set([img]),{eventId:String(r.id),forBackup:true});
   if(p)savedBackup.set(id,p);
  }));
  // My events: upcoming (soonest first) on top, past ones right after — always visible, no fold away.
