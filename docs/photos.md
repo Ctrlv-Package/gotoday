@@ -42,3 +42,11 @@ from the venue, source or title (theatre, civic…) — never a blind grab from
 whatever topic has photos. An event with no related photo at all is logged in
 `missing_photos` for the monthly review instead of getting a random picture,
 and the fill plan serves logged topics first on the next ingest.
+
+The last resort (Fix C, Dec 22, 2026): an event with no exact topic and no
+related one still gets a photo — a community-gathering photo, the honest
+generic, related in the broadest sense to any local event and never a random
+topic's photo (only the community topic's own photos, no NEXT borrow). It is
+still logged in `missing_photos` (topic "", fallback `generic:community`) so
+the monthly review sees the gap and adds a fitting photo type. Only when the
+community topic itself has no photo yet does the card ship with no image.
