@@ -33,7 +33,7 @@ export const TOPICS:Topic[]=[
  T("market",/\b(market|bazaar|flea|vendors?|pop[- ]up shop|craft fair|swap meet|yard sale|garage sale|makers market)\b/i,"outdoor market stalls shoppers"),
  T("train",/\b(train rides?|mini train|trolley|railroad|choo)\b/i,"miniature train ride"),
  T("knitting",/\b(knit\w*|crochet|stitch\w*|sewing|quilt\w*|yarn|embroider\w*)\b/i,"knitting yarn needles"),
- T("crafts",/\b(crafts?|craft\w*|diy|make and take|ornament|beading|jewelry making|scrapbook\w*|slime|tie[- ]dye|nails?|origami|sewing|fabric|tote bag)\b/i,"arts and crafts table"),
+ T("crafts",/\b(crafts?|craft\w*|diy|make and take|ornament|beading|jewelry making|scrapbook\w*|slime|tie[- ]dye|nails?|origami|sewing|fabric|tote bag|pottery|pinch[- ]pots?|ceramics?|clay(?! court))\b/i,"arts and crafts table"),
  T("painting",/\b(paint\w*|watercolor|drawing|draw|sketch\w*|canvas|art class|art workshop|art club)\b/i,"painting class easel"),
  T("artfair",/\b(art fair|art festival|art walk|artwalk|art show|art market|artisan|gallery|exhibit\w*|museum)\b/i,"art gallery exhibition visitors"),
  T("photography",/\b(photo\w*|camera)\b/i,"photography camera"),
