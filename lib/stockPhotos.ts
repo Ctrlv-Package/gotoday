@@ -73,10 +73,13 @@ export const forKids=(e:{title?:string;desc?:string;tags?:string[];ageMax?:numbe
  *  photo, ADD one, never leave a card photo-less. So the resolution runs:
  *  the decided topic's own photo, else the closest related type (one NEXT
  *  hop), else a curated related topic (resolvePhotoTopic). Only when no
- *  related photo exists at all does this return "": the event is then on the
- *  missing-photo list (logMissingPhoto) so its type gets added on the next
- *  ingest, and the card keeps the most related honest picture it has — the
- *  venue/organizer photo, which the callers already prefer — until then.
+ *  related photo exists at all does this fall back to the last resort: a
+ *  community-gathering photo (see pickCommunityPhoto) — the honest generic,
+ *  related in the broadest sense to any local event, so the card is never
+ *  empty. The event is still logged on the missing-photo list
+ *  (fallback "generic:community", topic "") so its type gets added on the
+ *  next ingest, and the card keeps the most related honest picture it has —
+ *  the venue/organizer photo, which the callers already prefer — until then.
  *  `opts.forBackup`: a backup pick for an event that already has a photo —
  *  those never log (the event is not missing a photo). */
 export async function stockPicture(e:{title:string;desc?:string;category?:string;tags?:string[];ageMax?:number|null;source?:string;venue?:string|null},avoid?:Set<string>,opts?:{eventId?:string;forBackup?:boolean}):Promise<string>{
@@ -85,12 +88,15 @@ export async function stockPicture(e:{title:string;desc?:string;category?:string
  const ai=(await decidedTopics().catch(()=>new Map<string,string>())).get(titleKey(e.title));
  const {topic,kind}=resolvePhotoTopic(e,ai);
  if(!topic){
-  // No exact topic and no related one: nothing honest to show. The event
-  // goes on the missing-photo list (the monthly review adds its type) and
-  // the card keeps the venue/organizer photo, or its "photo coming" note,
-  // until the type is added.
-  if(!opts?.forBackup)await logMissingPhoto({title:e.title,venue:e.venue,eventId:opts?.eventId,topic:"",fallback:"none"});
-  return "";
+  // Last resort (Fix C, Dec 22, 2026): no exact topic and no related one.
+  // The event still gets a photo — a community-gathering one — instead of
+  // shipping with no image at all. Only the community topic's own photos
+  // are used (no NEXT borrow), so it never shows a random topic's photo.
+  // The gap is still logged (fallback "generic:community", topic "") so the
+  // monthly review sees the missing type and adds a fitting photo.
+  const generic=pickCommunityPhoto(`${e.title}\n${e.venue||""}`,avoid,by);
+  if(!opts?.forBackup)await logMissingPhoto({title:e.title,venue:e.venue,eventId:opts?.eventId,topic:"",fallback:generic?"generic:community":"none"});
+  return generic;
  }
  // A named subject with no photo in the library gets nothing borrowed from
  // another type: a Day of the Dead card with a park path (or dancers) is
@@ -247,6 +253,18 @@ export function pickLibraryPhotoWithSource(topic:string,seed:string,avoid:Set<st
 
 export function pickLibraryPhoto(topic:string,seed:string,avoid:Set<string>|undefined,by:Map<string,string[]>):string{
  return pickLibraryPhotoWithSource(topic,seed,avoid,by).photo;
+}
+
+/** The last-resort photo for an event no reading could classify (Fix C, Dec 22,
+ *  2026): a community-gathering photo. Only the community topic's own photos —
+ *  never a NEXT borrow from another topic — so the picture is the honest
+ *  generic, not a random one. Deterministic for one event (same seed rule as
+ *  the library pick) and respects `avoid`. "" only when the community topic
+ *  itself has no photo yet. */
+function pickCommunityPhoto(seed:string,avoid:Set<string>|undefined,by:Map<string,string[]>):string{
+ const list=by.get("community")||[];
+ for(let k=0;k<list.length;k++){const c=list[(hash(seed)+k)%list.length];if(!avoid?.has(c))return c}
+ return "";
 }
 
 // Busy event types (many storytimes on one day) get more photos so neighboring cards don't repeat.
