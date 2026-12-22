@@ -57,7 +57,7 @@ test("me page verifies stored pictures and attaches a backup, like the listing d
  const page=src("../app/me/page.tsx");
  assert.ok(page.includes("existingImageKeys(ownKeys)"),"stored copies are checked");
  assert.ok(page.includes("if(m&&!have.has(m[1]))"),"a missing copy is swapped, not served");
- assert.ok(page.includes("stockFor(r,new Set([img]))"),"the swap skips the dead key");
+ assert.ok(page.includes("stockFor(r,new Set([img]),{eventId:String(r.id)})"),"the swap skips the dead key");
  assert.ok(page.includes("savedBackup"),"backups are tracked");
  assert.ok(page.includes("backupImage:savedBackup.get(r.id)||undefined"),"saved and next cards carry a backup");
  assert.ok(page.includes("f.last?savedBackup.get(f.last.id):undefined"),"TBA cards carry a backup");
