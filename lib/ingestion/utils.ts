@@ -374,15 +374,15 @@ export function costFromPage(html:string):string|undefined{
   if(v&&(/\$\s?\d|\bfree\b|no (cost|charge)|\d+\s*dollars/i.test(v)))return v;
  }
  // No labelled line: a line that pairs a price with tickets/seats ("Reserved Seats $20", "Tickets are $15 in advance").
- for(const l of lines){if(l.length<=160&&/\$\s?\d/.test(l)&&/\b(tickets?|seats?|seating|admission|per person|entry|cost)\b/i.test(l))return l.replace(/\s+/g," ").trim()}
+ for(const l of lines){if(l.length<=160&&/\$\s?\d/.test(l)&&/\b(tickets?|seats?|seating|admission|per (person|vehicle|car)|entry|cost)\b/i.test(l))return l.replace(/\s+/g," ").trim()}
  return undefined;
 }
 function stripLines(s:string){return s.split("\n").map(x=>x.replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim()).filter(Boolean)}
 
 /** A price stated in prose ("$24 adults (12+) | $17 children (3-11) | Free for ages 2 and under",
- *  "Tickets $24 adults, $17 children", "$10 per person"): the priced segments joined, up to 140
+ *  "Tickets $24 adults, $17 children", "$10 per person", "$10 per vehicle", "$10/vehicle"): the priced segments joined, up to 140
  *  characters — the length the event page shows. Only segments that name who pays (adults,
- *  children, admission, tickets, per person): "$5 parking", "$10 donation" and "$2 raffle"
+ *  children, admission, tickets, per person, per vehicle): "$5 parking", "$10 donation" and "$2 raffle"
  *  are not the event's price. A "free for ages …" segment and a "Members save 25%" note ride
  *  along when priced segments exist. Nothing priced: undefined. The Instagram reader missed
  *  this entirely (Winter Wonderland, Dec 12 2026: the caption stated "$24 adults (12+) |
@@ -390,7 +390,7 @@ function stripLines(s:string){return s.split("\n").map(x=>x.replace(/<[^>]+>/g,"
  *  no amount). */
 export function priceFromText(text:string):string|undefined{
  const segs=String(text||"").split(/[|\n;•·]+|\.\s+/).map(s=>s.replace(/\s+/g," ").trim().replace(/\.+$/,"").trim()).filter(Boolean);
- const WHO=/\b(adults?|children|kids?|seniors?|general|admission|tickets?|per person|each|members?|family|ages?)\b/i;
+ const WHO=/\b(adults?|children|kids?|seniors?|general|admission|tickets?|per (person|vehicle|car)|each|members?|family|ages?|vehicles?|cars?)\b/i;
  const NOT=/\b(parking|donation|raffle|food|drinks?|vendors?|merch(andise)?|gift shop)\b/i;
  const priced=segs.filter(s=>/\$\s?\d/.test(s)&&WHO.test(s)&&!NOT.test(s));
  if(!priced.length)return undefined;
