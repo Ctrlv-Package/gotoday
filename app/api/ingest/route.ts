@@ -77,12 +77,12 @@ async function run(req:NextRequest){
   // route's one AI call — leaving the whole 300 s window (and no AI budget) to the sources.
   if(!midday){
   if(left()>210e3)await Promise.race([purgeImages().catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // saved pictures of events that are over
-  if(left()>210e3)await Promise.race([buildLibrary(10).catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // stock photo library: fill any event type still missing photos
+  if(left()>210e3)await Promise.race([buildLibrary(10).catch(()=>{}),new Promise(r=>setTimeout(r,120e3))]);   // stock photo library: fill any event type still missing photos — the awaited window has to cover the wanted-first topics (civic), not just the first few
   if(left()>210e3)await Promise.race([backfillEventPhotos(SITE).catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // one-time photo backfill for two past events whose flyers were never stored (then a no-op)
   if(left()>210e3)await Promise.race([backfillMissingPhotos().catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // general photo backfill: photo-less upcoming events get their organizer's photo (then a no-op per URL)
   if(left()>210e3)await Promise.race([backfillWeekendBroward().catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // Weekend Broward rows the reader will never re-read: the same feed enrichment, re-run over the stored rows (then a no-op once fixed)
   if(left()>210e3)await Promise.race([refreshRepeating(SITE).catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // repeating community events: list the next dates
-  if(left()>210e3)await Promise.race([decidePending(6).catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // photo types for new event titles (AI, free tier)
+  if(left()>210e3)await Promise.race([decidePending(6).catch(()=>{}),new Promise(r=>setTimeout(r,60e3))]);   // photo types for new event titles (AI, free tier) — 6 calls need ~40-60 s (4.5 s pacing + latency), so the old 25 s cap only awaited ~3
   if(left()>210e3)await Promise.race([assignSeries().catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // annual-event families for listings added since the last run
   // Upcoming events saved without a map position get their town's center, so searches can find them.
   if(left()>200e3)try{const {rows}=await db.query("select distinct city from events where latitude is null and status='active' and local_date>=current_date and city is not null limit 40");
@@ -105,6 +105,11 @@ async function run(req:NextRequest){
   }};
   await Promise.all(Array.from({length:Math.min(10,names.length)},worker));
   for(let i=0;i<names.length;i++)if(!results[i])results[i]={source:names[i],found:0,accepted:0,rejected:0,status:"deferred"};
+  // Morning only: a second decidePending pass, after the sources ran — the
+  // titles ingested this morning were not in the database when housekeeping
+  // ran, so without this they wait until tomorrow's run to be AI-read.
+  // (The midday run skips housekeeping and this too: it re-reads sources only.)
+  if(!midday&&left()>70e3)await Promise.race([decidePending(6).catch(()=>{}),new Promise(r=>setTimeout(r,60e3))]);
   const ok=results.filter(r=>r?.status==="success").length,deferred=results.filter(r=>r?.status==="deferred").length;
   if(log?.rows?.[0])await db.query("update ingest_log set finished_at=now(),succeeded=$2,failed=$3 where id=$1",[log.rows[0].id,ok,results.length-ok-deferred]).catch(()=>{});
   return NextResponse.json({ok:true,startDate:ymd(now),endDate:ymd(end),sources:results});
