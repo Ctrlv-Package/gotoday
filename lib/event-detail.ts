@@ -25,10 +25,15 @@ export function parseId(id:string){const raw=decodeURIComponent(id);if(!raw.star
 export async function loadEvent(id:string):Promise<EventDetail|null>{
  const n=parseId(id);if(!n)return null;
  await ensureSchema();
- const {rows}=await db.query(`select e.id,e.title,e.description,e.start_at,e.end_at,e.city,e.image_url,e.official_url,e.price_text,e.is_free,e.free_assumed,e.category,e.tags,e.age_min,e.age_max,
+ const {rows}=await db.query(`select e.id,e.status,e.title,e.description,e.start_at,e.end_at,e.city,e.image_url,e.official_url,e.price_text,e.is_free,e.free_assumed,e.category,e.tags,e.age_min,e.age_max,
   e.registration_url,e.registration_text,e.recurrence,e.timezone,e.good_to_know,e.source_id,s.name as source,(select c.url from source_configs c where c.name=s.name limit 1) as source_page,v.id as venue_id,v.name as venue,v.address,v.latitude,v.longitude
   from events e join sources s on s.id=e.source_id left join venues v on v.id=e.venue_id where e.id=$1 limit 1`,[n]);
  const r=rows[0];if(!r)return null;
+ // Public queries only read status='active' (lib/schema.ts): a stale, quarantined or
+ // otherwise non-active row has no public page, even by direct link — the list route
+ // already skips it. A cancellation notice (#103) goes stale instead of being deleted,
+ // so without this its direct page kept rendering (db-10260077).
+ if(r.status!=="active")return null;
  // Same discovery rule as the cards: a listing the filter rejects (a holiday closure marker, a
  // hours notice) has no public page, even by direct link — the list route already skips it.
  const asRecord:EventRecord={id:`db-${r.id}`,title:decodeHtml(r.title),city:r.city||"",venue:r.venue||"",date:"",time:"",url:r.official_url||"",category:r.category||"",genre:"",desc:decodeHtml(r.description||""),tags:Array.isArray(r.tags)?r.tags:[],emoji:"",source:r.source,isDiscoveryEligible:/^Ticketmaster/.test(r.source||"")?true:undefined};
