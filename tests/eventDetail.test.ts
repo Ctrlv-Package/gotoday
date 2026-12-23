@@ -74,7 +74,7 @@ test("loadEvent never returns an expired Instagram image (openGraph/JSON-LD woul
   image_url:ig("60000000"),official_url:"https://example.com/boo",price_text:null,is_free:true,category:"Local",tags:[],
   age_min:null,age_max:null,registration_url:null,registration_text:null,recurrence:null,timezone:"America/New_York",
   good_to_know:null,source_id:1,source:"City Calendar",source_page:null,venue_id:null,venue:"ArtsPark",
-  address:"1301 N Young Circle",latitude:null,longitude:null};
+  address:"1301 N Young Circle",latitude:null,longitude:null,status:"active"};
  (db as any).query=async(sql:string)=>{
   if(typeof sql==="string"&&sql.includes("from events e join sources"))return{rows:[row]};
   return{rows:[]};
@@ -96,7 +96,7 @@ const symphonyRow=(o:any={})=>({id:3981018,title:"Symphony in the Park: Holiday 
  price_text:null,is_free:false,category:"Family",tags:["Family","Arts & Theatre","Local","Outdoor"],
  age_min:null,age_max:null,registration_url:null,registration_text:null,recurrence:null,timezone:"America/New_York",
  good_to_know:null,source_id:1,source:"City of Weston",source_page:null,venue_id:237,venue:"Weston Regional Park",
- address:"",latitude:26.1046134,longitude:-80.4212014,...o});
+ address:"",latitude:26.1046134,longitude:-80.4212014,status:"active",...o});
 const symphonyCopy=(o:any={})=>({id:3981019,title:"Symphony in the Park: Holiday Favorites",description:"Enjoy a holiday concert al fresco. NEW LOCATION",
  good_to_know:null,image_url:null,city:"Weston, FL",age_min:null,age_max:null,start_at:"2026-12-12T22:00:00.000Z",end_at:null,
  is_free:true,price_text:null,tags:["Family","Arts & Theatre","Local","Outdoor"],source:"City of Weston",
@@ -133,4 +133,40 @@ test("loadEvent: with no copies the row's own cost flag stands",async()=>{
  assert.ok(e);
  assert.equal(e!.isFree,false);
  assert.equal(e!.priceText,null);
+});
+
+// A cancellation notice (#103) is never published, but its row stays — marked stale —
+// as the audit trail. The feed and search already skip non-active rows; the direct page
+// must too: db-10260077 ("No Mid-Week Services TONIGHT", Plantation Baptist) went stale
+// yet its page kept rendering, because loadEvent loaded by id with no status filter.
+const staleRow=(o:any={})=>({id:10260077,title:"No Mid-Week Services TONIGHT",description:"No Mid-Week Services tonight.",
+ start_at:"2026-12-23T19:00:00.000Z",end_at:null,city:"Plantation, FL",image_url:null,
+ official_url:"https://www.plantationbaptist.org/events/244192736",
+ price_text:null,is_free:true,free_assumed:false,category:"Local",tags:[],
+ age_min:null,age_max:null,registration_url:null,registration_text:null,recurrence:null,timezone:"America/New_York",
+ good_to_know:null,source_id:1,source:"Plantation Baptist Church",source_page:null,venue_id:null,venue:"Plantation Baptist Church",
+ address:"",latitude:null,longitude:null,status:"stale",...o});
+async function loadRow(row:any){
+ const orig=(db as any).query;
+ (db as any).query=async(sql:string)=>{
+  // The day scan's SQL also contains "from events e join sources": match it first.
+  if(typeof sql==="string"&&sql.includes("local_date=$1::date"))return{rows:[]};
+  if(typeof sql==="string"&&sql.includes("from events e join sources"))return{rows:[row]};
+  return{rows:[]};
+ };
+ try{return await loadEvent(`db-${row.id}`)}finally{(db as any).query=orig}
+}
+
+test("loadEvent: a stale cancellation notice has no public page, even by direct link (db-10260077)",async()=>{
+ assert.equal(await loadRow(staleRow()),null);
+ // The rule is general, not the title: any non-active row 404s.
+ assert.equal(await loadRow(staleRow({id:10260078,title:"Christmas Lights",status:"stale"})),null);
+ assert.equal(await loadRow(staleRow({id:10260079,title:"Christmas Lights",status:"quarantine"})),null);
+});
+
+test("loadEvent: an active row still loads (the status check must not hide live events)",async()=>{
+ const e=await loadRow(staleRow({status:"active"}));
+ assert.ok(e);
+ assert.equal(e!.id,10260077);
+ assert.equal(e!.title,"No Mid-Week Services TONIGHT");
 });
