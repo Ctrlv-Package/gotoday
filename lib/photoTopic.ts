@@ -77,6 +77,24 @@ Reply with JSON only: {"results":[{"i":0,"topic":"type"}]}`;
  return out;
 }
 
+/** Read a batch of titles with the AI reader (40 per call, paced for the free tier).
+ *  Shared by decidePending and the re-decision path below. Returns how many were decided. */
+async function decideBatches(todo:Item[],calls:number,model?:string){
+ let done=0,errors:string[]=[];
+ for(let c=0;c<calls&&c*40<todo.length;c++){
+  const batch=todo.slice(c*40,c*40+40);
+  try{
+   const m=await askGemini(batch,model);
+   for(const [k,tp] of m){await db.query("insert into photo_topics(key,topic) values($1,$2) on conflict(key) do update set topic=excluded.topic,at=now()",[k,tp]);done++}
+   mem=null;   // the in-memory decisions are stale after these upserts
+  }catch(e:any){errors.push(String(e?.message||e).slice(0,200));if(/quota|rate|429/i.test(String(e?.message)))break}
+  await new Promise(r=>setTimeout(r,4500));   // free tier: ~15 requests a minute
+ }
+ return{decided:done,waiting:Math.max(0,todo.length-done),errors};
+}
+
+const toItem=(r:any):Item=>({key:titleKey(r.title),title:r.title,desc:String(r.description||""),ages:r.age_min!=null||r.age_max!=null?`${r.age_min??0}-${r.age_max??"+"}`:""});
+
 /** Read upcoming events' titles not decided yet (no photo of their own first), up to `calls` AI calls of 40 titles.
  *  Paced for the free tier. Returns how many were decided. */
 export async function decidePending(calls=10,model?:string){
@@ -84,15 +102,34 @@ export async function decidePending(calls=10,model?:string){
  const known=await decidedTopics();
  const {rows}=await db.query(`select distinct on (lower(e.title)) e.title,e.description,e.age_min,e.age_max,(e.image_url is null or e.image_url='') as nopic
    from events e where e.status='active' and e.local_date between current_date and current_date+45 order by lower(e.title),e.start_at`);
- const todo=rows.filter((r:any)=>!known.has(titleKey(r.title))).sort((a:any,b:any)=>Number(b.nopic)-Number(a.nopic));
- let done=0,errors:string[]=[];
- for(let c=0;c<calls&&c*40<todo.length;c++){
-  const batch:Item[]=todo.slice(c*40,c*40+40).map((r:any)=>({key:titleKey(r.title),title:r.title,desc:String(r.description||""),ages:r.age_min!=null||r.age_max!=null?`${r.age_min??0}-${r.age_max??"+"}`:""}));
-  try{
-   const m=await askGemini(batch,model);
-   for(const [k,tp] of m){await db.query("insert into photo_topics(key,topic) values($1,$2) on conflict(key) do update set topic=excluded.topic,at=now()",[k,tp]);known.set(k,tp);done++}
-  }catch(e:any){errors.push(String(e?.message||e).slice(0,200));if(/quota|rate|429/i.test(String(e?.message)))break}
-  await new Promise(r=>setTimeout(r,4500));   // free tier: ~15 requests a minute
- }
- return{decided:done,waiting:Math.max(0,todo.length-done),errors};
+ const todo:Item[]=rows.filter((r:any)=>!known.has(titleKey(r.title))).sort((a:any,b:any)=>Number(b.nopic)-Number(a.nopic)).map(toItem);
+ return decideBatches(todo,calls,model);
+}
+
+/** Re-read titles already decided — the correction path. decidePending only reads titles not yet in
+ *  photo_topics, so a wrong early decision sticks forever (an RFP conference read as "career" before
+ *  the "civic" topic existed keeps its career photo even after civic arrives). This deletes the given
+ *  keys and decides them fresh against the current topic list. Capped at 40 keys (one AI call);
+ *  titles with no upcoming event row (past events) have nothing to re-read and are skipped. */
+export async function redecideKeys(keys:string[],model?:string){
+ await schema();
+ const ks=[...new Set(keys.map(k=>String(k||"").trim()).filter(Boolean))].slice(0,40);
+ if(!ks.length)return{redecided:0,waiting:0,errors:[] as string[]};
+ await db.query("delete from photo_topics where key=any($1)",[ks]);
+ mem=null;
+ const {rows}=await db.query(`select distinct on (lower(e.title)) e.title,e.description,e.age_min,e.age_max
+   from events e where e.status='active' and e.local_date between current_date and current_date+45 order by lower(e.title),e.start_at`);
+ const todo:Item[]=rows.filter((r:any)=>ks.includes(titleKey(r.title))).map(toItem);
+ const r=await decideBatches(todo,Math.max(1,Math.ceil(todo.length/40)),model);
+ return{redecided:r.decided,waiting:r.waiting,errors:r.errors};
+}
+
+/** Re-read decisions naming a topic the list no longer has (a topic renamed or removed): such a title
+ *  can never serve a photo of its own topic, so the stale decision is dropped and read fresh. */
+export async function redecideStaleTopics(model?:string){
+ await schema();
+ const {rows}=await db.query("select key,topic from photo_topics").catch(()=>({rows:[] as any[]}));
+ const stale=rows.filter((r:any)=>r.topic!=="none"&&!KEYS.includes(String(r.topic))).map((r:any)=>String(r.key));
+ if(!stale.length)return{redecided:0,waiting:0,errors:[] as string[]};
+ return redecideKeys(stale,model);
 }

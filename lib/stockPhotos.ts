@@ -177,6 +177,75 @@ async function logMissingPhoto(e:{title:string;venue?:string|null;eventId?:strin
  }catch(err){console.log(`missing photo log: ${String((err as any)?.message||err).slice(0,200)}`)}
 }
 
+// Whether a decided topic deserves a fresh read: the card photo is borrowed from another topic
+// (the decided topic's own library is empty) AND neither the decided topic nor the borrowed photo's
+// topic is what the keyword rules say — two independent readings pointing different ways. A borrow
+// alone is not a wrong decision (a kids' Christmas borrowing a Christmas photo is fine, and the
+// borrowed photo already is the keyword topic's); the disagreement is what makes it worth re-reading
+// now that the topic list may have grown.
+export function needsRedecision(decided:string,servedFrom:string,keyword:string):boolean{
+ return servedFrom!==decided&&decided!==keyword&&servedFrom!==keyword;
+}
+
+// Whether a title the keywords now place in `topic` deserves a fresh read after that topic was
+// added: the AI decided it under the old list, so it never had the chance to pick the new one.
+export function needsTopicRedecision(decided:string|undefined,keyword:string,topic:string):boolean{
+ return !!decided&&decided!==topic&&keyword===topic;
+}
+
+const upcomingTitles=()=>db.query(`select distinct on (lower(e.title)) e.title,e.description,e.age_min,e.age_max,e.tags,e.source,e.venue,(e.image_url is null or e.image_url='') as nopic
+  from events e where e.status='active' and e.local_date between current_date and current_date+45 order by lower(e.title),e.start_at`);
+
+/** Title keys whose decided photo topic deserves a fresh read (see needsRedecision). Only decisions
+ *  older than a week: a re-read that returns the same topic must not be re-flagged on the next run.
+ *  Upcoming events only, no-photo-of-their-own first. */
+export async function borrowedDecisions(limit=40):Promise<string[]>{
+ const by=await library();
+ const {rows:dec}=await db.query("select key,topic from photo_topics where at<now()-interval '7 days'").catch(()=>({rows:[] as any[]}));
+ if(!dec.length)return[];
+ const want=new Map(dec.map((r:any)=>[String(r.key),String(r.topic)]));
+ const {rows}=await upcomingTitles().catch(()=>({rows:[] as any[]}));
+ const out:string[]=[];
+ for(const r of rows.sort((a:any,b:any)=>Number(b.nopic)-Number(a.nopic))){
+  if(out.length>=limit)break;
+  const decided=want.get(titleKey(r.title));
+  if(!decided)continue;
+  const e={title:r.title,desc:String(r.description||""),tags:Array.isArray(r.tags)?r.tags:[],source:r.source,venue:r.venue,ageMax:r.age_max};
+  const {topic,kind}=resolvePhotoTopic(e,decided);
+  if(kind!=="exact"||!topic)continue;
+  const {photo,from}=pickLibraryPhotoWithSource(topic,`${r.title}\n${r.venue||""}`,undefined,by);
+  if(!photo)continue;
+  if(needsRedecision(topic,from,topicFor(e)))out.push(titleKey(r.title));
+ }
+ return out;
+}
+
+/** Title keys the keywords now place in `topic` but the AI decided otherwise — the migration path
+ *  after a topic is added (civic): titles read under the old list never had the chance to pick it.
+ *  No age guard: this runs only on an explicit admin call, not on a schedule. */
+export async function mismatchedDecisions(topic:string,limit=40):Promise<string[]>{
+ if(!TOPICS.some(t=>t.key===topic))return[];
+ const known=await decidedTopics();
+ const {rows}=await upcomingTitles().catch(()=>({rows:[] as any[]}));
+ const out:string[]=[];
+ for(const r of rows.sort((a:any,b:any)=>Number(b.nopic)-Number(a.nopic))){
+  if(out.length>=limit)break;
+  const decided=known.get(titleKey(r.title));
+  const keyword=topicFor({title:r.title,desc:String(r.description||""),tags:Array.isArray(r.tags)?r.tags:[],source:r.source,venue:r.venue});
+  if(needsTopicRedecision(decided,keyword,topic))out.push(titleKey(r.title));
+ }
+ return out;
+}
+
+/** Fill order for under-filled topics: wanted first (the missing-photo log), then emptiest first —
+ *  a brand-new topic with no photos at all (civic, the day it was added) is reached before topping
+ *  up a topic that already has most of its photos, so a slow fill run under its time cap still
+ *  completes the empty types instead of starving them behind nearly-full ones. Stable in TOPICS
+ *  order within ties. Pure, so tests can drive it. */
+export function fillOrder(keys:string[],counts:Map<string,number>,wanted:Set<string>):string[]{
+ return [...keys].sort((a,b)=>Number(wanted.has(b))-Number(wanted.has(a))||(counts.get(a)||0)-(counts.get(b)||0));
+}
+
 /** Topics the missing-photo log says are wanted: the fill plan serves these
  *  first, so a type the gate reported missing gets its photos on the next
  *  ingest instead of waiting behind types that already have some. */
@@ -283,11 +352,13 @@ export async function buildLibrary(max=20,per=LIBRARY_PER_TOPIC){
  const started=Date.now();
  // Types the missing-photo log says are wanted go first: a type the gate
  // reported missing gets its photos on this run instead of waiting behind
- // types that already have some.
+ // types that already have some. Within that, emptiest first (fillOrder), so
+ // a new empty type is completed before nearly-full types are topped up.
  const wanted=await wantedTopics();
- const cands=TOPICS.filter(t=>(by.get(t.key)?.length||0)<want(t.key,per));
- cands.sort((a,b)=>Number(wanted.has(b.key))-Number(wanted.has(a.key)));
- for(const t of cands.slice(0,max)){
+ const counts=new Map(TOPICS.map(t=>[t.key,by.get(t.key)?.length||0]));
+ const cands=TOPICS.filter(t=>(counts.get(t.key)||0)<want(t.key,per));
+ const ordered=fillOrder(cands.map(t=>t.key),counts,wanted).map(k=>TOPICS.find(t=>t.key===k)!);
+ for(const t of ordered.slice(0,max)){
   if(Date.now()-started>200e3)break;   // stay inside one request's time; the next call continues
   const u=new URL("https://pixabay.com/api/");
   for(const [k,v] of Object.entries({key,q:t.q,image_type:"photo",orientation:"horizontal",safesearch:"true",per_page:"60",min_width:"1000",order:"popular"}))u.searchParams.set(k,v);
@@ -325,9 +396,10 @@ export async function libraryPlan(max=60,per=LIBRARY_PER_TOPIC,part=0,of=1){
   // Several jobs can split the work (each fetches every of-th missing type).
  // Types the missing-photo log says are wanted go first (see buildLibrary).
  const wanted=await wantedTopics();
- const cands=TOPICS.filter(t=>(have.get(t.key)?.size||0)<want(t.key,per));
- cands.sort((a,b)=>Number(wanted.has(b.key))-Number(wanted.has(a.key)));
- for(const t of cands.filter((_,i)=>i%of===part).slice(0,max)){
+ const counts=new Map(TOPICS.map(t=>[t.key,have.get(t.key)?.size||0]));
+ const cands=TOPICS.filter(t=>(counts.get(t.key)||0)<want(t.key,per));
+ const ordered=fillOrder(cands.map(t=>t.key),counts,wanted).map(k=>TOPICS.find(t=>t.key===k)!);
+ for(const t of ordered.filter((_,i)=>i%of===part).slice(0,max)){
   const u=new URL("https://pixabay.com/api/");
   for(const [k,v] of Object.entries({key,q:t.q,image_type:"photo",orientation:"horizontal",safesearch:"true",per_page:"60",min_width:"1000",order:"popular"}))u.searchParams.set(k,v);
   const d:any=await fetch(u.toString(),{signal:AbortSignal.timeout(20000)}).then(r=>r.json()).catch(()=>null);
