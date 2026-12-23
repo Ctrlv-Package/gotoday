@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {pickLibraryPhoto,pickLibraryPhotoWithSource,pickTopic,relatedTopic,resolvePhotoTopic,missingFallback,LIBRARY_PER_TOPIC,libraryTarget} from "../lib/stockPhotos";
+import {pickLibraryPhoto,pickLibraryPhotoWithSource,pickTopic,relatedTopic,resolvePhotoTopic,missingFallback,needsRedecision,needsTopicRedecision,fillOrder,LIBRARY_PER_TOPIC,libraryTarget,TOPICS} from "../lib/stockPhotos";
 
 // The library photo pick, without a database: topic → /img/ URLs.
 const lib=(o:Record<string,string[]>)=>new Map(Object.entries(o));
@@ -189,4 +189,53 @@ test("missingFallback: exact own photo logs nothing; the rest log how it was cov
  assert.equal(missingFallback("exact","career","civic","/img/m1"),"borrowed:career");
  assert.equal(missingFallback("exact","civic","civic",""),"none");
  assert.equal(missingFallback("none","","",""),"none");
+});
+
+// Fix C (Dec 23, 2026): a wrong AI decision sticks forever — decidePending only reads titles not yet
+// in photo_topics. The RFP conference is the case: read as "career" before "civic" existed, the AI
+// choice wins over the keyword rules, so the card keeps the career (whiteboard) photo and civic is
+// never even logged as wanted. These tests pin the mechanism the re-decision path corrects.
+const rfp={title:"Pre Proposal Conference RFP 26-27-02 Streetlight Pole Assessment, Repair, and Maintenance Services",desc:"",tags:[],source:"City of Hallandale Beach",venue:"City of Hallandale Beach"};
+test("pin: an AI 'career' decision wins over the keyword 'civic' reading",()=>{
+ assert.equal(pickTopic(rfp,"career"),"career");
+ assert.deepEqual(resolvePhotoTopic(rfp,"career"),{topic:"career",kind:"exact"});
+ assert.equal(pickTopic(rfp,"none"),"civic");
+});
+
+test("needsRedecision: a borrowed photo the keywords disagree with is suspect",()=>{
+ // RFP read as career, career library empty, card borrows community — keywords say civic.
+ assert.equal(needsRedecision("career","community","civic"),true);
+ // Own photo: no borrow, nothing to correct.
+ assert.equal(needsRedecision("career","career","civic"),false);
+ // Borrowed, but the borrowed photo already is the keyword topic's (kids' Christmas → Christmas).
+ assert.equal(needsRedecision("kidschristmas","christmas","christmas"),false);
+ // Borrowed, but the decision agrees with the keywords (thin library, not a wrong decision).
+ assert.equal(needsRedecision("christmas","festival","christmas"),false);
+ // No photo at all (borrow found nothing): the missing-photo log, not a re-read, is the fix.
+ assert.equal(needsRedecision("civic","civic","civic"),false);
+});
+
+test("needsTopicRedecision: keywords place it in the new topic, the AI decided otherwise",()=>{
+ assert.equal(needsTopicRedecision("career","civic","civic"),true);
+ assert.equal(needsTopicRedecision("civic","civic","civic"),false);
+ assert.equal(needsTopicRedecision(undefined,"civic","civic"),false);
+ assert.equal(needsTopicRedecision("career","community","civic"),false);
+ assert.equal(needsTopicRedecision("community","civic","civic"),true);
+});
+
+// The civic Pixabay query has to be fillable: its tag filter must accept the tags Pixabay actually
+// puts on city-hall / government photos, or buildLibrary would find hits and drop every one.
+test("civic: the tag filter accepts real Pixabay city-hall tags",()=>{
+ const civic=TOPICS.find(t=>t.key==="civic")!;
+ assert.ok(civic.q.length>0);
+ for(const tags of ["city hall government building","city hall council meeting","town hall municipal","conference meeting office"])
+  assert.ok(civic.must.test(tags),`civic must accept: ${tags}`);
+});
+
+test("fillOrder: wanted first, then emptiest first, stable in TOPICS order within ties",()=>{
+ const counts=new Map([["a",0],["b",11],["c",0],["d",5],["e",11]]);
+ assert.deepEqual(fillOrder(["a","b","c","d","e"],counts,new Set()),["a","c","d","b","e"]);
+ assert.deepEqual(fillOrder(["a","b","c","d","e"],counts,new Set(["d"])),["d","a","c","b","e"]);
+ assert.deepEqual(fillOrder(["a","b","c","d","e"],counts,new Set(["b","d"])),["d","b","a","c","e"]);
+ assert.deepEqual(fillOrder([],counts,new Set()),[]);
 });
