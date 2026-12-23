@@ -13,18 +13,52 @@ export type WebpageConfig={url:string;source:string;idPrefix:string;city:string;
 const UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36","Accept":"text/html,*/*;q=0.8","Accept-Language":"en-US,en;q=0.9"};
 const slug=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50);
 
+/** The card's title is its heading. A date badge ("Wed 23 Dec") or a "→" sits
+ *  before the title in the card's markup, so the first text line is the wrong
+ *  title — on the Plantation Baptist list page (Dec 2026) every card keyed by
+ *  its weekday ("wed" → the Christmas Lights page) and enrichment never matched
+ *  a title. Prefer a heading; fall back to the first text line when the card
+ *  has none. */
+const cardTitle=(inner:string):string=>{
+ const h=inner.match(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/i)?.[1];
+ const fromHeading=h?decodeEntities(h.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()):"";
+ if(fromHeading.length>=3)return fromHeading;
+ return inner.replace(/<[^>]+>/g,"\n").split("\n").map(s=>decodeEntities(s).trim()).find(s=>s.length>=3)||"";
+};
+
+/** Next.js RSC payloads (`self.__next_f.push`) carry the list as JSON —
+ *  `{"id":"244192122","title":"Christmas Lights in The Acres",...}` — even
+ *  when the server HTML has no card anchors at all. The payload's own `url`
+ *  points off-site (Planning Center), so the detail link is the site's own
+ *  `/events/<id>` route; only used on an events list page, and only for
+ *  titles the anchors didn't already resolve (anchors win — they're the real
+ *  links). */
+const jsonEventLinks=(html:string,base:string,out:Map<string,string>):void=>{
+ let origin="",path="";try{const u=new URL(base);origin=u.origin;path=u.pathname}catch{return}
+ if(!/\/events\b/i.test(path))return;
+ const flat=html.replace(/\\"/g,'"');
+ for(const m of flat.matchAll(/"id"\s*:\s*"(\d+)"\s*,\s*"title"\s*:\s*"((?:[^"\\]|\\.)*)"/g)){
+  const title=m[2].replace(/\\u([0-9a-fA-F]{4})/g,(_,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\"/g,'"').trim();
+  if(title.length<3)continue;
+  const k=slug(title);if(!k||out.has(k))continue;
+  out.set(k,`${origin}/events/${m[1]}`);
+ }
+};
+
 /** The event cards on a list page link to each event's own page, keyed by the
  *  event's title: the link the detail-page enrichment follows. Same-origin links
- *  only; the card's first text line is its title. */
+ *  only. Anchors first (heading as the card's title); the page's embedded JSON
+ *  event data second, for lists whose cards render client-side. */
 export function eventDetailLinks(html:string,base:string):Map<string,string>{
  const out=new Map<string,string>();let origin="";try{origin=new URL(base).origin}catch{return out}
  for(const m of html.matchAll(/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)){
   let href="";try{href=new URL(m[1].replace(/&amp;/g,"&"),base).toString()}catch{continue}
   if(!href.startsWith(origin)||href===base)continue;
-  const title=m[2].replace(/<[^>]+>/g,"\n").split("\n").map(s=>decodeEntities(s).trim()).find(s=>s.length>=3);
+  const title=cardTitle(m[2]);
   if(!title)continue;
   const k=slug(title);if(k&&!out.has(k))out.set(k,href);
  }
+ jsonEventLinks(html,base,out);
  return out;
 }
 
@@ -49,15 +83,22 @@ export function detailFacts(text:string,html:string,start:string):{end?:string;p
 export async function enrichWebpageDetails(events:EventRecord[],links:Map<string,string>):Promise<EventRecord[]>{
  const need=events.filter(e=>(!e.endTime||!e.priceText)&&links.has(slug(e.title)))
   .sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time)).slice(0,8);
+ let filled=0;
  for(const e of need){
   try{
    const r=await fetchRetry(links.get(slug(e.title))!,{headers:UA,cache:"no-store"},1,20000);
    if(!r.ok)continue;
    const h=await r.text(),f=detailFacts(pageText(h),h,e.time||"");
-   if(!e.endTime&&f.end&&e.time&&f.end>e.time)e.endTime=f.end;
-   if(!e.priceText&&f.price)e.priceText=f.price;
+   const gotEnd=!e.endTime&&f.end&&e.time&&f.end>e.time,gotPrice=!e.priceText&&f.price;
+   if(gotEnd)e.endTime=f.end;
+   if(gotPrice)e.priceText=f.price;
+   if(gotEnd||gotPrice)filled++;
   }catch(err:any){console.log(`webpage detail ${e.title}: ${String(err?.message||err).slice(0,160)}`)}
  }
+ // A silent miss is indistinguishable from "no links" without this: links found
+ // but nothing filled means the detail pages didn't state the facts (or the
+ // links were wrong), not that enrichment never ran.
+ if(need.length)console.log(`webpage detail: filled end/price for ${filled} of ${need.length} events`);
  return events;
 }
 
@@ -102,5 +143,10 @@ const ogImage=(h:string)=>h.match(/<meta[^>]+property=["']og:image["'][^>]+conte
  // of its time range and its price. Follow the cards' links for events still
  // missing either (Christmas Lights in the Acres, Dec 2026: the list showed only
  // "6:00 PM"; its page states "6:00 PM – 10:00 PM" and "$10 per vehicle").
- return enrichWebpageDetails(out,eventDetailLinks(html,cfg.url));
+ // Log the link count per source: zero links for a page full of events is the
+ // signal the reader is blind to the cards (Dec 2026: every card keyed "wed").
+ const links=eventDetailLinks(html,cfg.url);
+ const needing=out.filter(e=>!e.endTime||!e.priceText).length;
+ console.log(`webpage ${cfg.source}: ${links.size} detail links, ${needing} of ${out.length} events missing end/price`);
+ return enrichWebpageDetails(out,links);
 }
