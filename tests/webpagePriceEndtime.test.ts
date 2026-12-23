@@ -143,3 +143,60 @@ test("pageText of the real detail page carries the price and the hours",()=>{
  // image or a script-only payload, this test — not a live listing — should fail first.
  assert.match(pageText(`<html><body><p>${CHRISTMAS_LIGHTS_DETAIL_TEXT.replace(/\n/g,"</p><p>")}</p></body></html>`),/Admission: \$10 per vehicle/);
 });
+
+// Fix A follow-up (Dec 2026): the real Plantation Baptist cards carry a date
+// badge ("Wed 23 Dec") BEFORE the <h3> title inside the anchor, so the old
+// first-text-line title was the weekday — every card keyed "wed"/"sat"/"sun"
+// and enrichment never matched a title. Trimmed copy of the real SSR card
+// markup (https://www.plantationbaptist.org/events, read Dec 23, 2026), classes
+// trimmed; the badge-before-heading order is the part that matters.
+const REAL_CARD_HTML=`<html><body><ul>
+ <li><div><a href="/events/244192122" class="group"><div><span>Wed</span><span>23</span><span>Dec</span></div><div><div><h3>Christmas Lights in The Acres</h3><span>→</span></div><p>6:00 PM</p></div></a></div></li>
+ <li><div><a href="/events/241817661" class="group"><div><span>Wed</span><span>23</span><span>Dec</span></div><div><div><h3>Christmas Eve Candlelight Service</h3><span>→</span></div><p>5:00 PM</p></div></a></div></li>
+ <li aria-hidden="true"><div><a href="/events/244192122" class="group"><div><span>Wed</span><span>23</span><span>Dec</span></div><div><div><h3>Christmas Lights in The Acres</h3><span>→</span></div><p>6:00 PM</p></div></a></div></li>
+</ul></body></html>`;
+
+// The same page's Next.js RSC payload, carrying the list as JSON — the quotes
+// are backslash-escaped in the raw HTML exactly as served.
+const PAYLOAD_JSON=`{"events":[{"id":"244192122","title":"Christmas Lights in The Acres","start":"2026-12-23T23:00:00Z","end":"2026-12-24T03:00:00Z"},{"id":"241817661","title":"Christmas Eve Candlelight Service","start":"2026-12-24T00:00:00Z"}]}`;
+const RSC_ONLY_HTML=`<html><body><script>self.__next_f.push([1,"1e:${PAYLOAD_JSON.replace(/"/g,'\\"')}"])</script></body></html>`;
+
+test("eventDetailLinks reads the real card's heading, not its date badge",()=>{
+ const links=eventDetailLinks(REAL_CARD_HTML,"https://www.plantationbaptist.org/events");
+ assert.equal(links.get("christmas-lights-in-the-acres"),"https://www.plantationbaptist.org/events/244192122");
+ assert.equal(links.get("christmas-eve-candlelight-service"),"https://www.plantationbaptist.org/events/241817661");
+ assert.equal(links.has("wed"),false);
+ assert.equal(links.size,2); // the aria-hidden duplicate adds nothing
+});
+
+test("eventDetailLinks finds the list in the Next.js RSC payload when there are no card anchors",()=>{
+ const links=eventDetailLinks(RSC_ONLY_HTML,"https://www.plantationbaptist.org/events");
+ assert.equal(links.get("christmas-lights-in-the-acres"),"https://www.plantationbaptist.org/events/244192122");
+ assert.equal(links.get("christmas-eve-candlelight-service"),"https://www.plantationbaptist.org/events/241817661");
+ assert.equal(links.size,2);
+});
+
+test("eventDetailLinks prefers a card anchor over the payload link for the same title",()=>{
+ const html=`<html><body><a href="/events/111111111"><h3>Christmas Lights in The Acres</h3></a><script>self.__next_f.push([1,"1e:${PAYLOAD_JSON.replace(/"/g,'\\"')}"])</script></body></html>`;
+ const links=eventDetailLinks(html,"https://www.plantationbaptist.org/events");
+ assert.equal(links.get("christmas-lights-in-the-acres"),"https://www.plantationbaptist.org/events/111111111");
+});
+
+test("eventDetailLinks ignores the payload on a non-events page",()=>{
+ const links=eventDetailLinks(RSC_ONLY_HTML,"https://www.example.org/news");
+ assert.equal(links.size,0);
+});
+
+test("enrichWebpageDetails fills end and price through the link the real card structure resolves",async()=>{
+ const realFetch=globalThis.fetch;
+ const detailHtml=`<html><body><p>${CHRISTMAS_LIGHTS_DETAIL_TEXT.replace(/\n/g,"</p><p>")}</p></body></html>`;
+ globalThis.fetch=(async()=>({ok:true,status:200,text:async()=>detailHtml})) as any;
+ try{
+  // The links come from the real card markup, not a hand-built map: this is
+  // the chain that was broken — the old code keyed this card "wed".
+  const links=eventDetailLinks(REAL_CARD_HTML,"https://www.plantationbaptist.org/events");
+  const out=await enrichWebpageDetails([rec()],links);
+  assert.equal(out[0].endTime,"22:00:00");
+  assert.equal(out[0].priceText,"Admission: $10 per vehicle");
+ }finally{globalThis.fetch=realFetch}
+});
