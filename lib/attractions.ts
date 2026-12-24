@@ -50,6 +50,13 @@ export function admissionLabel(a:{paid:boolean;priceText?:string|null}){
 export function distanceText(mi:number|null|undefined){
  return mi!=null&&Number.isFinite(mi)?`${mi.toFixed(1)} mi`:"";
 }
+/** A DB `date` column arrives from node-postgres as a JS `Date`, not a "YYYY-MM-DD"
+ *  string — normalize at the boundary so `lastChecked` is always the string its
+ *  type declares (a Date stringified into `new Date("...T12:00:00")` is Invalid). */
+export function dateToYmd(v:unknown){
+ if(v instanceof Date)return v.toISOString().slice(0,10);
+ return v==null?null:String(v);
+}
 
 // ---- The seed list ----
 // Every entry lands here only with hours and prices verified from the place's own
@@ -125,7 +132,7 @@ export async function loadAttraction(slug:string):Promise<AttractionDetail|null>
  const a:Attraction={id:Number(r.id),slug:r.slug,name:r.name,town:r.town,category:r.category,address:r.address,
   latitude:r.latitude==null?null:Number(r.latitude),longitude:r.longitude==null?null:Number(r.longitude),
   website:r.website,hours:r.hours,paid:!!r.paid,priceText:r.price_text,description:r.description||"",
-  goodToKnow:r.good_to_know,imageUrl:r.image_url,photoUrl:r.photo_url,venueMatch:r.venue_match,lastChecked:r.last_checked};
+  goodToKnow:r.good_to_know,imageUrl:r.image_url,photoUrl:r.photo_url,venueMatch:r.venue_match,lastChecked:dateToYmd(r.last_checked)};
  // Photo self-heal: if the seed photo never stored, try once more. Bounded: only while
  // image_url is null, and a failure never breaks the page.
  if(!a.imageUrl&&a.photoUrl){

@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {ATTRACTION_SEED,admissionLabel,isAttractionSlug,normVenueName,distanceText,milesToPlace} from "../lib/attractions";
+import {ATTRACTION_SEED,admissionLabel,isAttractionSlug,normVenueName,distanceText,milesToPlace,dateToYmd} from "../lib/attractions";
 
 // "Places to go" (Pedro, Dec 24, 2026): places get their own lane, never mixed into the
 // dated event feed. 2A-1 is the first slice only — the attractions table, the place page,
@@ -31,6 +31,19 @@ test("normVenueName: the same normalization as venueAdmission",()=>{
  assert.equal(normVenueName("Tinez Farms, 16405 SW 177th Ave"),"tinez farms");
  assert.equal(normVenueName("Tom & Jerry's Farm"),"tom and jerry s farm");
  assert.equal(normVenueName("  Flamingo Gardens  "),"flamingo gardens");
+});
+
+// ---- lastChecked: a DB `date` column arrives as a JS Date, not a string ----
+// The preview 500 (PR #109): loadAttraction passed r.last_checked straight through
+// while the page does new Date(`${a.lastChecked}T12:00:00`) — a stringified Date
+// makes that Invalid, and Intl.DateTimeFormat throws RangeError. Normalize at the
+// boundary (dateToYmd) so the value is always the "YYYY-MM-DD" string its type declares.
+test("dateToYmd: a DB Date becomes YYYY-MM-DD, strings and null pass through",()=>{
+ assert.equal(dateToYmd(new Date("2026-12-24")),"2026-12-24");
+ assert.equal(dateToYmd("2026-12-24"),"2026-12-24");
+ assert.equal(dateToYmd(null),null);
+ // the exact page expression that threw on preview:
+ assert.equal(new Intl.DateTimeFormat("en-US",{month:"long",day:"numeric",year:"numeric"}).format(new Date(`${dateToYmd(new Date("2026-12-24"))}T12:00:00`)),"December 24, 2026");
 });
 
 // ---- Distance ----
