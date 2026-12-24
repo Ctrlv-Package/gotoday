@@ -27,14 +27,16 @@ export async function GET(req:NextRequest){
  // Filters — `radius` reuses the /api/events param name; the rest are place-only
  // (the events equivalents are client-side there): paid=free|paid,
  // cat=farm,garden,... (comma list), days=YYYY-MM-DD,YYYY-MM-DD (open on any of
- // them), time=morning|afternoon|evening (open during that bucket on any of them).
+ // them), time=morning|afternoon|evening (open during that bucket on any of them),
+ // setting=indoor|outdoor (the More-filters Setting; unknown setting never hides).
  const radiusRaw=Number(p.get("radius")),radius=Number.isFinite(radiusRaw)?radiusRaw:null;
  const paid=(p.get("paid")||"").toLowerCase();
  const cats=(p.get("cat")||"").split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);
  const days=(p.get("days")||"").split(",").map(s=>s.trim()).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d));
  const time=(p.get("time")||"").toLowerCase();
+ const setting=(p.get("setting")||"").toLowerCase();
  const found=q.length>=2?await searchAttractions(q).catch(()=>[]):await listAttractions().catch(()=>[]);
  const places=sortPlacesByDistance(found.map(a=>({...a,miles:milesToPlace(a,visitor)})))
-  .filter(a=>placeMatchesFilters(a,{radius,paid,cats,days,time}));
+  .filter(a=>placeMatchesFilters(a,{radius,paid,cats,days,time,setting}));
  return NextResponse.json({places:places.map(toCard)},CACHE);
 }

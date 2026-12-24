@@ -331,7 +331,7 @@ test("rangeDays: today, tomorrow, weekend, picked day",()=>{
 });
 
 // ---- placeMatchesFilters: every filter, and the fail-open rules ----
-const FARM={hours:TINEZ,miles:8,paid:true,category:"farm"};
+const FARM={hours:TINEZ,miles:8,paid:true,category:"farm",setting:"outdoor"};
 test("placeMatchesFilters: radius, admission, category, day, time",()=>{
  assert.equal(placeMatchesFilters(FARM,{}),true,"no filters, matches");
  assert.equal(placeMatchesFilters(FARM,{radius:5}),false,"8 mi is outside 5 mi");
@@ -348,12 +348,26 @@ test("placeMatchesFilters: radius, admission, category, day, time",()=>{
  assert.equal(placeMatchesFilters(FARM,{time:"morning"}),true,"no day given: open in the morning on its open days");
  assert.equal(placeMatchesFilters({...FARM,hours:null},{days:["2026-12-28"],time:"evening"}),true,"unknown hours never hide a place");
  assert.equal(placeMatchesFilters({...FARM,miles:null},{radius:5}),true,"unknown distance never hides a place");
+ // Setting (Indoor/Outdoor): the farm is outdoor per its own site.
+ assert.equal(placeMatchesFilters(FARM,{setting:"outdoor"}),true,"the farm is outdoor");
+ assert.equal(placeMatchesFilters(FARM,{setting:"indoor"}),false,"an outdoor farm is not Indoor");
+ assert.equal(placeMatchesFilters(FARM,{setting:"Any"}),true,"Any matches everything");
+ assert.equal(placeMatchesFilters({...FARM,setting:"indoor"},{setting:"indoor"}),true);
+ assert.equal(placeMatchesFilters({...FARM,setting:"both"},{setting:"indoor"}),true,"both counts for either side");
+ assert.equal(placeMatchesFilters({...FARM,setting:"both"},{setting:"outdoor"}),true);
+ assert.equal(placeMatchesFilters({...FARM,setting:null},{setting:"indoor"}),true,"unknown setting never hides a place");
+});
+
+// ---- Seed: Tinez Farms is outdoor (its own site: an open-air farm) ----
+test("seed: Tinez Farms setting is outdoor",()=>{
+ assert.equal(ATTRACTION_SEED[0].slug,"tinez-farms");
+ assert.equal(ATTRACTION_SEED[0].setting,"outdoor","the farm's own site presents the visit as open-air");
 });
 
 // ---- /api/places accepts the filter params; q is optional (nearby when absent) ----
-test("places API: radius/paid/cat/days/time params, optional q",()=>{
+test("places API: radius/paid/cat/days/time/setting params, optional q",()=>{
  const route=readFileSync(new URL("../app/api/places/route.ts",import.meta.url),"utf8");
- for(const param of ['p.get("radius")','p.get("paid")','p.get("cat")','p.get("days")','p.get("time")'])assert.ok(route.includes(param),`route reads ${param}`);
+ for(const param of ['p.get("radius")','p.get("paid")','p.get("cat")','p.get("days")','p.get("time")','p.get("setting")'])assert.ok(route.includes(param),`route reads ${param}`);
  assert.ok(route.includes("placeMatchesFilters"),"route filters with placeMatchesFilters");
  assert.ok(route.includes("listAttractions()"),"no keyword falls back to nearby places");
  assert.ok(route.includes('p.get("zip")'),"route takes the searched ZIP when no precise coords");
@@ -367,8 +381,19 @@ test("home page: tabs always shown with results, filter card shared by both tabs
  assert.ok(home.includes("placeCats"),"places keep their own category state");
  assert.ok(home.includes("placePaid"),"places keep their own admission state");
  assert.ok(home.includes("rangeDays(range)"),"places use the WHEN range");
- assert.equal((home.match(/\{resultTab==="events"&&<>/g)||[]).length,1,"only one events-only fragment left: the dated results (the mode row is on both tabs)");
- assert.ok(home.includes('resultTab==="events"&&<button className={`moreBtn'),"More filters is event-only");
+ assert.equal((home.match(/\{resultTab==="events"&&<>/g)||[]).length,2,"two events-only fragments left: the dated results, and the three More-filters toggles (the mode row and the Setting row are on both tabs)");
+ // More filters is on both tabs now: the button is not gated to events, the panel
+ // opens on either tab with the Setting row, and only the three toggles stay
+ // event-only (Drop-in / En Español / Seniors have no place data). The badge on
+ // Places counts Setting alone.
+ assert.ok(!home.includes('resultTab==="events"&&<button className={`moreBtn'),"More filters button is on both tabs");
+ assert.ok(home.includes('{moreOpen&&<div className="morePanel">'),"More filters panel opens on both tabs");
+ assert.ok(home.includes('const placeMoreCount=setting!=="Any"?1:0;'),"Places badge counts Setting alone");
+ assert.ok(home.includes('pq.set("setting",setting.toLowerCase())'),"places fetch sends the setting");
+ assert.ok(home.includes('timeFilter,setting,coords'),"places fetch re-runs when the setting changes");
+ assert.ok(home.includes('{resultTab==="events"&&<>'),"the three event-only toggles sit in an events-only fragment");
+ assert.ok(home.includes('checked={dropIn}'),"Drop-in toggle is still there, event-only");
+ assert.ok(home.includes('checked={seniors}'),"Seniors toggle is still there, event-only");
  assert.ok(home.includes("PLACE_CATEGORIES"),"place chips come from the place categories");
  assert.ok(home.includes("categoryLabel(c.key)"),"place chips use the category labels");
  assert.ok(home.includes("resultTab,placeCats,placePaid"),"tab and place filters are saved/restored");

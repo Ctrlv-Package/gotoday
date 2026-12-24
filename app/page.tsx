@@ -157,13 +157,14 @@ export default function Home(){
   if(timeFilter!=="Any time")pq.set("time",timeFilter.toLowerCase());
   if(placeCats.length)pq.set("cat",placeCats.join(","));
   if(placePaid!=="all")pq.set("paid",placePaid);
+  if(setting!=="Any")pq.set("setting",setting.toLowerCase());
   try{const d=await (await fetch("/api/places?"+pq,{cache:"no-store"})).json();setPlaces(d.places||[])}catch{setPlaces([])}
  }
  useEffect(()=>{
   if(!restored||!(coords||searchedZip))return;
   const t=setTimeout(()=>{loadPlaces()},300);
   return()=>clearTimeout(t);
- },[query,placeCats,placePaid,radius,range,timeFilter,coords,searchedZip,restored]);
+ },[query,placeCats,placePaid,radius,range,timeFilter,setting,coords,searchedZip,restored]);
 
  // A search can start from far down the page (the sample strip): jump to the
  // results right away so the "Searching…" state is visible at once, instead of
@@ -250,6 +251,10 @@ export default function Home(){
  // shows only the saved places.
  const placesShown=placeMode==="fav"?places.filter(p=>savedIds.includes(p.slug)):places;
  const moreCount=(setting!=="Any"?1:0)+(dropIn?1:0)+(spanish?1:0)+(seniors?1:0);
+ // On the Places tab only Setting applies (Drop-in / En Español / Seniors have no
+ // place data), so the More-filters badge there counts Setting alone.
+ const placeMoreCount=setting!=="Any"?1:0;
+ const moreShown=resultTab==="places"?placeMoreCount:moreCount;
  // The "Worth going" filter chip appears only when at least one result earned the tag.
  const hasWorth=hasWorthGoing(events as any);
  const where=coords?t("your location"):searchedZip||t("your area"),hasPlace=!!(coords||searchedZip);
@@ -364,12 +369,16 @@ export default function Home(){
      <div className="label">{t("Kids' ages")}</div>
      <div className="chips wrap even6">{AGE_BANDS.map(([l,a,b])=><button key={l} title={t(l)} className={ageBands.includes(l)?"active":""} onClick={()=>setAgeBands(x=>x.includes(l)?x.filter(y=>y!==l):[...x,l])}><span className="lg">{t(l)}</span><span className="sm">{l==="All ages"?t("All ages|short"):`${a}–${b}`}</span></button>)}</div>
     </div>}
-    {resultTab==="events"&&<button className={`moreBtn${moreOpen||moreCount?" on":""}`} onClick={()=>setMoreOpen(o=>!o)} aria-expanded={moreOpen}><span>⚙ {t("More filters")}{moreCount?` (${moreCount})`:""}</span><span aria-hidden>{moreOpen?"▴":"▾"}</span></button>}
-    {resultTab==="events"&&moreOpen&&<div className="morePanel">
+    {/* More filters is on both tabs: on Places only the Setting row shows (Drop-in /
+     En Español / Seniors have no place data), and the badge counts Setting alone. */}
+    <button className={`moreBtn${moreOpen||moreShown?" on":""}`} onClick={()=>setMoreOpen(o=>!o)} aria-expanded={moreOpen}><span>⚙ {t("More filters")}{moreShown?` (${moreShown})`:""}</span><span aria-hidden>{moreOpen?"▴":"▾"}</span></button>
+    {moreOpen&&<div className="morePanel">
      <div className="moreRow"><span>{t("Setting")}</span><div className="seg setting">{SETTINGS.map(x=><button key={x} className={setting===x?"active":""} onClick={()=>setSetting(x)}>{t(x)}</button>)}</div></div>
+     {resultTab==="events"&&<>
      <label className="toggle"><input type="checkbox" checked={dropIn} onChange={e=>setDropIn(e.target.checked)}/> {t("Drop-in")} <small>{t("no registration needed")}</small></label>
      <label className="toggle"><input type="checkbox" checked={spanish} onChange={e=>setSpanish(e.target.checked)}/> En Español</label>
      <label className="toggle"><input type="checkbox" checked={seniors} onChange={e=>setSeniors(e.target.checked)}/> {t("Seniors")} <small>{t("50+ programs")}</small></label>
+     </>}
     </div>}
    </div>
 

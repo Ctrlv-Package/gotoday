@@ -21,9 +21,13 @@ const STATEMENTS=[
  // last_checked is the date hours/prices were last verified against the place's own
  // website; a place not checked in six months drops out of browse until re-verified (2C).
  `create table if not exists attractions(id serial primary key,slug text unique not null,name text not null,town text not null,
-   category text not null,address text,latitude double precision,longitude double precision,website text,hours text,
+   category text not null,address text,latitude double precision,longitude double precision,website text,hours text,setting text,
    paid boolean not null default false,price_text text,description text not null default '',good_to_know text,
    photo_url text,image_url text,venue_match text,last_checked date,created_at timestamptz not null default now(),updated_at timestamptz not null default now())`,
+ // Setting (Indoor / Outdoor / both, null = unknown): added after the table existed,
+ // so the column lands on existing databases too. A place with no setting on file is
+ // never hidden by the Setting filter (fail-open, like unknown hours).
+ `alter table attractions add column if not exists setting text`,
  // Source configuration: which adapter, its settings, region, time zone, and whether it runs on Vercel or remotely.
  `create table if not exists source_configs(name text primary key,platform text not null,params jsonb not null default '{}',
    source_type text not null default 'official-city',url text,priority int not null default 90,region text,timezone text not null default 'America/New_York',

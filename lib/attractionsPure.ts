@@ -168,14 +168,22 @@ export function rangeDays(range:string,now=new Date()):string[]{
  return[add(0)];
 }
 /** One place against the home search filters (the server applies this after the
- *  name match): distance, admission, category, and open-on-those-days / open-in-
- *  that-time via the hours text. Unknown distance or unknown hours never hide a
- *  place — only a positive mismatch does. */
-export function placeMatchesFilters(a:{category:string;paid:boolean;miles:number|null|undefined;hours:string|null|undefined},f:{radius?:number|null;paid?:string;cats?:string[];days?:string[];time?:string}):boolean{
+ *  name match): distance, admission, category, setting (Indoor/Outdoor), and
+ *  open-on-those-days / open-in-that-time via the hours text. Unknown distance,
+ *  unknown hours, or unknown setting never hide a place — only a positive
+ *  mismatch does. */
+export function placeMatchesFilters(a:{category:string;paid:boolean;miles:number|null|undefined;hours:string|null|undefined;setting?:string|null},f:{radius?:number|null;paid?:string;cats?:string[];days?:string[];time?:string;setting?:string}):boolean{
  if(f.radius!=null&&a.miles!=null&&a.miles>f.radius)return false;
  if(f.paid==="free"&&a.paid)return false;
  if(f.paid==="paid"&&!a.paid)return false;
  if(f.cats&&f.cats.length&&!f.cats.includes(a.category))return false;
+ // Setting: a place with no setting on file is never hidden by it (fail-open);
+ // "both" counts for either side, the same as an event tagged both.
+ const s=(f.setting||"").toLowerCase();
+ if(s==="indoor"||s==="outdoor"){
+  const ps=(a.setting||"").toLowerCase();
+  if(ps&&ps!=="both"&&ps!==s)return false;
+ }
  const days=(f.days||[]).filter(Boolean);
  const time=(f.time||"").toLowerCase();
  if(!days.length&&!time)return true;

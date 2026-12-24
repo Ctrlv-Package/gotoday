@@ -15,6 +15,7 @@ import {dateToYmd,isAttractionSlug} from "./attractionsPure";
 export type AttractionSeed={
  slug:string;name:string;town:string;category:string;address:string;
  latitude:number|null;longitude:number|null;website:string;hours:string;
+ setting:"indoor"|"outdoor"|"both"|null;
  paid:boolean;priceText:string|null;description:string;goodToKnow:string|null;
  photoUrl:string|null;venueMatch:string;lastChecked:string;
 };
@@ -22,6 +23,7 @@ export type AttractionSeed={
 export type Attraction={
  id:number;slug:string;name:string;town:string;category:string;address:string|null;
  latitude:number|null;longitude:number|null;website:string|null;hours:string|null;
+ setting:string|null;
  paid:boolean;priceText:string|null;description:string;goodToKnow:string|null;
  imageUrl:string|null;photoUrl:string|null;venueMatch:string|null;lastChecked:string|null;
 };
@@ -57,6 +59,12 @@ export const ATTRACTION_SEED:AttractionSeed[]=[
   // season — the farm's own site wins, and the good-to-know line carries the seasonal
   // extension, so a longer seasonal evening never reads as a wrong closing time.
   hours:"Tue–Sun 10 AM–5 PM; closed Mondays",
+  // Setting (Dec 24): "outdoor" — the farm's own site presents the visit as open-air
+  // ("fun in the great outdoors", "charming outdoor setting", open-air pole barns;
+  // barnyard, zip lines, maze and rides are all outside). The indoor market stand
+  // is a shop within the visit, not a co-equal indoor attraction, so "both" would
+  // mislead an Indoor filter into treating the farm as a rainy-day option.
+  setting:"outdoor",
   paid:true,
   // The farm's own SimpleTix ticketing for the current season (Christmas at the Farm,
   // Dec 2, 2026–Jan 4, 2027): $13 adult / $10 child (2–12) weekdays, $17 / $15 weekends,
@@ -81,10 +89,13 @@ export async function seedAttractions():Promise<void>{
  const existing=new Set((await db.query("select slug from attractions").catch(()=>({rows:[]}))).rows.map((r:any)=>String(r.slug)));
  for(const s of ATTRACTION_SEED){
   if(existing.has(s.slug))continue;
-  const ins=await db.query(`insert into attractions(slug,name,town,category,address,latitude,longitude,website,hours,paid,price_text,description,good_to_know,photo_url,venue_match,last_checked)
-   values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) on conflict(slug) do nothing returning id`,
-   [s.slug,s.name,s.town,s.category,s.address,s.latitude,s.longitude,s.website,s.hours,s.paid,s.priceText,s.description,s.goodToKnow,s.photoUrl,s.venueMatch,s.lastChecked]).catch(()=>({rows:[]}));
+  const ins=await db.query(`insert into attractions(slug,name,town,category,address,latitude,longitude,website,hours,setting,paid,price_text,description,good_to_know,photo_url,venue_match,last_checked)
+   values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) on conflict(slug) do nothing returning id`,
+   [s.slug,s.name,s.town,s.category,s.address,s.latitude,s.longitude,s.website,s.hours,s.setting,s.paid,s.priceText,s.description,s.goodToKnow,s.photoUrl,s.venueMatch,s.lastChecked]).catch(()=>({rows:[]}));
   const id=ins.rows[0]?.id;
+  // Backfill the setting for rows seeded before the column existed — only where
+  // it is still null, so a curated edit in the database is never overwritten.
+  await db.query("update attractions set setting=$1,updated_at=now() where slug=$2 and setting is null",[s.setting,s.slug]).catch(()=>{});
   if(id!=null&&s.photoUrl){
    try{
     const stored=await storeAdminPhotoFromUrl(s.photoUrl);
@@ -101,7 +112,7 @@ export async function seedAttractions():Promise<void>{
 function mapAttractionRow(r:any):Attraction{
  return{id:Number(r.id),slug:r.slug,name:r.name,town:r.town,category:r.category,address:r.address,
   latitude:r.latitude==null?null:Number(r.latitude),longitude:r.longitude==null?null:Number(r.longitude),
-  website:r.website,hours:r.hours,paid:!!r.paid,priceText:r.price_text,description:r.description||"",
+  website:r.website,hours:r.hours,setting:r.setting,paid:!!r.paid,priceText:r.price_text,description:r.description||"",
   goodToKnow:r.good_to_know,imageUrl:r.image_url,photoUrl:r.photo_url,venueMatch:r.venue_match,lastChecked:dateToYmd(r.last_checked)};
 }
 
@@ -110,7 +121,7 @@ function mapAttractionRow(r:any):Attraction{
 export async function listAttractions():Promise<Attraction[]>{
  await ensureSchemaSoft();
  await seedAttractions().catch(()=>{});
- const {rows}=await db.query(`select id,slug,name,town,category,address,latitude,longitude,website,hours,paid,price_text,description,good_to_know,image_url,photo_url,venue_match,last_checked
+ const {rows}=await db.query(`select id,slug,name,town,category,address,latitude,longitude,website,hours,setting,paid,price_text,description,good_to_know,image_url,photo_url,venue_match,last_checked
   from attractions order by name`).catch(()=>({rows:[]}));
  return rows.map(mapAttractionRow);
 }
@@ -131,7 +142,7 @@ export async function searchAttractions(q:string):Promise<Attraction[]>{
  if(needle.length<2)return[];
  await ensureSchemaSoft();
  await seedAttractions().catch(()=>{});
- const {rows}=await db.query(`select id,slug,name,town,category,address,latitude,longitude,website,hours,paid,price_text,description,good_to_know,image_url,photo_url,venue_match,last_checked
+ const {rows}=await db.query(`select id,slug,name,town,category,address,latitude,longitude,website,hours,setting,paid,price_text,description,good_to_know,image_url,photo_url,venue_match,last_checked
   from attractions where lower(name) like '%'||lower($1)||'%' order by name limit 8`,[needle]).catch(()=>({rows:[]}));
  return rows.map(mapAttractionRow);
 }
@@ -144,7 +155,7 @@ export async function loadAttraction(slug:string):Promise<AttractionDetail|null>
  if(!isAttractionSlug(slug))return null;
  await ensureSchemaSoft();
  await seedAttractions().catch(()=>{});
- const {rows}=await db.query(`select id,slug,name,town,category,address,latitude,longitude,website,hours,paid,price_text,description,good_to_know,image_url,photo_url,venue_match,last_checked
+ const {rows}=await db.query(`select id,slug,name,town,category,address,latitude,longitude,website,hours,setting,paid,price_text,description,good_to_know,image_url,photo_url,venue_match,last_checked
   from attractions where slug=$1 limit 1`,[slug]).catch(()=>({rows:[]}));
  const r=rows[0];
  if(!r)return null;
