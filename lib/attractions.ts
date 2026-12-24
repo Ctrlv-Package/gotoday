@@ -33,7 +33,8 @@ export type AttractionEvent={id:number;title:string;start:Date;timezone:string|n
 // server code and tests keep importing from this module.
 export {isAttractionSlug,normVenueName,admissionLabel,distanceText,dateToYmd,
  PLACE_CATEGORIES,categoryLabel,visitorFromHeaders,DEFAULT_VISITOR,milesToPlace,
- sortPlacesByDistance} from "./attractionsPure";
+ sortPlacesByDistance,parseHours,isOpenOn,isOpenDuring,TIME_BUCKETS,rangeDays,
+ placeMatchesFilters} from "./attractionsPure";
 
 // ---- The seed list ----
 // Every entry lands here only with hours and prices verified from the place's own

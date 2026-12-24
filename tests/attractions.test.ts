@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {ES,RU} from "../lib/i18n-dict";
-import {ATTRACTION_SEED,admissionLabel,isAttractionSlug,normVenueName,distanceText,milesToPlace,dateToYmd,PLACE_CATEGORIES,categoryLabel,sortPlacesByDistance,visitorFromHeaders,DEFAULT_VISITOR} from "../lib/attractions";
+import {ATTRACTION_SEED,admissionLabel,isAttractionSlug,normVenueName,distanceText,milesToPlace,dateToYmd,PLACE_CATEGORIES,categoryLabel,sortPlacesByDistance,visitorFromHeaders,DEFAULT_VISITOR,parseHours,isOpenOn,isOpenDuring,TIME_BUCKETS,rangeDays,placeMatchesFilters} from "../lib/attractions";
 
 // "Places to go" (Pedro, Dec 24, 2026): places get their own lane, never mixed into the
 // dated event feed. 2A-1 is the first slice only — the attractions table, the place page,
@@ -153,14 +153,19 @@ test("search API: places match by name, with distance when the visitor is known"
  assert.ok(route.includes("milesToPlace("),"route adds distance when lat/lng are given");
 });
 
-test("places API: search only, proximity-ordered; short queries return nothing",()=>{
+// Full integration (Dec 24): the Places tab is a full results view, not a keyword
+// search — with no keyword it shows the nearby places, nearest first, so it
+// works after a ZIP or location search too. A short keyword (<2 chars) is treated
+// the same as no keyword.
+test("places API: nearby when no keyword, proximity-ordered, filters applied",()=>{
  const route=readFileSync(new URL("../app/api/places/route.ts",import.meta.url),"utf8");
- assert.ok(!route.includes("listAttractions("),"no no-query branch: the home section is gone");
- assert.ok(route.includes("if(q.length<2)return NextResponse.json({places:[]}"),"short queries return nothing");
- assert.ok(route.includes("sortPlacesByDistance("),"search matches order nearest first");
+ assert.ok(route.includes("listAttractions()"),"no keyword falls back to nearby places");
+ assert.ok(route.includes("searchAttractions("),"a keyword still searches by name");
+ assert.ok(route.includes("sortPlacesByDistance("),"matches order nearest first");
  assert.ok(route.includes("zipCoords("),"a searched ZIP resolves the same way events resolve it");
  assert.ok(route.includes("visitorFromHeaders("),"edge location when no coords or ZIP");
  assert.ok(route.includes("DEFAULT_VISITOR"),"default location fallback");
+ assert.ok(route.includes("placeMatchesFilters"),"filters apply after the match");
 });
 
 test("home search: Events / Places tabs switch the results, never interleaved",()=>{
@@ -201,4 +206,113 @@ test("nav + back: Places in the main navigation, place page goes back to Places"
  const page=readFileSync(new URL("../app/places/[slug]/page.tsx",import.meta.url),"utf8");
  assert.ok(page.includes('href="/places"'),"place page goes back to Places");
  assert.ok(page.includes("Back to places"),"place page back button says so");
+});
+
+// ---- Hours parsing (full integration, Dec 24) ----
+// WHEN / TIME filter places by the place's own hours: open on that day, open in
+// that time bucket. Curated hours are free text ("Tue–Sun 10 AM–5 PM; closed
+// Mondays"), so the parser is forgiving — and anything it cannot read fails open,
+// never hides a place. Shape: one merged day set + one open/close window.
+const TINEZ="Tue–Sun 10 AM–5 PM; closed Mondays";
+const D=(ymd:string)=>new Date(ymd+"T12:00:00");
+test("parseHours: Tinez Farms hours — Tue–Sun 10–5, closed Monday",()=>{
+ const p=parseHours(TINEZ);
+ assert.ok(p,"parses");
+ assert.deepEqual([...(p.days||[])].sort(),[0,2,3,4,5,6]);
+ assert.equal(p.openMin,600);
+ assert.equal(p.closeMin,1020);
+ assert.equal(isOpenOn(p,D("2026-12-28")),false,"Mon Dec 28 closed");
+ assert.equal(isOpenOn(p,D("2026-12-29")),true,"Tue Dec 29 open");
+ assert.equal(isOpenOn(p,D("2027-01-03")),true,"Sun Jan 3 open");
+ assert.equal(isOpenDuring(p,2,"morning"),true,"Tue morning overlaps 10 AM open");
+ assert.equal(isOpenDuring(p,2,"afternoon"),true,"Tue afternoon overlaps");
+ assert.equal(isOpenDuring(p,2,"evening"),false,"Tue evening: closes 5 PM, bucket starts 5 PM");
+ assert.equal(isOpenDuring(p,1,"morning"),false,"Monday closed all day");
+});
+test("parseHours: daily, weekends, wrap-around ranges, 24 hours, unreadable",()=>{
+ const daily=parseHours("Daily 9 AM–6 PM");
+ assert.ok(daily);assert.deepEqual([...(daily.days||[])].sort(),[0,1,2,3,4,5,6]);
+ assert.equal(daily.openMin,540);assert.equal(daily.closeMin,1080);
+ const wknd=parseHours("Weekends 10 AM–4 PM");
+ assert.ok(wknd);assert.deepEqual([...(wknd.days||[])].sort(),[0,6]);
+ assert.equal(isOpenOn(wknd,D("2026-12-25")),false,"Friday not a weekend");
+ assert.equal(isOpenOn(wknd,D("2026-12-26")),true,"Saturday open");
+ const wrap=parseHours("Fri–Mon 10 AM–5 PM");
+ assert.ok(wrap);assert.deepEqual([...(wrap.days||[])].sort(),[0,1,5,6]);
+ const all=parseHours("Open 24 hours");
+ assert.ok(all);assert.equal(all.openMin,0);assert.equal(all.closeMin,1440);
+ assert.equal(isOpenDuring(all,3,"evening"),true,"24 hours open in the evening");
+ const two=parseHours("Mon–Fri 9 AM–5 PM; Sat 10 AM–2 PM");
+ assert.ok(two);assert.deepEqual([...(two.days||[])].sort(),[1,2,3,4,5,6]);
+ // One merged window: the first time seen (9–5) stands for the whole place.
+ assert.equal(isOpenDuring(two,6,"afternoon"),true,"Sat is an open day, merged window overlaps noon–5 PM");
+ assert.equal(isOpenDuring(two,6,"evening"),false,"merged window closes 5 PM, evening starts 5 PM");
+ assert.equal(parseHours("Hours vary by season — check website"),null,"unreadable hours fail open");
+ assert.equal(parseHours(null),null,"no hours at all");
+ assert.equal(parseHours(""),null,"blank hours");
+});
+test("TIME_BUCKETS match the event TIME filter windows",()=>{
+ assert.deepEqual(TIME_BUCKETS.morning,{start:0,end:720});
+ assert.deepEqual(TIME_BUCKETS.afternoon,{start:720,end:1020});
+ assert.deepEqual(TIME_BUCKETS.evening,{start:1020,end:1440});
+});
+
+// ---- rangeDays: the WHEN control's dates, in Eastern time ----
+test("rangeDays: today, tomorrow, weekend, picked day",()=>{
+ const thu=new Date("2026-12-24T15:00:00-05:00"); // Thursday
+ assert.deepEqual(rangeDays("today",thu),["2026-12-24"]);
+ assert.deepEqual(rangeDays("tomorrow",thu),["2026-12-25"]);
+ assert.deepEqual(rangeDays("weekend",thu),["2026-12-26","2026-12-27"]);
+ assert.deepEqual(rangeDays("2026-12-31",thu),["2026-12-31"]);
+ const sat=new Date("2026-12-26T15:00:00-05:00");
+ assert.deepEqual(rangeDays("weekend",sat),["2026-12-26","2026-12-27"],"Saturday is this weekend, not next");
+ const sun=new Date("2026-12-27T15:00:00-05:00");
+ assert.deepEqual(rangeDays("weekend",sun),["2027-01-02","2027-01-03"],"Sunday rolls to next weekend");
+ const late=new Date("2026-12-24T02:00:00Z"); // 9 PM EST Dec 23
+ assert.deepEqual(rangeDays("today",late),["2026-12-23"],"Eastern, not UTC");
+});
+
+// ---- placeMatchesFilters: every filter, and the fail-open rules ----
+const FARM={hours:TINEZ,miles:8,paid:true,category:"farm"};
+test("placeMatchesFilters: radius, admission, category, day, time",()=>{
+ assert.equal(placeMatchesFilters(FARM,{}),true,"no filters, matches");
+ assert.equal(placeMatchesFilters(FARM,{radius:5}),false,"8 mi is outside 5 mi");
+ assert.equal(placeMatchesFilters(FARM,{radius:10}),true,"8 mi is inside 10 mi");
+ assert.equal(placeMatchesFilters(FARM,{paid:"free"}),false,"a paid farm is not Free");
+ assert.equal(placeMatchesFilters(FARM,{paid:"paid"}),true);
+ assert.equal(placeMatchesFilters(FARM,{cats:["garden"]}),false,"wrong category");
+ assert.equal(placeMatchesFilters(FARM,{cats:["farm","garden"]}),true);
+ assert.equal(placeMatchesFilters(FARM,{days:["2026-12-28"]}),false,"closed Monday");
+ assert.equal(placeMatchesFilters(FARM,{days:["2026-12-28","2026-12-29"]}),true,"open on any listed day");
+ assert.equal(placeMatchesFilters(FARM,{days:["2026-12-29"],time:"evening"}),false,"closed by 5 PM");
+ assert.equal(placeMatchesFilters(FARM,{days:["2026-12-29"],time:"morning"}),true,"open 10 AM, morning bucket");
+ assert.equal(placeMatchesFilters(FARM,{time:"evening"}),false,"no day given: closed in the evening every day it is open");
+ assert.equal(placeMatchesFilters(FARM,{time:"morning"}),true,"no day given: open in the morning on its open days");
+ assert.equal(placeMatchesFilters({...FARM,hours:null},{days:["2026-12-28"],time:"evening"}),true,"unknown hours never hide a place");
+ assert.equal(placeMatchesFilters({...FARM,miles:null},{radius:5}),true,"unknown distance never hides a place");
+});
+
+// ---- /api/places accepts the filter params; q is optional (nearby when absent) ----
+test("places API: radius/paid/cat/days/time params, optional q",()=>{
+ const route=readFileSync(new URL("../app/api/places/route.ts",import.meta.url),"utf8");
+ for(const param of ['p.get("radius")','p.get("paid")','p.get("cat")','p.get("days")','p.get("time")'])assert.ok(route.includes(param),`route reads ${param}`);
+ assert.ok(route.includes("placeMatchesFilters"),"route filters with placeMatchesFilters");
+ assert.ok(route.includes("listAttractions()"),"no keyword falls back to nearby places");
+ assert.ok(route.includes('p.get("zip")'),"route takes the searched ZIP when no precise coords");
+});
+
+// ---- Home page: tabs in the band under the search bar, filters shared ----
+test("home page: tabs always shown with results, filter card shared by both tabs",()=>{
+ const home=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
+ assert.ok(!home.includes("{query.trim()&&<div className=\"modeTabs\""),"tabs are not gated on a typed keyword");
+ assert.ok(home.includes("loadPlaces()"),"dedicated places loader");
+ assert.ok(home.includes("placeCats"),"places keep their own category state");
+ assert.ok(home.includes("placePaid"),"places keep their own admission state");
+ assert.ok(home.includes("rangeDays(range)"),"places use the WHEN range");
+ assert.equal((home.match(/\{resultTab==="events"&&<>/g)||[]).length,2,"exactly two events-only fragments: mode row and dated results");
+ assert.ok(home.includes('resultTab==="events"&&<button className={`moreBtn'),"More filters is event-only");
+ assert.ok(home.includes("PLACE_CATEGORIES"),"place chips come from the place categories");
+ assert.ok(home.includes("categoryLabel(c.key)"),"place chips use the category labels");
+ assert.ok(home.includes("resultTab,placeCats,placePaid"),"tab and place filters are saved/restored");
+ assert.ok(home.includes('setResultTab("events")'),"a fresh search resets to Events");
 });

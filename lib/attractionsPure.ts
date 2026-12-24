@@ -76,3 +76,115 @@ export function sortPlacesByDistance<T extends {miles:number|null|undefined}>(it
   return x-y;
  });
 }
+
+// ---- Hours: WHEN / TIME filter places by their hours (full integration) ----
+// A place's hours are curated free text ("Tue–Sun 10 AM–5 PM; closed Mondays").
+// The parser reads day ranges and opening times out of that text so the WHEN and
+// TIME filters can ask "open on that day" / "open at that time". Anything it
+// cannot read is unknown, and unknown never hides a place (fail-open): a place
+// is only filtered out when its hours positively say it is closed then.
+const DAY_WORDS:Record<string,number>={sun:0,sunday:0,mon:1,monday:1,tue:2,tues:2,tuesday:2,wed:3,wednesday:3,thu:4,thur:4,thurs:4,thursday:4,fri:5,friday:5,sat:6,saturday:6};
+export type ParsedHours={days:number[]|null;openMin:number|null;closeMin:number|null};
+export function parseHours(hours:string|null|undefined):ParsedHours|null{
+ const text=String(hours||"").toLowerCase().replace(/[–—]/g,"-").replace(/\s+/g," ").trim();
+ if(!text)return null;
+ let days:number[]|null=null,openMin:number|null=null,closeMin:number|null=null,found=false;
+ const daySet=(a:number,b:number)=>{const s:number[]=[];let d=a;for(let i=0;i<7;i++){s.push(d);if(d===b)break;d=(d+1)%7}return s};
+ const readDays=(s:string):number[]|null=>{
+  if(/\bdaily\b|\bevery day\b|\beveryday\b/.test(s))return[0,1,2,3,4,5,6];
+  if(/\bweekdays?\b/.test(s))return[1,2,3,4,5];
+  if(/\bweekends?\b/.test(s))return[6,0];
+  const m=s.match(/([a-z]+)\s*(?:-|to|through)\s*([a-z]+)/);
+  if(m&&DAY_WORDS[m[1]]!=null&&DAY_WORDS[m[2]]!=null)return daySet(DAY_WORDS[m[1]],DAY_WORDS[m[2]]);
+  const one=s.match(/\b(mon|monday|tue|tues|tuesday|wed|wednesday|thu|thur|thurs|thursday|fri|friday|sat|saturday|sun|sunday)s?\b/);
+  if(one)return[DAY_WORDS[one[1]]];
+  return null;
+ };
+ const readTime=(s:string):[number,number]|null=>{
+  if(/\b24\s*hours?\b/.test(s)||/\bopen\s*24\b/.test(s))return[0,1440];
+  const m=s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:-|to)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)/);
+  if(!m||(!m[3]&&!m[6]))return null;
+  const toMin=(h:string,mi:string|undefined,ap:string|undefined,otherAp:string|undefined)=>{
+   let n=Number(h);const a=(ap||otherAp||"").toLowerCase();
+   if(a==="pm"&&n<12)n+=12;if(a==="am"&&n===12)n=0;
+   return n*60+Number(mi||0);
+  };
+  let o=toMin(m[1],m[2],m[3],m[6]),c=toMin(m[4],m[5],m[6],m[3]);
+  if(c<=o)c+=1440;
+  return[o,c];
+ };
+ for(const clause of text.split(";")){
+  const c=clause.trim();if(!c)continue;
+  if(/closed/.test(c)){
+   // "closed Mondays" removes days — but only from a known set; a hours line
+   // that only says what is closed says nothing about the other days.
+   if(days){const off=readDays(c.replace(/.*closed\s*(on)?/,""));if(off)days=days.filter(d=>!off.includes(d));}
+   continue;
+  }
+  const d=readDays(c);
+  if(d){days=days?Array.from(new Set([...days,...d])):d;found=true;}
+  const t=readTime(c);
+  if(t){if(openMin==null){openMin=t[0];closeMin=t[1];}found=true;}
+ }
+ if(!found)return null;
+ return{days,openMin,closeMin};
+}
+function openOnWeekday(parsed:ParsedHours|null,weekday:number):boolean{
+ if(!parsed||!parsed.days)return true;
+ return parsed.days.includes(weekday);
+}
+/** Open on this date? Unknown hours never hide a place (fail-open). */
+export function isOpenOn(parsed:ParsedHours|null,d:Date):boolean{return openOnWeekday(parsed,d.getDay())}
+/** TIME buckets, the same windows the event TIME filter uses (Morning before noon,
+ *  Afternoon noon–5 PM, Evening from 5 PM) — a place counts when its hours overlap
+ *  the bucket, since a place is open across a span, not at one instant. */
+export const TIME_BUCKETS={morning:{start:0,end:720},afternoon:{start:720,end:1020},evening:{start:1020,end:1440}} as const;
+export type TimeBucket=keyof typeof TIME_BUCKETS;
+/** Open at any point in this bucket on this weekday? Unknown hours or unknown
+ *  times never hide a place; a place closed that day is closed for every bucket. */
+export function isOpenDuring(parsed:ParsedHours|null,weekday:number,bucket:TimeBucket):boolean{
+ if(!parsed)return true;
+ if(parsed.days&&!parsed.days.includes(weekday))return false;
+ if(parsed.openMin==null||parsed.closeMin==null)return true;
+ const b=TIME_BUCKETS[bucket];
+ return parsed.openMin<b.end&&parsed.closeMin>b.start;
+}
+/** The concrete dates a WHEN range means, in Eastern time (the site's day):
+ *  today, tomorrow, the coming weekend (Sat+Sun — today if today is Saturday),
+ *  or one picked day. */
+export function rangeDays(range:string,now=new Date()):string[]{
+ const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
+ const g=(t:string)=>p.find(x=>x.type===t)?.value||"";
+ const base=new Date(`${g("year")}-${g("month")}-${g("day")}T12:00:00Z`);
+ const ymd=(d:Date)=>d.toISOString().slice(0,10);
+ const add=(n:number)=>{const d=new Date(base);d.setUTCDate(d.getUTCDate()+n);return ymd(d)};
+ if(/^\d{4}-\d{2}-\d{2}$/.test(range))return[range];
+ if(range==="tomorrow")return[add(1)];
+ if(range==="weekend"){
+  const day=base.getUTCDay(),n=(6-day+7)%7,sat=add(n);
+  const sd=new Date(sat+"T12:00:00Z");sd.setUTCDate(sd.getUTCDate()+1);
+  return[sat,ymd(sd)];
+ }
+ return[add(0)];
+}
+/** One place against the home search filters (the server applies this after the
+ *  name match): distance, admission, category, and open-on-those-days / open-in-
+ *  that-time via the hours text. Unknown distance or unknown hours never hide a
+ *  place — only a positive mismatch does. */
+export function placeMatchesFilters(a:{category:string;paid:boolean;miles:number|null|undefined;hours:string|null|undefined},f:{radius?:number|null;paid?:string;cats?:string[];days?:string[];time?:string}):boolean{
+ if(f.radius!=null&&a.miles!=null&&a.miles>f.radius)return false;
+ if(f.paid==="free"&&a.paid)return false;
+ if(f.paid==="paid"&&!a.paid)return false;
+ if(f.cats&&f.cats.length&&!f.cats.includes(a.category))return false;
+ const days=(f.days||[]).filter(Boolean);
+ const time=(f.time||"").toLowerCase();
+ if(!days.length&&!time)return true;
+ const parsed=parseHours(a.hours);
+ if(time==="morning"||time==="afternoon"||time==="evening"){
+  // A time with no day: open in that bucket on any day of the week.
+  const weekdays=days.length?days.map(d=>new Date(d+"T12:00:00").getDay()):[0,1,2,3,4,5,6];
+  return weekdays.some(w=>isOpenDuring(parsed,w,time as TimeBucket));
+ }
+ if(days.length)return days.some(d=>openOnWeekday(parsed,new Date(d+"T12:00:00").getDay()));
+ return true;
+}
