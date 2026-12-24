@@ -65,6 +65,14 @@ export async function visitorFromOrigin(o:{lat?:string|null;lng?:string|null;zip
 // NEVER invent a price: a place known to charge whose price could NOT be verified is
 // seeded with paid:true and priceText:null ("Price not listed"), and a place whose
 // charging is itself unknown is not seeded at all until verified.
+// The Christmas homes (Dec 24, 2026) are the documented exception: residential
+// displays have no own website and no ticketing — they are free to view from the
+// street, documented by the miamionthecheap Broward lights guide (updated Dec 23,
+// 2026). Their addresses are verified (geocoded); their hours are the guide's
+// words or "not published", never invented — Graziani's 6–10 PM window is the
+// guide-reported typical hours, flagged UNVERIFIED for 2026 in goodToKnow.
+// A home with no usable real photo seeds with photoUrl:null (never a stock or
+// unrelated substitute); seedAttractions backfills photo_url when one is added.
 export const ATTRACTION_SEED:AttractionSeed[]=[
  {
   slug:"tinez-farms",
@@ -227,6 +235,130 @@ export const ATTRACTION_SEED:AttractionSeed[]=[
   // the park's own pages carry only a slider shadow and a playground photo.
   photoUrl:"https://media.shebuystravel.com/wp-content/uploads/2022/08/Coconut_Creek_Butterfly_World_Lacewing_butterfly_2022_credit_Butterfly_World_Full_Marketing_Use_No_Sublicensing-Butterfly-World.jpg",
   venueMatch:"butterfly world",
+  lastChecked:"2026-12-24",
+ },
+ // ---- Christmas homes (Dec 24, 2026) ----
+ // Residential displays the site was missing entirely (the Graziani / Davie
+ // coverage gap): Pedro asked for them live tonight, Christmas Eve. Category is
+ // "garden" — the closest existing category (there is no home/display category
+ // yet); these are outdoor yard displays, viewed from the street. A dedicated
+ // category is a follow-up, not tonight's push. Website for all five is the
+ // guide that documents them — the homes have no own website.
+ {
+  slug:"graziani-family-christmas-lights",
+  name:"Graziani Family Christmas Lights",
+  town:"Pembroke Pines, FL",
+  category:"garden",
+  address:"2100 NW 112th Terrace, Pembroke Pines, FL 33026",
+  latitude:26.0270584,
+  longitude:-80.2985161,
+  website:"https://miamionthecheap.com/holiday-christmas-lights-broward/",
+  // Hours UNVERIFIED for 2026: the guide's own page still says "no word yet on
+  // 2026 plans" (stale), but Google Maps and December 2026 Instagram reels
+  // (@thebrowardscene Dec 8, @thesoflamom Dec 9/21, @kidsactivitiesfl Dec 17,
+  // @ohsoflorida Dec 12, @pembrokepines_mommyclub Dec 6, @thegslifestyle Dec 23)
+  // confirm the display is running. 6–10 PM is the guide-reported TYPICAL
+  // window through December, not a verified 2026 schedule — goodToKnow says so.
+  hours:"Typically 6–10 PM through December",
+  setting:"outdoor",
+  paid:false,
+  priceText:null,
+  description:"A free residential Christmas lights display — a decorated home the neighborhood lines up to see, free to view from the street.",
+  goodToKnow:"Hours are guide-reported typical hours (6–10 PM through December), NOT verified for 2026 — the guide's own page still says 'no word yet on 2026 plans'. The display is confirmed running for 2026 by Google Maps and December Instagram reels. View from the street; do not block driveways or the neighbors' homes.",
+  // No usable real photo: the guide carries no photo of this house, Instagram
+  // CDN links expire, and there is no Commons photo. photoUrl:null — the
+  // backfill picks a photo up when one is added, never a stock substitute.
+  photoUrl:null,
+  venueMatch:"graziani family christmas lights",
+  lastChecked:"2026-12-24",
+ },
+ {
+  slug:"barbusca-house",
+  name:"Barbusca House",
+  town:"Oakland Park, FL",
+  category:"garden",
+  address:"100 NE 57th Street, Oakland Park, FL 33334",
+  latitude:26.1974113,
+  longitude:-80.1458478,
+  website:"https://miamionthecheap.com/holiday-christmas-lights-broward/",
+  // The guide (updated Dec 23, 2026): lights 6–10 PM Sun–Thu, until 11 PM
+  // Fri–Sat; animatronics run on weekends.
+  hours:"Sun–Thu 6–10 PM; Fri–Sat 6–11 PM",
+  setting:"outdoor",
+  paid:false,
+  priceText:null,
+  description:"A decorated home with a big Christmas lights display — animated figures and lights across the yard, free to view from the street.",
+  goodToKnow:"Lights 6–10 PM Sun–Thu, until 11 PM Fri–Sat; animatronics run on weekends. View from the street; do not block driveways.",
+  // The guide's own photo of the actual house (Candace West Photography).
+  photoUrl:"https://miamionthecheap.com/lotc-cms/wp-content/uploads/2025/12/barbusca-house-oakland-park-2025-candace-west-photography-728x580.jpeg",
+  venueMatch:"barbusca house",
+  lastChecked:"2026-12-24",
+ },
+ {
+  slug:"fuccile-family-christmas-lights",
+  name:"Fuccile Family Christmas Lights",
+  town:"Dania Beach, FL",
+  category:"garden",
+  address:"306 SE 6th St, Dania Beach, FL 33004",
+  latitude:26.0419594,
+  longitude:-80.1390146,
+  website:"https://miamionthecheap.com/holiday-christmas-lights-broward/",
+  // The guide (updated Dec 23, 2026): lights on since Nov 26, 2026; no hours
+  // stated. The family promotes the display on Instagram
+  // (@fuccilechristmaslights) — that is where nightly times would be found.
+  hours:"Hours not published — check the family's Instagram for nightly times",
+  setting:"outdoor",
+  paid:false,
+  priceText:null,
+  description:"A family-run Christmas lights display, free to view from the street.",
+  goodToKnow:"Lights on since Nov 26, 2026. Hours not published — check the family's Instagram (@fuccilechristmaslights) for nightly times. View from the street.",
+  // No usable real photo: the guide carries none, Instagram CDN links expire.
+  // photoUrl:null — the backfill picks a photo up when one is added.
+  photoUrl:null,
+  venueMatch:"fuccile family christmas lights",
+  lastChecked:"2026-12-24",
+ },
+ {
+  slug:"macek-family-christmas-lights",
+  name:"Macek Family Christmas Lights",
+  town:"Pompano Beach, FL",
+  category:"garden",
+  address:"2700 SE 6th Street, Pompano Beach, FL 33062",
+  latitude:26.2258064,
+  longitude:-80.0970080,
+  website:"https://miamionthecheap.com/holiday-christmas-lights-broward/",
+  // The guide (updated Dec 23, 2026) and Noelly: expected to open Thanksgiving
+  // night; runs nightly through Christmas. No hours stated.
+  hours:"Nightly through Christmas (hours not published)",
+  setting:"outdoor",
+  paid:false,
+  priceText:null,
+  description:"A family Christmas lights display, free to view from the street.",
+  goodToKnow:"Expected to open Thanksgiving night; runs nightly through Christmas. Hours not published. View from the street.",
+  // The guide's own photo of the actual house (Candace West Photography).
+  photoUrl:"https://miamionthecheap.com/lotc-cms/wp-content/uploads/2025/12/macek-family-2025-candace-west-photography-2-728x546.jpeg",
+  venueMatch:"macek family christmas lights",
+  lastChecked:"2026-12-24",
+ },
+ {
+  slug:"holiday-house-ne-38th-street",
+  name:"Holiday House NE 38th St",
+  town:"Oakland Park, FL",
+  category:"garden",
+  address:"798 NE 38th St, Oakland Park, FL 33334",
+  latitude:26.1739110,
+  longitude:-80.1366690,
+  website:"https://miamionthecheap.com/holiday-christmas-lights-broward/",
+  // The guide (updated Dec 23, 2026): no hours stated; a Facebook link only.
+  hours:"Hours not published",
+  setting:"outdoor",
+  paid:false,
+  priceText:null,
+  description:"A decorated home with a Christmas lights display, free to view from the street.",
+  goodToKnow:"Hours not published. View from the street; do not block driveways.",
+  // The guide's own photo of the actual house (Candace West Photography).
+  photoUrl:"https://miamionthecheap.com/lotc-cms/wp-content/uploads/2025/12/holiday-house-oakland-park-2025-candace-west-photography-2-728x403.jpeg",
+  venueMatch:"holiday house ne 38th st",
   lastChecked:"2026-12-24",
  },
 ];
