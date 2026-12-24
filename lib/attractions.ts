@@ -79,6 +79,129 @@ export const ATTRACTION_SEED:AttractionSeed[]=[
   venueMatch:"tinez farms",
   lastChecked:"2026-12-24",
  },
+ {
+  slug:"flamingo-gardens",
+  name:"Flamingo Gardens",
+  town:"Davie, FL",
+  category:"garden",
+  address:"3750 S Flamingo Rd, Davie, FL 33330",
+  latitude:26.07384,
+  longitude:-80.31338,
+  website:"https://flamingogardens.org/",
+  // The garden's own visit page, crawled Dec 24, 2026: daily 9:30 AM–5 PM,
+  // last entry and last tram 4 PM, aviary closes 4:30 PM; closed Thanksgiving
+  // and Christmas Day.
+  hours:"Daily 9:30 AM–5 PM; last entry 4 PM; closed Thanksgiving & Christmas Day",
+  // Setting (Dec 24): "outdoor" — a 60-acre garden and wildlife sanctuary; the
+  // Wray Home Museum is a small indoor stop within an open-air visit (the same
+  // call as Tinez: the indoor shop is not a co-equal indoor attraction).
+  setting:"outdoor",
+  paid:true,
+  // The garden's own visit page, Dec 24, 2026: $24 (12+), $17 (3–11), free age
+  // 2 and under and for members.
+  priceText:"$24 adult (12+), $17 child (3–11); free age 2 and under and for members",
+  description:"Sixty acres of botanical gardens and a wildlife sanctuary in Davie, home to flamingos, native Florida wildlife and the historic Wray Home, with a butterfly garden and tram tours through the grounds.",
+  goodToKnow:"Parking free. Last entry and last tram at 4 PM; the aviary closes at 4:30 PM. Closed Thanksgiving and Christmas Day.",
+  // The garden's own visit-page hero image: flamingos at the sanctuary.
+  photoUrl:"https://flamingogardens.org/wp-content/uploads/2021/07/splashe-2.jpg",
+  venueMatch:"flamingo gardens",
+  lastChecked:"2026-12-24",
+ },
+ {
+  slug:"museum-of-discovery-and-science",
+  name:"Museum of Discovery and Science",
+  town:"Fort Lauderdale, FL",
+  category:"museum",
+  address:"401 SW Second St, Fort Lauderdale, FL 33312",
+  latitude:26.12099,
+  longitude:-80.14797,
+  website:"https://mods.org/",
+  // The museum's own tickets and visitor pages, crawled Dec 24, 2026: Mon–Sat
+  // 10 AM–5 PM, Sun 12–5 PM; closed Thanksgiving and during the October
+  // Wine/Spirits/Culinary Celebration (the October closure lives in goodToKnow).
+  hours:"Mon–Sat 10 AM–5 PM; Sun 12 PM–5 PM; closed Thanksgiving",
+  // Setting (Dec 24): "indoor" — five floors of indoor exhibits, planetarium
+  // and IMAX; the museum's own site presents the visit as inside the building.
+  setting:"indoor",
+  paid:true,
+  // The museum's own tickets page, Dec 24, 2026: non-member online $29.50
+  // adult / $24 child (1–12), walk-up $31.50 / $26; Broward, Miami-Dade and
+  // Palm Beach County residents $26.50 / $20 online with photo ID; free under 1.
+  priceText:"$29.50 adult, $24 child (1–12) online; walk-up $31.50 / $26; tri-county residents $26.50 / $20 online; free under 1",
+  description:"Downtown Fort Lauderdale's hands-on science museum, with interactive exhibits across five floors, a planetarium, live science demonstrations and an IMAX theater.",
+  goodToKnow:"Non-member admission includes the exhibits, the HoloTheater and one IMAX documentary. Closed Thanksgiving and during the October Wine/Spirits/Culinary Celebration; check the museum's calendar for special hours.",
+  // No usable photo on the museum's own site (Dec 24, 2026): the tickets and
+  // visitor pages carry only a sponsor logo and an ad banner. photoUrl stays
+  // null until a museum photo is added — never substitute a stock photo.
+  photoUrl:null,
+  venueMatch:"museum of discovery and science",
+  lastChecked:"2026-12-24",
+ },
+ {
+  slug:"zoo-miami",
+  name:"Zoo Miami",
+  town:"Miami, FL",
+  category:"zoo",
+  address:"12400 SW 152 St, Miami, FL 33177",
+  latitude:25.62665,
+  longitude:-80.39357,
+  website:"https://www.zoomiami.org/",
+  // The zoo's own FAQ and tickets pages, Dec 24, 2026: daily 10 AM–5 PM,
+  // last ticket 4 PM; on days with a special evening event the zoo closes at
+  // 4 PM (last ticket 3 PM); Christmas Day noon–5 PM, Thanksgiving 10 AM–3 PM.
+  hours:"Daily 10 AM–5 PM; last ticket 4 PM; Christmas Day 12 PM–5 PM, Thanksgiving 10 AM–3 PM",
+  // Setting (Dec 24): "outdoor" — 750 acres of open-air exhibits; the
+  // air-conditioned indoor stops (reptile house, gift shops) are minor parts
+  // of an open-air visit.
+  setting:"outdoor",
+  paid:true,
+  // The zoo's own online shop and Dec 2026 reads of zoomiami.org: $30 (13+),
+  // $26 (3–12), tax included, free under 3. The tickets page as crawled is
+  // stale (Mar 2025, $25.95 / $21.95) and does NOT reflect current pricing —
+  // re-check it at the next freshness pass.
+  priceText:"$30 adult (13+), $26 child (3–12); free under 3; tax included",
+  description:"Florida's largest zoo, on 750 acres of open-air exhibits with animals from Asia, Africa, Australia and the Americas, plus a monorail and a wildlife amphitheater.",
+  goodToKnow:"Parking free. On days with a special evening event the zoo closes at 4 PM (last ticket 3 PM). Christmas Day 12 PM–5 PM; Thanksgiving 10 AM–3 PM.",
+  // No usable photo on the zoo's own site (Dec 24, 2026): no images surfaced
+  // on the zoo's own pages. photoUrl stays null until a zoo photo is added —
+  // never substitute a stock photo.
+  photoUrl:null,
+  venueMatch:"zoo miami",
+  lastChecked:"2026-12-24",
+ },
+ {
+  slug:"butterfly-world",
+  name:"Butterfly World",
+  town:"Coconut Creek, FL",
+  category:"garden",
+  address:"3600 W Sample Rd, Coconut Creek, FL 33073",
+  latitude:26.27385,
+  longitude:-80.17262,
+  website:"https://butterflyworld.com/",
+  // The park's own homepage, crawled Dec 24, 2026: Mon–Sat 9 AM–5 PM,
+  // Sun 11 AM–5 PM, last entry 4 PM, last lorikeet feeding 4:15 PM, aviaries
+  // close 4:30 PM. The holiday closures (Easter Sunday, Thanksgiving,
+  // Christmas Day) live in goodToKnow, NOT here: the hours parser reads a
+  // "closed <weekday>" clause as a weekly closure, and "closed Easter Sunday"
+  // would wrongly close every Sunday.
+  hours:"Mon–Sat 9 AM–5 PM; Sun 11 AM–5 PM; last entry 4 PM",
+  // Setting (Dec 24): "outdoor" — the park's own words are three massive
+  // "open-air" aviaries plus outdoor gardens; the indoor museum and bug zoo
+  // are minor stops within an open-air visit.
+  setting:"outdoor",
+  paid:true,
+  // The park's own contact page, Dec 24, 2026: $32.50 adults and seniors,
+  // $22.50 children (3–11), free age 2 and under; no reservations.
+  priceText:"$32.50 adult and senior, $22.50 child (3–11); free age 2 and under",
+  description:"Three massive open-air aviaries with thousands of free-flying butterflies, exotic birds and tropical plants, plus a bug zoo, a museum and gardens inside Tradewinds Park.",
+  goodToKnow:"Last entry 4 PM; aviaries close 4:30 PM; last lorikeet feeding 4:15 PM ($2 per cup of nectar, cash only). Closed Easter Sunday, Thanksgiving and Christmas Day. Tradewinds Park charges a $3 per vehicle gate fee on weekends and holidays.",
+  // The park's own marketing photo (a lacewing butterfly at Butterfly World),
+  // credited to Butterfly World for marketing use — hosted on shebuystravel.com;
+  // the park's own pages carry only a slider shadow and a playground photo.
+  photoUrl:"https://media.shebuystravel.com/wp-content/uploads/2022/08/Coconut_Creek_Butterfly_World_Lacewing_butterfly_2022_credit_Butterfly_World_Full_Marketing_Use_No_Sublicensing-Butterfly-World.jpg",
+  venueMatch:"butterfly world",
+  lastChecked:"2026-12-24",
+ },
 ];
 
 /** Insert the seed rows that are missing (never overwrites a row already there).

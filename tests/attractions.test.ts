@@ -63,9 +63,9 @@ test("milesToPlace: Sunrise to Tinez Farms is a real drive, nulls stay null",()=
  assert.equal(milesToPlace({latitude:null,longitude:null},{lat:26.15,lng:-80.29}),null);
 });
 
-// ---- The seed (2A-1 is one entry only) ----
-test("ATTRACTION_SEED: Tinez Farms is the only entry, fully curated",()=>{
- assert.equal(ATTRACTION_SEED.length,1,"2A-1 seeds one place only");
+// ---- The seed (2A-1 seeded Tinez Farms; 2A-2 adds four more) ----
+test("ATTRACTION_SEED: five places, Tinez Farms fully curated",()=>{
+ assert.equal(ATTRACTION_SEED.length,5,"2A-1 seeds one place, 2A-2 adds four");
  const t=ATTRACTION_SEED[0];
  assert.equal(t.slug,"tinez-farms");
  assert.equal(t.name,"Tinez Farms");
@@ -85,6 +85,65 @@ test("ATTRACTION_SEED: Tinez Farms is the only entry, fully curated",()=>{
  assert.equal(t.lastChecked,"2026-12-24");
  assert.ok(t.latitude!=null&&t.latitude>25&&t.latitude<26,"latitude in Miami");
  assert.ok(t.longitude!=null&&t.longitude>-81&&t.longitude<-80,"longitude in Miami");
+ // Every entry, Tinez included, carries the full curated set — no bare rows.
+ for(const s of ATTRACTION_SEED){
+  assert.ok(isAttractionSlug(s.slug),`bad slug ${s.slug}`);
+  assert.ok(s.name.length>2);
+  assert.ok(/, FL$/.test(s.town),`town ends ", FL": ${s.town}`);
+  assert.ok(PLACE_CATEGORIES.some(c=>c.key===s.category),`unknown category ${s.category}`);
+  assert.ok(s.address.length>10);
+  assert.ok(s.website.startsWith("https://"));
+  assert.ok(s.hours.length>5);
+  assert.equal(s.paid,true,"every seeded place so far charges admission");
+  assert.ok((s.priceText||"").includes("$"),`${s.slug} shows a verified price`);
+  assert.ok(s.description.length>40);
+  assert.ok(s.goodToKnow&&s.goodToKnow.length>10);
+  assert.equal(s.venueMatch,normVenueName(s.name));
+  assert.equal(s.lastChecked,"2026-12-24");
+  assert.ok(s.latitude!=null&&s.latitude>25&&s.latitude<27,"latitude in South Florida");
+  assert.ok(s.longitude!=null&&s.longitude>-81&&s.longitude<-80,"longitude in South Florida");
+ }
+});
+
+// ---- 2A-2: the four new places, each verified on its own site Dec 24, 2026 ----
+test("ATTRACTION_SEED: the 2A-2 places — hours, prices, setting, photo",()=>{
+ const bySlug=(s:string)=>ATTRACTION_SEED.find(x=>x.slug===s);
+ const fg=bySlug("flamingo-gardens");
+ assert.ok(fg);
+ assert.equal(fg.name,"Flamingo Gardens");
+ assert.equal(fg.town,"Davie, FL");
+ assert.equal(fg.category,"garden");
+ assert.ok(/^3750 S Flamingo Rd/.test(fg.address));
+ assert.equal(fg.website,"https://flamingogardens.org/");
+ // The garden's own visit page: daily 9:30 AM–5 PM, last entry 4 PM.
+ assert.ok(fg.hours.includes("9:30 AM"),`hours should carry the 9:30 open, got: ${fg.hours}`);
+ assert.equal(fg.setting,"outdoor","a 60-acre garden and sanctuary is an open-air visit");
+ assert.ok((fg.priceText||"").includes("$24"),"adult $24 from the garden's own site");
+ assert.ok((fg.photoUrl||"").startsWith("https://flamingogardens.org/"),"the garden's own visit-page hero");
+ const mods=bySlug("museum-of-discovery-and-science");
+ assert.ok(mods);
+ assert.equal(mods.town,"Fort Lauderdale, FL");
+ assert.equal(mods.category,"museum");
+ assert.ok(/^401 SW Second St/.test(mods.address));
+ assert.equal(mods.setting,"indoor","five floors of indoor exhibits");
+ assert.ok((mods.priceText||"").includes("$29.50"),"online adult $29.50 from the museum's own tickets page");
+ assert.equal(mods.photoUrl,null,"no usable photo on the museum's own site — null, never a stock substitute");
+ const zoo=bySlug("zoo-miami");
+ assert.ok(zoo);
+ assert.equal(zoo.town,"Miami, FL");
+ assert.equal(zoo.category,"zoo");
+ assert.ok(/^12400 SW 152 St/.test(zoo.address));
+ assert.equal(zoo.setting,"outdoor","750 acres of open-air exhibits");
+ assert.ok((zoo.priceText||"").includes("$30"),"adult $30 from the zoo's own shop (the tickets-page crawl is stale Mar 2025)");
+ assert.equal(zoo.photoUrl,null,"no usable photo on the zoo's own site — null, never a stock substitute");
+ const bw=bySlug("butterfly-world");
+ assert.ok(bw);
+ assert.equal(bw.town,"Coconut Creek, FL");
+ assert.equal(bw.category,"garden");
+ assert.ok(/^3600 W Sample Rd/.test(bw.address));
+ assert.equal(bw.setting,"outdoor","three massive open-air aviaries plus outdoor gardens");
+ assert.ok((bw.priceText||"").includes("$32.50"),"adult $32.50 from the park's own contact page");
+ assert.ok((bw.photoUrl||"").includes("Butterfly_World"),"the park's own marketing photo, credited to Butterfly World");
 });
 
 // ---- The table lives in schema.ts (not on venues) ----
@@ -309,6 +368,28 @@ test("parseHours: daily, weekends, wrap-around ranges, 24 hours, unreadable",()=
  assert.equal(parseHours(null),null,"no hours at all");
  assert.equal(parseHours(""),null,"blank hours");
 });
+test("parseHours: the 2A-2 hours — Flamingo 9:30, MODS Sunday noon, Butterfly World Sunday open",()=>{
+ const fg=parseHours("Daily 9:30 AM–5 PM; last entry 4 PM; closed Thanksgiving & Christmas Day");
+ assert.ok(fg);assert.deepEqual([...(fg.days||[])].sort(),[0,1,2,3,4,5,6]);
+ assert.equal(fg.openMin,570);assert.equal(fg.closeMin,1020);
+ const mods=parseHours("Mon–Sat 10 AM–5 PM; Sun 12 PM–5 PM; closed Thanksgiving");
+ assert.ok(mods);assert.deepEqual([...(mods.days||[])].sort(),[0,1,2,3,4,5,6]);
+ assert.equal(mods.openMin,600);assert.equal(mods.closeMin,1020);
+ // Sunday opens at noon, but the parser keeps one merged window (10–5) for the
+ // whole place — the same documented limit as the two-window test above.
+ assert.equal(isOpenDuring(mods,0,"morning"),true,"merged window overlaps the morning bucket");
+ const zoo=parseHours("Daily 10 AM–5 PM; last ticket 4 PM; Christmas Day 12 PM–5 PM, Thanksgiving 10 AM–3 PM");
+ assert.ok(zoo);assert.deepEqual([...(zoo.days||[])].sort(),[0,1,2,3,4,5,6]);
+ assert.equal(zoo.openMin,600);assert.equal(zoo.closeMin,1020);
+ const bw=parseHours("Mon–Sat 9 AM–5 PM; Sun 11 AM–5 PM; last entry 4 PM");
+ assert.ok(bw);assert.deepEqual([...(bw.days||[])].sort(),[0,1,2,3,4,5,6]);
+ assert.equal(bw.openMin,540);assert.equal(bw.closeMin,1020);
+ // The Easter Sunday trap: "closed Easter Sunday" in the hours text would read
+ // as closed every Sunday — so the holiday closure lives in goodToKnow, and
+ // Sunday stays open here. Sun Dec 27, 2026 is a Sunday.
+ assert.equal(isOpenOn(bw,D("2026-12-27")),true,"Sunday open 11 AM–5 PM");
+ assert.equal(parseHours("Mon–Sat 9 AM–5 PM; Sun 11 AM–5 PM; closed Easter Sunday")?.days?.includes(0),false,"a closed-<weekday> clause would wrongly close every Sunday");
+});
 test("TIME_BUCKETS match the event TIME filter windows",()=>{
  assert.deepEqual(TIME_BUCKETS.morning,{start:0,end:720});
  assert.deepEqual(TIME_BUCKETS.afternoon,{start:720,end:1020});
@@ -362,6 +443,13 @@ test("placeMatchesFilters: radius, admission, category, day, time",()=>{
 test("seed: Tinez Farms setting is outdoor",()=>{
  assert.equal(ATTRACTION_SEED[0].slug,"tinez-farms");
  assert.equal(ATTRACTION_SEED[0].setting,"outdoor","the farm's own site presents the visit as open-air");
+});
+test("seed: the 2A-2 settings — MODS indoor, the other three outdoor",()=>{
+ const bySlug=(s:string)=>ATTRACTION_SEED.find(x=>x.slug===s);
+ assert.equal(bySlug("flamingo-gardens")?.setting,"outdoor");
+ assert.equal(bySlug("museum-of-discovery-and-science")?.setting,"indoor");
+ assert.equal(bySlug("zoo-miami")?.setting,"outdoor");
+ assert.equal(bySlug("butterfly-world")?.setting,"outdoor");
 });
 
 // ---- /api/places accepts the filter params; q is optional (nearby when absent) ----
