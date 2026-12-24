@@ -98,6 +98,7 @@ test("ATTRACTION_SEED: five places, Tinez Farms fully curated",()=>{
   assert.ok((s.priceText||"").includes("$"),`${s.slug} shows a verified price`);
   assert.ok(s.description.length>40);
   assert.ok(s.goodToKnow&&s.goodToKnow.length>10);
+  assert.ok((s.photoUrl||"").startsWith("https://"),`${s.slug} has a photo — every place gets a related photo, never photo-less`);
   assert.equal(s.venueMatch,normVenueName(s.name));
   assert.equal(s.lastChecked,"2026-12-24");
   assert.ok(s.latitude!=null&&s.latitude>25&&s.latitude<27,"latitude in South Florida");
@@ -127,7 +128,7 @@ test("ATTRACTION_SEED: the 2A-2 places — hours, prices, setting, photo",()=>{
  assert.ok(/^401 SW Second St/.test(mods.address));
  assert.equal(mods.setting,"indoor","five floors of indoor exhibits");
  assert.ok((mods.priceText||"").includes("$29.50"),"online adult $29.50 from the museum's own tickets page");
- assert.equal(mods.photoUrl,null,"no usable photo on the museum's own site — null, never a stock substitute");
+ assert.ok((mods.photoUrl||"").includes("Museum_of_Discovery_and_Science"),"the museum exterior from Wikimedia Commons (Tamanoeconomico, CC BY-SA 4.0) — the museum's own site has no usable photo");
  const zoo=bySlug("zoo-miami");
  assert.ok(zoo);
  assert.equal(zoo.town,"Miami, FL");
@@ -135,7 +136,7 @@ test("ATTRACTION_SEED: the 2A-2 places — hours, prices, setting, photo",()=>{
  assert.ok(/^12400 SW 152 St/.test(zoo.address));
  assert.equal(zoo.setting,"outdoor","750 acres of open-air exhibits");
  assert.ok((zoo.priceText||"").includes("$30"),"adult $30 from the zoo's own shop (the tickets-page crawl is stale Mar 2025)");
- assert.equal(zoo.photoUrl,null,"no usable photo on the zoo's own site — null, never a stock substitute");
+ assert.ok((zoo.photoUrl||"").includes("Samburu_Giraffe_Feeding_Station_at_Zoo_Miami"),"giraffes at the zoo's feeding station from Wikimedia Commons (Jedi94, CC BY-SA) — the zoo's own site has no usable photo");
  const bw=bySlug("butterfly-world");
  assert.ok(bw);
  assert.equal(bw.town,"Coconut Creek, FL");
@@ -440,6 +441,14 @@ test("placeMatchesFilters: radius, admission, category, day, time",()=>{
 });
 
 // ---- Seed: Tinez Farms is outdoor (its own site: an open-air farm) ----
+// A place seeded photo-less (MODS and Zoo Miami were) picks the photo up later:
+// seedAttractions backfills photo_url where it is still null, and
+// loadAttraction's self-heal downloads it on the next page load.
+test("seedAttractions backfills photo_url for rows seeded photo-less",()=>{
+ const src=readFileSync(new URL("../lib/attractions.ts",import.meta.url),"utf8");
+ assert.ok(src.includes("update attractions set photo_url=$1"),"photo backfill present");
+ assert.ok(src.includes("photo_url is null"),"backfill only fills null photo_url, never overwrites a curated photo");
+});
 test("seed: Tinez Farms setting is outdoor",()=>{
  assert.equal(ATTRACTION_SEED[0].slug,"tinez-farms");
  assert.equal(ATTRACTION_SEED[0].setting,"outdoor","the farm's own site presents the visit as open-air");

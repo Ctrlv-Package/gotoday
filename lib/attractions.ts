@@ -130,10 +130,13 @@ export const ATTRACTION_SEED:AttractionSeed[]=[
   priceText:"$29.50 adult, $24 child (1–12) online; walk-up $31.50 / $26; tri-county residents $26.50 / $20 online; free under 1",
   description:"Downtown Fort Lauderdale's hands-on science museum, with interactive exhibits across five floors, a planetarium, live science demonstrations and an IMAX theater.",
   goodToKnow:"Non-member admission includes the exhibits, the HoloTheater and one IMAX documentary. Closed Thanksgiving and during the October Wine/Spirits/Culinary Celebration; check the museum's calendar for special hours.",
-  // No usable photo on the museum's own site (Dec 24, 2026): the tickets and
-  // visitor pages carry only a sponsor logo and an ad banner. photoUrl stays
-  // null until a museum photo is added — never substitute a stock photo.
-  photoUrl:null,
+  // The museum's own site carries no usable photo (Dec 24, 2026): the tickets
+  // and visitor pages have only a sponsor logo and an ad banner — so the photo
+  // is the museum exterior from Wikimedia Commons: File:Museum of Discovery
+  // and Science (Fort Lauderdale, Florida).jpg, Tamanoeconomico, CC BY-SA 4.0,
+  // Nov 6, 2018 — the white building with its yellow entrance canopy, seen
+  // across the lawn. A real photo of the place itself, never a stock substitute.
+  photoUrl:"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Museum_of_Discovery_and_Science_%28Fort_Lauderdale%2C_Florida%29.jpg/960px-Museum_of_Discovery_and_Science_%28Fort_Lauderdale%2C_Florida%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20181118184755",
   venueMatch:"museum of discovery and science",
   lastChecked:"2026-12-24",
  },
@@ -162,10 +165,13 @@ export const ATTRACTION_SEED:AttractionSeed[]=[
   priceText:"$30 adult (13+), $26 child (3–12); free under 3; tax included",
   description:"Florida's largest zoo, on 750 acres of open-air exhibits with animals from Asia, Africa, Australia and the Americas, plus a monorail and a wildlife amphitheater.",
   goodToKnow:"Parking free. On days with a special evening event the zoo closes at 4 PM (last ticket 3 PM). Christmas Day 12 PM–5 PM; Thanksgiving 10 AM–3 PM.",
-  // No usable photo on the zoo's own site (Dec 24, 2026): no images surfaced
-  // on the zoo's own pages. photoUrl stays null until a zoo photo is added —
-  // never substitute a stock photo.
-  photoUrl:null,
+  // The zoo's own site carries no usable photo (Dec 24, 2026): no images
+  // surfaced on the zoo's own pages — so the photo is the Samburu Giraffe
+  // Feeding Station from Wikimedia Commons: File:Samburu Giraffe Feeding
+  // Station at Zoo Miami.jpg, Jedi94, CC BY-SA, Mar 30, 2016 — giraffes at
+  // the zoo's feeding station, used on Wikipedia's Zoo Miami article. A real
+  // photo of the place itself, never a stock substitute.
+  photoUrl:"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Samburu_Giraffe_Feeding_Station_at_Zoo_Miami.jpg/960px-Samburu_Giraffe_Feeding_Station_at_Zoo_Miami.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20160623090923",
   venueMatch:"zoo miami",
   lastChecked:"2026-12-24",
  },
@@ -211,6 +217,11 @@ export async function seedAttractions():Promise<void>{
  await ensureSchema();
  const existing=new Set((await db.query("select slug from attractions").catch(()=>({rows:[]}))).rows.map((r:any)=>String(r.slug)));
  for(const s of ATTRACTION_SEED){
+  // Backfill the photo for rows seeded while the seed had none (MODS and Zoo
+  // Miami were seeded photo-less) — only where photo_url is still null, so a
+  // curated photo in the database is never overwritten. The download itself
+  // happens in loadAttraction's self-heal on the next page load.
+  if(s.photoUrl)await db.query("update attractions set photo_url=$1,updated_at=now() where slug=$2 and photo_url is null",[s.photoUrl,s.slug]).catch(()=>{});
   if(existing.has(s.slug))continue;
   const ins=await db.query(`insert into attractions(slug,name,town,category,address,latitude,longitude,website,hours,setting,paid,price_text,description,good_to_know,photo_url,venue_match,last_checked)
    values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) on conflict(slug) do nothing returning id`,
