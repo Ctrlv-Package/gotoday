@@ -252,7 +252,7 @@ export default function Home(){
  async function submitPrompt(){if(!/^\d{5}$/.test(promptZip.trim())){setPromptErr(promptZip.trim()?t("A ZIP code has 5 digits, like 33326."):t("Enter a ZIP code to search."));return}setPromptErr("");setPromptBusy("zip");try{await searchZip(promptZip.trim())}finally{closePrompt()}}
  return <main className="page">
   <section className="hero">
-   <nav><a className="logo" href="/?fresh=1">Go<span>Today</span></a><span className="navRight"><a className="navLink" href="/places">{t("Places")}</a><LangPicker/><NavMe/><a className="createBtn" href="/create" aria-label={t("Create event")}><span aria-hidden>+</span><span className="createTxt">{t("Create")}</span><span className="hideXs">{t(" event")}</span></a></span></nav>
+   <nav><a className="logo" href="/?fresh=1">Go<span>Today</span></a><span className="navRight"><LangPicker/><NavMe/><a className="createBtn" href="/create" aria-label={t("Create event")}><span aria-hidden>+</span><span className="createTxt">{t("Create")}</span><span className="hideXs">{t(" event")}</span></a></span></nav>
    <ReplyBanner/>
    <div className="heroContent">
     <div className="eyebrow">{t("EXPLORE MORE. TODAY.")}</div>
@@ -381,6 +381,7 @@ export default function Home(){
     {places.length>0
      ?<div className="grid">{places.map(p=><PlaceCard key={p.slug} p={p}/>)}</div>
      :<p className="notice">{t("No places match that search.")}</p>}
+    <p className="placesMore"><a href="/places">{t("See all places")}</a></p>
    </div>}
   </section>}
   {/* The location prompt lives outside the start section on purpose: a search

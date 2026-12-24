@@ -182,8 +182,8 @@ test("home search: Events / Places tabs switch the results, never interleaved",(
  assert.ok(home.includes("No places match that search."),"places tab has an empty state");
 });
 
-test("new strings are translated (Events, No places match)",()=>{
- for(const s of ["Events","No places match that search."]){
+test("new strings are translated (Events, No places match, See all places)",()=>{
+ for(const s of ["Events","No places match that search.","See all places"]){
   assert.ok(ES[s],`ES missing ${s}`);
   assert.ok(RU[s],`RU missing ${s}`);
  }
@@ -198,11 +198,13 @@ test("city pages: 'Places to go in <Town>' under the dated listings",()=>{
  assert.ok(route.includes("listAttractionsByTown("),"city route loads the town's places");
 });
 
-test("nav + back: Places in the main navigation, place page goes back to Places",()=>{
+test("nav + back: no Places in the header nav, place page goes back to Places",()=>{
  const header=readFileSync(new URL("../app/components/SiteHeader.tsx",import.meta.url),"utf8");
- assert.ok(header.includes('href="/places"'),"SiteHeader links to Places");
+ assert.ok(!header.includes('href="/places"'),"SiteHeader no longer links to Places");
  const home=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
- assert.ok(home.includes('href="/places"'),"home hero links to Places");
+ assert.ok(!home.includes('className="navLink" href="/places"'),"home header has no Places link");
+ assert.ok(home.includes('href="/places">{t("See all places")}'),"home links to Places only from the tab results");
+ assert.equal(home.split('href="/places"').length-1,1,"home has exactly one /places link");
  const page=readFileSync(new URL("../app/places/[slug]/page.tsx",import.meta.url),"utf8");
  assert.ok(page.includes('href="/places"'),"place page goes back to Places");
  assert.ok(page.includes("Back to places"),"place page back button says so");
