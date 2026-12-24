@@ -10,6 +10,7 @@ import ReplyBanner from "./components/ReplyBanner";
 import Dropdown from "./components/Dropdown";
 import CalendarChoice from "./components/CalendarChoice";
 import {useT,LangPicker} from "./components/Lang";
+import {loadMe,onSavedChange,guestSaved} from "./components/saved";
 import {type T, type EventItem, AGE_BANDS, CHIPS, SETTINGS, AREAS, RANGES, TIMES, DEFAULT_ZIP, fmt, norm, matchesQueryWords, upcomingDays, dayLabel, nextWeekendLabel, detailHref, store} from "./components/homeShared";
 import {PLACE_CATEGORIES,categoryLabel,rangeDays} from "../lib/attractionsPure";
 export default function Home(){
@@ -28,6 +29,16 @@ export default function Home(){
  // of event interests, admission instead of the Free/Paid interest chips. Kept
  // separate from the event filters so switching tabs never loses either side.
  const[placeCats,setPlaceCats]=useState<string[]>([]),[placePaid,setPlacePaid]=useState<"all"|"free"|"paid">("all");
+ // Places-tab mode row (All places / Popular / Favorites), kept separate from the
+ // events view so switching tabs never loses either side's mode. Popular has no
+ // popularity data for places yet, so it lists the same nearby places in proximity
+ // order; Favorites shows the saved places — 2C adds the save UI, so it is empty
+ // until then.
+ const[placeMode,setPlaceMode]=useState<"all"|"big"|"fav">("all");
+ // Saved ids (signed-in account or this browser's guest saves), for the
+ // Places-tab Favorites filter.
+ const[savedIds,setSavedIds]=useState<string[]>([]);
+ useEffect(()=>{let live=true;const refresh=()=>{loadMe().then(m=>{if(live)setSavedIds(m.signedIn?(m.saved||[]):guestSaved().map(x=>x.id))})};refresh();const off=onSavedChange(refresh);return()=>{live=false;off()}},[]);
 
  // Big events have their own span (next 7 / 30 days) and distance; load() uses them while that view is on.
  const bigOnly=view!=="all";   // "Coming up" and "Favorites" share the 7/30-day span and their own distance
@@ -85,7 +96,7 @@ export default function Home(){
   // Coming back restores what you were looking at even if the address still has an older ?zip= (you then used your location).
   if(v&&v.day===today&&Date.now()-v.savedAt<45*60e3&&(returning||!fromUrl||fromUrl===v.searchedZip)){
    setZip(v.zip);setSearchedZip(v.searchedZip);setCoords(v.coords);setRadius(v.radius);setRange(v.range);setSelected(v.selected);setAgeBands(v.ageBands);setWorthOnly(!!v.worthOnly);
-   setMoreOpen(v.moreOpen);setSetting(v.setting);setDropIn(v.dropIn);setSpanish(v.spanish);setSeniors(v.seniors);setTimeFilter(v.timeFilter);setView(v.view==="big"||v.view==="fav"?v.view:"all");if(v.bigRange)setBigRange(v.bigRange==="today"||v.bigRange==="thisweekend"||v.view!=="big"?v.bigRange:"today");if(v.bigRadius)setBigRadius(v.bigRadius);setSort(v.sort);setQuery(v.query);setResultTab(v.resultTab==="places"?"places":"events");if(Array.isArray(v.placeCats))setPlaceCats(v.placeCats);if(v.placePaid==="free"||v.placePaid==="paid")setPlacePaid(v.placePaid);
+   setMoreOpen(v.moreOpen);setSetting(v.setting);setDropIn(v.dropIn);setSpanish(v.spanish);setSeniors(v.seniors);setTimeFilter(v.timeFilter);setView(v.view==="big"||v.view==="fav"?v.view:"all");if(v.bigRange)setBigRange(v.bigRange==="today"||v.bigRange==="thisweekend"||v.view!=="big"?v.bigRange:"today");if(v.bigRadius)setBigRadius(v.bigRadius);setSort(v.sort);setQuery(v.query);setResultTab(v.resultTab==="places"?"places":"events");if(Array.isArray(v.placeCats))setPlaceCats(v.placeCats);if(v.placePaid==="free"||v.placePaid==="paid")setPlacePaid(v.placePaid);if(v.placeMode==="big"||v.placeMode==="fav")setPlaceMode(v.placeMode);
    setEvents(v.events||[]);setMessage(v.message||"");setSoon(v.soon||null);setRestored(true);
    try{history.scrollRestoration="manual"}catch{}
    const y=v.scrollY||0;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,y)));
@@ -105,7 +116,7 @@ export default function Home(){
  // Keep the saved view current (filters, results and scroll position) so "Back" lands where you were.
  useEffect(()=>{
   if(!restored)return;
-  const save=()=>{try{sessionStorage.setItem(VIEW,JSON.stringify({view,bigRange,bigRadius,zip,searchedZip,coords,radius,range,selected,ageBands,moreOpen,setting,dropIn,spanish,seniors,worthOnly,timeFilter,sort,query,resultTab,placeCats,placePaid,
+  const save=()=>{try{sessionStorage.setItem(VIEW,JSON.stringify({view,bigRange,bigRadius,zip,searchedZip,coords,radius,range,selected,ageBands,moreOpen,setting,dropIn,spanish,seniors,worthOnly,timeFilter,sort,query,resultTab,placeCats,placePaid,placeMode,
    events,message,soon,scrollY:window.scrollY,savedAt:Date.now(),loadedAt:loadedAt.current,day:new Date().toDateString()}))}catch{}};
   save();
   let t:any=null;const onScroll=()=>{clearTimeout(t);t=setTimeout(save,150)};
@@ -115,7 +126,7 @@ export default function Home(){
    save()};
   window.addEventListener("scroll",onScroll,{passive:true});window.addEventListener("pagehide",save);document.addEventListener("click",onClick,true);
   return()=>{clearTimeout(t);window.removeEventListener("scroll",onScroll);window.removeEventListener("pagehide",save);document.removeEventListener("click",onClick,true)};
- },[restored,view,bigRange,bigRadius,zip,searchedZip,coords,radius,range,selected,ageBands,moreOpen,setting,dropIn,spanish,seniors,worthOnly,timeFilter,sort,query,resultTab,placeCats,placePaid,events,message,soon]);
+ },[restored,view,bigRange,bigRadius,zip,searchedZip,coords,radius,range,selected,ageBands,moreOpen,setting,dropIn,spanish,seniors,worthOnly,timeFilter,sort,query,resultTab,placeCats,placePaid,placeMode,events,message,soon]);
 
  // Typing in the search box refines the cards instantly (client filter); after a short
  // pause the server narrows the list too, so the search isn't limited to this page's
@@ -234,6 +245,10 @@ export default function Home(){
  const shown=useMemo<EventItem[]>(()=>{if(!bigOnly)return filtered;const m=new Map<string,EventItem&{moreDates:string[]}>();
   for(const e of filtered){const k=`${norm(e.title)}|${norm(e.venue||e.city||"")}`,x=m.get(k);if(!x)m.set(k,{...e,moreDates:[] as string[]});else if(e.date&&x.date!==e.date&&!x.moreDates.includes(e.date))x.moreDates.push(e.date)}
   return[...m.values()]},[filtered,bigOnly]);
+ // Places-tab mode: All and Popular list the same nearby places (no popularity
+ // data for places yet, so Popular is proximity order, not a ranking); Favorites
+ // shows only the saved places.
+ const placesShown=placeMode==="fav"?places.filter(p=>savedIds.includes(p.slug)):places;
  const moreCount=(setting!=="Any"?1:0)+(dropIn?1:0)+(spanish?1:0)+(seniors?1:0);
  // The "Worth going" filter chip appears only when at least one result earned the tag.
  const hasWorth=hasWorthGoing(events as any);
@@ -308,20 +323,19 @@ export default function Home(){
      <button type="button" role="tab" aria-selected={resultTab==="places"} className={resultTab==="places"?"active":""} onClick={()=>setResultTab("places")}>{t("Places")}</button>
     </div>
    </div>
-   {/* One filter card for whichever tab is active. The mode row is event-only
-    (places have no Popular/Favorites modes) — everything else filters the active
+   {/* One filter card for whichever tab is active. The mode row is on both tabs —
+    same position, same styling; only the first label changes ("All events" on the
+    Events tab, "All places" on the Places tab). Everything else filters the active
     list, the dated results or the places, the same way. */}
    <div className="filterCard">
-    {resultTab==="events"&&<>
     {/* Two ways to look: everything nearby, or just the big ones (festivals, fairs, yearly favorites) from farther away. */}
     <div className="modeTabs" role="tablist">
-     <button type="button" role="tab" aria-selected={view==="all"} className={view==="all"?"active":""} onClick={()=>switchMode("all")}><span className="wideOnly">{t("All events")}</span><span className="narrowOnly">{t("All")}</span></button>
-     <button type="button" role="tab" aria-selected={view==="big"} className={view==="big"?"active":""} onClick={()=>switchMode("big")}>🔥 {t("Popular")}</button>
-     <button type="button" role="tab" aria-selected={view==="fav"} className={view==="fav"?"active":""} onClick={()=>switchMode("fav")}>❤️ {t("Favorites")}</button>
+     <button type="button" role="tab" aria-selected={resultTab==="places"?placeMode==="all":view==="all"} className={(resultTab==="places"?placeMode==="all":view==="all")?"active":""} onClick={()=>resultTab==="places"?setPlaceMode("all"):switchMode("all")}><span className="wideOnly">{t(resultTab==="places"?"All places":"All events")}</span><span className="narrowOnly">{t("All")}</span></button>
+     <button type="button" role="tab" aria-selected={resultTab==="places"?placeMode==="big":view==="big"} className={(resultTab==="places"?placeMode==="big":view==="big")?"active":""} onClick={()=>resultTab==="places"?setPlaceMode("big"):switchMode("big")}>🔥 {t("Popular")}</button>
+     <button type="button" role="tab" aria-selected={resultTab==="places"?placeMode==="fav":view==="fav"} className={(resultTab==="places"?placeMode==="fav":view==="fav")?"active":""} onClick={()=>resultTab==="places"?setPlaceMode("fav"):switchMode("fav")}>❤️ {t("Favorites")}</button>
     </div>
-    {view==="big"&&<p className="modeNote">{t("What people near you are into: the most-loved, most-shared and biggest events.")}</p>}
-    {view==="fav"&&<p className="modeNote">{t("What people near you are saving the most.")}</p>}
-    </>}
+    {resultTab==="events"&&view==="big"&&<p className="modeNote">{t("What people near you are into: the most-loved, most-shared and biggest events.")}</p>}
+    {resultTab==="events"&&view==="fav"&&<p className="modeNote">{t("What people near you are saving the most.")}</p>}
     <div className="fcTop">
      <div className="fcWhen">
       <div className="label">{t("When")}</div>
@@ -382,10 +396,10 @@ export default function Home(){
    {resultTab==="places"&&<div className="placesResults">
     {/* Same results heading as the Events side (kicker + count), not a hanging
      small label: the count lines up with the "35 things to do" heading. */}
-    <div className="resultsHead"><div className="kicker">{t("NEAR {place}",{place:where}).toUpperCase()}</div><h2>{places.length===1?t("1 place"):t("{n} places",{n:places.length})}</h2></div>
-    {places.length>0
-     ?<div className="grid">{places.map(p=><PlaceCard key={p.slug} p={p}/>)}</div>
-     :<p className="notice">{t("No places match that search.")}</p>}
+    <div className="resultsHead"><div className="kicker">{t("NEAR {place}",{place:where}).toUpperCase()}</div><h2>{placeMode==="fav"?(placesShown.length===1?t("1 favorite place"):t("{n} favorite places",{n:placesShown.length})):(placesShown.length===1?t("1 place"):t("{n} places",{n:placesShown.length}))}</h2></div>
+    {placesShown.length>0
+     ?<div className="grid">{placesShown.map(p=><PlaceCard key={p.slug} p={p}/>)}</div>
+     :<p className="notice">{t(placeMode==="fav"?"No favorite places yet.":"No places match that search.")}</p>}
     <p className="placesMore"><a href="/places">{t("See all places")}</a></p>
    </div>}
   </section>}

@@ -203,7 +203,7 @@ test("tabs sit centered in the band, letters dead-center in each pill",()=>{
  // The shared .modeTabs button rule is untouched — the All / Popular / Favorites
  // row keeps exactly the style it had.
  assert.ok(css.includes(".modeTabs button{border:0;background:transparent;padding:9px 18px;border-radius:999px;font-weight:800;font-size:14px;color:#4b5563;cursor:pointer;white-space:nowrap}"),"shared modeTabs button rule unchanged");
- assert.ok(home.includes('<span className="wideOnly">{t("All events")}</span>'),"All events button markup unchanged");
+ assert.ok(home.includes('{t(resultTab==="places"?"All places":"All events")}'),"first mode button switches label per tab (All places / All events)");
  assert.ok(home.includes("🔥 {t(\"Popular\")}")&&home.includes("❤️ {t(\"Favorites\")}"),"Popular/Favorites buttons markup unchanged");
 });
 
@@ -233,12 +233,13 @@ test("places count is a results heading, same as the Events side",()=>{
  const placesAt=home.indexOf('{resultTab==="places"&&<div');
  const headAt=home.indexOf('className="resultsHead"',placesAt);
  assert.ok(headAt>placesAt,"places branch renders a resultsHead");
- assert.ok(home.indexOf('{t("NEAR {place}",{place:where}).toUpperCase()}</div><h2>{places.length===1?t("1 place")',placesAt)>placesAt,"places heading has the kicker + count like Events");
+ assert.ok(home.indexOf('{t("NEAR {place}",{place:where}).toUpperCase()}</div><h2>{placeMode==="fav"?',placesAt)>placesAt,"places heading has the kicker + count like Events");
+ assert.ok(home.indexOf('placesShown.length===1?t("1 place")',placesAt)>placesAt,"places heading counts like Events");
  assert.ok(!home.includes('<p className="muted">{places.length'),"the hanging small count label is gone");
 });
 
-test("new strings are translated (Events, No places match, See all places)",()=>{
- for(const s of ["Events","No places match that search.","See all places"]){
+test("new strings are translated (Events, No places match, See all places, All places, favorite places)",()=>{
+ for(const s of ["Events","No places match that search.","See all places","All places","1 favorite place","{n} favorite places","No favorite places yet."]){
   assert.ok(ES[s],`ES missing ${s}`);
   assert.ok(RU[s],`RU missing ${s}`);
  }
@@ -366,10 +367,31 @@ test("home page: tabs always shown with results, filter card shared by both tabs
  assert.ok(home.includes("placeCats"),"places keep their own category state");
  assert.ok(home.includes("placePaid"),"places keep their own admission state");
  assert.ok(home.includes("rangeDays(range)"),"places use the WHEN range");
- assert.equal((home.match(/\{resultTab==="events"&&<>/g)||[]).length,2,"exactly two events-only fragments: mode row and dated results");
+ assert.equal((home.match(/\{resultTab==="events"&&<>/g)||[]).length,1,"only one events-only fragment left: the dated results (the mode row is on both tabs)");
  assert.ok(home.includes('resultTab==="events"&&<button className={`moreBtn'),"More filters is event-only");
  assert.ok(home.includes("PLACE_CATEGORIES"),"place chips come from the place categories");
  assert.ok(home.includes("categoryLabel(c.key)"),"place chips use the category labels");
  assert.ok(home.includes("resultTab,placeCats,placePaid"),"tab and place filters are saved/restored");
  assert.ok(home.includes('setResultTab("events")'),"a fresh search resets to Events");
+});
+
+test("mode row is on the Places tab too: All places / Popular / Favorites",()=>{
+ const home=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
+ // The row is not wrapped in an events-only fragment any more — it renders on
+ // both tabs, with only the first label switching.
+ assert.ok(!home.includes('{resultTab==="events"&&<>\n    {/* Two ways to look'),"mode row is not events-only");
+ assert.ok(home.includes('{t(resultTab==="places"?"All places":"All events")}'),"first label is All places on Places, All events on Events");
+ assert.ok(home.includes('onClick={()=>resultTab==="places"?setPlaceMode("all"):switchMode("all")}'),"All places switches the places mode, not the events view");
+ assert.ok(home.includes('onClick={()=>resultTab==="places"?setPlaceMode("big"):switchMode("big")}'),"Popular switches the places mode on the Places tab");
+ assert.ok(home.includes('onClick={()=>resultTab==="places"?setPlaceMode("fav"):switchMode("fav")}'),"Favorites switches the places mode on the Places tab");
+ assert.ok(home.includes('const[placeMode,setPlaceMode]=useState<"all"|"big"|"fav">("all")'),"places keep their own mode state");
+ // Popular has no popularity data for places yet: same nearby places, proximity
+ // order — so the list is unfiltered in both All and Popular; Favorites filters
+ // to the saved place slugs.
+ assert.ok(home.includes('const placesShown=placeMode==="fav"?places.filter(p=>savedIds.includes(p.slug)):places;'),"Favorites filters to saved slugs, All/Popular show the same list");
+ assert.ok(home.includes('"No favorite places yet."'),"Favorites has its own empty state");
+ assert.ok(home.includes("resultTab,placeCats,placePaid,placeMode"),"places mode is saved/restored with the view");
+ // The events mode notes stay event-only: no popularity claim on the Places tab.
+ assert.ok(home.includes('{resultTab==="events"&&view==="big"&&<p className="modeNote">'),"Popular note is event-only");
+ assert.ok(home.includes('{resultTab==="events"&&view==="fav"&&<p className="modeNote">'),"Favorites note is event-only");
 });
