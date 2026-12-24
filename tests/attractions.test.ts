@@ -64,8 +64,8 @@ test("milesToPlace: Sunrise to Tinez Farms is a real drive, nulls stay null",()=
 });
 
 // ---- The seed (2A-1 seeded Tinez Farms; 2A-2 adds four more) ----
-test("ATTRACTION_SEED: five places, Tinez Farms fully curated",()=>{
- assert.equal(ATTRACTION_SEED.length,5,"2A-1 seeds one place, 2A-2 adds four");
+test("ATTRACTION_SEED: ten places, Tinez Farms fully curated",()=>{
+ assert.equal(ATTRACTION_SEED.length,10,"2A-1 seeds one place, 2A-2 adds four, the Christmas homes add five");
  const t=ATTRACTION_SEED[0];
  assert.equal(t.slug,"tinez-farms");
  assert.equal(t.name,"Tinez Farms");
@@ -94,11 +94,18 @@ test("ATTRACTION_SEED: five places, Tinez Farms fully curated",()=>{
   assert.ok(s.address.length>10);
   assert.ok(s.website.startsWith("https://"));
   assert.ok(s.hours.length>5);
-  assert.equal(s.paid,true,"every seeded place so far charges admission");
-  assert.ok((s.priceText||"").includes("$"),`${s.slug} shows a verified price`);
+  // Admission and photo differ by kind: the five ticketed places charge and
+  // carry a photo; the five Christmas homes are free to view from the street,
+  // and two of them (Graziani, Fuccile) have no usable real photo yet — the
+  // photo-gap test below names them, so the gap is explicit, not a silent pass.
+  if(s.paid){
+   assert.ok((s.priceText||"").includes("$"),`${s.slug} shows a verified price`);
+   assert.ok((s.photoUrl||"").startsWith("https://"),`${s.slug} has a photo — every place gets a related photo, never photo-less`);
+  }else{
+   assert.equal(s.priceText,null,`${s.slug} is free — no price to show`);
+  }
   assert.ok(s.description.length>40);
   assert.ok(s.goodToKnow&&s.goodToKnow.length>10);
-  assert.ok((s.photoUrl||"").startsWith("https://"),`${s.slug} has a photo — every place gets a related photo, never photo-less`);
   assert.equal(s.venueMatch,normVenueName(s.name));
   assert.equal(s.lastChecked,"2026-12-24");
   assert.ok(s.latitude!=null&&s.latitude>25&&s.latitude<27,"latitude in South Florida");
@@ -145,6 +152,83 @@ test("ATTRACTION_SEED: the 2A-2 places — hours, prices, setting, photo",()=>{
  assert.equal(bw.setting,"outdoor","three massive open-air aviaries plus outdoor gardens");
  assert.ok((bw.priceText||"").includes("$32.50"),"adult $32.50 from the park's own contact page");
  assert.ok((bw.photoUrl||"").includes("Butterfly_World"),"the park's own marketing photo, credited to Butterfly World");
+});
+
+// ---- Christmas homes (Dec 24, 2026) ----
+// Residential displays the site was missing entirely (the Graziani / Davie
+// coverage gap), seeded for Christmas Eve at Pedro's go. Free to view from the
+// street; addresses verified (geocoded); hours are the guide's words or "not
+// published", never invented. Category is "garden" — the closest existing
+// category; there is no home/display category yet.
+test("ATTRACTION_SEED: the Christmas homes — free, outdoor, guide-verified",()=>{
+ const bySlug=(s:string)=>ATTRACTION_SEED.find(x=>x.slug===s);
+ const g=bySlug("graziani-family-christmas-lights");
+ assert.ok(g);
+ assert.equal(g.name,"Graziani Family Christmas Lights");
+ assert.equal(g.town,"Pembroke Pines, FL");
+ assert.equal(g.category,"garden");
+ assert.ok(/^2100 NW 112th Terrace/.test(g.address));
+ assert.equal(g.setting,"outdoor");
+ assert.equal(g.paid,false,"free to view from the street");
+ assert.equal(g.priceText,null);
+ // Hours UNVERIFIED for 2026 — the guide-reported typical window, flagged in
+ // the seed and in goodToKnow, never asserted as a verified schedule.
+ assert.ok(g.hours.includes("6–10 PM"),`hours carry the typical window, got: ${g.hours}`);
+ assert.ok((g.goodToKnow||"").includes("NOT verified for 2026"),"goodToKnow flags the hours as unverified");
+ assert.equal(g.photoUrl,null,"no usable real photo yet — see the photo-gap test");
+ const b=bySlug("barbusca-house");
+ assert.ok(b);
+ assert.equal(b.town,"Oakland Park, FL");
+ assert.ok(/^100 NE 57th Street/.test(b.address));
+ assert.equal(b.setting,"outdoor");
+ assert.equal(b.paid,false);
+ assert.ok(b.hours.includes("6–10 PM"),`hours carry the guide's window, got: ${b.hours}`);
+ assert.ok((b.photoUrl||"").includes("barbusca-house-oakland-park"),"the guide's own photo of the actual house");
+ const f=bySlug("fuccile-family-christmas-lights");
+ assert.ok(f);
+ assert.equal(f.town,"Dania Beach, FL");
+ assert.ok(/^306 SE 6th St/.test(f.address));
+ assert.equal(f.paid,false);
+ assert.ok(f.hours.includes("not published"),"hours are honestly unpublished");
+ assert.equal(f.photoUrl,null,"no usable real photo yet — see the photo-gap test");
+ const m=bySlug("macek-family-christmas-lights");
+ assert.ok(m);
+ assert.equal(m.town,"Pompano Beach, FL");
+ assert.ok(/^2700 SE 6th Street/.test(m.address));
+ assert.equal(m.paid,false);
+ assert.ok((m.photoUrl||"").includes("macek-family"),"the guide's own photo of the actual house");
+ const h=bySlug("holiday-house-ne-38th-street");
+ assert.ok(h);
+ assert.equal(h.town,"Oakland Park, FL");
+ assert.ok(/^798 NE 38th St/.test(h.address));
+ assert.equal(h.paid,false);
+ assert.ok((h.photoUrl||"").includes("holiday-house-oakland-park"),"the guide's own photo of the actual house");
+ for(const s of [g,b,f,m,h]){
+  assert.equal(s!.category,"garden","no home/display category exists yet — garden is the closest");
+  assert.equal(s!.venueMatch,normVenueName(s!.name));
+  assert.equal(s!.lastChecked,"2026-12-24");
+  assert.ok(s!.latitude!=null&&s!.latitude>25&&s!.latitude<27,"latitude in South Florida");
+  assert.ok(s!.longitude!=null&&s!.longitude>-81&&s!.longitude<-80,"longitude in South Florida");
+ }
+});
+
+// ---- The photo gap, named, not hidden ----
+// Graziani and Fuccile seed photo-less: the guide carries no photo of either
+// house, Instagram CDN links expire, and there is no Commons photo. A stock or
+// unrelated substitute is never the answer (Pedro's rule: the photo must be
+// related). seedAttractions backfills photo_url when a real photo is added.
+test("ATTRACTION_SEED: the two photo-less homes are a named gap",()=>{
+ for(const slug of ["graziani-family-christmas-lights","fuccile-family-christmas-lights"]){
+  const s=ATTRACTION_SEED.find(x=>x.slug===slug);
+  assert.ok(s,`${slug} seeded`);
+  assert.equal(s.photoUrl,null,`${slug} is photo-less — a known gap, not a silent pass`);
+  assert.equal(s.paid,false,`${slug} is free to view`);
+ }
+ // Every other seed carries a photo.
+ for(const s of ATTRACTION_SEED){
+  if(s.slug==="graziani-family-christmas-lights"||s.slug==="fuccile-family-christmas-lights")continue;
+  assert.ok((s.photoUrl||"").startsWith("https://"),`${s.slug} has a photo`);
+ }
 });
 
 // ---- The table lives in schema.ts (not on venues) ----
