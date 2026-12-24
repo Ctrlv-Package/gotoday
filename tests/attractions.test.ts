@@ -200,6 +200,27 @@ test("tabs sit centered in the band, letters dead-center in each pill",()=>{
  assert.ok(home.includes("🔥 {t(\"Popular\")}")&&home.includes("❤️ {t(\"Favorites\")}"),"Popular/Favorites buttons markup unchanged");
 });
 
+test("header pills: EN, Sign in, Create event share one height, text centered",()=>{
+ const css=readFileSync(new URL("../app/globals.css",import.meta.url),"utf8");
+ // All three header pills are a fixed 36px like .langBtn was already — the
+ // Create button used to be padding-driven and ~3px taller than the other two,
+ // so the row looked crooked.
+ assert.ok(css.includes(".langBtn{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 11px;"),"langBtn rule unchanged, still the 36px pattern");
+ assert.ok(css.includes(".meLink{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;height:36px;padding:0 12px;"),"Sign in pill is a fixed 36px");
+ assert.ok(css.includes(".createBtn{background:var(--ink);color:#fff;text-decoration:none;font-weight:800;font-size:14px;height:36px;padding:0 14px;"),"Create button is a fixed 36px");
+ // Tight line-height on the pill text, so the letters sit dead-center instead of
+ // riding low on the inherited line-height. Scoped to the header pills only,
+ // and it skips the reply badge, which centers on its own line-height:18px.
+ assert.ok(css.includes(".createBtn>span,.meLink>span:not(.replyDot),.langBtn>span{line-height:1}"),"header pill text has line-height:1");
+ // The signed-in avatar fits the fixed height: 36px minus 4px padding and the
+ // 1px border leaves 26px, so the avatar/initial shrank 28px to 26px.
+ assert.ok(css.includes(".meLink.signed img{width:26px;height:26px;"),"signed avatar fits the 36px pill");
+ assert.ok(css.includes(".meLink .initial{width:26px;height:26px;"),"signed initial fits the 36px pill");
+ // The shared .modeTabs button rule is untouched — the All / Popular / Favorites
+ // row keeps exactly the style it had.
+ assert.ok(css.includes(".modeTabs button{border:0;background:transparent;padding:9px 18px;border-radius:999px;font-weight:800;font-size:14px;color:#4b5563;cursor:pointer;white-space:nowrap}"),"shared modeTabs button rule unchanged");
+});
+
 test("places count is a results heading, same as the Events side",()=>{
  const home=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
  const placesAt=home.indexOf('{resultTab==="places"&&<div');
