@@ -9,21 +9,25 @@ export type PlaceCardPlace={slug:string;name:string;town:string;category:string;
  *  far, admission — with a Place badge instead of a date, so the two are never
  *  confused at a glance. Used by the /places browse, the search Places group and the
  *  city-page "Places to go in <Town>" section: one card, used everywhere. */
-export default function PlaceCard({p}:{p:PlaceCardPlace}){
+// `origin` is the query string ("zip=33130" or "lat=..&lng=..") the place links
+// carry, so the detail page measures from the same origin as the search that
+// led here instead of falling back to the edge on its own.
+export default function PlaceCard({p,origin}:{p:PlaceCardPlace;origin?:string}){
  const {t}=useT();
+ const href=origin?`/places/${p.slug}?${origin}`:`/places/${p.slug}`;
  return <article className="card">
-  <Link className={p.imageUrl?"pic whole":"pic noimg"} href={`/places/${p.slug}`} aria-hidden tabIndex={-1}>
+  <Link className={p.imageUrl?"pic whole":"pic noimg"} href={href} aria-hidden tabIndex={-1}>
    {p.imageUrl?<><img className="picBlur" src={p.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer"/>
     <img className="picMain" src={p.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer"/></>
    :<span><i>📍</i></span>}
    <em className={`freeBadge${p.paid?" paid":""}`}>{t(p.paid?"Paid":"Free")}</em>
   </Link>
   <div className="cardBody">
-   <h3><Link href={`/places/${p.slug}`}>{p.name}</Link></h3>
-   <div className="meta">📍 {p.town}{p.miles!=null?` · ${distanceText(p.miles)} ${t("away")}`:""}</div>
+   <h3><Link href={href}>{p.name}</Link></h3>
+   <div className="meta">📍 {p.town}{p.miles!=null?` · ${distanceText(p.miles)} ${t("away")}`:""}</div>
    <div className="meta">{t(categoryLabel(p.category))} · {admissionLabel(p)}</div>
    <div className="tags"><span className="b place">{t("Place")}</span></div>
-   <div className="actions"><Link className="primary" href={`/places/${p.slug}`}>{t("View place")}</Link></div>
+   <div className="actions"><Link className="primary" href={href}>{t("View place")}</Link></div>
   </div>
  </article>;
 }

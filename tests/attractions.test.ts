@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {ES,RU} from "../lib/i18n-dict";
-import {ATTRACTION_SEED,admissionLabel,isAttractionSlug,normVenueName,distanceText,milesToPlace,dateToYmd,PLACE_CATEGORIES,categoryLabel,sortPlacesByDistance,visitorFromHeaders,DEFAULT_VISITOR,parseHours,isOpenOn,isOpenDuring,TIME_BUCKETS,rangeDays,placeMatchesFilters} from "../lib/attractions";
+import {ATTRACTION_SEED,admissionLabel,isAttractionSlug,normVenueName,distanceText,fullAddress,milesToPlace,dateToYmd,PLACE_CATEGORIES,categoryLabel,sortPlacesByDistance,visitorFromHeaders,visitorFromOrigin,originQuery,DEFAULT_VISITOR,parseHours,isOpenOn,isOpenDuring,TIME_BUCKETS,rangeDays,placeMatchesFilters} from "../lib/attractions";
 
 // "Places to go" (Pedro, Dec 24, 2026): places get their own lane, never mixed into the
 // dated event feed. 2A-1 is the first slice only — the attractions table, the place page,
@@ -200,8 +200,16 @@ test("browse page: lists attractions, orders by proximity, filters by category c
  assert.ok(page.includes("listAttractions("),"browse loads the attractions");
  assert.ok(page.includes("sortPlacesByDistance("),"browse orders nearest first");
  assert.ok(page.includes("milesToPlace("),"browse computes distance from the visitor");
- assert.ok(page.includes("visitorFromHeaders("),"browse reads the edge location");
- assert.ok(page.includes("DEFAULT_VISITOR"),"browse falls back to the default location");
+ // The browse resolves the origin the same way Events does (visitorFromOrigin:
+ // lat/lng or the searched ZIP from the link, else the edge, else Sunrise) —
+ // it used to read only the edge, so a ZIP searched on the home page was
+ // ignored and Tinez read 39.0 mi from the IP location.
+ assert.ok(page.includes("visitorFromOrigin("),"browse resolves the shared origin");
+ assert.ok(page.includes('zip?:string;lat?:string;lng?:string'),"browse accepts the origin on the URL");
+ assert.ok(page.includes("originQuery("),"browse carries the resolved origin onward");
+ assert.ok(page.includes("origin={originQs||undefined}"),"browse cards carry the origin to the detail page");
+ assert.ok(page.includes("withOrigin("),"category chips keep the origin");
+ assert.ok(!page.includes("visitorFromHeaders("),"browse no longer reads the edge directly");
  assert.ok(page.includes("PLACE_CATEGORIES"),"browse renders the category chips");
  assert.ok(page.includes("PlaceCard"),"browse renders place cards");
  assert.ok(!page.includes("loadEvent("),"browse never loads events");
@@ -222,9 +230,17 @@ test("places API: nearby when no keyword, proximity-ordered, filters applied",()
  assert.ok(route.includes("listAttractions()"),"no keyword falls back to nearby places");
  assert.ok(route.includes("searchAttractions("),"a keyword still searches by name");
  assert.ok(route.includes("sortPlacesByDistance("),"matches order nearest first");
- assert.ok(route.includes("zipCoords("),"a searched ZIP resolves the same way events resolve it");
- assert.ok(route.includes("visitorFromHeaders("),"edge location when no coords or ZIP");
- assert.ok(route.includes("DEFAULT_VISITOR"),"default location fallback");
+ // The origin resolution lives in one place now (visitorFromOrigin in
+ // lib/attractions.ts): lat/lng when sent, else the searched ZIP, else the
+ // edge, else Sunrise. The route used to parse missing lat/lng with
+ // Number(null) — which is 0 — so a ZIP-only fetch measured from (0,0),
+ // 5,626 mi away, and the radius hid every place.
+ assert.ok(route.includes("visitorFromOrigin("),"route resolves the shared origin");
+ assert.ok(!route.includes("Number(p.get(\"lat\"))"),"route no longer parses missing lat/lng as 0");
+ const lib=readFileSync(new URL("../lib/attractions.ts",import.meta.url),"utf8");
+ assert.ok(lib.includes("zipCoords("),"a searched ZIP resolves the same way events resolve it");
+ assert.ok(lib.includes("visitorFromHeaders("),"edge location when no coords or ZIP");
+ assert.ok(lib.includes("DEFAULT_VISITOR"),"default location fallback");
  assert.ok(route.includes("placeMatchesFilters"),"filters apply after the match");
 });
 
@@ -319,8 +335,8 @@ test("nav + back: no Places in the header nav, place page goes back to Places",(
  assert.ok(!header.includes('href="/places"'),"SiteHeader no longer links to Places");
  const home=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
  assert.ok(!home.includes('className="navLink" href="/places"'),"home header has no Places link");
- assert.ok(home.includes('href="/places">{t("See all places")}'),"home links to Places only from the tab results");
- assert.equal(home.split('href="/places"').length-1,1,"home has exactly one /places link");
+ assert.ok(home.includes('href={placeOrigin?`/places?${placeOrigin}`:"/places"}>{t("See all places")}'),"home links to Places only from the tab results, carrying the origin");
+ assert.equal(home.split('`/places?${placeOrigin}`').length-1,1,"home has exactly one /places link");
  const page=readFileSync(new URL("../app/places/[slug]/page.tsx",import.meta.url),"utf8");
  assert.ok(page.includes('href="/places"'),"place page goes back to Places");
  assert.ok(page.includes("Back to places"),"place page back button says so");
@@ -516,4 +532,92 @@ test("mode row is on the Places tab too: All places / Popular / Favorites",()=>{
  // The events mode notes stay event-only: no popularity claim on the Places tab.
  assert.ok(home.includes('{resultTab==="events"&&view==="big"&&<p className="modeNote">'),"Popular note is event-only");
  assert.ok(home.includes('{resultTab==="events"&&view==="fav"&&<p className="modeNote">'),"Favorites note is event-only");
+});
+
+// ---- Places origin: the same origin as Events (Dec 24) ----
+// With ZIP 33130 searched, Events measured from 33130 but Tinez read 39.0 mi
+// on /places and its detail page — the distance from the IP/default Sunrise
+// origin (40.6 mi), not from 33130 (~20 mi). Two causes: /api/places parsed
+// missing lat/lng with Number(null), which is 0, so a ZIP-only fetch measured
+// from (0,0) and the radius hid every place; and the browse and detail pages
+// never received the chosen origin at all. All three now resolve through the
+// one visitorFromOrigin, and the origin rides on the place links.
+test("visitorFromOrigin: explicit lat/lng wins, missing coords are never (0,0)",async()=>{
+ const noFetch=globalThis.fetch;
+ globalThis.fetch=async()=>{throw new Error("fetch must not run when lat/lng are given");};
+ try{
+  assert.deepEqual(await visitorFromOrigin({lat:"25.7",lng:"-80.2",zip:"33130"},new Headers()),{lat:25.7,lng:-80.2});
+ }finally{globalThis.fetch=noFetch;}
+});
+test("visitorFromOrigin: a searched ZIP resolves, (0,0) counts as absent",async()=>{
+ const real=globalThis.fetch;
+ globalThis.fetch=async()=>({status:200,ok:true,json:async()=>({places:[{latitude:"25.7672",longitude:"-80.2059","place name":"Miami","state abbreviation":"FL"}]})}) as any;
+ try{
+  assert.deepEqual(await visitorFromOrigin({zip:"33130"},new Headers()),{lat:25.7672,lng:-80.2059});
+  // missing lat/lng (not 0) and an explicit (0,0) both fall through to the ZIP:
+  assert.deepEqual(await visitorFromOrigin({lat:"0",lng:"0",zip:"33130"},new Headers()),{lat:25.7672,lng:-80.2059});
+ }finally{globalThis.fetch=real;}
+});
+test("visitorFromOrigin: no origin at all falls back to the site default (Sunrise)",async()=>{
+ assert.deepEqual(await visitorFromOrigin({},new Headers()),DEFAULT_VISITOR);
+ assert.deepEqual(await visitorFromOrigin({lat:"",lng:"",zip:""},new Headers()),DEFAULT_VISITOR);
+});
+test("milesToPlace: from ZIP 33130 Tinez Farms is ~20 mi, not the 39.0 mi from Sunrise",()=>{
+ const tinez={latitude:25.613937,longitude:-80.4766847};
+ const mi33130=milesToPlace(tinez,{lat:25.7672,lng:-80.2059});
+ assert.ok(mi33130!=null&&mi33130>18&&mi33130<22,`expected ~20 mi from 33130, got ${mi33130}`);
+ const miSunrise=milesToPlace(tinez,DEFAULT_VISITOR);
+ assert.ok(miSunrise!=null&&miSunrise>39&&miSunrise<42,`expected ~40.6 mi from Sunrise, got ${miSunrise}`);
+});
+test("originQuery: lat/lng first, else the ZIP, else empty",()=>{
+ assert.equal(originQuery({lat:25.7,lng:-80.2,zip:"33130"}),"lat=25.7&lng=-80.2");
+ assert.equal(originQuery({zip:"33130"}),"zip=33130");
+ assert.equal(originQuery({lat:0,lng:0,zip:"33130"}),"zip=33130");
+ assert.equal(originQuery({}),"");
+ assert.equal(originQuery({lat:undefined,lng:undefined,zip:"3313"}),"");
+});
+test("home and browse carry the origin to the place page; the detail page reads it",()=>{
+ const home=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
+ assert.ok(home.includes("const placeOrigin=originQuery({lat:coords?.lat,lng:coords?.lng,zip:searchedZip})"),"home builds the origin from geolocation or the searched ZIP");
+ assert.ok(home.includes("origin={placeOrigin||undefined}"),"home cards carry the origin");
+ assert.ok(home.includes('`/places?${placeOrigin}`'),"See all places carries the origin");
+ const card=readFileSync(new URL("../app/components/PlaceCard.tsx",import.meta.url),"utf8");
+ assert.ok(card.includes("origin?:string"),"PlaceCard takes an origin");
+ assert.ok(card.includes("`/places/${p.slug}?${origin}`"),"PlaceCard appends the origin to the detail link");
+ const detail=readFileSync(new URL("../app/places/[slug]/page.tsx",import.meta.url),"utf8");
+ assert.ok(detail.includes('zip?:string;lat?:string;lng?:string'),"detail page accepts the origin on the URL");
+ assert.ok(detail.includes("visitorFromOrigin("),"detail page resolves the shared origin");
+ assert.ok(!detail.includes("x-vercel-ip-latitude"),"detail page no longer reads the edge directly");
+});
+
+// ---- Address line: the town must appear once (Dec 24) ----
+// The place page rendered "16405 SW 177th Ave, Miami, FL 33187, Miami, FL"
+// because the seed stores the full address and the page joined address + town.
+test("fullAddress: a full address keeps the town once, a street-only one gains it",()=>{
+ assert.equal(fullAddress("16405 SW 177th Ave, Miami, FL 33187","Miami, FL"),"16405 SW 177th Ave, Miami, FL 33187");
+ assert.equal(fullAddress("16405 SW 177th Ave","Miami, FL"),"16405 SW 177th Ave, Miami, FL");
+ assert.equal(fullAddress("","Miami, FL"),"Miami, FL");
+ assert.equal(fullAddress("16405 SW 177th Ave, Miami, FL 33187",""),"16405 SW 177th Ave, Miami, FL 33187");
+ assert.equal(fullAddress(null,null),"");
+ assert.equal(fullAddress("  1 Main St, Miami, FL  ","  Miami, FL  "),"1 Main St, Miami, FL");
+});
+test("detail page: the WHERE line uses fullAddress, not address + town",()=>{
+ const detail=readFileSync(new URL("../app/places/[slug]/page.tsx",import.meta.url),"utf8");
+ assert.ok(detail.includes("const where=fullAddress(a.address,a.town)"),"WHERE line is the deduped address");
+ assert.ok(!detail.includes("[a.address,a.town].filter(Boolean).join"),"old address + town join is gone");
+});
+
+// ---- Separator spacing: "Miami, FL · 39.0 mi away" (Dec 24) ----
+// The render showed "Miami, FL· 39.0 mi away", missing the space before the
+// dot. Both places renderings now use the Events convention — a non-breaking
+// space before the dot — so the spacing holds everywhere the separator shows.
+test("places separator: non-breaking space before the dot, like the event cards",()=>{
+ const card=readFileSync(new URL("../app/components/PlaceCard.tsx",import.meta.url),"utf8");
+ const detail=readFileSync(new URL("../app/places/[slug]/page.tsx",import.meta.url),"utf8");
+ assert.ok(card.includes("`\u00a0· ${distanceText(p.miles)} ${t(\"away\")}"),"card distance uses the non-breaking-space separator");
+ assert.ok(!card.includes("` · ${distanceText(p.miles)}"),"card no longer uses a plain space before the dot");
+ assert.ok(detail.includes("`\u00a0· ${dist} ${t(\"away\")}"),"detail distance uses the non-breaking-space separator");
+ assert.ok(!detail.includes("` · ${dist}"),"detail no longer uses a plain space before the dot");
+ const event=readFileSync(new URL("../app/components/EventCard.tsx",import.meta.url),"utf8");
+ assert.ok(event.includes("u00a0· ${e.distanceMiles.toFixed(1)} mi"),"places now match the event-card separator (EventCard writes the nbsp as the \\u00a0 escape)");
 });

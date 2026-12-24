@@ -10,7 +10,8 @@
 import {db} from "./db";
 import {ensureSchema,ensureSchemaSoft} from "./schema";
 import {storeAdminPhotoFromUrl} from "./images";
-import {dateToYmd,isAttractionSlug} from "./attractionsPure";
+import {dateToYmd,isAttractionSlug,visitorFromHeaders,DEFAULT_VISITOR} from "./attractionsPure";
+import {zipCoords} from "./zipLookup";
 
 export type AttractionSeed={
  slug:string;name:string;town:string;category:string;address:string;
@@ -33,10 +34,30 @@ export type AttractionEvent={id:number;title:string;start:Date;timezone:string|n
 // Pure helpers live in ./attractionsPure (no database, no server-only imports)
 // so the PlaceCard client component can use them too — re-exported here so
 // server code and tests keep importing from this module.
-export {isAttractionSlug,normVenueName,admissionLabel,distanceText,dateToYmd,
+export {isAttractionSlug,normVenueName,admissionLabel,distanceText,fullAddress,dateToYmd,
  PLACE_CATEGORIES,categoryLabel,visitorFromHeaders,DEFAULT_VISITOR,milesToPlace,
  sortPlacesByDistance,parseHours,isOpenOn,isOpenDuring,TIME_BUCKETS,rangeDays,
- placeMatchesFilters} from "./attractionsPure";
+ placeMatchesFilters,originQuery} from "./attractionsPure";
+
+/** The visitor origin for places, resolved the same way the Events list resolves
+ *  its origin: precise lat/lng when the page has them (geolocation), else the
+ *  searched ZIP resolved the same way /api/events resolves it, else the edge's
+ *  approximate location, else the site's default (Sunrise). The /places browse
+ *  and the place page used to read only the edge/default, so a ZIP searched on
+ *  the home page was ignored there — Tinez read 39.0 mi from the IP location
+ *  while Events read ~20 mi from 33130. And /api/places parsed missing lat/lng
+ *  with Number(null) — which is 0 — so a ZIP-only fetch measured from (0,0),
+ *  5,626 mi away, and the radius filtered every place out. Missing coordinates
+ *  are NaN here (the /api/events `num` guard), never 0, and (0,0) counts as
+ *  absent, so the ZIP fallback actually runs. */
+export async function visitorFromOrigin(o:{lat?:string|null;lng?:string|null;zip?:string|null},h:Headers):Promise<{lat:number;lng:number}>{
+ const num=(v:string|null|undefined)=>v==null||String(v).trim()===""?NaN:Number(v);
+ const la=num(o.lat),lo=num(o.lng);
+ if(Number.isFinite(la)&&Number.isFinite(lo)&&!(la===0&&lo===0))return{lat:la,lng:lo};
+ const zip=(o.zip||"").trim();
+ if(/^\d{5}$/.test(zip)){const z=await zipCoords(zip).catch(()=>null);if(z&&z.ok)return{lat:z.coords[0],lng:z.coords[1]};}
+ return visitorFromHeaders(h)??DEFAULT_VISITOR;
+}
 
 // ---- The seed list ----
 // Every entry lands here only with hours and prices verified from the place's own

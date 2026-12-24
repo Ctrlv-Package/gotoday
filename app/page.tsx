@@ -12,7 +12,7 @@ import CalendarChoice from "./components/CalendarChoice";
 import {useT,LangPicker} from "./components/Lang";
 import {loadMe,onSavedChange,guestSaved} from "./components/saved";
 import {type T, type EventItem, AGE_BANDS, CHIPS, SETTINGS, AREAS, RANGES, TIMES, DEFAULT_ZIP, fmt, norm, matchesQueryWords, upcomingDays, dayLabel, nextWeekendLabel, detailHref, store} from "./components/homeShared";
-import {PLACE_CATEGORIES,categoryLabel,rangeDays} from "../lib/attractionsPure";
+import {PLACE_CATEGORIES,categoryLabel,rangeDays,originQuery} from "../lib/attractionsPure";
 export default function Home(){
  const {t,locale}=useT();
  const[zipErr,setZipErr]=useState(""),lastGood=useRef(""),[zip,setZip]=useState(""),[searchedZip,setSearchedZip]=useState(""),[coords,setCoords]=useState<{lat:number;lng:number}|null>(null);
@@ -258,6 +258,11 @@ export default function Home(){
  // The "Worth going" filter chip appears only when at least one result earned the tag.
  const hasWorth=hasWorthGoing(events as any);
  const where=coords?t("your location"):searchedZip||t("your area"),hasPlace=!!(coords||searchedZip);
+ // The origin the place links carry (geolocation coords when set, else the
+ // searched ZIP — the same rule loadPlaces uses for /api/places), so the
+ // browse and the place page measure from this same origin instead of
+ // falling back to the edge/default on their own.
+ const placeOrigin=originQuery({lat:coords?.lat,lng:coords?.lng,zip:searchedZip});
  // First-timers see proof before they search: three sample cards showing the kind of events
  // the site lists. They are illustrations, not listings — no real venue, no date — and every
  // click opens the location prompt instead of an event page, so nobody is sent somewhere
@@ -407,9 +412,9 @@ export default function Home(){
      small label: the count lines up with the "35 things to do" heading. */}
     <div className="resultsHead"><div className="kicker">{t("NEAR {place}",{place:where}).toUpperCase()}</div><h2>{placeMode==="fav"?(placesShown.length===1?t("1 favorite place"):t("{n} favorite places",{n:placesShown.length})):(placesShown.length===1?t("1 place"):t("{n} places",{n:placesShown.length}))}</h2></div>
     {placesShown.length>0
-     ?<div className="grid">{placesShown.map(p=><PlaceCard key={p.slug} p={p}/>)}</div>
+     ?<div className="grid">{placesShown.map(p=><PlaceCard key={p.slug} p={p} origin={placeOrigin||undefined}/>)}</div>
      :<p className="notice">{t(placeMode==="fav"?"No favorite places yet.":"No places match that search.")}</p>}
-    <p className="placesMore"><a href="/places">{t("See all places")}</a></p>
+    <p className="placesMore"><a href={placeOrigin?`/places?${placeOrigin}`:"/places"}>{t("See all places")}</a></p>
    </div>}
   </section>}
   {/* The location prompt lives outside the start section on purpose: a search

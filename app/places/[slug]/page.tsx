@@ -7,7 +7,7 @@ import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 import {getLang} from "../../../lib/lang-server";
 import {tFor,LOCALE} from "../../../lib/i18n";
-import {loadAttraction,admissionLabel,distanceText,milesToPlace} from "../../../lib/attractions";
+import {loadAttraction,admissionLabel,distanceText,fullAddress,milesToPlace,visitorFromOrigin} from "../../../lib/attractions";
 import {fmtDate,fmtTime,isAllDay,directionsForPlace,displayCase} from "../../../lib/event-detail";
 import {streetOnly} from "../../../lib/places";
 export const dynamic="force-dynamic";
@@ -25,19 +25,22 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
   twitter:{card:a.imageUrl?"summary_large_image":"summary",title:a.name,description}};
 }
 
-export default async function PlacePage({params}:{params:Promise<{slug:string}>}){
+export default async function PlacePage({params,searchParams}:{params:Promise<{slug:string}>;searchParams:Promise<{zip?:string;lat?:string;lng?:string}>}){
  const {slug}=await params;
+ const {zip,lat,lng}=await searchParams;
  const lang=await getLang(),t=tFor(lang),loc=LOCALE[lang];
  const a=await loadAttraction(slug);
  if(!a)return <main className="detail"><div className="detailWrap"><Link href="/?fresh=1" className="detailLogo">Go<span>Today</span></Link><h1>{t("Place unavailable")}</h1><p>{t("This place may have been removed.")}</p><Link href="/">{t("Find something else to do →")}</Link></div></main>;
- // Distance when known: the visitor's approximate location (Vercel's edge adds it to
- // every request), the same fallback the "Near you" list uses. Absent off Vercel, so the
- // page simply shows no distance there instead of a guessed one.
+ // Distance: the SAME origin the Events list uses — lat/lng or the searched ZIP
+ // carried on the link, else the edge, else Sunrise (visitorFromOrigin). The
+ // page used to read only the edge, so a ZIP searched on the home page was
+ // ignored here and Tinez read 39.0 mi from the IP location while Events read
+ // ~20 mi from 33130. Off Vercel with no origin on the link, the fallback is
+ // the site default, the same as the browse (it used to show no distance).
  const h=await headers();
- const vLat=Number(h.get("x-vercel-ip-latitude")),vLng=Number(h.get("x-vercel-ip-longitude"));
- const visitor=Number.isFinite(vLat)&&Number.isFinite(vLng)&&!(vLat===0&&vLng===0)?{lat:vLat,lng:vLng}:null;
+ const visitor=await visitorFromOrigin({lat,lng,zip},h);
  const dist=distanceText(milesToPlace(a,visitor));
- const where=[a.address,a.town].filter(Boolean).join(", ");
+ const where=fullAddress(a.address,a.town);
  const street=a.address?streetOnly(a.address,a.town):"";
  const map=a.address?`https://maps.google.com/maps?q=${encodeURIComponent(where)}&z=15&output=embed`:null;
  const cat=a.category?String(a.category).charAt(0).toUpperCase()+String(a.category).slice(1):"";
@@ -51,7 +54,7 @@ export default async function PlacePage({params}:{params:Promise<{slug:string}>}
    <p className="muted">{[cat,a.town].filter(Boolean).join(" · ")}</p>
    <div className="facts">
     {a.hours&&<div className="fact"><div className="k">{t("Hours")}</div><div className="v">{a.hours}</div></div>}
-    <div className="fact"><div className="k">{t("Where")}</div><div className="v">{displayCase(street||a.town)}</div><div className="s">{a.town}{dist?` · ${dist} ${t("away")}`:""}</div><a className="inline" href={directionsForPlace(a.name,a.address,a.town)} target="_blank" rel="noreferrer">{t("Get directions")} ↗</a></div>
+    <div className="fact"><div className="k">{t("Where")}</div><div className="v">{displayCase(street||a.town)}</div><div className="s">{a.town}{dist?` · ${dist} ${t("away")}`:""}</div><a className="inline" href={directionsForPlace(a.name,a.address,a.town)} target="_blank" rel="noreferrer">{t("Get directions")} ↗</a></div>
     <div className="fact"><div className="k">{t("Admission")}</div><div className="v">{admissionLabel(a)}</div></div>
    </div>
    {a.website&&<div className="ctaRow"><a className="btn primary" href={a.website} target="_blank" rel="noreferrer">{t("Official website")} ↗</a></div>}

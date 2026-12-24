@@ -9,21 +9,18 @@
 // the edge's approximate location, else the site's default (Sunrise) — the same
 // order the /places browse uses, so the two agree.
 import {NextRequest,NextResponse} from "next/server";
-import {searchAttractions,listAttractions,milesToPlace,sortPlacesByDistance,placeMatchesFilters,visitorFromHeaders,DEFAULT_VISITOR} from "../../../lib/attractions";
-import {zipCoords} from "../../../lib/zipLookup";
+import {searchAttractions,listAttractions,milesToPlace,sortPlacesByDistance,placeMatchesFilters,visitorFromOrigin} from "../../../lib/attractions";
 export const dynamic="force-dynamic";
 type CardPlace={slug:string;name:string;town:string;category:string;paid:boolean;priceText:string|null;imageUrl:string|null;miles:number|null};
 const toCard=(a:{slug:string;name:string;town:string;category:string;paid:boolean;priceText:string|null;imageUrl:string|null;miles:number|null}):CardPlace=>({slug:a.slug,name:a.name,town:a.town,category:a.category,paid:a.paid,priceText:a.priceText,imageUrl:a.imageUrl,miles:a.miles});
 const CACHE={headers:{"cache-control":"public, s-maxage=300, stale-while-revalidate=900"}};
 export async function GET(req:NextRequest){
  const p=req.nextUrl.searchParams,q=(p.get("q")||"").trim();
- const lat=Number(p.get("lat")),lng=Number(p.get("lng"));
- let visitor:{lat:number;lng:number}|null=Number.isFinite(lat)&&Number.isFinite(lng)?{lat,lng}:null;
- if(!visitor){
-  const zip=(p.get("zip")||"").trim();
-  if(/^\d{5}$/.test(zip)){const z=await zipCoords(zip).catch(()=>null);if(z&&z.ok)visitor={lat:z.coords[0],lng:z.coords[1]};}
- }
- if(!visitor)visitor=visitorFromHeaders(req.headers)??DEFAULT_VISITOR;
+ // Origin: the shared resolution (visitorFromOrigin) — lat/lng when sent, else
+ // the searched ZIP, else the edge, else Sunrise. The old code parsed missing
+ // lat/lng with Number(null), which is 0, so a ZIP-only fetch measured from
+ // (0,0) and the radius hid every place; the ZIP fallback never ran.
+ const visitor=await visitorFromOrigin({lat:p.get("lat"),lng:p.get("lng"),zip:p.get("zip")},req.headers);
  // Filters — `radius` reuses the /api/events param name; the rest are place-only
  // (the events equivalents are client-side there): paid=free|paid,
  // cat=farm,garden,... (comma list), days=YYYY-MM-DD,YYYY-MM-DD (open on any of

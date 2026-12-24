@@ -25,6 +25,18 @@ export function admissionLabel(a:{paid:boolean;priceText?:string|null}){
 export function distanceText(mi:number|null|undefined){
  return mi!=null&&Number.isFinite(mi)?`${mi.toFixed(1)} mi`:"";
 }
+/** One address line: the street address with the town once. Seeds store the full
+ *  "street, Town, ST ZIP" address, so joining address + town repeats the town
+ *  ("16405 SW 177th Ave, Miami, FL 33187, Miami, FL"). A street-only address
+ *  still gets the town appended; a missing side just returns the other one. */
+export function fullAddress(address:string|null|undefined,town:string|null|undefined){
+ const a=(address||"").trim(),t=(town||"").trim();
+ if(!a)return t;
+ if(!t)return a;
+ const norm=(s:string)=>s.toLowerCase().replace(/\s+/g," ").trim();
+ if(norm(a).includes(`, ${norm(t)}`)||norm(a).endsWith(norm(t)))return a;
+ return `${a}, ${t}`;
+}
 /** A DB `date` column arrives from node-postgres as a JS `Date`, not a "YYYY-MM-DD"
  *  string — normalize at the boundary so `lastChecked` is always the string its
  *  type declares (a Date stringified into `new Date("...T12:00:00")` is Invalid). */
@@ -60,6 +72,18 @@ export function visitorFromHeaders(h:Headers):{lat:number;lng:number}|null{
  *  visitor's location is unknown, so the browse still orders by proximity instead of
  *  falling back to alphabetical. */
 export const DEFAULT_VISITOR={lat:CITY_COORDS["Sunrise, FL"][0],lng:CITY_COORDS["Sunrise, FL"][1]};
+/** The origin as a URL query string ("zip=33130" or "lat=..&lng=..", "" when none)
+ *  — carried on place links so the browse and the place page measure from the
+ *  same origin as the search that led there. Same precedence as visitorFromOrigin:
+ *  precise lat/lng first, else the searched ZIP. Missing coordinates are never 0
+ *  (Number(null) is 0), and (0,0) counts as absent. */
+export function originQuery(o:{lat?:string|number|null;lng?:string|number|null;zip?:string|null}){
+ const la=Number(o.lat),lo=Number(o.lng);
+ if(Number.isFinite(la)&&Number.isFinite(lo)&&!(la===0&&lo===0))return `lat=${la}&lng=${lo}`;
+ const z=(o.zip||"").trim();
+ if(/^\d{5}$/.test(z))return `zip=${z}`;
+ return "";
+}
 /** Miles from a visitor's approximate location to a place, or null when either end is unknown. */
 export function milesToPlace(place:{latitude:number|null;longitude:number|null},visitor:{lat:number;lng:number}|null){
  if(!visitor||place.latitude==null||place.longitude==null)return null;
