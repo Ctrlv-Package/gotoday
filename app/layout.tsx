@@ -24,7 +24,8 @@ export const metadata: Metadata = {
   // Google Search Console ownership code (set GOOGLE_SITE_VERIFICATION in Vercel).
   verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
   alternates: { canonical: "/" },
-  openGraph: { siteName: "GoToday", type: "website", url: SITE, title: "GoToday", description: "Find something worth doing near you." },
+  openGraph: { siteName: "GoToday", type: "website", url: SITE, title: "GoToday", description: "Find something worth doing near you.", images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "GoToday — Find something worth doing near you." }] },
+  twitter: { card: "summary_large_image", images: ["/og-image.jpg"] },
   // Installed-app presentation (the manifest itself is served by app/manifest.ts).
   appleWebApp: { capable: true, title: "GoToday", statusBarStyle: "default" },
   icons: {
