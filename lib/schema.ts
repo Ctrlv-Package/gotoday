@@ -13,6 +13,17 @@ const STATEMENTS=[
  `create index if not exists events_latlng_idx on events(latitude,longitude) where status='active'`,
  // Geocoded places ("Weston, FL" -> lat/lng), so every event can be placed on the map even without a street address.
  `create table if not exists places(key text primary key,latitude double precision,longitude double precision,updated_at timestamptz default now())`,
+ // Local attractions ("Places to go"): hand-curated places, never mixed into the dated
+ // event feed. One canonical row per place (name+town), seeded from a code list
+ // (lib/attractions.ts ATTRACTION_SEED) — NOT columns on venues: venue rows are created
+ // per name+address by ingestion, so one place can hold several rows. venue_match is the
+ // normalized venue name used to pull the place's upcoming events from the feed.
+ // last_checked is the date hours/prices were last verified against the place's own
+ // website; a place not checked in six months drops out of browse until re-verified (2C).
+ `create table if not exists attractions(id serial primary key,slug text unique not null,name text not null,town text not null,
+   category text not null,address text,latitude double precision,longitude double precision,website text,hours text,
+   paid boolean not null default false,price_text text,description text not null default '',good_to_know text,
+   photo_url text,image_url text,venue_match text,last_checked date,created_at timestamptz not null default now(),updated_at timestamptz not null default now())`,
  // Source configuration: which adapter, its settings, region, time zone, and whether it runs on Vercel or remotely.
  `create table if not exists source_configs(name text primary key,platform text not null,params jsonb not null default '{}',
    source_type text not null default 'official-city',url text,priority int not null default 90,region text,timezone text not null default 'America/New_York',
