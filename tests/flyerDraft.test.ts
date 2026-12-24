@@ -91,3 +91,14 @@ test("applyFlyerDraft leaves RSVP alone when the flyer states none",()=>{
  const fresh=applyFlyerDraft({...base},{title:"X"});
  assert.equal(fresh.rsvp,undefined);
 });
+
+// A list the reader transcribed into the summary must reach the form description whole:
+// the upload path caps price and RSVP fields, never the description.
+test("toFlyerDraft + applyFlyerDraft keep a full 24-item list in the description",()=>{
+ const items=["box of cereal","peanut butter","stuffing mix","boxed potatoes","macaroni and cheese","canned fruit","canned tomatoes","canned tuna","dessert mix","jar of applesauce","canned sweet potatoes","cranberry sauce","canned beans","box of crackers","package of rice","package of oatmeal","package pasta","spaghetti sauce","chicken noodle soup","tomato soup","can corn","can mixed vegetables","can carrots","can green beans"];
+ const summary=`Bring your Advent calendar food box back to church on Christmas Eve so the accumulated food items can be donated to a local food bank. Each day in December leading up to this, participants added a specified food item to their box. ${items.map((it,i)=>`December ${i+1} – ${it}`).join("; ")}`;
+ const d=toFlyerDraft({title:"Advent Calendar Food Drive",date:"2026-12-24",summary},"2026-12-24");
+ const v=applyFlyerDraft({...base},d);
+ for(const it of items)assert.ok(v.description.includes(it),`description lost ${it}`);
+ assert.ok(v.description.length>900);
+});

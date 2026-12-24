@@ -335,3 +335,50 @@ test("warning: the three strings exist in Spanish and Russian",()=>{
  assert.equal(ES["No price information was found. Please confirm with the organizer."],"No se encontró información sobre el precio. Confirme con el organizador.");
  assert.equal(RU["No price information was found. Please confirm with the organizer."],"Информация о цене не найдена. Уточните у организатора.");
 });
+
+// ---- F9: a list on the flyer is content — it must reach the event text ----
+// (Advent Calendar Food Drive, Dec 2026: the flyer listed one food item per day for all
+// of December and the listing showed none of them — the reader summarized the list away.)
+
+const ADVENT_ITEMS=["box of cereal","peanut butter","stuffing mix","boxed potatoes","macaroni and cheese","canned fruit","canned tomatoes","canned tuna","dessert mix","jar of applesauce","canned sweet potatoes","cranberry sauce","canned beans","box of crackers","package of rice","package of oatmeal","package pasta","spaghetti sauce","chicken noodle soup","tomato soup","can corn","can mixed vegetables","can carrots","can green beans"];
+const adventList=ADVENT_ITEMS.map((it,i)=>`December ${i+1} – ${it}`).join("; ");
+const adventSummary=`Bring your Advent calendar food box back to church on Christmas Eve so the accumulated food items can be donated to a local food bank. Each day in December leading up to this, participants added a specified food item to their box. ${adventList}`;
+
+test("prompt: the Instagram reader transcribes an itemized list into summary",()=>{
+ const src=readFileSync("lib/sources/instagram.ts","utf8");
+ // Both prompts carry the rule (Instagram posts and user-uploaded flyers).
+ assert.equal(src.split("A list on the flyer is content, not decoration").length-1,2);
+ // The Instagram prompt names the case that found the gap; the summary rule points at it.
+ assert.ok(src.includes("Advent Calendar Food Drive, Dec 2026: the flyer listed all 24 days and the listing showed none of them."));
+ assert.ok(src.includes('the list rides along in "summary" after the prose'));
+ // The schedule rule this sits next to is untouched.
+ assert.ok(src.includes("ONE event with a schedule"));
+ assert.ok(src.includes("Do NOT split its parts into separate events"));
+ // The reading cache is bumped, so old readings without the list are read again.
+ assert.ok(src.includes(":v8"),"the reading version must bump when the reading logic changes");
+});
+
+test("prompt: the web look-up carries the same list rule",()=>{
+ const src=readFileSync("lib/sources/eventDetails.ts","utf8");
+ assert.ok(src.includes("transcribed verbatim in compact"));
+ assert.ok(src.includes("never summarize it away"));
+});
+
+test("applyDetailsToRecord: a full 24-item Advent list survives intact into desc",()=>{
+ const e=galuppisRecord();
+ applyDetailsToRecord(e,{summary:adventSummary},"To Do with Kids Broward");
+ assert.equal(e.desc,adventSummary);
+ for(const it of ADVENT_ITEMS)assert.ok(e.desc!.includes(it),`desc lost ${it}`);
+ assert.ok(e.desc!.length>900);
+});
+
+test("applyDetailsToRecord: a 31-day list is not cut mid-item by the old 1000-char cap",()=>{
+ const extra=["can peas","jar of peanut butter","box of pancake mix","can black beans","bag of pasta","can peaches","box of tea"];
+ const items=[...ADVENT_ITEMS,...extra];
+ const summary=`Bring your Advent calendar food box back to church on Christmas Eve so the accumulated food items can be donated to a local food bank. ${items.map((it,i)=>`December ${i+1} – ${it}`).join("; ")}`;
+ assert.ok(summary.length>1000,"fixture must exceed the old cap or it proves nothing");
+ const e=galuppisRecord();
+ applyDetailsToRecord(e,{summary},"To Do with Kids Broward");
+ assert.equal(e.desc,summary);
+ for(const it of items)assert.ok(e.desc!.includes(it),`desc lost ${it}`);
+});
