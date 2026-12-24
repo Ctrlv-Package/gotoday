@@ -182,6 +182,33 @@ test("home search: Events / Places tabs switch the results, never interleaved",(
  assert.ok(home.includes("No places match that search."),"places tab has an empty state");
 });
 
+test("tabs sit centered in the band, letters dead-center in each pill",()=>{
+ const home=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
+ const css=readFileSync(new URL("../app/globals.css",import.meta.url),"utf8");
+ // The switch is wrapped in a centering flex row, so the compact pill sits in the
+ // middle of the band instead of left-aligned.
+ assert.ok(home.includes('className="resultTabsWrap"'),"switch has a centering wrapper");
+ assert.ok(home.indexOf('className="resultTabsWrap"')<home.indexOf('className="modeTabs resultTabs"'),"wrapper holds the switch");
+ assert.ok(css.includes(".resultTabsWrap{display:flex;justify-content:center}"),"wrapper centers the pill");
+ // Text centering is scoped to this switch only: explicit flex centering plus a
+ // tight line-height, so the letters sit dead-center in each pill.
+ assert.ok(css.includes(".resultTabs button{display:inline-flex;align-items:center;justify-content:center;line-height:1}"),"switch buttons center their text");
+ // The shared .modeTabs button rule is untouched — the All / Popular / Favorites
+ // row keeps exactly the style it had.
+ assert.ok(css.includes(".modeTabs button{border:0;background:transparent;padding:9px 18px;border-radius:999px;font-weight:800;font-size:14px;color:#4b5563;cursor:pointer;white-space:nowrap}"),"shared modeTabs button rule unchanged");
+ assert.ok(home.includes('<span className="wideOnly">{t("All events")}</span>'),"All events button markup unchanged");
+ assert.ok(home.includes("🔥 {t(\"Popular\")}")&&home.includes("❤️ {t(\"Favorites\")}"),"Popular/Favorites buttons markup unchanged");
+});
+
+test("places count is a results heading, same as the Events side",()=>{
+ const home=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
+ const placesAt=home.indexOf('{resultTab==="places"&&<div');
+ const headAt=home.indexOf('className="resultsHead"',placesAt);
+ assert.ok(headAt>placesAt,"places branch renders a resultsHead");
+ assert.ok(home.indexOf('{t("NEAR {place}",{place:where}).toUpperCase()}</div><h2>{places.length===1?t("1 place")',placesAt)>placesAt,"places heading has the kicker + count like Events");
+ assert.ok(!home.includes('<p className="muted">{places.length'),"the hanging small count label is gone");
+});
+
 test("new strings are translated (Events, No places match, See all places)",()=>{
  for(const s of ["Events","No places match that search.","See all places"]){
   assert.ok(ES[s],`ES missing ${s}`);

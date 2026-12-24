@@ -298,12 +298,15 @@ export default function Home(){
     <input type="search" placeholder={t("Search events")} value={query} onChange={e=>{const v=e.target.value;if(!query.trim()&&v.trim())setResultTab("events");setQuery(v)}}/>
    </div>
 
-   {/* Events / Places switch, in the band under the search bar: the two lists stay
-    separate — the dated results, or the matching places — never interleaved.
-    Same pill switch as All / Popular / Favorites, so it works on mobile too. */}
-   <div className="modeTabs" role="tablist">
-    <button type="button" role="tab" aria-selected={resultTab==="events"} className={resultTab==="events"?"active":""} onClick={()=>setResultTab("events")}>{t("Events")}</button>
-    <button type="button" role="tab" aria-selected={resultTab==="places"} className={resultTab==="places"?"active":""} onClick={()=>setResultTab("places")}>{t("Places")}</button>
+   {/* Events / Places switch, centered in the band under the search bar: the two
+    lists stay separate — the dated results, or the matching places — never
+    interleaved. Same pill switch as All / Popular / Favorites, so it works on
+    mobile too. */}
+   <div className="resultTabsWrap">
+    <div className="modeTabs resultTabs" role="tablist">
+     <button type="button" role="tab" aria-selected={resultTab==="events"} className={resultTab==="events"?"active":""} onClick={()=>setResultTab("events")}>{t("Events")}</button>
+     <button type="button" role="tab" aria-selected={resultTab==="places"} className={resultTab==="places"?"active":""} onClick={()=>setResultTab("places")}>{t("Places")}</button>
+    </div>
    </div>
    {/* One filter card for whichever tab is active. The mode row is event-only
     (places have no Popular/Favorites modes) — everything else filters the active
@@ -377,7 +380,9 @@ export default function Home(){
    </>} />)}</div>
    </>}
    {resultTab==="places"&&<div className="placesResults">
-    <p className="muted">{places.length===1?t("1 place"):t("{n} places",{n:places.length})}</p>
+    {/* Same results heading as the Events side (kicker + count), not a hanging
+     small label: the count lines up with the "35 things to do" heading. */}
+    <div className="resultsHead"><div className="kicker">{t("NEAR {place}",{place:where}).toUpperCase()}</div><h2>{places.length===1?t("1 place"):t("{n} places",{n:places.length})}</h2></div>
     {places.length>0
      ?<div className="grid">{places.map(p=><PlaceCard key={p.slug} p={p}/>)}</div>
      :<p className="notice">{t("No places match that search.")}</p>}

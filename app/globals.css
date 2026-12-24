@@ -715,6 +715,13 @@ a.linkBtn{text-decoration:none}
 .modeTabs{display:inline-flex;gap:4px;padding:4px;background:#f3f4f6;border-radius:999px;margin-bottom:6px}
 .modeTabs button{border:0;background:transparent;padding:9px 18px;border-radius:999px;font-weight:800;font-size:14px;color:#4b5563;cursor:pointer;white-space:nowrap}
 .modeTabs button.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+/* Events / Places switch only (Dec 24): centered in the band under the search
+   bar, and its buttons center their text explicitly — the plain .modeTabs button
+   relies on inherited line-height, which leaves the letters looking off-center.
+   Scoped to this switch; the All / Popular / Favorites row is untouched. */
+.resultTabsWrap{display:flex;justify-content:center}
+.resultTabs button{display:inline-flex;align-items:center;justify-content:center;line-height:1}
 .modeNote{margin:2px 0 10px;color:#92400e;font-size:13px;font-weight:600}
 @media(max-width:540px){.modeTabs{display:flex}.modeTabs button{flex:1}}
 
