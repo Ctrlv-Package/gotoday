@@ -42,7 +42,7 @@ export default async function PlacePage({params}:{params:Promise<{slug:string}>}
  const cat=a.category?String(a.category).charAt(0).toUpperCase()+String(a.category).slice(1):"";
  const paras=a.description.split(/\n+/).map(x=>x.trim()).filter(Boolean);
  const checked=a.lastChecked?new Intl.DateTimeFormat(loc,{timeZone:"America/New_York",month:"long",day:"numeric",year:"numeric"}).format(new Date(`${a.lastChecked}T12:00:00`)):null;
- return <main className="detail"><SiteHeader/><div className="detailWrap"><article className="detailCard">
+ return <main className="detail"><SiteHeader/><div className="detailWrap"><article className="detailCard placeCard">
   {a.imageUrl?<HeroImage src={a.imageUrl} stock={false} note=""/>:null}
   <div className="detailBody">
    <div className="badges"><span className="b place">{t("Place")}</span><span className={a.paid?"b paid":"b free"}>{a.paid?t("Paid"):t("Free")}</span></div>

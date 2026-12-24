@@ -123,6 +123,11 @@ nav{display:flex;justify-content:space-between;align-items:center;max-width:1180
 .detailLogo span{color:var(--accent)}
 .detailCard{margin:16px 0 48px;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 14px 40px rgba(39,39,42,.07)}
 .detailHero{max-width:100%;height:auto;max-height:520px;display:block;margin:0 auto}
+/* Places: the hero fills the card width at the photo's own aspect. A place photo stored
+ * smaller than the column (the Tinez Farms copy is ~520px in an 828px column) must not sit
+ * centered with white bands on both sides — the same no-bands rule as the event hero.
+ * No crop, no blur: the 520px cap still guards portrait photos, exactly like events. */
+.placeCard .detailHero{width:100%}
 .detailBody{padding:18px 16px 24px}
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .b{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--body)}
