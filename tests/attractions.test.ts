@@ -189,7 +189,14 @@ test("tabs sit centered in the band, letters dead-center in each pill",()=>{
  // middle of the band instead of left-aligned.
  assert.ok(home.includes('className="resultTabsWrap"'),"switch has a centering wrapper");
  assert.ok(home.indexOf('className="resultTabsWrap"')<home.indexOf('className="modeTabs resultTabs"'),"wrapper holds the switch");
- assert.ok(css.includes(".resultTabsWrap{display:flex;justify-content:center}"),"wrapper centers the pill");
+ assert.ok(css.includes(".resultTabsWrap{display:flex;justify-content:center;padding-top:12px}"),"wrapper centers the pill");
+ // Vertically centered too: the wrapper's top padding matches the gap below the
+ // switch (modeTabs 6px bottom margin collapsed against the filter card's
+ // 12px base / 14px desktop top margin), so the switch sits in the middle of
+ // the band instead of flush against the search bar.
+ assert.ok(css.includes("@media(min-width:720px){.resultTabsWrap{padding-top:14px}}"),"desktop top padding matches the filter card margin");
+ assert.ok(css.includes(".filterCard{margin-top:12px;"),"filter card base top margin is 12px");
+ assert.ok(css.includes(".filterCard{padding:18px 20px;margin-top:14px}"),"filter card desktop top margin is 14px");
  // Text centering is scoped to this switch only: explicit flex centering plus a
  // tight line-height, so the letters sit dead-center in each pill.
  assert.ok(css.includes(".resultTabs button{display:inline-flex;align-items:center;justify-content:center;line-height:1}"),"switch buttons center their text");
