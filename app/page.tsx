@@ -3,19 +3,42 @@ import {kidAgeRange} from "../lib/facets";
 import {useEffect,useMemo,useRef,useState} from "react";
 import SaveButton from "./components/SaveButton";
 import EventCard from "./components/EventCard";
+import PlaceCard from "./components/PlaceCard";
 import {hasWorthGoing} from "../lib/love";
 import NavMe from "./components/NavMe";
 import ReplyBanner from "./components/ReplyBanner";
 import Dropdown from "./components/Dropdown";
 import CalendarChoice from "./components/CalendarChoice";
 import {useT,LangPicker} from "./components/Lang";
+import {loadMe,onSavedChange,guestSaved} from "./components/saved";
 import {type T, type EventItem, AGE_BANDS, CHIPS, SETTINGS, AREAS, RANGES, TIMES, DEFAULT_ZIP, fmt, norm, matchesQueryWords, upcomingDays, dayLabel, nextWeekendLabel, detailHref, store} from "./components/homeShared";
+import {PLACE_CATEGORIES,categoryLabel,rangeDays,originQuery} from "../lib/attractionsPure";
 export default function Home(){
  const {t,locale}=useT();
  const[zipErr,setZipErr]=useState(""),lastGood=useRef(""),[zip,setZip]=useState(""),[searchedZip,setSearchedZip]=useState(""),[coords,setCoords]=useState<{lat:number;lng:number}|null>(null);
  const[radius,setRadius]=useState("25"),[range,setRange]=useState("today"),[selected,setSelected]=useState<string[]>([]),[ageBands,setAgeBands]=useState<string[]>([]),[moreOpen,setMoreOpen]=useState(false),[setting,setSetting]=useState("Any"),[dropIn,setDropIn]=useState(false),[spanish,setSpanish]=useState(false),[seniors,setSeniors]=useState(false),[worthOnly,setWorthOnly]=useState(false);
  const[timeFilter,setTimeFilter]=useState("Any time"),[view,setView]=useState<"all"|"big"|"fav">("all"),[bigRange,setBigRange]=useState("today"),[bigRadius,setBigRadius]=useState("25"),[sort,setSort]=useState("Nearest"),[query,setQuery]=useState("");
  const[soon,setSoon]=useState<{place:string|null}|null>(null),[events,setEvents]=useState<EventItem[]>([]),[loading,setLoading]=useState(false),[message,setMessage]=useState(""),[toast,setToast]=useState("");
+ // Places that match the search box by name — shown on the Places tab while a search is active, never interleaved with the dated results.
+ const[places,setPlaces]=useState<{slug:string;name:string;town:string;category:string;paid:boolean;priceText:string|null;imageUrl:string|null;miles:number|null}[]>([]);
+ // Events / Places tab switch, shown whenever results are showing — any search
+ // (ZIP, location, or keyword) — never on the pre-search start screen. Events is
+ // the default; the two lists are never shown together, never interleaved.
+ const[resultTab,setResultTab]=useState<"events"|"places">("events");
+ // Places-tab filters: the same filter bar, place-flavoured — categories instead
+ // of event interests, admission instead of the Free/Paid interest chips. Kept
+ // separate from the event filters so switching tabs never loses either side.
+ const[placeCats,setPlaceCats]=useState<string[]>([]),[placePaid,setPlacePaid]=useState<"all"|"free"|"paid">("all");
+ // Places-tab mode row (All places / Popular / Favorites), kept separate from the
+ // events view so switching tabs never loses either side's mode. Popular has no
+ // popularity data for places yet, so it lists the same nearby places in proximity
+ // order; Favorites shows the saved places — 2C adds the save UI, so it is empty
+ // until then.
+ const[placeMode,setPlaceMode]=useState<"all"|"big"|"fav">("all");
+ // Saved ids (signed-in account or this browser's guest saves), for the
+ // Places-tab Favorites filter.
+ const[savedIds,setSavedIds]=useState<string[]>([]);
+ useEffect(()=>{let live=true;const refresh=()=>{loadMe().then(m=>{if(live)setSavedIds(m.signedIn?(m.saved||[]):guestSaved().map(x=>x.id))})};refresh();const off=onSavedChange(refresh);return()=>{live=false;off()}},[]);
 
  // Big events have their own span (next 7 / 30 days) and distance; load() uses them while that view is on.
  const bigOnly=view!=="all";   // "Coming up" and "Favorites" share the 7/30-day span and their own distance
@@ -73,7 +96,7 @@ export default function Home(){
   // Coming back restores what you were looking at even if the address still has an older ?zip= (you then used your location).
   if(v&&v.day===today&&Date.now()-v.savedAt<45*60e3&&(returning||!fromUrl||fromUrl===v.searchedZip)){
    setZip(v.zip);setSearchedZip(v.searchedZip);setCoords(v.coords);setRadius(v.radius);setRange(v.range);setSelected(v.selected);setAgeBands(v.ageBands);setWorthOnly(!!v.worthOnly);
-   setMoreOpen(v.moreOpen);setSetting(v.setting);setDropIn(v.dropIn);setSpanish(v.spanish);setSeniors(v.seniors);setTimeFilter(v.timeFilter);setView(v.view==="big"||v.view==="fav"?v.view:"all");if(v.bigRange)setBigRange(v.bigRange==="today"||v.bigRange==="thisweekend"||v.view!=="big"?v.bigRange:"today");if(v.bigRadius)setBigRadius(v.bigRadius);setSort(v.sort);setQuery(v.query);
+   setMoreOpen(v.moreOpen);setSetting(v.setting);setDropIn(v.dropIn);setSpanish(v.spanish);setSeniors(v.seniors);setTimeFilter(v.timeFilter);setView(v.view==="big"||v.view==="fav"?v.view:"all");if(v.bigRange)setBigRange(v.bigRange==="today"||v.bigRange==="thisweekend"||v.view!=="big"?v.bigRange:"today");if(v.bigRadius)setBigRadius(v.bigRadius);setSort(v.sort);setQuery(v.query);setResultTab(v.resultTab==="places"?"places":"events");if(Array.isArray(v.placeCats))setPlaceCats(v.placeCats);if(v.placePaid==="free"||v.placePaid==="paid")setPlacePaid(v.placePaid);if(v.placeMode==="big"||v.placeMode==="fav")setPlaceMode(v.placeMode);
    setEvents(v.events||[]);setMessage(v.message||"");setSoon(v.soon||null);setRestored(true);
    try{history.scrollRestoration="manual"}catch{}
    const y=v.scrollY||0;requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,y)));
@@ -93,7 +116,7 @@ export default function Home(){
  // Keep the saved view current (filters, results and scroll position) so "Back" lands where you were.
  useEffect(()=>{
   if(!restored)return;
-  const save=()=>{try{sessionStorage.setItem(VIEW,JSON.stringify({view,bigRange,bigRadius,zip,searchedZip,coords,radius,range,selected,ageBands,moreOpen,setting,dropIn,spanish,seniors,worthOnly,timeFilter,sort,query,
+  const save=()=>{try{sessionStorage.setItem(VIEW,JSON.stringify({view,bigRange,bigRadius,zip,searchedZip,coords,radius,range,selected,ageBands,moreOpen,setting,dropIn,spanish,seniors,worthOnly,timeFilter,sort,query,resultTab,placeCats,placePaid,placeMode,
    events,message,soon,scrollY:window.scrollY,savedAt:Date.now(),loadedAt:loadedAt.current,day:new Date().toDateString()}))}catch{}};
   save();
   let t:any=null;const onScroll=()=>{clearTimeout(t);t=setTimeout(save,150)};
@@ -103,7 +126,7 @@ export default function Home(){
    save()};
   window.addEventListener("scroll",onScroll,{passive:true});window.addEventListener("pagehide",save);document.addEventListener("click",onClick,true);
   return()=>{clearTimeout(t);window.removeEventListener("scroll",onScroll);window.removeEventListener("pagehide",save);document.removeEventListener("click",onClick,true)};
- },[restored,view,bigRange,bigRadius,zip,searchedZip,coords,radius,range,selected,ageBands,moreOpen,setting,dropIn,spanish,seniors,worthOnly,timeFilter,sort,query,events,message,soon]);
+ },[restored,view,bigRange,bigRadius,zip,searchedZip,coords,radius,range,selected,ageBands,moreOpen,setting,dropIn,spanish,seniors,worthOnly,timeFilter,sort,query,resultTab,placeCats,placePaid,placeMode,events,message,soon]);
 
  // Typing in the search box refines the cards instantly (client filter); after a short
  // pause the server narrows the list too, so the search isn't limited to this page's
@@ -119,12 +142,36 @@ export default function Home(){
   return()=>clearTimeout(t);
  },[query]);
 
+ // Places load: the same search, distance and day/time as the events — the Places
+ // tab is the same results through the place lane, not a bare list. Runs whenever
+ // the search or a place filter changes, so switching tabs is instant and tapping
+ // "Use my location" after typing re-runs it with the new spot (the old effect
+ // only ran on query changes, so distances went stale until the next keystroke).
+ async function loadPlaces(){
+  const qq=query.trim(),pq=new URLSearchParams();
+  if(qq.length>=2)pq.set("q",qq);
+  if(coords){pq.set("lat",String(coords.lat));pq.set("lng",String(coords.lng))}
+  else if(searchedZip)pq.set("zip",searchedZip);
+  pq.set("radius",radius);
+  pq.set("days",rangeDays(range).join(","));
+  if(timeFilter!=="Any time")pq.set("time",timeFilter.toLowerCase());
+  if(placeCats.length)pq.set("cat",placeCats.join(","));
+  if(placePaid!=="all")pq.set("paid",placePaid);
+  if(setting!=="Any")pq.set("setting",setting.toLowerCase());
+  try{const d=await (await fetch("/api/places?"+pq,{cache:"no-store"})).json();setPlaces(d.places||[])}catch{setPlaces([])}
+ }
+ useEffect(()=>{
+  if(!restored||!(coords||searchedZip))return;
+  const t=setTimeout(()=>{loadPlaces()},300);
+  return()=>clearTimeout(t);
+ },[query,placeCats,placePaid,radius,range,timeFilter,setting,coords,searchedZip,restored]);
+
  // A search can start from far down the page (the sample strip): jump to the
  // results right away so the "Searching…" state is visible at once, instead of
  // only after the fetch lands — until then the person can't tell the tap did
  // anything. A failed search goes back to the top, where the ZIP error under
  // the search box is in view.
- function searchZip(z:string){setZipErr("");if(!/^\d{5}$/.test(z)){setZipErr(z?t("A ZIP code has 5 digits, like 33326."):t("Enter a ZIP code to search."));return Promise.resolve(false)}store.set("gotoday:zip",z);setCoords(null);setSearchedZip(z);try{const qq=query.trim();history.replaceState(null,"",`${location.pathname}?zip=${z}${qq?`&q=${encodeURIComponent(qq)}`:""}`)}catch{}document.getElementById("results")?.scrollIntoView({behavior:"smooth"});return load(z,range,null,radius).then(ok=>{if(ok!==false)document.getElementById("results")?.scrollIntoView({behavior:"smooth"});else window.scrollTo({top:0,behavior:"smooth"});return ok})}
+ function searchZip(z:string){setZipErr("");setResultTab("events");if(!/^\d{5}$/.test(z)){setZipErr(z?t("A ZIP code has 5 digits, like 33326."):t("Enter a ZIP code to search."));return Promise.resolve(false)}store.set("gotoday:zip",z);setCoords(null);setSearchedZip(z);try{const qq=query.trim();history.replaceState(null,"",`${location.pathname}?zip=${z}${qq?`&q=${encodeURIComponent(qq)}`:""}`)}catch{}document.getElementById("results")?.scrollIntoView({behavior:"smooth"});return load(z,range,null,radius).then(ok=>{if(ok!==false)document.getElementById("results")?.scrollIntoView({behavior:"smooth"});else window.scrollTo({top:0,behavior:"smooth"});return ok})}
  function submitZip(){searchZip(zip.trim())}
  // "Use my location": the button itself shows progress (finding you → loading events) and can't be pressed twice;
  // problems are explained right under it, where the person is looking.
@@ -139,7 +186,7 @@ export default function Home(){
   window.scrollTo({top:0,behavior:"smooth"});
   // If the browser's permission prompt is ignored, don't spin forever.
   const guard=setTimeout(()=>{setLocating(false);setLocErr(t("Waiting for permission — tap Allow in your browser's location prompt, or enter a ZIP code."));onDone?.()},20000);
-  const use=async(c:{lat:number;lng:number},note=""):Promise<void>=>{clearTimeout(guard);setLocErr("");setLocNote(note);setCoords(c);setSearchedZip("");setZip("");setLocating(false);
+  const use=async(c:{lat:number;lng:number},note=""):Promise<void>=>{clearTimeout(guard);setLocErr("");setLocNote(note);setResultTab("events");setCoords(c);setSearchedZip("");setZip("");setLocating(false);
    setTimeout(()=>document.getElementById("results")?.scrollIntoView({behavior:"smooth"}),50);try{history.replaceState(null,"",location.pathname)}catch{};await load("",range,c,radius);onDone?.()};
   // The phone couldn't say where it is in time (common indoors / on Wi-Fi): use where you were last time, else an
   // approximate location from the connection, and say so — instead of only an error.
@@ -199,10 +246,23 @@ export default function Home(){
  const shown=useMemo<EventItem[]>(()=>{if(!bigOnly)return filtered;const m=new Map<string,EventItem&{moreDates:string[]}>();
   for(const e of filtered){const k=`${norm(e.title)}|${norm(e.venue||e.city||"")}`,x=m.get(k);if(!x)m.set(k,{...e,moreDates:[] as string[]});else if(e.date&&x.date!==e.date&&!x.moreDates.includes(e.date))x.moreDates.push(e.date)}
   return[...m.values()]},[filtered,bigOnly]);
+ // Places-tab mode: All and Popular list the same nearby places (no popularity
+ // data for places yet, so Popular is proximity order, not a ranking); Favorites
+ // shows only the saved places.
+ const placesShown=placeMode==="fav"?places.filter(p=>savedIds.includes(p.slug)):places;
  const moreCount=(setting!=="Any"?1:0)+(dropIn?1:0)+(spanish?1:0)+(seniors?1:0);
+ // On the Places tab only Setting applies (Drop-in / En Español / Seniors have no
+ // place data), so the More-filters badge there counts Setting alone.
+ const placeMoreCount=setting!=="Any"?1:0;
+ const moreShown=resultTab==="places"?placeMoreCount:moreCount;
  // The "Worth going" filter chip appears only when at least one result earned the tag.
  const hasWorth=hasWorthGoing(events as any);
  const where=coords?t("your location"):searchedZip||t("your area"),hasPlace=!!(coords||searchedZip);
+ // The origin the place links carry (geolocation coords when set, else the
+ // searched ZIP — the same rule loadPlaces uses for /api/places), so the
+ // browse and the place page measure from this same origin instead of
+ // falling back to the edge/default on their own.
+ const placeOrigin=originQuery({lat:coords?.lat,lng:coords?.lng,zip:searchedZip});
  // First-timers see proof before they search: three sample cards showing the kind of events
  // the site lists. They are illustrations, not listings — no real venue, no date — and every
  // click opens the location prompt instead of an event page, so nobody is sent somewhere
@@ -259,24 +319,37 @@ export default function Home(){
   </section>}
   {hasPlace&&<section className="content" id="results">
    <div className="toolbar">
-    <div className="where"><b>📍 {where}</b><span className="rangeLabel">{t("within {n} mi",{n:bigOnly?bigRadius:radius})}</span></div>
-    <input type="search" placeholder={t("Search events")} value={query} onChange={e=>setQuery(e.target.value)}/>
+    <div className="where"><b>📍 {where}</b><span className="rangeLabel">{t("within {n} mi",{n:resultTab==="places"?radius:bigOnly?bigRadius:radius})}</span></div>
+    <input type="search" placeholder={t("Search events")} value={query} onChange={e=>{const v=e.target.value;if(!query.trim()&&v.trim())setResultTab("events");setQuery(v)}}/>
    </div>
 
-   {/* All filters live in one card: when + sort controls, interests, then optional extras. */}
+   {/* Events / Places switch, centered in the band under the search bar: the two
+    lists stay separate — the dated results, or the matching places — never
+    interleaved. Same pill switch as All / Popular / Favorites, so it works on
+    mobile too. */}
+   <div className="resultTabsWrap">
+    <div className="modeTabs resultTabs" role="tablist">
+     <button type="button" role="tab" aria-selected={resultTab==="events"} className={resultTab==="events"?"active":""} onClick={()=>setResultTab("events")}>{t("Events")}</button>
+     <button type="button" role="tab" aria-selected={resultTab==="places"} className={resultTab==="places"?"active":""} onClick={()=>setResultTab("places")}>{t("Places")}</button>
+    </div>
+   </div>
+   {/* One filter card for whichever tab is active. The mode row is on both tabs —
+    same position, same styling; only the first label changes ("All events" on the
+    Events tab, "All places" on the Places tab). Everything else filters the active
+    list, the dated results or the places, the same way. */}
    <div className="filterCard">
     {/* Two ways to look: everything nearby, or just the big ones (festivals, fairs, yearly favorites) from farther away. */}
     <div className="modeTabs" role="tablist">
-     <button type="button" role="tab" aria-selected={view==="all"} className={view==="all"?"active":""} onClick={()=>switchMode("all")}><span className="wideOnly">{t("All events")}</span><span className="narrowOnly">{t("All")}</span></button>
-     <button type="button" role="tab" aria-selected={view==="big"} className={view==="big"?"active":""} onClick={()=>switchMode("big")}>🔥 {t("Popular")}</button>
-     <button type="button" role="tab" aria-selected={view==="fav"} className={view==="fav"?"active":""} onClick={()=>switchMode("fav")}>❤️ {t("Favorites")}</button>
+     <button type="button" role="tab" aria-selected={resultTab==="places"?placeMode==="all":view==="all"} className={(resultTab==="places"?placeMode==="all":view==="all")?"active":""} onClick={()=>resultTab==="places"?setPlaceMode("all"):switchMode("all")}><span className="wideOnly">{t(resultTab==="places"?"All places":"All events")}</span><span className="narrowOnly">{t("All")}</span></button>
+     <button type="button" role="tab" aria-selected={resultTab==="places"?placeMode==="big":view==="big"} className={(resultTab==="places"?placeMode==="big":view==="big")?"active":""} onClick={()=>resultTab==="places"?setPlaceMode("big"):switchMode("big")}>🔥 {t("Popular")}</button>
+     <button type="button" role="tab" aria-selected={resultTab==="places"?placeMode==="fav":view==="fav"} className={(resultTab==="places"?placeMode==="fav":view==="fav")?"active":""} onClick={()=>resultTab==="places"?setPlaceMode("fav"):switchMode("fav")}>❤️ {t("Favorites")}</button>
     </div>
-    {view==="big"&&<p className="modeNote">{t("What people near you are into: the most-loved, most-shared and biggest events.")}</p>}
-    {view==="fav"&&<p className="modeNote">{t("What people near you are saving the most.")}</p>}
+    {resultTab==="events"&&view==="big"&&<p className="modeNote">{t("What people near you are into: the most-loved, most-shared and biggest events.")}</p>}
+    {resultTab==="events"&&view==="fav"&&<p className="modeNote">{t("What people near you are saving the most.")}</p>}
     <div className="fcTop">
      <div className="fcWhen">
       <div className="label">{t("When")}</div>
-      {bigOnly?<div className="seg when two">{(view==="big"?[["today","Today"],["thisweekend","This weekend"]]:[["next7","Next 7 days"],["next30","Next 30 days"]]).map(([k,l])=><button key={k} className={bigRange===k?"active":""} onClick={()=>chooseBigRange(k)}>{t(l)}</button>)}</div>:
+      {bigOnly&&resultTab==="events"?<div className="seg when two">{(view==="big"?[["today","Today"],["thisweekend","This weekend"]]:[["next7","Next 7 days"],["next30","Next 30 days"]]).map(([k,l])=><button key={k} className={bigRange===k?"active":""} onClick={()=>chooseBigRange(k)}>{t(l)}</button>)}</div>:
       <div className="seg when four">{RANGES.map(([k,l])=><button key={k} className={range===k?"active":""} onClick={()=>chooseRange(k)}>{k==="weekend"?t("Weekend"):t(l)}{k==="weekend"&&<small>{nextWeekendLabel(locale)}</small>}</button>)}
        {/* Any other day in the next three weeks */}
        <Dropdown value={/^\d{4}/.test(range)?range:""} ariaLabel={t("Pick a day")} align="right" triggerClass={`pickDay${/^\d{4}/.test(range)?" active":""}`}
@@ -284,30 +357,37 @@ export default function Home(){
         options={upcomingDays().map(d=>({value:d,label:dayLabel(d,"full",locale)}))} onChange={v=>chooseRange(v)}/>
       </div>}
      </div>
-     <div className={`filters${bigOnly?" two":""}`}>
-      {bigOnly?<Dropdown label={t("Distance")} value={bigRadius} options={["10","15","25","50"].map(r=>({value:r,label:t("{n} mi",{n:r})}))} onChange={chooseBigRadius}/>
+     <div className={`filters${bigOnly&&resultTab==="events"?" two":""}`}>
+      {bigOnly&&resultTab==="events"?<Dropdown label={t("Distance")} value={bigRadius} options={["10","15","25","50"].map(r=>({value:r,label:t("{n} mi",{n:r})}))} onChange={chooseBigRadius}/>
       :<Dropdown label={t("Distance")} value={radius} options={["10","15","25","50"].map(r=>({value:r,label:t("{n} mi",{n:r})}))} onChange={chooseRadius}/>}
-      {!bigOnly&&<Dropdown label={t("Time")} value={timeFilter} options={TIMES.map(x=>({value:x,label:x==="Any time"?t("Any"):t(x)}))} onChange={setTimeFilter}/>}
-      <Dropdown label={t("Sort")} value={sort} align="right" options={[...(view==="big"?[{value:"Popular",label:t("Most popular")}]:[]),{value:"Nearest",label:t("Nearest")},{value:"Soonest",label:t("Soonest")}]} onChange={setSort}/>
+      {(resultTab==="places"||!bigOnly)&&<Dropdown label={t("Time")} value={timeFilter} options={TIMES.map(x=>({value:x,label:x==="Any time"?t("Any"):t(x)}))} onChange={setTimeFilter}/>}
+      <Dropdown label={t("Sort")} value={resultTab==="places"?"Nearest":sort} align="right" options={resultTab==="places"?[{value:"Nearest",label:t("Nearest")}]:[...(view==="big"?[{value:"Popular",label:t("Most popular")}]:[]),{value:"Nearest",label:t("Nearest")},{value:"Soonest",label:t("Soonest")}]} onChange={resultTab==="places"?()=>{}:setSort}/>
      </div>
     </div>
     <div className="fcSection">
      <div className="label">{t("What are you into?")}</div>
-     <div className="chips wrap even4">{CHIPS.map(c=><button key={c} className={((c==="All"?selected.length===0&&moreCount===0:selected.includes(c))?"active":"")+(t(c==="Arts & Theatre"?"Arts":c).length>=8?" long":"")} onClick={()=>toggleChip(c)}>{c==="Arts & Theatre"?<><span className="lg">{t("Arts & Theatre")}</span><span className="sm">{t("Arts")}</span></>:t(c)}</button>)}{hasWorth&&<button key="worth" className={worthOnly?"active":""} onClick={()=>setWorthOnly(w=>!w)}>★ {t("Worth going")}</button>}</div>
+     {resultTab==="places"
+      ?<div className="chips wrap even4"><button key="all" className={placeCats.length===0&&placePaid==="all"?"active":""} onClick={()=>{setPlaceCats([]);setPlacePaid("all")}}>{t("All")}</button>{PLACE_CATEGORIES.map(c=><button key={c.key} className={placeCats.includes(c.key)?"active":""} onClick={()=>setPlaceCats(x=>x.includes(c.key)?x.filter(y=>y!==c.key):[...x,c.key])}>{t(categoryLabel(c.key))}</button>)}<button key="free" className={placePaid==="free"?"active":""} onClick={()=>setPlacePaid(placePaid==="free"?"all":"free")}>{t("Free")}</button><button key="paid" className={placePaid==="paid"?"active":""} onClick={()=>setPlacePaid(placePaid==="paid"?"all":"paid")}>{t("Paid")}</button></div>
+      :<div className="chips wrap even4">{CHIPS.map(c=><button key={c} className={((c==="All"?selected.length===0&&moreCount===0:selected.includes(c))?"active":"")+(t(c==="Arts & Theatre"?"Arts":c).length>=8?" long":"")} onClick={()=>toggleChip(c)}>{c==="Arts & Theatre"?<><span className="lg">{t("Arts & Theatre")}</span><span className="sm">{t("Arts")}</span></>:t(c)}</button>)}{hasWorth&&<button key="worth" className={worthOnly?"active":""} onClick={()=>setWorthOnly(w=>!w)}>★ {t("Worth going")}</button>}</div>}
     </div>
-    {selected.includes("Kids")&&<div className="fcSection">
+    {resultTab==="events"&&selected.includes("Kids")&&<div className="fcSection">
      <div className="label">{t("Kids' ages")}</div>
      <div className="chips wrap even6">{AGE_BANDS.map(([l,a,b])=><button key={l} title={t(l)} className={ageBands.includes(l)?"active":""} onClick={()=>setAgeBands(x=>x.includes(l)?x.filter(y=>y!==l):[...x,l])}><span className="lg">{t(l)}</span><span className="sm">{l==="All ages"?t("All ages|short"):`${a}–${b}`}</span></button>)}</div>
     </div>}
-    <button className={`moreBtn${moreOpen||moreCount?" on":""}`} onClick={()=>setMoreOpen(o=>!o)} aria-expanded={moreOpen}><span>⚙ {t("More filters")}{moreCount?` (${moreCount})`:""}</span><span aria-hidden>{moreOpen?"▴":"▾"}</span></button>
+    {/* More filters is on both tabs: on Places only the Setting row shows (Drop-in /
+     En Español / Seniors have no place data), and the badge counts Setting alone. */}
+    <button className={`moreBtn${moreOpen||moreShown?" on":""}`} onClick={()=>setMoreOpen(o=>!o)} aria-expanded={moreOpen}><span>⚙ {t("More filters")}{moreShown?` (${moreShown})`:""}</span><span aria-hidden>{moreOpen?"▴":"▾"}</span></button>
     {moreOpen&&<div className="morePanel">
      <div className="moreRow"><span>{t("Setting")}</span><div className="seg setting">{SETTINGS.map(x=><button key={x} className={setting===x?"active":""} onClick={()=>setSetting(x)}>{t(x)}</button>)}</div></div>
+     {resultTab==="events"&&<>
      <label className="toggle"><input type="checkbox" checked={dropIn} onChange={e=>setDropIn(e.target.checked)}/> {t("Drop-in")} <small>{t("no registration needed")}</small></label>
      <label className="toggle"><input type="checkbox" checked={spanish} onChange={e=>setSpanish(e.target.checked)}/> En Español</label>
      <label className="toggle"><input type="checkbox" checked={seniors} onChange={e=>setSeniors(e.target.checked)}/> {t("Seniors")} <small>{t("50+ programs")}</small></label>
+     </>}
     </div>}
    </div>
 
+   {resultTab==="events"&&<>
    {message&&<p className="notice">{t(message)}</p>}
    {soon&&!loading&&<div className="soon">
     <div className="soonIcon">📍</div>
@@ -326,6 +406,16 @@ export default function Home(){
      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span className="shareTxt">{t("Share")}</span>
     </button>
    </>} />)}</div>
+   </>}
+   {resultTab==="places"&&<div className="placesResults">
+    {/* Same results heading as the Events side (kicker + count), not a hanging
+     small label: the count lines up with the "35 things to do" heading. */}
+    <div className="resultsHead"><div className="kicker">{t("NEAR {place}",{place:where}).toUpperCase()}</div><h2>{placeMode==="fav"?(placesShown.length===1?t("1 favorite place"):t("{n} favorite places",{n:placesShown.length})):(placesShown.length===1?t("1 place"):t("{n} places",{n:placesShown.length}))}</h2></div>
+    {placesShown.length>0
+     ?<div className="grid">{placesShown.map(p=><PlaceCard key={p.slug} p={p} origin={placeOrigin||undefined}/>)}</div>
+     :<p className="notice">{t(placeMode==="fav"?"No favorite places yet.":"No places match that search.")}</p>}
+    <p className="placesMore"><a href={placeOrigin?`/places?${placeOrigin}`:"/places"}>{t("See all places")}</a></p>
+   </div>}
   </section>}
   {/* The location prompt lives outside the start section on purpose: a search
    flips hasPlace and unmounts that section, which used to close the prompt
