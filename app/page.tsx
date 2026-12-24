@@ -17,8 +17,13 @@ export default function Home(){
  const[radius,setRadius]=useState("25"),[range,setRange]=useState("today"),[selected,setSelected]=useState<string[]>([]),[ageBands,setAgeBands]=useState<string[]>([]),[moreOpen,setMoreOpen]=useState(false),[setting,setSetting]=useState("Any"),[dropIn,setDropIn]=useState(false),[spanish,setSpanish]=useState(false),[seniors,setSeniors]=useState(false),[worthOnly,setWorthOnly]=useState(false);
  const[timeFilter,setTimeFilter]=useState("Any time"),[view,setView]=useState<"all"|"big"|"fav">("all"),[bigRange,setBigRange]=useState("today"),[bigRadius,setBigRadius]=useState("25"),[sort,setSort]=useState("Nearest"),[query,setQuery]=useState("");
  const[soon,setSoon]=useState<{place:string|null}|null>(null),[events,setEvents]=useState<EventItem[]>([]),[loading,setLoading]=useState(false),[message,setMessage]=useState(""),[toast,setToast]=useState("");
- // Places that match the search box by name — shown in their own labeled group below the dated results, never interleaved.
+ // Places that match the search box by name — shown on the Places tab while a search is active, never interleaved with the dated results.
  const[places,setPlaces]=useState<{slug:string;name:string;town:string;category:string;paid:boolean;priceText:string|null;imageUrl:string|null;miles:number|null}[]>([]);
+ // Nearest places for the home page's "Places to go" section below the hero.
+ const[nearPlaces,setNearPlaces]=useState<typeof places>([]);
+ // Events / Places tab switch, shown while a search is active. Events is the
+ // default; the two lists are never shown together, never interleaved.
+ const[resultTab,setResultTab]=useState<"events"|"places">("events");
 
  // Big events have their own span (next 7 / 30 days) and distance; load() uses them while that view is on.
  const bigOnly=view!=="all";   // "Coming up" and "Favorites" share the 7/30-day span and their own distance
@@ -125,6 +130,17 @@ export default function Home(){
   },500);
   return()=>clearTimeout(t);
  },[query]);
+
+ // Nearest places for the "Places to go" section: the visitor's precise coords
+ // when known, else the searched ZIP, else the edge/default location the API
+ // falls back to — the same proximity order as the /places browse.
+ useEffect(()=>{
+  if(!restored)return;
+  const pq=new URLSearchParams();
+  if(coords){pq.set("lat",String(coords.lat));pq.set("lng",String(coords.lng))}
+  else if(searchedZip)pq.set("zip",searchedZip);
+  fetch("/api/places?"+pq,{cache:"no-store"}).then(r=>r.json()).then(d=>setNearPlaces(d.places||[])).catch(()=>setNearPlaces([]));
+ },[restored,coords,searchedZip]);
 
  // A search can start from far down the page (the sample strip): jump to the
  // results right away so the "Searching…" state is visible at once, instead of
@@ -243,6 +259,15 @@ export default function Home(){
    </div>
   </section>
 
+  {/* "Places to go" on the home page itself — below the hero, above the feed, so a
+   user scrolling the home page cannot miss it. Hidden while a search is active:
+   then Places lives in the tab switch above the results. */}
+  {!query.trim()&&nearPlaces.length>0&&<section className="content placesHome">
+   <div className="resultsHead"><div className="kicker">{t("Places").toUpperCase()}</div><h2>{t("Places to go")}</h2></div>
+   <div className="grid">{nearPlaces.map(p=><PlaceCard key={p.slug} p={p}/>)}</div>
+   <p className="placesMore"><a href="/places">{t("See all places")} →</a></p>
+  </section>}
+
   {!hasPlace&&<section className="content start" id="results">
    <div className="startIcon">📍</div>
    <h2>{t("Where are you exploring?")}</h2>
@@ -267,9 +292,17 @@ export default function Home(){
   {hasPlace&&<section className="content" id="results">
    <div className="toolbar">
     <div className="where"><b>📍 {where}</b><span className="rangeLabel">{t("within {n} mi",{n:bigOnly?bigRadius:radius})}</span></div>
-    <input type="search" placeholder={t("Search events")} value={query} onChange={e=>setQuery(e.target.value)}/>
+    <input type="search" placeholder={t("Search events")} value={query} onChange={e=>{const v=e.target.value;if(!query.trim()&&v.trim())setResultTab("events");setQuery(v)}}/>
    </div>
 
+   {/* Events / Places switch, shown while a search is active: the two lists stay
+    separate — the dated results, or the matching places — never interleaved.
+    Same pill switch as All / Popular / Favorites, so it works on mobile too. */}
+   {query.trim()&&<div className="modeTabs" role="tablist">
+    <button type="button" role="tab" aria-selected={resultTab==="events"} className={resultTab==="events"?"active":""} onClick={()=>setResultTab("events")}>{t("Events")}</button>
+    <button type="button" role="tab" aria-selected={resultTab==="places"} className={resultTab==="places"?"active":""} onClick={()=>setResultTab("places")}>{t("Places")}</button>
+   </div>}
+   {resultTab==="events"&&<>
    {/* All filters live in one card: when + sort controls, interests, then optional extras. */}
    <div className="filterCard">
     {/* Two ways to look: everything nearby, or just the big ones (festivals, fairs, yearly favorites) from farther away. */}
@@ -333,10 +366,12 @@ export default function Home(){
      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span className="shareTxt">{t("Share")}</span>
     </button>
    </>} />)}</div>
-   {/* Places that match the search, in their own labeled group below the dated results — never interleaved. */}
-   {query.trim()&&places.length>0&&<div className="placesGroup">
-    <div className="resultsHead"><div className="kicker">{t("Places").toUpperCase()}</div><h2>{t("Places to go")}</h2></div>
-    <div className="grid">{places.map(p=><PlaceCard key={p.slug} p={p}/>)}</div>
+   </>}
+   {resultTab==="places"&&<div className="placesResults">
+    <p className="muted">{places.length===1?t("1 place"):t("{n} places",{n:places.length})}</p>
+    {places.length>0
+     ?<div className="grid">{places.map(p=><PlaceCard key={p.slug} p={p}/>)}</div>
+     :<p className="notice">{t("No places match that search.")}</p>}
    </div>}
   </section>}
   {/* The location prompt lives outside the start section on purpose: a search

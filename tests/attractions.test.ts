@@ -1,6 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {ES,RU} from "../lib/i18n-dict";
 import {ATTRACTION_SEED,admissionLabel,isAttractionSlug,normVenueName,distanceText,milesToPlace,dateToYmd,PLACE_CATEGORIES,categoryLabel,sortPlacesByDistance,visitorFromHeaders,DEFAULT_VISITOR} from "../lib/attractions";
 
 // "Places to go" (Pedro, Dec 24, 2026): places get their own lane, never mixed into the
@@ -152,12 +153,49 @@ test("search API: places match by name, with distance when the visitor is known"
  assert.ok(route.includes("milesToPlace("),"route adds distance when lat/lng are given");
 });
 
-test("home search: the Places group sits below the dated results, never interleaved",()=>{
+test("places API: no query returns the nearest places, capped; search is proximity-ordered",()=>{
+ const route=readFileSync(new URL("../app/api/places/route.ts",import.meta.url),"utf8");
+ assert.ok(route.includes("listAttractions("),"no-query branch lists the attractions");
+ assert.ok(route.includes("sortPlacesByDistance("),"both branches order nearest first");
+ assert.ok(route.includes("slice(0,4)"),"nearest list is capped for the home section");
+ assert.ok(route.includes("zipCoords("),"a searched ZIP resolves the same way events resolve it");
+ assert.ok(route.includes("visitorFromHeaders("),"edge location when no coords or ZIP");
+ assert.ok(route.includes("DEFAULT_VISITOR"),"default location fallback");
+});
+
+test("home search: Events / Places tabs switch the results, never interleaved",()=>{
  const home=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
  assert.ok(home.includes("/api/places?"),"home fetches matching places on search");
- assert.ok(home.includes("placesGroup"),"home renders a labeled Places group");
- // The group renders after the events grid closes: its marker must come later in the file.
- assert.ok(home.indexOf("placesGroup")>home.lastIndexOf("shown.map("),"Places group is below the events grid");
+ assert.ok(home.includes("resultTab"),"home has an Events/Places tab state");
+ assert.ok(home.includes('role="tablist"'),"tabs are a tablist");
+ assert.ok(home.includes('t("Events")'),"Events tab label");
+ assert.ok(!home.includes("placesGroup"),"the below-the-feed Places group is gone");
+ // The two lists render in separate branches: the events grid only under the
+ // events tab, the place cards only under the places tab — never together.
+ assert.ok(home.includes('{resultTab==="events"&&<>'),"events branch is gated on the tab");
+ assert.ok(home.includes('{resultTab==="places"&&<div'),"places branch is gated on the tab");
+ assert.ok(home.includes("No places match that search."),"places tab has an empty state");
+});
+
+test("home: 'Places to go' section below the hero, above the feed",()=>{
+ const home=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
+ assert.ok(home.includes("placesHome"),"home renders a Places to go section");
+ assert.ok(home.includes("nearPlaces"),"home fetches the nearest places");
+ assert.ok(home.includes("See all places"),"section links to the full browse");
+ // Below the hero, above the dated feed: the section marker comes after the hero
+ // closes and before the results section opens.
+ const heroEnd=home.indexOf("</section>",home.indexOf('className="hero"'));
+ assert.ok(heroEnd>0&&home.indexOf("placesHome")>heroEnd,"section is below the hero");
+ assert.ok(home.indexOf("placesHome")<home.indexOf('id="results"'),"section is above the results");
+ // Hidden while a search is active: then Places lives in the tab switch.
+ assert.ok(home.includes("!query.trim()&&nearPlaces.length>0"),"section hides during search");
+});
+
+test("new strings are translated (Events, See all places, No places match)",()=>{
+ for(const s of ["Events","See all places","No places match that search."]){
+  assert.ok(ES[s],`ES missing ${s}`);
+  assert.ok(RU[s],`RU missing ${s}`);
+ }
 });
 
 test("city pages: 'Places to go in <Town>' under the dated listings",()=>{
