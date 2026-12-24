@@ -10,7 +10,7 @@
 import {db} from "./db";
 import {ensureSchema,ensureSchemaSoft} from "./schema";
 import {storeAdminPhotoFromUrl} from "./images";
-import {milesBetween} from "./cities";
+import {dateToYmd,isAttractionSlug} from "./attractionsPure";
 
 export type AttractionSeed={
  slug:string;name:string;town:string;category:string;address:string;
@@ -28,35 +28,12 @@ export type Attraction={
 
 export type AttractionEvent={id:number;title:string;start:Date;timezone:string|null};
 
-/** A place's URL slug: lowercase letters, digits and single dashes only. */
-export function isAttractionSlug(s:string){return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s)}
-/** A venue name as a match key: lowercase, "&" -> "and", everything else non-alphanumeric
- *  -> a space, trimmed — the same normalization lib/venueAdmission.ts uses, so the seed's
- *  venue_match and the venues table's names compare the same way. */
-export function normVenueName(name:string){
- return String(name||"").split(",")[0].toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g," ").trim();
-}
-/** The admission line a place page shows (Pedro, Dec 24): a verified price when there is
- *  one; "Price not listed" when the place is known to charge but no price was verified —
- *  never a guessed number, never a default to Free (a wrong "Free" on a place is the trust
- *  failure this feature must not make; the event Free-default exists only so events stay
- *  findable under the Free filter, and places have no such need). */
-export function admissionLabel(a:{paid:boolean;priceText?:string|null}){
- if(!a.paid)return "Free";
- const p=(a.priceText||"").trim();
- return p||"Price not listed";
-}
-/** "12.4 mi" for a distance in miles; "" when there is no distance to show. */
-export function distanceText(mi:number|null|undefined){
- return mi!=null&&Number.isFinite(mi)?`${mi.toFixed(1)} mi`:"";
-}
-/** A DB `date` column arrives from node-postgres as a JS `Date`, not a "YYYY-MM-DD"
- *  string — normalize at the boundary so `lastChecked` is always the string its
- *  type declares (a Date stringified into `new Date("...T12:00:00")` is Invalid). */
-export function dateToYmd(v:unknown){
- if(v instanceof Date)return v.toISOString().slice(0,10);
- return v==null?null:String(v);
-}
+// Pure helpers live in ./attractionsPure (no database, no server-only imports)
+// so the PlaceCard client component can use them too — re-exported here so
+// server code and tests keep importing from this module.
+export {isAttractionSlug,normVenueName,admissionLabel,distanceText,dateToYmd,
+ PLACE_CATEGORIES,categoryLabel,visitorFromHeaders,DEFAULT_VISITOR,milesToPlace,
+ sortPlacesByDistance} from "./attractionsPure";
 
 // ---- The seed list ----
 // Every entry lands here only with hours and prices verified from the place's own
@@ -117,6 +94,47 @@ export async function seedAttractions():Promise<void>{
  }
 }
 
+/** One row from the attractions table -> the Attraction the pages use. The mapping
+ *  lives in exactly one place so the place page, the browse and search all read a row
+ *  the same way (including the dateToYmd boundary: a DB `date` arrives as a JS Date). */
+function mapAttractionRow(r:any):Attraction{
+ return{id:Number(r.id),slug:r.slug,name:r.name,town:r.town,category:r.category,address:r.address,
+  latitude:r.latitude==null?null:Number(r.latitude),longitude:r.longitude==null?null:Number(r.longitude),
+  website:r.website,hours:r.hours,paid:!!r.paid,priceText:r.price_text,description:r.description||"",
+  goodToKnow:r.good_to_know,imageUrl:r.image_url,photoUrl:r.photo_url,venueMatch:r.venue_match,lastChecked:dateToYmd(r.last_checked)};
+}
+
+/** All places, seeded first (best-effort) — the browse. No events attached; the
+ *  place page is the one that wires those in. */
+export async function listAttractions():Promise<Attraction[]>{
+ await ensureSchemaSoft();
+ await seedAttractions().catch(()=>{});
+ const {rows}=await db.query(`select id,slug,name,town,category,address,latitude,longitude,website,hours,paid,price_text,description,good_to_know,image_url,photo_url,venue_match,last_checked
+  from attractions order by name`).catch(()=>({rows:[]}));
+ return rows.map(mapAttractionRow);
+}
+
+/** Places in one town ("Miami, FL" matches the "Miami" in the town field) — the
+ *  "Places to go in <Town>" section on city pages. */
+export async function listAttractionsByTown(town:string):Promise<Attraction[]>{
+ const city=String(town||"").split(",")[0].trim().toLowerCase();
+ if(!city)return[];
+ const all=await listAttractions().catch(()=>[]);
+ return all.filter(a=>a.town.split(",")[0].trim().toLowerCase()===city);
+}
+
+/** Places whose name matches the query — the search group below the dated results.
+ *  Name only: a place is found by what it's called, not by its town. */
+export async function searchAttractions(q:string):Promise<Attraction[]>{
+ const needle=String(q||"").trim().replace(/[%_]/g,"");
+ if(needle.length<2)return[];
+ await ensureSchemaSoft();
+ await seedAttractions().catch(()=>{});
+ const {rows}=await db.query(`select id,slug,name,town,category,address,latitude,longitude,website,hours,paid,price_text,description,good_to_know,image_url,photo_url,venue_match,last_checked
+  from attractions where lower(name) like '%'||lower($1)||'%' order by name limit 8`,[needle]).catch(()=>({rows:[]}));
+ return rows.map(mapAttractionRow);
+}
+
 export type AttractionDetail=Attraction&{events:AttractionEvent[]};
 
 /** Load one place page by slug. Seeds first (best-effort: a write-blocked database still
@@ -129,10 +147,7 @@ export async function loadAttraction(slug:string):Promise<AttractionDetail|null>
   from attractions where slug=$1 limit 1`,[slug]).catch(()=>({rows:[]}));
  const r=rows[0];
  if(!r)return null;
- const a:Attraction={id:Number(r.id),slug:r.slug,name:r.name,town:r.town,category:r.category,address:r.address,
-  latitude:r.latitude==null?null:Number(r.latitude),longitude:r.longitude==null?null:Number(r.longitude),
-  website:r.website,hours:r.hours,paid:!!r.paid,priceText:r.price_text,description:r.description||"",
-  goodToKnow:r.good_to_know,imageUrl:r.image_url,photoUrl:r.photo_url,venueMatch:r.venue_match,lastChecked:dateToYmd(r.last_checked)};
+ const a:Attraction=mapAttractionRow(r);
  // Photo self-heal: if the seed photo never stored, try once more. Bounded: only while
  // image_url is null, and a failure never breaks the page.
  if(!a.imageUrl&&a.photoUrl){
@@ -156,9 +171,3 @@ export async function loadAttraction(slug:string):Promise<AttractionDetail|null>
  return{...a,events};
 }
 
-/** Miles from a visitor's approximate location to a place, or null when either end is unknown. */
-export function milesToPlace(place:{latitude:number|null;longitude:number|null},visitor:{lat:number;lng:number}|null){
- if(!visitor||place.latitude==null||place.longitude==null)return null;
- const mi=milesBetween(visitor.lat,visitor.lng,place.latitude,place.longitude);
- return Number.isFinite(mi)?mi:null;
-}

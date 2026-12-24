@@ -1,5 +1,6 @@
 import Link from "next/link";
 import SiteHeader from "../components/SiteHeader";
+import PlaceCard, {type PlaceCardPlace} from "../components/PlaceCard";
 import {SEO_CITIES, citySlug} from "../../lib/cities";
 import {CATEGORY_SLUGS, type CityEvent} from "../../lib/todayPages";
 import {costLabel, cardBadges} from "../../lib/facets";
@@ -15,7 +16,9 @@ function badgeFacetSlug(label: string): string | null {
 }
 
 // Shared rendering for /today/[city] and /today/[city]/[category].
-export default function CityDay({city, facet, events, todayLabel}: {city: string; facet?: string; events: CityEvent[]; todayLabel: string}) {
+// Places live under the dated listings, never mixed into them: the same event-vs-place
+// lane split as everywhere else on the site.
+export default function CityDay({city, facet, events, todayLabel, places}: {city: string; facet?: string; events: CityEvent[]; todayLabel: string; places?: PlaceCardPlace[]}) {
   const town = city.replace(/, [A-Z]{2}$/, "");
   const heading = facet ? `${facet} events today in ${town}` : `Things to do today in ${town}`;
   const jsonLd = {
@@ -52,6 +55,9 @@ export default function CityDay({city, facet, events, todayLabel}: {city: string
             </div>
           </article>))}
         </div>}
+      {places&&places.length>0&&<><h2 style={{marginTop:36}}>Places to go in {town}</h2>
+       <p>Places to go any day — not just today.</p>
+       <div className="grid">{places.map(p=><PlaceCard key={p.slug} p={p}/>)}</div></>}
       <h2 style={{marginTop: 36}}>Other cities today</h2>
       <p>{SEO_CITIES.filter(c => c !== city).map(c => (
         <span key={c}><Link href={`/today/${citySlug(c)}`}>{c.replace(/, [A-Z]{2}$/, "")}</Link>{" · "}</span>))}</p>

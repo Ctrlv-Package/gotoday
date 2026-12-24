@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {ATTRACTION_SEED,admissionLabel,isAttractionSlug,normVenueName,distanceText,milesToPlace,dateToYmd} from "../lib/attractions";
+import {ATTRACTION_SEED,admissionLabel,isAttractionSlug,normVenueName,distanceText,milesToPlace,dateToYmd,PLACE_CATEGORIES,categoryLabel,sortPlacesByDistance,visitorFromHeaders,DEFAULT_VISITOR} from "../lib/attractions";
 
 // "Places to go" (Pedro, Dec 24, 2026): places get their own lane, never mixed into the
 // dated event feed. 2A-1 is the first slice only — the attractions table, the place page,
@@ -100,4 +100,81 @@ test("app/places/[slug]/page.tsx loads the attraction and shows admission + upco
  assert.ok(page.includes("admissionLabel("),"page shows the admission label");
  assert.ok(page.includes("Upcoming events here"),"page lists upcoming events here");
  assert.ok(!page.includes("loadEvent("),"place page never loads an event as the subject");
+});
+
+// ---- Browse (2B): categories, proximity order, visitor location ----
+// The browse is one scroll ordered by proximity (Pedro Dec 24: "same like events
+// but by proximity"), with category chips as filters, not tabs.
+test("PLACE_CATEGORIES: the five plan categories, and categoryLabel names them",()=>{
+ assert.deepEqual(PLACE_CATEGORIES.map(c=>c.key),["farm","garden","museum","zoo","water"]);
+ assert.equal(categoryLabel("farm"),"Farms");
+ assert.equal(categoryLabel("garden"),"Gardens");
+ assert.equal(categoryLabel("museum"),"Museums");
+ assert.equal(categoryLabel("zoo"),"Zoos");
+ assert.equal(categoryLabel("water"),"Water");
+ assert.equal(categoryLabel("vineyard"),"Vineyard");
+});
+
+test("sortPlacesByDistance: nearest first, no-distance last, stable otherwise",()=>{
+ const a={slug:"a",miles:12.4},b={slug:"b",miles:null},c={slug:"c",miles:2.1},d={slug:"d",miles:undefined},e={slug:"e",miles:2.1};
+ assert.deepEqual(sortPlacesByDistance([a,b,c,d,e]).map(x=>x.slug),["c","e","a","b","d"]);
+ assert.deepEqual(sortPlacesByDistance([]),[]);
+});
+
+test("visitorFromHeaders: Vercel edge headers, null when absent or zero",()=>{
+ const ok=new Headers({"x-vercel-ip-latitude":"26.15","x-vercel-ip-longitude":"-80.29"});
+ assert.deepEqual(visitorFromHeaders(ok),{lat:26.15,lng:-80.29});
+ assert.equal(visitorFromHeaders(new Headers({})),null);
+ assert.equal(visitorFromHeaders(new Headers({"x-vercel-ip-latitude":"0","x-vercel-ip-longitude":"0"})),null);
+ assert.equal(visitorFromHeaders(new Headers({"x-vercel-ip-latitude":"abc","x-vercel-ip-longitude":"-80.29"})),null);
+});
+
+test("DEFAULT_VISITOR: the site's default location (Sunrise, DEFAULT_ZIP 33326)",()=>{
+ assert.deepEqual(DEFAULT_VISITOR,{lat:26.16697,lng:-80.25659});
+});
+
+// ---- The 2B journey is wired: nav, browse, search group, city section, back button ----
+test("browse page: lists attractions, orders by proximity, filters by category chip",()=>{
+ const page=readFileSync(new URL("../app/places/page.tsx",import.meta.url),"utf8");
+ assert.ok(page.includes("listAttractions("),"browse loads the attractions");
+ assert.ok(page.includes("sortPlacesByDistance("),"browse orders nearest first");
+ assert.ok(page.includes("milesToPlace("),"browse computes distance from the visitor");
+ assert.ok(page.includes("visitorFromHeaders("),"browse reads the edge location");
+ assert.ok(page.includes("DEFAULT_VISITOR"),"browse falls back to the default location");
+ assert.ok(page.includes("PLACE_CATEGORIES"),"browse renders the category chips");
+ assert.ok(page.includes("PlaceCard"),"browse renders place cards");
+ assert.ok(!page.includes("loadEvent("),"browse never loads events");
+});
+
+test("search API: places match by name, with distance when the visitor is known",()=>{
+ const route=readFileSync(new URL("../app/api/places/route.ts",import.meta.url),"utf8");
+ assert.ok(route.includes("searchAttractions("),"route searches places by name");
+ assert.ok(route.includes("milesToPlace("),"route adds distance when lat/lng are given");
+});
+
+test("home search: the Places group sits below the dated results, never interleaved",()=>{
+ const home=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
+ assert.ok(home.includes("/api/places?"),"home fetches matching places on search");
+ assert.ok(home.includes("placesGroup"),"home renders a labeled Places group");
+ // The group renders after the events grid closes: its marker must come later in the file.
+ assert.ok(home.indexOf("placesGroup")>home.lastIndexOf("shown.map("),"Places group is below the events grid");
+});
+
+test("city pages: 'Places to go in <Town>' under the dated listings",()=>{
+ const city=readFileSync(new URL("../app/today/CityDay.tsx",import.meta.url),"utf8");
+ assert.ok(city.includes("Places to go in"),"city page has the places section");
+ assert.ok(city.includes("PlaceCard"),"city section renders place cards");
+ assert.ok(city.indexOf("Places to go in")>city.lastIndexOf("events.map("),"places section is under the dated listings");
+ const route=readFileSync(new URL("../app/today/[city]/page.tsx",import.meta.url),"utf8");
+ assert.ok(route.includes("listAttractionsByTown("),"city route loads the town's places");
+});
+
+test("nav + back: Places in the main navigation, place page goes back to Places",()=>{
+ const header=readFileSync(new URL("../app/components/SiteHeader.tsx",import.meta.url),"utf8");
+ assert.ok(header.includes('href="/places"'),"SiteHeader links to Places");
+ const home=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
+ assert.ok(home.includes('href="/places"'),"home hero links to Places");
+ const page=readFileSync(new URL("../app/places/[slug]/page.tsx",import.meta.url),"utf8");
+ assert.ok(page.includes('href="/places"'),"place page goes back to Places");
+ assert.ok(page.includes("Back to places"),"place page back button says so");
 });

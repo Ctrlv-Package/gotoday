@@ -34,8 +34,8 @@ nav{display:flex;justify-content:space-between;align-items:center;max-width:1180
 /* Chips: one swipeable row on phones, wrapping on larger screens */
 .chips{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:0 0 auto;border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:999px;color:#3f3f46;font-size:14px;font-weight:600;white-space:nowrap}
-@media(hover:hover){.chips button:hover{border-color:#c4b5fd}}
+.chips button,.chips a{flex:0 0 auto;border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:999px;color:#3f3f46;font-size:14px;font-weight:600;white-space:nowrap;text-decoration:none}
+@media(hover:hover){.chips button:hover,.chips a:hover{border-color:#c4b5fd}}
 .chips .active{background:var(--ink);border-color:var(--ink);color:#fff}
 
 .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}

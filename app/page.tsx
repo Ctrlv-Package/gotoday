@@ -3,6 +3,7 @@ import {kidAgeRange} from "../lib/facets";
 import {useEffect,useMemo,useRef,useState} from "react";
 import SaveButton from "./components/SaveButton";
 import EventCard from "./components/EventCard";
+import PlaceCard from "./components/PlaceCard";
 import {hasWorthGoing} from "../lib/love";
 import NavMe from "./components/NavMe";
 import ReplyBanner from "./components/ReplyBanner";
@@ -16,6 +17,8 @@ export default function Home(){
  const[radius,setRadius]=useState("25"),[range,setRange]=useState("today"),[selected,setSelected]=useState<string[]>([]),[ageBands,setAgeBands]=useState<string[]>([]),[moreOpen,setMoreOpen]=useState(false),[setting,setSetting]=useState("Any"),[dropIn,setDropIn]=useState(false),[spanish,setSpanish]=useState(false),[seniors,setSeniors]=useState(false),[worthOnly,setWorthOnly]=useState(false);
  const[timeFilter,setTimeFilter]=useState("Any time"),[view,setView]=useState<"all"|"big"|"fav">("all"),[bigRange,setBigRange]=useState("today"),[bigRadius,setBigRadius]=useState("25"),[sort,setSort]=useState("Nearest"),[query,setQuery]=useState("");
  const[soon,setSoon]=useState<{place:string|null}|null>(null),[events,setEvents]=useState<EventItem[]>([]),[loading,setLoading]=useState(false),[message,setMessage]=useState(""),[toast,setToast]=useState("");
+ // Places that match the search box by name — shown in their own labeled group below the dated results, never interleaved.
+ const[places,setPlaces]=useState<{slug:string;name:string;town:string;category:string;paid:boolean;priceText:string|null;imageUrl:string|null;miles:number|null}[]>([]);
 
  // Big events have their own span (next 7 / 30 days) and distance; load() uses them while that view is on.
  const bigOnly=view!=="all";   // "Coming up" and "Favorites" share the 7/30-day span and their own distance
@@ -115,6 +118,10 @@ export default function Home(){
   const t=setTimeout(()=>{
    try{const u=new URLSearchParams(location.search);if(qq)u.set("q",qq);else u.delete("q");history.replaceState(null,"",`${location.pathname}${u.toString()?`?${u}`:""}`)}catch{}
    load(searchedZip,range,coords,radius,qq);
+   // Places match by name too, in their own group below the dated results.
+   if(qq.length>=2){const pq=new URLSearchParams({q:qq});if(coords){pq.set("lat",String(coords.lat));pq.set("lng",String(coords.lng))}
+    fetch("/api/places?"+pq,{cache:"no-store"}).then(r=>r.json()).then(d=>setPlaces(d.places||[])).catch(()=>setPlaces([]))}
+   else setPlaces([]);
   },500);
   return()=>clearTimeout(t);
  },[query]);
@@ -217,7 +224,7 @@ export default function Home(){
  async function submitPrompt(){if(!/^\d{5}$/.test(promptZip.trim())){setPromptErr(promptZip.trim()?t("A ZIP code has 5 digits, like 33326."):t("Enter a ZIP code to search."));return}setPromptErr("");setPromptBusy("zip");try{await searchZip(promptZip.trim())}finally{closePrompt()}}
  return <main className="page">
   <section className="hero">
-   <nav><a className="logo" href="/?fresh=1">Go<span>Today</span></a><span className="navRight"><LangPicker/><NavMe/><a className="createBtn" href="/create" aria-label={t("Create event")}><span aria-hidden>+</span><span className="createTxt">{t("Create")}</span><span className="hideXs">{t(" event")}</span></a></span></nav>
+   <nav><a className="logo" href="/?fresh=1">Go<span>Today</span></a><span className="navRight"><a className="navLink" href="/places">{t("Places")}</a><LangPicker/><NavMe/><a className="createBtn" href="/create" aria-label={t("Create event")}><span aria-hidden>+</span><span className="createTxt">{t("Create")}</span><span className="hideXs">{t(" event")}</span></a></span></nav>
    <ReplyBanner/>
    <div className="heroContent">
     <div className="eyebrow">{t("EXPLORE MORE. TODAY.")}</div>
@@ -326,6 +333,11 @@ export default function Home(){
      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span className="shareTxt">{t("Share")}</span>
     </button>
    </>} />)}</div>
+   {/* Places that match the search, in their own labeled group below the dated results — never interleaved. */}
+   {query.trim()&&places.length>0&&<div className="placesGroup">
+    <div className="resultsHead"><div className="kicker">{t("Places").toUpperCase()}</div><h2>{t("Places to go")}</h2></div>
+    <div className="grid">{places.map(p=><PlaceCard key={p.slug} p={p}/>)}</div>
+   </div>}
   </section>}
   {/* The location prompt lives outside the start section on purpose: a search
    flips hasPlace and unmounts that section, which used to close the prompt
