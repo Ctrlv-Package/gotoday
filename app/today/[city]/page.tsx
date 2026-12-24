@@ -2,6 +2,7 @@ import {notFound} from "next/navigation";
 import type {Metadata} from "next";
 import {cityFromSlug} from "../../../lib/cities";
 import {todaysEventsNear} from "../../../lib/todayPages";
+import {listAttractionsByTown} from "../../../lib/attractions";
 import {todayIn, DEFAULT_TZ} from "../../../lib/time";
 import {fmtDate} from "../../../lib/event-detail";
 import CityDay, {cityMetadata} from "../CityDay";
@@ -18,6 +19,7 @@ export default async function CityTodayPage({params}: {params: Promise<{city: st
   const {city} = await params; const name = cityFromSlug(city);
   if (!name) notFound();
   const events = await todaysEventsNear(name).catch(() => []);
+  const places = await listAttractionsByTown(name).catch(() => []);
   const todayLabel = fmtDate(new Date(`${todayIn(DEFAULT_TZ)}T12:00:00Z`), {weekday: "long", month: "long", day: "numeric"}, "UTC");
-  return <CityDay city={name} events={events} todayLabel={todayLabel} />;
+  return <CityDay city={name} events={events} todayLabel={todayLabel} places={places} />;
 }

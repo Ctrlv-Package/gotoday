@@ -10,7 +10,7 @@ const kind=(p?:string):Where|null=>!p?null:p==="/"?"events":/^\/me\b/.test(p)?"m
 /** "← Back": returns to the GoToday page you came from and says which (My GoToday, the event, events) —
  *  keeps your scroll and filters. With no GoToday page before this one (opened from a link, or after Google
  *  sign-in), goes to the home page with your last search restored. */
-export default function BackToEvents({label}:{label?:string}){
+export default function BackToEvents({label,href}:{label?:string;href?:string}){
  const router=useRouter(),path=usePathname();
  const {t}=useT();
  const [from,setFrom]=useState<Where|null>(null);
@@ -19,8 +19,8 @@ export default function BackToEvents({label}:{label?:string}){
  },[path]);
  const go=()=>{
   if(from&&history.length>1){router.back();return}
-  try{sessionStorage.setItem("gotoday:openedEvent","1")}catch{}   // home page: bring back the last search
-  router.push("/");
+  if(!href)try{sessionStorage.setItem("gotoday:openedEvent","1")}catch{}   // home page: bring back the last search
+  router.push(href||"/");
  };
  const text=label||(from==="me"?t("Back to My GoToday"):from==="event"?t("Back to event"):from==="page"?t("Back"):t("Back to events"));
  return <button type="button" className="backBtn" onClick={go} aria-label={text} title={text}>
