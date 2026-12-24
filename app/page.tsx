@@ -19,8 +19,6 @@ export default function Home(){
  const[soon,setSoon]=useState<{place:string|null}|null>(null),[events,setEvents]=useState<EventItem[]>([]),[loading,setLoading]=useState(false),[message,setMessage]=useState(""),[toast,setToast]=useState("");
  // Places that match the search box by name — shown on the Places tab while a search is active, never interleaved with the dated results.
  const[places,setPlaces]=useState<{slug:string;name:string;town:string;category:string;paid:boolean;priceText:string|null;imageUrl:string|null;miles:number|null}[]>([]);
- // Nearest places for the home page's "Places to go" section below the hero.
- const[nearPlaces,setNearPlaces]=useState<typeof places>([]);
  // Events / Places tab switch, shown while a search is active. Events is the
  // default; the two lists are never shown together, never interleaved.
  const[resultTab,setResultTab]=useState<"events"|"places">("events");
@@ -123,24 +121,13 @@ export default function Home(){
   const t=setTimeout(()=>{
    try{const u=new URLSearchParams(location.search);if(qq)u.set("q",qq);else u.delete("q");history.replaceState(null,"",`${location.pathname}${u.toString()?`?${u}`:""}`)}catch{}
    load(searchedZip,range,coords,radius,qq);
-   // Places match by name too, in their own group below the dated results.
+   // Places match by name too, shown on the Places tab.
    if(qq.length>=2){const pq=new URLSearchParams({q:qq});if(coords){pq.set("lat",String(coords.lat));pq.set("lng",String(coords.lng))}
     fetch("/api/places?"+pq,{cache:"no-store"}).then(r=>r.json()).then(d=>setPlaces(d.places||[])).catch(()=>setPlaces([]))}
    else setPlaces([]);
   },500);
   return()=>clearTimeout(t);
  },[query]);
-
- // Nearest places for the "Places to go" section: the visitor's precise coords
- // when known, else the searched ZIP, else the edge/default location the API
- // falls back to — the same proximity order as the /places browse.
- useEffect(()=>{
-  if(!restored)return;
-  const pq=new URLSearchParams();
-  if(coords){pq.set("lat",String(coords.lat));pq.set("lng",String(coords.lng))}
-  else if(searchedZip)pq.set("zip",searchedZip);
-  fetch("/api/places?"+pq,{cache:"no-store"}).then(r=>r.json()).then(d=>setNearPlaces(d.places||[])).catch(()=>setNearPlaces([]));
- },[restored,coords,searchedZip]);
 
  // A search can start from far down the page (the sample strip): jump to the
  // results right away so the "Searching…" state is visible at once, instead of
@@ -258,15 +245,6 @@ export default function Home(){
     {locNote&&!locErr&&<p className="muted" style={{textAlign:"center",fontSize:14,margin:"8px 0 0"}}>{locNote}</p>}
    </div>
   </section>
-
-  {/* "Places to go" on the home page itself — below the hero, above the feed, so a
-   user scrolling the home page cannot miss it. Hidden while a search is active:
-   then Places lives in the tab switch above the results. */}
-  {!query.trim()&&nearPlaces.length>0&&<section className="content placesHome">
-   <div className="resultsHead"><div className="kicker">{t("Places").toUpperCase()}</div><h2>{t("Places to go")}</h2></div>
-   <div className="grid">{nearPlaces.map(p=><PlaceCard key={p.slug} p={p}/>)}</div>
-   <p className="placesMore"><a href="/places">{t("See all places")} →</a></p>
-  </section>}
 
   {!hasPlace&&<section className="content start" id="results">
    <div className="startIcon">📍</div>

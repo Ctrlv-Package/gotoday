@@ -153,11 +153,11 @@ test("search API: places match by name, with distance when the visitor is known"
  assert.ok(route.includes("milesToPlace("),"route adds distance when lat/lng are given");
 });
 
-test("places API: no query returns the nearest places, capped; search is proximity-ordered",()=>{
+test("places API: search only, proximity-ordered; short queries return nothing",()=>{
  const route=readFileSync(new URL("../app/api/places/route.ts",import.meta.url),"utf8");
- assert.ok(route.includes("listAttractions("),"no-query branch lists the attractions");
- assert.ok(route.includes("sortPlacesByDistance("),"both branches order nearest first");
- assert.ok(route.includes("slice(0,4)"),"nearest list is capped for the home section");
+ assert.ok(!route.includes("listAttractions("),"no no-query branch: the home section is gone");
+ assert.ok(route.includes("if(q.length<2)return NextResponse.json({places:[]}"),"short queries return nothing");
+ assert.ok(route.includes("sortPlacesByDistance("),"search matches order nearest first");
  assert.ok(route.includes("zipCoords("),"a searched ZIP resolves the same way events resolve it");
  assert.ok(route.includes("visitorFromHeaders("),"edge location when no coords or ZIP");
  assert.ok(route.includes("DEFAULT_VISITOR"),"default location fallback");
@@ -177,22 +177,8 @@ test("home search: Events / Places tabs switch the results, never interleaved",(
  assert.ok(home.includes("No places match that search."),"places tab has an empty state");
 });
 
-test("home: 'Places to go' section below the hero, above the feed",()=>{
- const home=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
- assert.ok(home.includes("placesHome"),"home renders a Places to go section");
- assert.ok(home.includes("nearPlaces"),"home fetches the nearest places");
- assert.ok(home.includes("See all places"),"section links to the full browse");
- // Below the hero, above the dated feed: the section marker comes after the hero
- // closes and before the results section opens.
- const heroEnd=home.indexOf("</section>",home.indexOf('className="hero"'));
- assert.ok(heroEnd>0&&home.indexOf("placesHome")>heroEnd,"section is below the hero");
- assert.ok(home.indexOf("placesHome")<home.indexOf('id="results"'),"section is above the results");
- // Hidden while a search is active: then Places lives in the tab switch.
- assert.ok(home.includes("!query.trim()&&nearPlaces.length>0"),"section hides during search");
-});
-
-test("new strings are translated (Events, See all places, No places match)",()=>{
- for(const s of ["Events","See all places","No places match that search."]){
+test("new strings are translated (Events, No places match)",()=>{
+ for(const s of ["Events","No places match that search."]){
   assert.ok(ES[s],`ES missing ${s}`);
   assert.ok(RU[s],`RU missing ${s}`);
  }
