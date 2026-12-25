@@ -367,6 +367,21 @@ test("tabs sit centered in the band, letters dead-center in each pill",()=>{
  assert.ok(home.includes("🔥 {t(\"Popular\")}")&&home.includes("❤️ {t(\"Favorites\")}"),"Popular/Favorites buttons markup unchanged");
 });
 
+test("Events / Places switch is full-width with 44px pills on mobile",()=>{
+ const css=readFileSync(new URL("../app/globals.css",import.meta.url),"utf8");
+ // On a phone the switch was a narrow shrink-to-fit track (~100px wide, 13px
+ // text, ~31px pills) next to the full-width All / Popular / Favorites row —
+ // it read as tiny. Mobile only, the switch fills the band with 44px pills
+ // and 15px labels; the labels stay dead-center via the .resultTabs button
+ // flex centering. Desktop and the mode row keep exactly the style they had.
+ assert.ok(css.includes(`@media(max-width:540px){
+  .resultTabs{flex:1}
+  .resultTabs button{flex:1 1 0;min-width:0;height:44px;padding:0 8px;font-size:15px}
+}`),"mobile switch is full-width, 44px pills, 15px labels");
+ assert.ok(css.includes(".modeTabs button{border:0;background:transparent;padding:9px 18px;border-radius:999px;font-weight:800;font-size:14px;color:#4b5563;cursor:pointer;white-space:nowrap}"),"shared modeTabs button rule unchanged");
+ assert.ok(css.includes(".resultTabs button{display:inline-flex;align-items:center;justify-content:center;line-height:1}"),"switch buttons still center their text");
+});
+
 test("header pills: EN, Sign in, Create event share one height, text centered",()=>{
  const css=readFileSync(new URL("../app/globals.css",import.meta.url),"utf8");
  // All three header pills are a fixed 36px like .langBtn was already — the

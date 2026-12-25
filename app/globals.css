@@ -740,6 +740,18 @@ a.linkBtn{text-decoration:none}
 @media(max-width:360px){.modeTabs button{font-size:12px;padding:9px 2px}}
 @media(max-width:540px){.modeTabs button{flex:1 1 auto;min-width:auto;overflow:visible;text-overflow:clip;white-space:nowrap}}
 
+/* Events / Places switch on mobile only (Dec 24): the shared .modeTabs
+   mobile rules leave the switch a narrow shrink-to-fit track (~100px wide,
+   13px text, ~31px pills) while the All / Popular / Favorites row spans the
+   full width — on a phone the switch reads as tiny next to it. On mobile the
+   switch goes full-width with 44px pills and 15px labels, matching the mode
+   row's footprint; the labels stay dead-center (the .resultTabs button flex
+   centering above still applies). Desktop and the mode row are untouched. */
+@media(max-width:540px){
+  .resultTabs{flex:1}
+  .resultTabs button{flex:1 1 0;min-width:0;height:44px;padding:0 8px;font-size:15px}
+}
+
 /* RSVP to a person (text / call / email) and the form's RSVP options */
 .efRsvp{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}
 .efRsvp legend{font-weight:700;margin-bottom:8px}
