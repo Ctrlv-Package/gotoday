@@ -1,0 +1,84 @@
+Quality audit: 2561 live listings, 215 sources
+  venue-is-address: 171
+  duplicate-image: 144
+  missing-time: 141
+  family-no-signal: 1
+  Ticketmaster: 270 events, 0 family-no-signal, 93 stock, 0 no image
+  Miami-Dade Public Library: 200 events, 0 family-no-signal, 182 stock, 0 no image
+  Orange County Library System: 180 events, 0 family-no-signal, 177 stock, 0 no image
+  Broward County Library: 114 events, 0 family-no-signal, 47 stock, 0 no image
+  Montgomery County Public Libraries: 105 events, 0 family-no-signal, 28 stock, 0 no image
+  Boston Public Library: 94 events, 0 family-no-signal, 10 stock, 0 no image
+  DC Public Library: 88 events, 0 family-no-signal, 8 stock, 0 no image
+  Jacksonville Public Library: 86 events, 0 family-no-signal, 85 stock, 0 no image
+  Tampa-Hillsborough County Public Library: 74 events, 0 family-no-signal, 15 stock, 0 no image
+  Charlotte Mecklenburg Library: 71 events, 0 family-no-signal, 49 stock, 0 no image
+  Smithsonian: 53 events, 0 family-no-signal, 0 stock, 0 no image
+  Stone Mountain Park: 48 events, 0 family-no-signal, 0 stock, 0 no image
+Photos: checked 1028 stored image(s), 0 broken, 144 duplicate
+  DUPLICATE same photo as "Winter Break Blast Camp" (db-9069156) — "Fun Days Off" (db-6685050, City of Coral Springs)
+  DUPLICATE same photo as "Sprouting STEM Early Childhood Learning Little Sprouts Blossoming Character Class (18 Months – 36 Months)" (db-6811301) — "Sprouting STEM Early Childhood Learning Little Seedlings Class (6 Months – 18 Months)" (db-6811296, Museum of Discovery and Science)
+  DUPLICATE same photo as "Sprouting STEM Early Childhood Learning Little Seedlings Class (6 Months – 18 Months)" (db-7115017) — "Sprouting STEM Early Childhood Learning Little Sprouts Blossoming Character Class (18 Months – 36 Months)" (db-7115016, Museum of Discovery and Science)
+  DUPLICATE same photo as "Hamilton (Touring)" (db-7433464) — "Hamilton" (db-6405818, Ticketmaster)
+  DUPLICATE same photo as "Metafaction Productions Presents: A Stoner Christmas Spectacular ft. Girthworm, Sons of Greenwich, Witches Tears" (db-6531206) — "Ollie Gullick" (db-6531202, Ticketmaster)
+  DUPLICATE same photo as "Mood" (db-6787593) — "Juhraj, Grizzlies" (db-6787590, Ticketmaster)
+  DUPLICATE same photo as "Permaculture" (db-9292375) — "Community Gardening" (db-8739435, City of North Miami)
+  DUPLICATE same photo as "Talking is Teaching - Talk, Read, Sing for Toddlers" (db-6681108), "Talking is Teaching - Talk, Read, Sing for Preschoolers" (db-6681111) — "Stay & Play: Early Literacy Story/Playtime @ the Library" (db-6663165, Broward County Library)
+  DUPLICATE same photo as "Family Storytime" (db-7783829) — "Twilight Tales: Family Storytime" (db-6790784, Broward County Library)
+  DUPLICATE same photo as "Civics Scavenger Hunt" (db-9364542) — "Baby Storytime" (db-6968854, Broward County Library)
+  DUPLICATE same photo as "Gumbo Limbo Aglow" (db-8738794) — "Winter Wonderland" (db-10260396, City of Plantation · Instagram)
+  DUPLICATE same photo as "Pop-Up Pages" (db-7302964) — "Talking is Teaching - Talk, Read, Sing for Preschoolers" (db-6808204, Miami-Dade Public Library)
+  DUPLICATE same photo as "Winter Break Camp (Week 2)" (db-8977088) — "Community Audiobook Recording: Don Quixote" (db-7463532, Miami-Dade Public Library)
+  DUPLICATE same photo as "The Paper Cuts: Young Adult Book Club" (db-6681157) — "Write-Up: Teen Book Reviews" (db-6681138, Miami-Dade Public Library)
+  DUPLICATE same photo as "Tai Chi" (db-9836595) — "Winter Break Blast Camp" (db-9346578, City of Boca Raton)
+  DUPLICATE same photo as "POW in The Park: Our Town by Thornton Wilder" (db-8749550) — "Meet Violet Beauregarde" (db-10071938, Slow Burn Theatre Company · Instagram)
+  DUPLICATE same photo as "Baby & Me Craft Time" (db-7114130) — "Baby Loves Books" (db-7064944, Palm Beach County Library)
+  DUPLICATE same photo as "Thought Monkey" (db-7774158), "Apache Dragon" (db-7774163), "The Banyans" (db-7774167) — "Brass Evolution" (db-7774155, Weekend Broward · Instagram)
+  DUPLICATE same photo as "Rock & Roses" (db-7774160), "Groove 2.0" (db-7774166) — "Bootleg" (db-7774156, Weekend Broward · Instagram)
+  DUPLICATE same photo as "Angel Riot" (db-7774164), "That Band" (db-7774165) — "Rough Shot" (db-7774159, Weekend Broward · Instagram)
+  DUPLICATE same photo as "Tai Chi for Beginners" (db-9836463) — "Sound Therapy for Seniors (UN)" (db-10391421, City of Miami Beach)
+  DUPLICATE same photo as "Bingo for Seniors (UN)" (db-10446933), "Choir for Seniors (UN)" (db-10497795) — "Dance Fusion for Seniors (UN) - Tue" (db-10446924, City of Miami Beach)
+  DUPLICATE same photo as "Roy Jenkins Pool Aquatics Holiday Hours" (db-10260766) — "Loretta Ingraham Pool Aquatics Holiday Hours" (db-10260765, Tampa Parks & Rec · Instagram)
+  DUPLICATE same photo as "Book to Screen Discussion" (db-6973946), "Curious about Cursive" (db-6973953) — "What Do I Read Next?" (db-6973932, Tampa-Hillsborough County Public Library)
+  DUPLICATE same photo as "Introduction to BrainFuse HelpNow" (db-6973947) — "Intro to Brainfuse for HelpNow" (db-6973943, Tampa-Hillsborough County Public Library)
+  DUPLICATE same photo as "The Pint Sized Noon Year’s Eve Party" (db-8745869) — "Noon Year’s Party" (db-8556228, Largo Recreation · Instagram)
+  DUPLICATE same photo as "Sew Confident! 4-Part Beginner Sewing Series" (db-9876813) — "Crochet/Knit" (db-6685179, City of Orlando)
+  DUPLICATE same photo as "Podcast Booth Fundamentals" (db-6983478) — "Senior Planet Computer" (db-6933262, City of Orlando)
+  DUPLICATE same photo as "The Kings of Latin Jazz: Tito Puente, Jr. & Nestor Torres - Together" (db-9832824) — "The Kings of Latin Jazz: Tito Puente, Jr. & Nestor Torres - Together" (db-10428306, Lake Eola Park / Downtown Orlando)
+  DUPLICATE same photo as "Teen Art Show - Call for Submissions" (db-9293702) — "Reel Short Teen Film Festival - Call for Submissions" (db-10026385, Winter Park Library)
+  DUPLICATE same photo as "Hearts of Gold Therapy Dogs" (db-6423964) — "READing Paws" (db-6423957, Orange County Library System)
+  DUPLICATE same photo as "Microsoft Excel Nivel 1" (db-6676243), "Microsoft Excel Level 4" (db-9876812) — "Melrose Reservation - Audio Studio (4 hrs)" (db-10022530, Orange County Library System)
+  DUPLICATE same photo as "Microsoft Excel Nivel 2" (db-6676270) — "Email Level 1" (db-6676251, Orange County Library System)
+  DUPLICATE same photo as "The Nutcracker" (db-8589502) — "The Nutcracker — A Central Florida Holiday Tradition | STEINMETZ HALL" (db-10201405, Dr. Phillips Center for the Performing Arts)
+  DUPLICATE same photo as "Years Eve Party at the Museum" (db-7241902) — "Years Eve Storytime" (db-10121886, Orlando Science Center)
+  DUPLICATE same photo as "Mindful Start Family Yoga" (db-9876860) — "Dr. Seuss' How the Grinch Stole Christmas" (db-6991412, Downtown Winter Garden · Instagram)
+  DUPLICATE same photo as "I Spy Winter Challenge" (db-6664519) — "Books & Beads" (db-6661247, Jacksonville Public Library)
+  DUPLICATE same photo as "Make Something Monday" (db-6661271) — "Ex Libris Zine Collab" (db-6661270, Jacksonville Public Library)
+  DUPLICATE same photo as "Preschool Storytime: Letter S" (db-6974104) — "Sensory Friendly Storytime" (db-6964860, Jacksonville Public Library)
+  DUPLICATE same photo as "Ugly Sweater Atl 2026" (db-10699111) — "Bamboo Atlanta Saturday Night Free Entry W/ Rsvp or Older]" (db-10699110, AllEvents Atlanta)
+  DUPLICATE same photo as "Baby/Toddler Storytime" (db-6943807) — "Baby & Toddler Storytime" (db-6943706, Charlotte Mecklenburg Library)
+  DUPLICATE same photo as "Preschool Storytime: Listen and Move" (db-6944072) — "Toddler Storytime" (db-6943634, Charlotte Mecklenburg Library)
+  DUPLICATE same photo as "Playtime" (db-8620343) — "Preschool Storytime" (db-6944063, Charlotte Mecklenburg Library)
+  DUPLICATE same photo as "YFS Seniors Event" (db-9346648) — "Years Eve Celebration" (db-9199844, Arlington County)
+  DUPLICATE same photo as "Christmas Day - Friday collection for trash, recycle, and food waste will be collected" (db-8739885) — "Exclusive Holiday Escape — Save 15%" (db-10512790, Georgetown BID)
+  DUPLICATE same photo as "It’s tiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiime" (db-8746894) — "The Lodge at CUT Above" (db-10512826, Georgetown BID)
+  DUPLICATE same photo as "Tai Chi & Qigong - In-person" (db-9873463) — "Teen Mental Resilience" (db-6417116, Montgomery County Public Libraries)
+  DUPLICATE same photo as "English Conversation Group - Saturdays -In person" (db-9873469), "English Conversation Club -- In-person" (db-9873476) — "Club de Conversación en Español - In-person" (db-6417119, Montgomery County Public Libraries)
+  DUPLICATE same photo as "Play Date at the Maggie Nightingale Library" (db-6417115) — "Play Date at the Library" (db-6417113, Montgomery County Public Libraries)
+  DUPLICATE same photo as "Georgetown Library English Conversation Club" (db-9859876) — "English Conversation Group" (db-9859875, DC Public Library)
+  DUPLICATE same photo as "Mahjong Night 麻将之夜" (db-6787494) — "Come Play Mahjong" (db-6787460, DC Public Library)
+  DUPLICATE same photo as "College Park Youth Choir" (db-9346651) — "Musical Storytime" (db-7088537, Loudoun County Public Library)
+  DUPLICATE same photo as "Spanish Conversation at Shirlington" (db-7679059) — "Spanish Conversation at Columbia Pike" (db-7679058, Arlington Public Library)
+  DUPLICATE same photo as "Ocean Topics Cart Chat" (db-6661347) — "Coral Reef Tank Talk" (db-6661346, Smithsonian)
+  DUPLICATE same photo as "Drop-in Play" (db-6793278) — "All Together Now (All ages)" (db-6768986, Howard County Library System)
+  DUPLICATE same photo as "Baby Storytime" (db-6962702) — "Play Partners (infant-23 months with adult)" (db-6936535, Howard County Library System)
+  DUPLICATE same photo as "Baby Storytime at Chevy Chase" (db-6970325) — "Free Play" (db-6940597, Anne Arundel County Public Library)
+  DUPLICATE same photo as "Main - Movie: Paw Patrol: The Dino Movie" (db-6843209) — "Drop In Kandi Crafternoon (for teens)" (db-6840247, Medford Public Library)
+  DUPLICATE same photo as "Year's Eve" (db-9436859) — "Library Closes at 5PM" (db-7086579, Medford Public Library)
+  DUPLICATE same photo as "McAuliffe - Yarn Social" (db-7089373) — "Main - Yarn Social Hour" (db-7089369, Framingham Public Library)
+  DUPLICATE same photo as "Year's Eve Closing" (db-7089376) — "Bookmobile - Shillman House" (db-7089371, Framingham Public Library)
+  DUPLICATE same photo as "Main - Noon Years Eve Party" (db-7089745) — "McAuliffe - Noon Years Eve Party" (db-7089377, Framingham Public Library)
+  DUPLICATE same photo as "Caregiver Support Group" (db-9829117) — "Social Services Navigator" (db-6835474, Beverly Public Library)
+  DUPLICATE same photo as "Main - Indoor Snowball Fight" (db-7021268) — "Movie Matinee" (db-7011839, Cary Memorial Library)
+  DUPLICATE same photo as "Family Story Time" (db-7086562) — "Toddler Time" (db-7083728, Waltham Public Library)
+Report written to out/quality.json
