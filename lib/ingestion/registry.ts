@@ -286,6 +286,120 @@ export const SEED_SOURCES:SourceConfig[]=[
  {name:"Ticketmaster Portland ME",platform:"ticketmaster",params:{latlong:"43.6591,-70.2568",radius:35,label:"Portland ME"},source_type:"ticketing",url:"https://www.ticketmaster.com",priority:60,region:"portland-me"},
  {name:"Ticketmaster Bangor",platform:"ticketmaster",params:{latlong:"44.8012,-68.7778",radius:45,label:"Bangor"},source_type:"ticketing",url:"https://www.ticketmaster.com",priority:60,region:"bangor"},
  {name:"Ticketmaster Burlington VT",platform:"ticketmaster",params:{latlong:"44.4759,-73.2121",radius:40,label:"Burlington VT"},source_type:"ticketing",url:"https://www.ticketmaster.com",priority:60,region:"burlington-vt"},
+ // ---- AllEvents city weekend pages (second net for organized events) ----
+ // AllEvents lists what towns post to AllEvents/Facebook/Eventbrite — town festivals,
+ // fairs, markets, concerts the town calendars miss when a town announces outside its
+ // calendar (e.g. Davie's Lighting of the Greens, Dec 2026). Server-rendered list
+ // pages, read by the webpage platform; one per East Coast metro (Ticketmaster roster).
+ // Slugs are AllEvents' own canonical forms, verified live Dec 24, 2026: a suffixed
+ // alias redirects to the bare slug when the bare slug IS that city (augusta-ga ->
+ // /augusta/), and stays suffixed when the bare slug belongs elsewhere (columbus-ga,
+ // greenville-sc, wilmington-nc, portland-me, portsmouth-nh, manchester-nh).
+ // NOT seeded, with reasons: Erie (no AllEvents page — /erie/ and /erie-pa/ both 404);
+ // Cape Cod (no page — Hyannis covers the metro); Long Island, White Plains, New London
+ // (self-redirect loop, unreadable by the server reader); the /treasure-coast/ slug
+ // (resolves to Treasure Island, FL — the metro is covered by Port St. Lucie instead).
+ // Florida
+ {name:"AllEvents Davie",platform:"webpage",params:{url:"https://allevents.in/davie/this-weekend",city:"Davie, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/davie/this-weekend",priority:70,region:"broward"},
+ {name:"AllEvents Fort Lauderdale",platform:"webpage",params:{url:"https://allevents.in/fort-lauderdale/this-weekend",city:"Fort Lauderdale, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/fort-lauderdale/this-weekend",priority:70,region:"broward"},
+ {name:"AllEvents Miami",platform:"webpage",params:{url:"https://allevents.in/miami/this-weekend",city:"Miami, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/miami/this-weekend",priority:70,region:"miami-dade"},
+ {name:"AllEvents Orlando",platform:"webpage",params:{url:"https://allevents.in/orlando/this-weekend",city:"Orlando, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/orlando/this-weekend",priority:70,region:"orlando"},
+ {name:"AllEvents Tampa",platform:"webpage",params:{url:"https://allevents.in/tampa/this-weekend",city:"Tampa, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/tampa/this-weekend",priority:70,region:"tampa"},
+ {name:"AllEvents Jacksonville",platform:"webpage",params:{url:"https://allevents.in/jacksonville/this-weekend",city:"Jacksonville, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/jacksonville/this-weekend",priority:70,region:"jacksonville"},
+ {name:"AllEvents Daytona Beach",platform:"webpage",params:{url:"https://allevents.in/daytona-beach/this-weekend",city:"Daytona Beach, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/daytona-beach/this-weekend",priority:70,region:"volusia"},
+ {name:"AllEvents Melbourne",platform:"webpage",params:{url:"https://allevents.in/melbourne-fl/this-weekend",city:"Melbourne, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/melbourne-fl/this-weekend",priority:70,region:"spacecoast"},
+ {name:"AllEvents Port St. Lucie",platform:"webpage",params:{url:"https://allevents.in/port-st-lucie/this-weekend",city:"Port St. Lucie, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/port-st-lucie/this-weekend",priority:70,region:"treasurecoast"},
+ {name:"AllEvents Sarasota",platform:"webpage",params:{url:"https://allevents.in/sarasota/this-weekend",city:"Sarasota, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/sarasota/this-weekend",priority:70,region:"sarasota"},
+ {name:"AllEvents Fort Myers",platform:"webpage",params:{url:"https://allevents.in/fort-myers/this-weekend",city:"Fort Myers, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/fort-myers/this-weekend",priority:70,region:"swfl"},
+ {name:"AllEvents Naples",platform:"webpage",params:{url:"https://allevents.in/naples/this-weekend",city:"Naples, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/naples/this-weekend",priority:70,region:"swfl"},
+ {name:"AllEvents Lakeland",platform:"webpage",params:{url:"https://allevents.in/lakeland/this-weekend",city:"Lakeland, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/lakeland/this-weekend",priority:70,region:"polk"},
+ {name:"AllEvents Gainesville",platform:"webpage",params:{url:"https://allevents.in/gainesville/this-weekend",city:"Gainesville, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/gainesville/this-weekend",priority:70,region:"gainesville"},
+ {name:"AllEvents Ocala",platform:"webpage",params:{url:"https://allevents.in/ocala/this-weekend",city:"Ocala, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/ocala/this-weekend",priority:70,region:"gainesville"},
+ {name:"AllEvents Tallahassee",platform:"webpage",params:{url:"https://allevents.in/tallahassee/this-weekend",city:"Tallahassee, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/tallahassee/this-weekend",priority:70,region:"tallahassee"},
+ {name:"AllEvents Pensacola",platform:"webpage",params:{url:"https://allevents.in/pensacola/this-weekend",city:"Pensacola, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/pensacola/this-weekend",priority:70,region:"panhandle",timezone:"America/Chicago"},
+ {name:"AllEvents Panama City",platform:"webpage",params:{url:"https://allevents.in/panama-city/this-weekend",city:"Panama City, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/panama-city/this-weekend",priority:70,region:"panhandle",timezone:"America/Chicago"},
+ {name:"AllEvents Key West",platform:"webpage",params:{url:"https://allevents.in/key-west/this-weekend",city:"Key West, FL",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/key-west/this-weekend",priority:70,region:"keys"},
+ // Georgia
+ {name:"AllEvents Atlanta",platform:"webpage",params:{url:"https://allevents.in/atlanta/this-weekend",city:"Atlanta, GA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/atlanta/this-weekend",priority:70,region:"atlanta"},
+ {name:"AllEvents Savannah",platform:"webpage",params:{url:"https://allevents.in/savannah/this-weekend",city:"Savannah, GA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/savannah/this-weekend",priority:70,region:"savannah"},
+ {name:"AllEvents Augusta",platform:"webpage",params:{url:"https://allevents.in/augusta/this-weekend",city:"Augusta, GA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/augusta/this-weekend",priority:70,region:"augusta"},
+ {name:"AllEvents Athens GA",platform:"webpage",params:{url:"https://allevents.in/athens-ga/this-weekend",city:"Athens, GA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/athens-ga/this-weekend",priority:70,region:"athens"},
+ {name:"AllEvents Macon",platform:"webpage",params:{url:"https://allevents.in/macon/this-weekend",city:"Macon, GA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/macon/this-weekend",priority:70,region:"macon"},
+ {name:"AllEvents Columbus GA",platform:"webpage",params:{url:"https://allevents.in/columbus-ga/this-weekend",city:"Columbus, GA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/columbus-ga/this-weekend",priority:70,region:"columbus"},
+ // North Carolina
+ {name:"AllEvents Charlotte",platform:"webpage",params:{url:"https://allevents.in/charlotte/this-weekend",city:"Charlotte, NC",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/charlotte/this-weekend",priority:70,region:"charlotte"},
+ {name:"AllEvents Raleigh",platform:"webpage",params:{url:"https://allevents.in/raleigh/this-weekend",city:"Raleigh, NC",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/raleigh/this-weekend",priority:70,region:"triangle"},
+ {name:"AllEvents Durham",platform:"webpage",params:{url:"https://allevents.in/durham/this-weekend",city:"Durham, NC",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/durham/this-weekend",priority:70,region:"triangle"},
+ {name:"AllEvents Greensboro",platform:"webpage",params:{url:"https://allevents.in/greensboro/this-weekend",city:"Greensboro, NC",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/greensboro/this-weekend",priority:70,region:"triad"},
+ {name:"AllEvents Winston-Salem",platform:"webpage",params:{url:"https://allevents.in/winston-salem/this-weekend",city:"Winston-Salem, NC",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/winston-salem/this-weekend",priority:70,region:"triad"},
+ {name:"AllEvents Asheville",platform:"webpage",params:{url:"https://allevents.in/asheville/this-weekend",city:"Asheville, NC",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/asheville/this-weekend",priority:70,region:"asheville"},
+ {name:"AllEvents Wilmington NC",platform:"webpage",params:{url:"https://allevents.in/wilmington-nc/this-weekend",city:"Wilmington, NC",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/wilmington-nc/this-weekend",priority:70,region:"wilmington"},
+ {name:"AllEvents Fayetteville NC",platform:"webpage",params:{url:"https://allevents.in/fayetteville/this-weekend",city:"Fayetteville, NC",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/fayetteville/this-weekend",priority:70,region:"fayetteville"},
+ // South Carolina
+ {name:"AllEvents Charleston",platform:"webpage",params:{url:"https://allevents.in/charleston/this-weekend",city:"Charleston, SC",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/charleston/this-weekend",priority:70,region:"charleston"},
+ {name:"AllEvents Columbia SC",platform:"webpage",params:{url:"https://allevents.in/columbia/this-weekend",city:"Columbia, SC",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/columbia/this-weekend",priority:70,region:"columbia"},
+ {name:"AllEvents Greenville SC",platform:"webpage",params:{url:"https://allevents.in/greenville-sc/this-weekend",city:"Greenville, SC",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/greenville-sc/this-weekend",priority:70,region:"upstate"},
+ {name:"AllEvents Spartanburg",platform:"webpage",params:{url:"https://allevents.in/spartanburg/this-weekend",city:"Spartanburg, SC",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/spartanburg/this-weekend",priority:70,region:"upstate"},
+ {name:"AllEvents Myrtle Beach",platform:"webpage",params:{url:"https://allevents.in/myrtle-beach/this-weekend",city:"Myrtle Beach, SC",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/myrtle-beach/this-weekend",priority:70,region:"myrtle"},
+ {name:"AllEvents Hilton Head",platform:"webpage",params:{url:"https://allevents.in/hilton-head/this-weekend",city:"Hilton Head, SC",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/hilton-head/this-weekend",priority:70,region:"lowcountry"},
+ // DC, Maryland, Virginia, Delaware
+ {name:"AllEvents Washington DC",platform:"webpage",params:{url:"https://allevents.in/washington/this-weekend",city:"Washington, DC",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/washington/this-weekend",priority:70,region:"dcmetro"},
+ {name:"AllEvents Baltimore",platform:"webpage",params:{url:"https://allevents.in/baltimore/this-weekend",city:"Baltimore, MD",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/baltimore/this-weekend",priority:70,region:"baltimore"},
+ {name:"AllEvents Richmond",platform:"webpage",params:{url:"https://allevents.in/richmond/this-weekend",city:"Richmond, VA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/richmond/this-weekend",priority:70,region:"richmond"},
+ {name:"AllEvents Norfolk",platform:"webpage",params:{url:"https://allevents.in/norfolk/this-weekend",city:"Norfolk, VA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/norfolk/this-weekend",priority:70,region:"hamptonroads"},
+ {name:"AllEvents Charlottesville",platform:"webpage",params:{url:"https://allevents.in/charlottesville/this-weekend",city:"Charlottesville, VA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/charlottesville/this-weekend",priority:70,region:"cville"},
+ {name:"AllEvents Roanoke",platform:"webpage",params:{url:"https://allevents.in/roanoke/this-weekend",city:"Roanoke, VA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/roanoke/this-weekend",priority:70,region:"roanoke"},
+ {name:"AllEvents Wilmington DE",platform:"webpage",params:{url:"https://allevents.in/wilmington/this-weekend",city:"Wilmington, DE",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/wilmington/this-weekend",priority:70,region:"delmarva"},
+ {name:"AllEvents Ocean City",platform:"webpage",params:{url:"https://allevents.in/ocean-city/this-weekend",city:"Ocean City, MD",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/ocean-city/this-weekend",priority:70,region:"delmarva"},
+ // Pennsylvania
+ {name:"AllEvents Philadelphia",platform:"webpage",params:{url:"https://allevents.in/philadelphia/this-weekend",city:"Philadelphia, PA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/philadelphia/this-weekend",priority:70,region:"philly"},
+ {name:"AllEvents Pittsburgh",platform:"webpage",params:{url:"https://allevents.in/pittsburgh/this-weekend",city:"Pittsburgh, PA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/pittsburgh/this-weekend",priority:70,region:"pittsburgh"},
+ {name:"AllEvents Allentown",platform:"webpage",params:{url:"https://allevents.in/allentown/this-weekend",city:"Allentown, PA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/allentown/this-weekend",priority:70,region:"lehigh"},
+ {name:"AllEvents Harrisburg",platform:"webpage",params:{url:"https://allevents.in/harrisburg/this-weekend",city:"Harrisburg, PA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/harrisburg/this-weekend",priority:70,region:"lancaster"},
+ {name:"AllEvents Lancaster",platform:"webpage",params:{url:"https://allevents.in/lancaster/this-weekend",city:"Lancaster, PA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/lancaster/this-weekend",priority:70,region:"lancaster"},
+ {name:"AllEvents State College",platform:"webpage",params:{url:"https://allevents.in/state-college/this-weekend",city:"State College, PA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/state-college/this-weekend",priority:70,region:"central-pa"},
+ {name:"AllEvents Scranton",platform:"webpage",params:{url:"https://allevents.in/scranton/this-weekend",city:"Scranton, PA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/scranton/this-weekend",priority:70,region:"nepa"},
+ {name:"AllEvents Wilkes-Barre",platform:"webpage",params:{url:"https://allevents.in/wilkes-barre/this-weekend",city:"Wilkes-Barre, PA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/wilkes-barre/this-weekend",priority:70,region:"nepa"},
+ // New Jersey
+ {name:"AllEvents Newark",platform:"webpage",params:{url:"https://allevents.in/newark/this-weekend",city:"Newark, NJ",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/newark/this-weekend",priority:70,region:"nyc"},
+ {name:"AllEvents New Brunswick",platform:"webpage",params:{url:"https://allevents.in/new-brunswick/this-weekend",city:"New Brunswick, NJ",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/new-brunswick/this-weekend",priority:70,region:"central-nj"},
+ {name:"AllEvents Asbury Park",platform:"webpage",params:{url:"https://allevents.in/asbury-park/this-weekend",city:"Asbury Park, NJ",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/asbury-park/this-weekend",priority:70,region:"jersey-shore"},
+ {name:"AllEvents Atlantic City",platform:"webpage",params:{url:"https://allevents.in/atlantic-city/this-weekend",city:"Atlantic City, NJ",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/atlantic-city/this-weekend",priority:70,region:"south-jersey"},
+ // New York
+ {name:"AllEvents Albany",platform:"webpage",params:{url:"https://allevents.in/albany/this-weekend",city:"Albany, NY",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/albany/this-weekend",priority:70,region:"capital-ny"},
+ {name:"AllEvents Rochester",platform:"webpage",params:{url:"https://allevents.in/rochester/this-weekend",city:"Rochester, NY",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/rochester/this-weekend",priority:70,region:"rochester"},
+ {name:"AllEvents Buffalo",platform:"webpage",params:{url:"https://allevents.in/buffalo/this-weekend",city:"Buffalo, NY",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/buffalo/this-weekend",priority:70,region:"buffalo"},
+ {name:"AllEvents Syracuse",platform:"webpage",params:{url:"https://allevents.in/syracuse/this-weekend",city:"Syracuse, NY",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/syracuse/this-weekend",priority:70,region:"syracuse"},
+ {name:"AllEvents Poughkeepsie",platform:"webpage",params:{url:"https://allevents.in/poughkeepsie/this-weekend",city:"Poughkeepsie, NY",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/poughkeepsie/this-weekend",priority:70,region:"hudson"},
+ // Connecticut
+ {name:"AllEvents Bridgeport",platform:"webpage",params:{url:"https://allevents.in/bridgeport/this-weekend",city:"Bridgeport, CT",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/bridgeport/this-weekend",priority:70,region:"fairfield-ct"},
+ {name:"AllEvents New Haven",platform:"webpage",params:{url:"https://allevents.in/new-haven/this-weekend",city:"New Haven, CT",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/new-haven/this-weekend",priority:70,region:"newhaven"},
+ {name:"AllEvents Hartford",platform:"webpage",params:{url:"https://allevents.in/hartford/this-weekend",city:"Hartford, CT",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/hartford/this-weekend",priority:70,region:"hartford"},
+ // Rhode Island
+ {name:"AllEvents Providence",platform:"webpage",params:{url:"https://allevents.in/providence/this-weekend",city:"Providence, RI",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/providence/this-weekend",priority:70,region:"providence"},
+ // Massachusetts
+ {name:"AllEvents Boston",platform:"webpage",params:{url:"https://allevents.in/boston/this-weekend",city:"Boston, MA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/boston/this-weekend",priority:70,region:"boston"},
+ {name:"AllEvents Worcester",platform:"webpage",params:{url:"https://allevents.in/worcester/this-weekend",city:"Worcester, MA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/worcester/this-weekend",priority:70,region:"worcester"},
+ {name:"AllEvents Springfield MA",platform:"webpage",params:{url:"https://allevents.in/springfield/this-weekend",city:"Springfield, MA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/springfield/this-weekend",priority:70,region:"springfield-ma"},
+ {name:"AllEvents Hyannis",platform:"webpage",params:{url:"https://allevents.in/hyannis/this-weekend",city:"Hyannis, MA",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/hyannis/this-weekend",priority:70,region:"capecod"},
+ // New Hampshire
+ {name:"AllEvents Manchester NH",platform:"webpage",params:{url:"https://allevents.in/manchester-nh/this-weekend",city:"Manchester, NH",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/manchester-nh/this-weekend",priority:70,region:"southern-nh"},
+ {name:"AllEvents Portsmouth NH",platform:"webpage",params:{url:"https://allevents.in/portsmouth-nh/this-weekend",city:"Portsmouth, NH",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/portsmouth-nh/this-weekend",priority:70,region:"seacoast-nh"},
+ // Maine
+ {name:"AllEvents Portland ME",platform:"webpage",params:{url:"https://allevents.in/portland-me/this-weekend",city:"Portland, ME",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/portland-me/this-weekend",priority:70,region:"portland-me"},
+ {name:"AllEvents Bangor ME",platform:"webpage",params:{url:"https://allevents.in/bangor-me/this-weekend",city:"Bangor, ME",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/bangor-me/this-weekend",priority:70,region:"bangor"},
+ // Vermont
+ {name:"AllEvents Burlington VT",platform:"webpage",params:{url:"https://allevents.in/burlington-vt/this-weekend",city:"Burlington, VT",venue:"AllEvents"},source_type:"local-aggregator",url:"https://allevents.in/burlington-vt/this-weekend",priority:70,region:"burlington-vt"},
+ // ---- Holiday lights guides (South Florida only — regional guides) ----
+ // These carry dates and hours for the public displays, so the reader can publish
+ // them as dated events. Homes on the guides carry no dates/hours: they stay out
+ // of the event feed (missing-time rule) and are covered as Places instead.
+ // miamionthecheap's Broward lights page is NOT seeded: it returns 403 to server
+ // fetches even with the reader's own headers, so the reader would fail every read.
+ // Its dated displays overlap the three guides below.
+ {name:"Noelly Christmas Lights",platform:"webpage",params:{url:"https://noelly.app/christmas-lights/miami",city:"Miami, FL",venue:"Noelly"},source_type:"local-aggregator",url:"https://noelly.app/christmas-lights/miami",priority:70,region:"south-florida"},
+ {name:"FundayFinder Holiday Lights",platform:"webpage",params:{url:"https://www.fundayfinder.com/best/holiday-lights",city:"Miami, FL",venue:"FundayFinder"},source_type:"local-aggregator",url:"https://www.fundayfinder.com/best/holiday-lights",priority:70,region:"south-florida"},
+ {name:"Mommy Poppins Holiday Lights",platform:"webpage",params:{url:"https://mommypoppins.com/miami-south-florida-kids/christmashanukkah/best-holiday-lights-drive-thru-light-shows-christmas-light-displays",city:"Miami, FL",venue:"Mommy Poppins"},source_type:"local-aggregator",url:"https://mommypoppins.com/miami-south-florida-kids/christmashanukkah/best-holiday-lights-drive-thru-light-shows-christmas-light-displays",priority:70,region:"south-florida"},
 
  ...INSTAGRAM_ACCOUNTS,
 ];

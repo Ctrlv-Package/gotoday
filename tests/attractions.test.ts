@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {ES,RU} from "../lib/i18n-dict";
-import {ATTRACTION_SEED,admissionLabel,isAttractionSlug,normVenueName,distanceText,fullAddress,milesToPlace,dateToYmd,PLACE_CATEGORIES,categoryLabel,sortPlacesByDistance,visitorFromHeaders,visitorFromOrigin,originQuery,DEFAULT_VISITOR,parseHours,isOpenOn,isOpenDuring,TIME_BUCKETS,rangeDays,placeMatchesFilters} from "../lib/attractions";
+import {ATTRACTION_SEED,admissionLabel,isAttractionSlug,normVenueName,distanceText,fullAddress,placeShareText,placeSharePath,milesToPlace,dateToYmd,PLACE_CATEGORIES,categoryLabel,sortPlacesByDistance,visitorFromHeaders,visitorFromOrigin,originQuery,DEFAULT_VISITOR,parseHours,isOpenOn,isOpenDuring,TIME_BUCKETS,rangeDays,placeMatchesFilters} from "../lib/attractions";
 
 // "Places to go" (Pedro, Dec 24, 2026): places get their own lane, never mixed into the
 // dated event feed. 2A-1 is the first slice only — the attractions table, the place page,
@@ -54,6 +54,16 @@ test("distanceText: one decimal in miles, empty when unknown",()=>{
  assert.equal(distanceText(null),"");
  assert.equal(distanceText(undefined),"");
  assert.equal(distanceText(NaN),"");
+});
+test("placeShareText: same shape as the event share text — name, hours when known, town",()=>{
+ assert.equal(placeShareText("Tinez Farms","Tue–Sun 10 AM–5 PM","Miami, FL"),"Tinez Farms — Tue–Sun 10 AM–5 PM · Miami, FL");
+ assert.equal(placeShareText("Tinez Farms",null,"Miami, FL"),"Tinez Farms — Miami, FL");
+ assert.equal(placeShareText("Tinez Farms",undefined,"Miami, FL"),"Tinez Farms — Miami, FL");
+ assert.equal(placeShareText("Tinez Farms","","Miami, FL"),"Tinez Farms — Miami, FL");
+});
+test("placeSharePath: the canonical place page path",()=>{
+ assert.equal(placeSharePath("tinez-farms"),"/places/tinez-farms");
+ assert.equal(placeSharePath("graziani-family-christmas-lights"),"/places/graziani-family-christmas-lights");
 });
 test("milesToPlace: Sunrise to Tinez Farms is a real drive, nulls stay null",()=>{
  const tinez={latitude:25.613937,longitude:-80.4766847};

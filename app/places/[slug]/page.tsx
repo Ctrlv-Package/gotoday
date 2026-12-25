@@ -2,12 +2,13 @@ import Link from "next/link";
 import SiteHeader from "../../components/SiteHeader";
 import BackToEvents from "../../components/BackToEvents";
 import HeroImage from "../../components/HeroImage";
+import ShareButton from "../../events/[id]/ShareButton";
 import {headers} from "next/headers";
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 import {getLang} from "../../../lib/lang-server";
 import {tFor,LOCALE} from "../../../lib/i18n";
-import {loadAttraction,admissionLabel,distanceText,fullAddress,milesToPlace,visitorFromOrigin} from "../../../lib/attractions";
+import {loadAttraction,admissionLabel,distanceText,fullAddress,milesToPlace,visitorFromOrigin,placeShareText} from "../../../lib/attractions";
 import {fmtDate,fmtTime,isAllDay,directionsForPlace,displayCase} from "../../../lib/event-detail";
 import {streetOnly} from "../../../lib/places";
 export const dynamic="force-dynamic";
@@ -59,6 +60,7 @@ export default async function PlacePage({params,searchParams}:{params:Promise<{s
    </div>
    {a.website&&<div className="ctaRow"><a className="btn primary" href={a.website} target="_blank" rel="noreferrer">{t("Official website")} ↗</a></div>}
    <p className="disclaimer">{t("Hours and prices can change. GoToday doesn't run this place — please confirm the hours and admission with the place before you go.")}</p>
+   <div className="ctaGrid"><ShareButton title={a.name} text={placeShareText(a.name,a.hours,a.town)}/></div>
    {a.goodToKnow&&<div className="goodToKnow" role="note"><span className="gtkIcon" aria-hidden="true">⚠️</span><div><b>{t("Good to know")}</b><p>{a.goodToKnow}</p></div></div>}
    {paras.length>0&&<section className="about"><h2>{t("About this place")}</h2>{paras.map((p,i)=><p key={i}>{p}</p>)}</section>}
    {map&&<section className="mapBox"><h2>{t("Location")}</h2><p className="muted">{where}</p><iframe title={`${t("Map")}: ${a.name}`} src={map} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/></section>}
