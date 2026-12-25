@@ -175,7 +175,7 @@ test("ATTRACTION_SEED: the Christmas homes — free, outdoor, guide-verified",()
  // the seed and in goodToKnow, never asserted as a verified schedule.
  assert.ok(g.hours.includes("6–10 PM"),`hours carry the typical window, got: ${g.hours}`);
  assert.ok((g.goodToKnow||"").includes("NOT verified for 2026"),"goodToKnow flags the hours as unverified");
- assert.equal(g.photoUrl,null,"no usable real photo yet — see the photo-gap test");
+ assert.ok((g.photoUrl||"").includes("i.ytimg.com/vi/HYnTOk1ktNs/hq2.jpg"),"frame from the Dec 2026 YouTube Shorts walkthrough of the actual display");
  const b=bySlug("barbusca-house");
  assert.ok(b);
  assert.equal(b.town,"Oakland Park, FL");
@@ -213,12 +213,12 @@ test("ATTRACTION_SEED: the Christmas homes — free, outdoor, guide-verified",()
 });
 
 // ---- The photo gap, named, not hidden ----
-// Graziani and Fuccile seed photo-less: the guide carries no photo of either
-// house, Instagram CDN links expire, and there is no Commons photo. A stock or
+// Fuccile seeds photo-less: the guide carries no photo of the house,
+// Instagram CDN links expire, and there is no Commons photo. A stock or
 // unrelated substitute is never the answer (Pedro's rule: the photo must be
 // related). seedAttractions backfills photo_url when a real photo is added.
-test("ATTRACTION_SEED: the two photo-less homes are a named gap",()=>{
- for(const slug of ["graziani-family-christmas-lights","fuccile-family-christmas-lights"]){
+test("ATTRACTION_SEED: Fuccile is the one photo-less home, a named gap",()=>{
+ for(const slug of ["fuccile-family-christmas-lights"]){
   const s=ATTRACTION_SEED.find(x=>x.slug===slug);
   assert.ok(s,`${slug} seeded`);
   assert.equal(s.photoUrl,null,`${slug} is photo-less — a known gap, not a silent pass`);
@@ -226,7 +226,7 @@ test("ATTRACTION_SEED: the two photo-less homes are a named gap",()=>{
  }
  // Every other seed carries a photo.
  for(const s of ATTRACTION_SEED){
-  if(s.slug==="graziani-family-christmas-lights"||s.slug==="fuccile-family-christmas-lights")continue;
+  if(s.slug==="fuccile-family-christmas-lights")continue;
   assert.ok((s.photoUrl||"").startsWith("https://"),`${s.slug} has a photo`);
  }
 });
