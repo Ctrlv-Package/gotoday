@@ -265,10 +265,12 @@ export const ATTRACTION_SEED:AttractionSeed[]=[
   priceText:null,
   description:"A free residential Christmas lights display — a decorated home the neighborhood lines up to see, free to view from the street.",
   goodToKnow:"Hours are guide-reported typical hours (6–10 PM through December), NOT verified for 2026 — the guide's own page still says 'no word yet on 2026 plans'. The display is confirmed running for 2026 by Google Maps and December Instagram reels. View from the street; do not block driveways or the neighbors' homes.",
-  // No usable real photo: the guide carries no photo of this house, Instagram
-  // CDN links expire, and there is no Commons photo. photoUrl:null — the
-  // backfill picks a photo up when one is added, never a stock substitute.
-  photoUrl:null,
+  // Photo: frame from a Dec 2026 YouTube Shorts walkthrough of the display
+  // ("LUCES NAVIDEÑAS GRATIS POR LA FAMILIA GRAZIANI", Diana Milla /
+  // Doblemente mamá) — Donald Duck figure in front of the lit reindeer and
+  // tree. 480x360, small channel watermark top-center; the seed stores it as
+  // a protected admin photo. i.ytimg.com is a stable host.
+  photoUrl:"https://i.ytimg.com/vi/HYnTOk1ktNs/hq2.jpg",
   venueMatch:"graziani family christmas lights",
   lastChecked:"2026-12-24",
  },
