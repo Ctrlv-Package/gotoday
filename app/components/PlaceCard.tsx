@@ -1,7 +1,10 @@
 "use client";
 import Link from "next/link";
 import {useT} from "./Lang";
-import {admissionLabel,categoryLabel,distanceText} from "../../lib/attractionsPure";
+import {admissionLabel,categoryLabel,distanceText,placeShareText,placeSharePath} from "../../lib/attractionsPure";
+import ShareButton from "./ShareButton";
+
+const SITE=process.env.NEXT_PUBLIC_SITE_URL||"https://www.mygotoday.com";
 
 export type PlaceCardPlace={slug:string;name:string;town:string;category:string;paid:boolean;priceText:string|null;imageUrl:string|null;miles?:number|null};
 
@@ -27,7 +30,7 @@ export default function PlaceCard({p,origin}:{p:PlaceCardPlace;origin?:string}){
    <div className="meta">📍 {p.town}{p.miles!=null?` · ${distanceText(p.miles)} ${t("away")}`:""}</div>
    <div className="meta">{t(categoryLabel(p.category))} · {admissionLabel(p)}</div>
    <div className="tags"><span className="b place">{t("Place")}</span></div>
-   <div className="actions"><Link className="primary" href={href}>{t("View place")}</Link></div>
+   <div className="actions"><Link className="primary" href={href}>{t("View place")}</Link><ShareButton title={p.name} text={placeShareText(p.name,undefined,p.town)} url={`${SITE}${placeSharePath(p.slug)}`}/></div>
   </div>
  </article>;
 }
