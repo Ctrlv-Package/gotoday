@@ -37,6 +37,14 @@ export function fullAddress(address:string|null|undefined,town:string|null|undef
  if(norm(a).includes(`, ${norm(t)}`)||norm(a).endsWith(norm(t)))return a;
  return `${a}, ${t}`;
 }
+/** The share text for a place — same shape as the event share text
+ *  (title — when · where): name, hours when known, town. */
+export function placeShareText(name:string,hours:string|null|undefined,town:string|null|undefined){
+ const parts=[hours&&String(hours).trim(),town&&String(town).trim()].filter(Boolean);
+ return parts.length?`${name} — ${parts.join(" · ")}`:name;
+}
+/** The canonical path for a place page. */
+export function placeSharePath(slug:string){return `/places/${slug}`;}
 /** A DB `date` column arrives from node-postgres as a JS `Date`, not a "YYYY-MM-DD"
  *  string — normalize at the boundary so `lastChecked` is always the string its
  *  type declares (a Date stringified into `new Date("...T12:00:00")` is Invalid). */

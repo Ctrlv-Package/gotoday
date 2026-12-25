@@ -34,7 +34,7 @@ export type AttractionEvent={id:number;title:string;start:Date;timezone:string|n
 // Pure helpers live in ./attractionsPure (no database, no server-only imports)
 // so the PlaceCard client component can use them too — re-exported here so
 // server code and tests keep importing from this module.
-export {isAttractionSlug,normVenueName,admissionLabel,distanceText,fullAddress,dateToYmd,
+export {isAttractionSlug,normVenueName,admissionLabel,distanceText,fullAddress,placeShareText,placeSharePath,dateToYmd,
  PLACE_CATEGORIES,categoryLabel,visitorFromHeaders,DEFAULT_VISITOR,milesToPlace,
  sortPlacesByDistance,parseHours,isOpenOn,isOpenDuring,TIME_BUCKETS,rangeDays,
  placeMatchesFilters,originQuery} from "./attractionsPure";
