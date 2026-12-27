@@ -42,6 +42,17 @@ export const VENUE_ADMISSION:Record<string,VenueAdmission>={
  // with-tax totals ($34.76/$24.08) for the same $32.50/$22.50 base, corroborated by
  // ThingsMIA (checked Dec 4, 2026 against butterflyworld.com) and Visit Lauderdale.
  "butterfly world":{paid:true,priceText:"$32.50 adult (12+), $22.50 child (3–11), under 2 free (plus tax)",verified:"2026-12-12",source:"butterflyworld.com gift-card page + ThingsMIA Dec 4 2026 check"},
+ // Broward Center for the Performing Arts, Fort Lauderdale — every performance is
+ // ticketed ("Everyone attending must have a ticket", browardcenter.org). No priceText:
+ // the price varies by show and seat, and no single number is this venue's price.
+ // Verified Dec 27, 2026 from the venue's own page for Death Becomes Her (Dec 15–27,
+ // 2026, Au-Rene Theater): "All ticket prices plus applicable service charges" +
+ // "Buy Tickets Now" → Ticketmaster, and the Ticketmaster listing for the same show
+ // is Paid; face value $55.04–$227.60 per the Florida Theater on Stage review.
+ // The two stored venue-name forms (the center, and its Au-Rene Theater) both map here.
+ "broward center for the performing arts":{paid:true,verified:"2026-12-27",source:"browardcenter.org/events/detail/death-becomes-her + Ticketmaster listing (Paid)"},
+ "au rene theater at the broward center":{paid:true,verified:"2026-12-27",source:"browardcenter.org/events/detail/death-becomes-her + Ticketmaster listing (Paid)"},
+ "au rene theater":{paid:true,verified:"2026-12-27",source:"browardcenter.org/events/detail/death-becomes-her + Ticketmaster listing (Paid)"},
 };
 
 /** The admission for a venue name, or null when the venue isn't a known ticketed one.
@@ -82,4 +93,32 @@ export function venueAdmissionPrice(e:{venue?:string|null;title?:string;desc?:st
  if(EXPLICIT_FREE.test(`${e.title||""} ${e.desc||""} ${e.priceText||""}`))return null;
  if(SEPARATE_TICKET.test(`${e.title||""} ${e.desc||""}`))return null;
  return adm.priceText;
+}
+
+/** The venue is a known ticketed one and the listing has no verified price of
+ *  its own: the show is Paid, with no amount — the same guards as
+ *  venueAdmissionPrice (a stated price, an explicit "free admission", a
+ *  separately ticketed happening all win). This is the serve-time half of the
+ *  {paid:true} entries: normalize() already flips such rows at ingest, but
+ *  rows ingested before the entry existed still read Free until this runs. */
+export function venueIsPaid(e:{venue?:string|null;title?:string;desc?:string|null;description?:string|null;priceText?:string|null}):boolean{
+ const adm=admissionForVenue(e.venue);
+ if(!adm)return false;
+ if(/^\s*free\s*[.!]?$/i.test(e.priceText||""))return false;
+ if(EXPLICIT_FREE.test(`${e.title||""} ${e.desc||e.description||""} ${e.priceText||""}`))return false;
+ if(SEPARATE_TICKET.test(`${e.title||""} ${e.desc||e.description||""}`))return false;
+ return true;
+}
+
+/** Apply a ticketed venue's Paid mark to a serve-time record (list row, event
+ *  page, saved card): the venue charges, so the listing is not Free and carries
+ *  no assumed-Free warning; the "Paid" tag makes the facets, the card overlay
+ *  and the detail badges all read Paid. No priceText is invented — a paid-only
+ *  entry adds the mark, not an amount. */
+export function applyTicketedVenue(e:{venue?:string|null;title?:string;desc?:string|null;description?:string|null;priceText?:string|null;tags?:string[];isFree?:boolean;freeAssumed?:boolean}):void{
+ if(e.priceText||!venueIsPaid(e))return;
+ e.isFree=false;e.freeAssumed=undefined;
+ const tags=(e.tags||[]).filter(t=>!/^free$/i.test(t.trim()));
+ if(!tags.some(t=>/^paid$/i.test(t.trim())))tags.push("Paid");
+ e.tags=tags;
 }

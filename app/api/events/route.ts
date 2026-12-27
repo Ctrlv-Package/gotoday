@@ -7,10 +7,10 @@ import { cityCoords } from "../../../lib/ingestion/geocode";
 import { zipCoords, zipPlaceName } from "../../../lib/zipLookup";
 import { buildKeywordFilter } from "../../../lib/searchFilter";
 import { discoveryRejection, cleanStaleDates } from "../../../lib/ingestion/utils";
-import { venueAdmissionPrice } from "../../../lib/venueAdmission";
+import { venueAdmissionPrice, applyTicketedVenue } from "../../../lib/venueAdmission";
 import { bestPicture } from "../../../lib/pictures";
 import { choosePlace } from "../../../lib/places";
-import { sameEvent, familyPictures, familyKey } from "../../../lib/copies";
+import { sameEvent, familyPictures, familyKey, shareProductionEvidence } from "../../../lib/copies";
 import { loveStatsFor } from "../../../lib/love";
 import { sameEventCard, words, town } from "../../../lib/sameCard";
 import { stockPicture } from "../../../lib/stockPhotos";
@@ -72,7 +72,7 @@ export function mergeCopy(keep:any,other:any){
  // doesn't override it.
  const grown=(m.ageMin??0)>=13;
  const fam=(x:any)=>(x.facets||[]).some((f:string)=>f==="Kids"||f==="Family");
- const stage=[keep,other].some((x:any)=>!fam(x)&&/\b(playhouse|players|repertory|theat(er|re))\b/i.test(`${x.venue||""} ${x.source||""}`)&&!/library|youth|kids|children|junior|tada|school/i.test(`${x.venue||""} ${x.source||""}`));
+ const stage=[keep,other].some((x:any)=>!fam(x)&&/\b(playhouse|players|repertory|theat(er|re)|performing arts)\b/i.test(`${x.venue||""} ${x.source||""}`)&&!/library|youth|kids|children|junior|tada|school/i.test(`${x.venue||""} ${x.source||""}`));
  m.facets=[...new Set([...(m.facets||[]),...(other.facets||[]).filter((f:string)=>!((grown||stage)&&(f==="Kids"||f==="Family")))])];
  if(stage)m.facets=m.facets.filter((f:string)=>f!=="Kids"&&f!=="Family");
  if(!(m.labels||[]).length&&(other.labels||[]).length)m.labels=other.labels;
@@ -151,6 +151,8 @@ export async function GET(request:NextRequest){
   // A "Free" marking with nothing behind it ("free parking", an AI guess) does not block
   // it — venueAdmissionPrice already requires no explicit "free admission" wording.
   if(!e.priceText){const ap=venueAdmissionPrice(e);if(ap){e.priceText=ap;e.isFree=false;e.freeAssumed=undefined}}
+  // A ticketed venue with no verified amount (Broward Center): Paid, no number.
+  applyTicketedVenue(e);
   if(e.source==="Ticketmaster"&&TM_JUNK.test(e.title))continue;
   if(/^\W*(cancel+ed|postponed)\b/i.test(e.title)){cancelledList.push(e);continue}   // "CANCELED: Kids in Motion" etc.
   if(discoveryRejection({...e,isDiscoveryEligible:e.source==="Ticketmaster"?true:undefined}))continue;
@@ -222,6 +224,11 @@ export async function GET(request:NextRequest){
   const c=kept[i],m=better(c,e)?mergeCopy(c,e):mergeCopy(e,c);   // the leading copy takes the other's photo/details if it lacks them
   wc.set(m,words(m.title));kept[i]=m;
  }
+ // Same production, different performances (a 1 PM matinee and a 6:30 PM evening show of one
+ // musical): the performances stay separate cards, but the production's cost and ticket link
+ // are shared, so no card calls a paid show Free while another calls it Paid — and no card's
+ // "Official event page" is a login-walled social link when a ticket page exists.
+ shareProductionEvidence(kept);
  // The picture: one rule for every card and event page (lib/pictures), whichever copy leads.
  // Copies just outside the search distance join the picture choice (same matching as lib/copies, which the event page uses).
  if(outside.length){

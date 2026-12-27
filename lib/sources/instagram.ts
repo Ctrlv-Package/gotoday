@@ -26,7 +26,7 @@ import {fetchWeekendBrowardFeed,enrichWeekendBrowardEvents,WEEKEND_BROWARD_USERN
 // results are cached in social_posts so reruns cost nothing. Without ANTHROPIC_API_KEY, captions only.
 
 export type InstagramConfig={username:string;source:string;idPrefix:string;city:string;venue:string;address?:string;tz?:string;maxAgeDays?:number};
-type Extracted={slide?:number;place?:string;town?:string;title:string;date:string;start?:string;end?:string;summary?:string;goodToKnow?:string;price?:string;free?:boolean;kids?:boolean;forKids?:boolean;cancelled?:boolean;rsvp?:{name?:string;phone?:string;email?:string;by?:string};
+type Extracted={slide?:number;place?:string;town?:string;title:string;date:string;start?:string;end?:string;summary?:string;goodToKnow?:string;price?:string;free?:boolean;kids?:boolean;forKids?:boolean;cancelled?:boolean;link?:string;rsvp?:{name?:string;phone?:string;email?:string;by?:string};
 /** allDay: the post/flyer explicitly says the event runs all day (no hours because it is open all day).
  *  coverShowsEvent: for a VIDEO post, the cover frame shows the event itself (the performers, the
  *  market, the venue) rather than a person talking to the camera. Both are the model's own call,
@@ -152,10 +152,11 @@ Rules:
 - "goodToKnow": only when the post states a requirement for attending — proof of residency, an ID, an age limit, or tickets/registration required. One or two sentences, naming what is required and who it applies to (e.g. "Kids' free activities require proof of Sunrise residency; the concert and drone show are open to everyone."). Omit when the post states none. Never guess: if the post doesn't state it, leave it out.
 - "summary": two or three sentences covering what happens, the hours, and any performances, ticket details or special features the post states — not a one-liner when the post says more. Include the hours ("5:30–9:30 PM nightly") and named performances when stated. (Winter Wonderland, Dec 2026: the post stated hours, prices and a Friday performance, and the listing still showed one sentence.) When the post states an itemized list, the list rides along in "summary" after the prose (see the list rule above) — "two or three sentences" is the prose, not a cap on the whole field.
 - "price": REQUIRED whenever the post states any price — copy the amounts verbatim (e.g. "$24 adults (12+), $17 children (3-11), under 2 free"); a "Members save 25%" note rides along when stated. A listing must never show "Paid" with no amount when the post stated one. Omit only when the post states no price. Never guess: a venue's usual admission is not this event's price.
+- "link": the ticket, registration or event-page URL the post states — on the flyer or in the caption (the venue's or organizer's page, a ticket seller, Eventbrite) — verbatim, full URL. Omit when the post states none. Never guess, and never return the post's own Instagram URL or the account's profile/homepage: the link must name this event's page, not the account.
 - "allDay": true only when the post/flyer explicitly says the event runs all day (e.g. "all day", "open all day", "drop in anytime") — an event with stated hours is never allDay, and an event with no hours stated is NOT allDay either (omit it): allDay means the source said so, not that the time is unknown.
 - "coverShowsEvent": for a VIDEO post only — true when the video's cover frame shows the event itself (the performers on stage, the market stalls, the venue, the crowd at the event) rather than a person talking to the camera, a logo, or a text card. false when the frame does not show the event. Omit for photos and carousels.
 - "slide": if several images are attached, the number (1 = first) of the image that shows THIS event best (its own flyer or photo); omit if none does.
-Reply with JSON only: {"events":[{"title":"","date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","allDay":true,"coverShowsEvent":true,"slide":1,"place":"","town":"","summary":"two or three sentences, plus any itemized list transcribed","goodToKnow":"one or two sentences","price":"$24 adults (12+), $17 children (3-11), under 2 free","free":true|false|null,"kids":true|false|null,"forKids":true|false,"cancelled":false}]} — omit start/end when not stated.`;
+Reply with JSON only: {"events":[{"title":"","date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","allDay":true,"coverShowsEvent":true,"slide":1,"place":"","town":"","summary":"two or three sentences, plus any itemized list transcribed","goodToKnow":"one or two sentences","price":"$24 adults (12+), $17 children (3-11), under 2 free","link":"","free":true|false|null,"kids":true|false|null,"forKids":true|false,"cancelled":false}]} — omit start/end when not stated.`;
 
 /** Instagram's image links are signed CDN URLs that outside services may not be allowed to open, so download
  *  the flyer here and send the bytes. */
@@ -246,9 +247,10 @@ Read the event it announces from the image. Rules:
 - "summary": two or three sentences covering what happens, the hours, and any performances, ticket details or special features the flyer states — not a one-liner when the flyer says more. When the flyer states an itemized list, the list rides along in "summary" after the prose (see the list rule below).
 - A list on the flyer is content, not decoration: when the flyer states an itemized list or other structured content (a day-by-day list, a schedule of items, a price list), transcribe the list into "summary" verbatim in compact "item; item; …" form, appended after the prose sentences. Never summarize a list away — the list itself is what readers need.
 - "price": REQUIRED whenever the flyer states any price — copy the amounts verbatim (e.g. "$24 adults (12+), $17 children (3-11), under 2 free"); a "Members save 25%" note rides along when stated. Omit only when the flyer states no price. Never guess.
+- "link": the ticket, registration or event-page URL the flyer states — verbatim, full URL. Omit when the flyer states none. Never guess, and never return a social profile or homepage: the link must name this event's page.
 - "rsvp": who guests reply to, if the flyer states RSVP instructions (a name, phone number, email, or reply-by date, resolved to YYYY-MM-DD like the event date). Omit the whole rsvp object when the flyer states none.
 - "goodToKnow": only when the flyer states a requirement for attending — proof of residency, an ID, an age limit, or tickets/registration required. One or two sentences, naming what is required and who it applies to. Omit when the flyer states none. Never guess: if the flyer doesn't state it, leave it out.
-Reply with JSON only: {"events":[{"title":"","date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","place":"","town":"","summary":"two or three sentences, plus any itemized list transcribed","goodToKnow":"one or two sentences","price":"$24 adults (12+), $17 children (3-11), under 2 free","free":true|false|null,"kids":true|false|null,"forKids":true|false,"cancelled":false,"rsvp":{"name":"","phone":"","email":"","by":"YYYY-MM-DD"}}]} — omit start/end and rsvp when not stated.`;
+Reply with JSON only: {"events":[{"title":"","date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","place":"","town":"","summary":"two or three sentences, plus any itemized list transcribed","goodToKnow":"one or two sentences","price":"$24 adults (12+), $17 children (3-11), under 2 free","link":"","free":true|false|null,"kids":true|false|null,"forKids":true|false,"cancelled":false,"rsvp":{"name":"","phone":"","email":"","by":"YYYY-MM-DD"}}]} — omit start/end and rsvp when not stated.`;
 export async function readFlyerImage(data:Buffer,mime:string,today:string){
  if(!process.env.GEMINI_API_KEY)throw new Error("Gemini key not set");
  const img={type:"image",source:{type:"base64",media_type:mime,data:data.toString("base64")}};
@@ -281,6 +283,20 @@ async function extractWithClaude(p:Post,venue:string,city:string,roundup=false,a
   if(!img)throw e;return{events:await askClaude([text]),reader:"claude"}}   // image rejected: read the caption alone
 }
 
+/** The event page the post states (a ticket seller, the venue's page, Eventbrite):
+ *  a real page, not the post itself and not a bare homepage. A homepage
+ *  (browardcenter.org/) names no event, so it never replaces the post's own
+ *  link. A short link (bit.ly/…) counts — it names one page, even if the
+ *  destination can't be checked without fetching it. */
+export function eventPageUrl(link?:string):string|undefined{
+ if(!link)return undefined;
+ let u:URL;try{u=new URL(link.trim())}catch{return undefined}
+ if(u.protocol!=="http:"&&u.protocol!=="https:")return undefined;
+ if(/instagram\.com|facebook\.com|fb\.me/i.test(u.hostname))return undefined;
+ if(u.pathname.replace(/\/+$/,"")==="")return undefined;   // the bare homepage
+ return u.href;
+}
+
 /** Fallback without an AI key: a caption that names a month + day ("Sunday, Sept 27 · 4-8pm"). */
 const MONTHS=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
 export function captionOnly(p:Post):Extracted[]{
@@ -290,7 +306,7 @@ export function captionOnly(p:Post):Extracted[]{
  const t=c.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*[-–to]+\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);
  const h=(hh:string,mm:string|undefined,ap:string)=>{let x=+hh%12;if(/pm/i.test(ap))x+=12;return`${String(x).padStart(2,"0")}:${mm||"00"}`};
  const title=captionTitle(c),{place,address}=captionPlace(c);
- return[{title,date,start:t?h(t[1],t[2],t[3]||t[6]):undefined,end:t?h(t[4],t[5],t[6]):undefined,summary:c.slice(0,300),place:[place,address].filter(Boolean).join(", ")||undefined,price:priceFromText(c)}];
+ return[{title,date,start:t?h(t[1],t[2],t[3]||t[6]):undefined,end:t?h(t[4],t[5],t[6]):undefined,summary:c.slice(0,300),place:[place,address].filter(Boolean).join(", ")||undefined,price:priceFromText(c),link:eventPageUrl((c.match(/https?:\/\/[^\s)]+/i)||[])[0])}];
 }
 
 class NoCredit extends Error{}
@@ -503,7 +519,7 @@ export async function fetchInstagram(cfg:InstagramConfig,startDate:string,endDat
    // geocoding to fill (from a street address, a venue lookup) rather than publishing the wrong
    // town — Fort Lauderdale on a Pompano Beach brunch.
    venue:(e.place||"").split(",")[0].trim().slice(0,120)||cfg.venue,address:e.place&&/\d/.test(e.place)?e.place.split(",").slice(1).join(",").trim()||e.place:e.place?undefined:cfg.address,date:e.date,time,endTime:end&&time&&end>time?end:undefined,allDay:e.allDay===true||undefined,
-   url:e.post.permalink,sourceUrl:`https://www.instagram.com/${cfg.username}/`,image:pic.url,imageBorrowed:pic.borrowed||undefined,
+   url:eventPageUrl(e.link)||e.post.permalink,sourceUrl:`https://www.instagram.com/${cfg.username}/`,image:pic.url,imageBorrowed:pic.borrowed||undefined,
    category:family?"Family":arts?"Arts & Theatre":"Local",genre:"Venue Event",desc:(e.summary||"").trim()||`Posted by @${cfg.username}.`,goodToKnow:e.goodToKnow||undefined,
    tags:[...(family?["Family"]:[]),...(forKids?["Kids"]:[]),...(arts?["Arts & Theatre"]:[]),...(e.free?["Free"]:e.free===false?["Paid"]:[]),"Local"],
    emoji:family?"🎉":arts?"🎨":"📍",source:cfg.source,isFree:e.free===true||undefined,priceText:e.price||undefined,eventType:"event",

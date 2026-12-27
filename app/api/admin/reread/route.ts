@@ -23,7 +23,7 @@ import {fetchRetry} from "../../../../lib/http";
 import {extractGoodToKnow} from "../../../../lib/goodToKnow";
 import {decodeEntities} from "../../../../lib/html";
 import {discoveryRejection} from "../../../../lib/ingestion/utils";
-import {venueAdmissionPrice} from "../../../../lib/venueAdmission";
+import {venueAdmissionPrice,venueIsPaid} from "../../../../lib/venueAdmission";
 import {localParts,zonedToUtc} from "../../../../lib/time";
 import {parseTimeRange} from "../../../../lib/sources/opencities";
 import type {EventRecord} from "../../../../lib/ingestion/types";
@@ -47,10 +47,14 @@ export async function POST(req:NextRequest){
  if(why){await db.query("delete from events where id=$1",[id]);return NextResponse.json({ok:true,event:title,deleted:true,reason:why});}
  // (2) A venue that charges admission: fill the price the source never stated. Same fallback as
  // serve time, but written to the row so the Cost line and the Paid chip show the amount.
+ // A ticketed venue with no verified amount (Broward Center) writes the Paid mark with no
+ // amount — and keeps going to the re-read below instead of returning early.
  if(!ev.price_text){const ap=venueAdmissionPrice({venue:ev.venue,title,desc,priceText:ev.price_text});
   if(ap){const tags=[...new Set([...(Array.isArray(ev.tags)?ev.tags.filter((t:string)=>t!=="Free"):[]),"Paid"])];
    await db.query("update events set price_text=$1,is_free=false,tags=$2,updated_at=now() where id=$3",[ap,tags,id]);
-   return NextResponse.json({ok:true,event:title,fixed:true,priceText:ap});}}
+   return NextResponse.json({ok:true,event:title,fixed:true,priceText:ap});}
+  else if(venueIsPaid({venue:ev.venue,title,desc,priceText:ev.price_text})){const tags=[...new Set([...(Array.isArray(ev.tags)?ev.tags.filter((t:string)=>t!=="Free"):[]),"Paid"])];
+   await db.query("update events set is_free=false,free_assumed=false,tags=$1,updated_at=now() where id=$2",[tags,id]);}}
  // (3) Existing behavior: re-read the official page for the "Good to know" note.
  if(!/^https?:\/\//.test(ev.official_url||""))return NextResponse.json({ok:false,error:"event has no official page"},{status:400});
  const r=await fetchRetry(ev.official_url,{headers:HEADERS,cache:"no-store"},1).catch(()=>null);

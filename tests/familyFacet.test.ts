@@ -143,3 +143,28 @@ test("a community festival in public with no price is Free; one with tickets, $ 
   assert.ok(!f("Winter Wonderland Festival","Tickets on sale now! Snow slides and crafts for kids.").includes("Free"));
   assert.ok(!f("Kids Festival","Face painting and games.","Eventbrite").includes("Free"));
 });
+
+test("civic drop-off/service events aren't Family/Kids, even with a festive word", () => {
+  const f=(title:string,tags:string[]= ["Family","Free","Local"])=>facetsFor({title,source:"City of Tamarac · Instagram",desc:"",tags,venue:"Public Services Complex"} as any);
+  for(const title of ["Christmas Tree Recycling","Household Hazardous Waste Drop-Off","Document Shredding Event","Bulk Trash Pickup","E-Waste Collection Day","Food Distribution"]){
+    const facets=f(title);
+    assert.ok(!facets.includes("Family"),`${title}: ${facets}`);
+    assert.ok(!facets.includes("Kids"),`${title}: ${facets}`);
+    assert.ok(facets.includes("Free"),`${title}: ${facets}`);
+  }
+  // A tree LIGHTING is a celebration, not a drop-off: still Family/Kids.
+  assert.ok(f("Holiday Tree Lighting",[]).includes("Kids"));
+  assert.ok(f("Christmas Tree Lighting",[]).includes("Family"));
+  // A title that names its audience keeps it.
+  assert.ok(facetsFor({title:"Family Recycling Day",source:"City of Tamarac · Instagram",desc:"",tags:["Family"],venue:"Public Services Complex"} as any).includes("Family"));
+  assert.ok(facetsFor({title:"Kids Recycling Workshop",source:"City of Tamarac · Instagram",desc:"",tags:["Family","Kids"],venue:"Public Services Complex"} as any).includes("Kids"));
+});
+
+test("a stage production at a performing-arts center isn't Family/Kids", () => {
+  const dbh=facetsFor({title:"Death Becomes Her",source:"Broward Center for the Performing Arts · Instagram",desc:"Drop-dead fabulous musical. This is the final chance to see this production.",tags:["Family","Local","Free","Indoor"],venue:"Broward Center for the Performing Arts",isFree:true,freeAssumed:true} as any);
+  assert.ok(!dbh.includes("Family"),String(dbh));
+  assert.ok(!dbh.includes("Kids"),String(dbh));
+  assert.ok(dbh.includes("Free"),String(dbh));
+  // A family musical whose write-up says so keeps Family.
+  assert.ok(facetsFor({title:"The Lion King",source:"Broward Center for the Performing Arts · Instagram",desc:"The whole family will love this musical.",tags:["Family"],venue:"Broward Center for the Performing Arts"} as any).includes("Family"));
+});
