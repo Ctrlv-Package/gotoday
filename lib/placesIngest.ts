@@ -15,26 +15,41 @@
 //  2. Venue data: top venues by active events in the pilot area.
 //  3. The VENUE_ADMISSION seed list (known ticketed venues).
 //  4. Place-like sources in the registry (a webpage source that IS a place).
-// A photo is verified by provenance (the place's own site, or a Commons image
-// that places itself at the place) plus fetch validation — never a stock
-// substitute, never an Instagram CDN link. The rules are strict because nobody
-// checks each photo by hand: an own-site share image that reads as a promo
-// (banner, flyer, "tickets on sale") is rejected, and a Commons image must
-// name the town (or Florida) in its own description/categories, or carry
-// coordinates in the area — a same-named place in another state never passes.
+// A photo is verified by provenance plus fetch validation — never a stock
+// substitute, never an Instagram CDN link. Wikimedia Commons is tried FIRST:
+// a photo with a checked location is better evidence than a site's share
+// image. A Commons image passes only when it places itself at the place
+// itself — its coordinates within a couple of miles of the place, or its own
+// description/categories naming the place's actual town (no state-level
+// fallback: "Florida" alone proves nothing — Holiday, FL is a town 200 miles
+// away, and a same-named place in another state never passes). The place's
+// own site is the backup: its share image must not read as a promo (banner,
+// flyer, "tickets on sale" — by file name) and its MEASURED shape must not
+// be a banner either, because most pages never declare the size and a promo
+// saved as home-hero.jpg passes every name check.
 // A place publishes only with a stored photo; photo-less places are drafts,
 // never in browse. No fact is invented: hours, price and free/paid come only
 // from the place's own page (its hours/tickets page when it has one), stated
 // clearly — a place whose hours or charging can't be read waits in
 // needs-check. A place that is already published is curated: the pipeline
 // never rewrites its name, town, category, summary or status, and the
-// freshness re-check only FLAGS a changed summary (verify_note) instead of
-// overwriting it. Seasonal displays carry a season window (Nov 1 – Jan 1):
-// outside it they sit as drafts, and the re-check readies an ended display
-// for the next season instead of bringing it back for the whole year.
+// freshness re-check only FLAGS a change (verify_note) instead of
+// overwriting anything. The flag decision compares each new guessed reading
+// against the LAST GUESSED reading (attractions.last_reading) — never
+// against the stored summary, which for the hand-written places would never
+// match a guess word for word and would flag them all, forever; the first
+// re-check just saves the baseline reading. Seasonal displays carry a season
+// window (Nov 1 – Jan 1): outside it they sit as drafts, the re-check
+// readies an ended display for the next season instead of bringing it back
+// for the whole year, and a display returns only when its page shows THIS
+// season's year or dates — pages and guide articles stay up for years, so a
+// name alone would resurrect homes that quit.
 // A blocked or unreachable site flags the place for checking (verify_note) —
-// it never drops it. Runs are scheduled daily (see app/api/places-ingest and
-// vercel.json) and mutually exclusive (one open run in place_ingest_runs).
+// it never drops it. Runs are scheduled daily from the Hetzner box (a
+// crontab curl of app/api/places-ingest — see that route; since the Dec 27,
+// 2026 cutover the live database is on the box, so a Vercel cron would run
+// against the wrong database) and are mutually exclusive (one open run in
+// place_ingest_runs).
 // Pilot first: South Florida tri-county only. Other areas come later, one at a time.
 import {db} from "./db";
 import {ensureSchema} from "./schema";
@@ -230,6 +245,17 @@ export function extractOgImage(html:string,baseUrl:string):string|null{
  if(w>0&&ht>0&&w/ht>3.2)return null;
  try{const u=new URL(img,baseUrl);return u.protocol==="http:"||u.protocol==="https:"?u.toString():null}catch{return null}
 }
+/** The banner test on MEASURED dimensions (pure): a real photo of a place is
+ *  never wider than about 3:1. Most pages never declare their og:image size,
+ *  so the declared-size check in extractOgImage is only a bonus signal — the
+ *  gate that counts is the downloaded image's actual width and height,
+ *  measured at fetch time (see ownSitePhoto). Unknown dimensions fail: an
+ *  image that can't be measured can't be believed. */
+export const PHOTO_MAX_ASPECT=3.2;
+export function photoAspectOk(width:number,height:number):boolean{
+ if(!width||!height)return false;
+ return width/height<=PHOTO_MAX_ASPECT;
+}
 /** A page's own summary (og:description, else meta description), capped.
  *  Marketing copy ("Buy tickets now!") is not a description of the place —
  *  it is rejected here, so a place never publishes an ad as its description. */
@@ -286,6 +312,26 @@ export function tokensMatch(tokens:string[],haystack:string):boolean{
  const hits=tokens.filter(t=>hay.includes(t));
  return tokens.length===1?hits.length===1:hits.length>=2;
 }
+// The distinctive words of a place name — normalized, minus the filler
+// ("the", "and", "of", "at") — the comparison key for spotting the same
+// place under a longer or shorter name.
+const NAME_FILLER=new Set(["the","and","of","at"]);
+export function placeNameKey(name:string):string[]{
+ const seen=new Set<string>();
+ for(const w of norm(name).split(" "))if(w.length>=2&&!NAME_FILLER.has(w))seen.add(w);
+ return[...seen];
+}
+/** A close-name match (pure): one name's distinctive words are ALL in the
+ *  other's — "Flamingo Gardens & Wildlife Sanctuary" is "Flamingo Gardens"
+ *  with a descriptor added, not a second place. Word order doesn't matter
+ *  ("Zoo Miami" is "Miami Zoo"); a different distinctive word ("Flamingo
+ *  Park") is a different place. */
+export function closeNameMatch(a:string,b:string):boolean{
+ const ta=placeNameKey(a),tb=placeNameKey(b);
+ if(!ta.length||!tb.length)return false;
+ const small=ta.length<=tb.length?ta:tb,big=new Set(ta.length<=tb.length?tb:ta);
+ return small.every(w=>big.has(w));
+}
 /** The next January 1 (a seasonal display verified now hides after this season
  *  and returns next season when the pipeline re-verifies it). */
 export function nextJan1(from=new Date()):string{
@@ -308,6 +354,39 @@ export function seasonState(today:string,start:string|null,until:string|null):"b
  if(today>until)return"after";
  return"in";
 }
+/** Current-season evidence (pure): does this page text show THIS season —
+ *  its year, or dates that belong to it? A seasonal display returns only on
+ *  this evidence: pages and guide articles stay up for years, so a page that
+ *  merely still LISTS a display would bring back homes that quit, every
+ *  November. Bare recurring dates ("Nov 27 – Dec 31", no year) are not
+ *  evidence — an untouched page from two seasons ago says the same. A bare
+ *  year is not evidence either (every page has a © footer) — the season's
+ *  year must sit with a seasonal word, or be part of a real date. */
+export function seasonEvidenceOk(text:string,today:string):boolean{
+ const win=seasonWindow(new Date(`${today}T12:00:00`));
+ const startYear=Number(win.start.slice(0,4)),endYear=Number(win.until.slice(0,4));
+ const t=String(text||"");
+ const yearEq=(y:string,full:number)=>{const n=Number(y);return n===full||n===full-2000};
+ // Written-out dates with their year: "Nov 27, 2026", "December 25 2026",
+ // "Jan 1, 2027".
+ const novDec=t.match(/\b(?:nov|november|dec|december)\s+\d{1,2}(?:st|nd|rd|th)?\s*,?\s*(\d{4})\b/i);
+ if(novDec&&Number(novDec[1])===startYear)return true;
+ const jan=t.match(/\b(?:jan|january)\s+\d{1,2}(?:st|nd|rd|th)?\s*,?\s*(\d{4})\b/i);
+ if(jan&&Number(jan[1])===endYear)return true;
+ // Numeric dates: "11/27/2026", "12/25/26", "1/1/27".
+ const numSeason=t.match(/\b(?:11|12)\/\d{1,2}\/(\d{2,4})\b/);
+ if(numSeason&&yearEq(numSeason[1],startYear))return true;
+ const numJan=t.match(/\b0?1\/\d{1,2}\/(\d{2,4})\b/);
+ if(numJan&&yearEq(numJan[1],endYear))return true;
+ // ISO dates inside the window.
+ if(new RegExp(`\\b${startYear}-(?:11|12)-\\d{2}\\b`).test(t))return true;
+ if(new RegExp(`\\b${endYear}-01-\\d{2}\\b`).test(t))return true;
+ // The season's year named as this season's, on one line: "Christmas Lights
+ // 2026", "the 2026 display", "open through Jan 1, 2027".
+ if(new RegExp(`(?:christmas|holiday|lights|display|season|annual|nightly)[^.\\n]{0,40}\\b${startYear}\\b|\\b${startYear}\\b[^.\\n]{0,40}(?:christmas|holiday|lights|display|season)`,"i").test(t))return true;
+ if(new RegExp(`(?:through|until|to)\\s+(?:jan|january)\\b[^.\\n]{0,20}\\b${endYear}\\b`,"i").test(t))return true;
+ return false;
+}
 /** The publish decision (pure — the whole matrix in one place): a place
  *  publishes only with verified hours, a known charging answer and a stored
  *  photo, and a display only inside its season. Missing hours or an unknown
@@ -321,27 +400,48 @@ export function publishGate(o:{hoursClause:string|null;paid:boolean|null;hasPhot
  if(o.isDisplay&&!o.inSeason)return{status:"draft",reason:"outside its season — saved as draft"};
  return{status:"published",reason:null};
 }
-/** The change-watch decision (pure): the re-check NEVER overwrites a stored
- *  summary. An unchanged page just refreshes the check date; a page that now
- *  reads differently — or whose hours stopped reading at all — flags the
- *  place for the admin list instead. */
-export function reverifyDecision(stored:string|null,fresh:string|null):{action:"unchanged"}|{action:"flag";note:string}{
- const s=String(stored||""),f=String(fresh||"");
+/** The change-watch comparison (pure): two GUESSED readings of a place's
+ *  page — the last one the re-check saved, and the one it just took. Equal:
+ *  nothing happened. Different — or the hours stopped reading at all — the
+ *  place is flagged for the admin list. The comparison target is always the
+ *  pipeline's own last guess, NEVER the stored summary: a hand-written
+ *  summary will almost never match a guess word for word, so comparing
+ *  against it flagged all 10 hand-written places on the first run, and the
+ *  flag could never clear. */
+export function reverifyDecision(lastReading:string|null,fresh:string|null):{action:"unchanged"}|{action:"flag";note:string}{
+ const s=String(lastReading||""),f=String(fresh||"");
  if(f===s)return{action:"unchanged"};
  if(!f||f.startsWith("Hours not published"))return{action:"flag",note:"the place's page no longer shows readable hours — check it"};
- return{action:"flag",note:`summary may have changed — the page now reads "${f.slice(0,120)}"`};
+ return{action:"flag",note:`the place's page now reads "${f.slice(0,120)}" (last reading: "${s.slice(0,120)}")`};
 }
+/** The re-check plan for one place (pure): no saved reading yet — the first
+ *  run just establishes the baseline and never flags; otherwise the new
+ *  reading is compared against the last guessed one (reverifyDecision), and
+ *  the caller saves the new reading either way, so a real change flags once
+ *  instead of on every run. */
+export function reverifyPlan(lastReading:string|null,fresh:string|null):{action:"baseline"}|{action:"unchanged"}|{action:"flag";note:string}{
+ if(!lastReading)return{action:"baseline"};
+ const d=reverifyDecision(lastReading,fresh);
+ return d.action==="unchanged"?{action:"unchanged"}:{action:"flag",note:d.note};
+}
+/** How close a Commons photo's own coordinates must land to the PLACE
+ *  ITSELF (not its town centre, not the area) to count as located there. */
+export const COMMONS_NEAR_MI=2;
 /** The Commons location check (pure): a Commons file counts as THIS place
- *  only when it places itself here — its coordinates land in the pilot area,
- *  or its title/description/categories name the town (or Florida). A
- *  same-named place in another state ("Holiday Park" in Pennsylvania) fails:
- *  title words alone never prove a photo shows the place. */
-export function commonsLocationOk(town:string|null,haystack:string,coords:{lat:number;lon:number}|null):boolean{
- if(coords){const tc=townCoords(String(town||""));if(tc)return milesBetween(tc.latitude,tc.longitude,coords.lat,coords.lon)<=PILOT_RADIUS_MI}
+ *  only when it places itself AT the place — its coordinates within a couple
+ *  of miles of the place itself, or its title/description/categories naming
+ *  the place's ACTUAL town. There is no state-level fallback: a file that
+ *  merely says "Florida" proves nothing (Holiday, FL is a real town 200
+ *  miles away), and coordinates merely somewhere in the region prove nothing
+ *  either. A same-named place in another state ("Holiday Park" in
+ *  Pennsylvania) fails: title words alone never prove a photo shows the
+ *  place. */
+export function commonsLocationOk(place:{lat:number;lon:number}|null,town:string|null,haystack:string,coords:{lat:number;lon:number}|null):boolean{
+ if(place&&coords&&milesBetween(place.lat,place.lon,coords.lat,coords.lon)<=COMMONS_NEAR_MI)return true;
  const hay=String(haystack||"").toLowerCase();
  const city=String(town||"").split(",")[0].trim().toLowerCase();
  if(city&&hay.includes(city))return true;
- return /\bflorida\b/.test(hay);
+ return false;
 }
 
 // ---- Mining: where candidates come from ----
@@ -485,14 +585,41 @@ async function fetchPage(url:string):Promise<{ok:true;html:string}|{ok:false;rea
   return{ok:true,html:await r.text()};
  }catch(e:any){return{ok:false,reason:`site unreachable (${String(e?.message||e).slice(0,120)})`}}
 }
+/** The place's own share image, MEASURED before it is believed: fetch the
+ *  bytes, read the real dimensions, and only then store. A promo saved as
+ *  home-hero.jpg or IMG_4521.jpg passes every file-name check — its shape
+ *  (a wide banner) is what gives it away, and most pages never declare the
+ *  size, so the declared-size check in extractOgImage can't see it. The
+ *  store itself (saveAdminPhoto, the existing photo store) re-reads the
+ *  image and enforces its own minimum size. */
+async function ownSitePhoto(ogUrl:string):Promise<{stored:string}|{error:string}>{
+ try{
+  const r=await fetchRetry(ogUrl,{headers:UA,cache:"no-store"},2,20000);
+  if(!r.ok)return{error:`could not fetch the site's share image (HTTP ${r.status})`};
+  const buf=Buffer.from(await r.arrayBuffer());
+  if(buf.length<2000)return{error:"the site's share image did not return a photo"};
+  if(buf.length>10_000_000)return{error:"the site's share image is too large"};
+  let width=0,height=0;
+  try{
+   const sharp=(await import("sharp")).default;
+   const meta=await sharp(buf,{failOn:"error"}).metadata();
+   width=meta.width||0;height=meta.height||0;
+  }catch{return{error:"the site's share image is not a readable photo"}}
+  if(!photoAspectOk(width,height))return{error:`the site's share image measures ${width}x${height} — a banner shape, not a photo of the place`};
+  const stored=await imagesLib.saveAdminPhoto(buf,ogUrl);
+  if(!stored)return{error:imagesLib.lastAdminPhotoError||"could not store that photo"};
+  return{stored};
+ }catch(e:any){return{error:`could not fetch the site's share image (${String(e?.message||e).slice(0,120)})`}}
+}
 // Wikimedia Commons: an image that names the place AND places itself there.
 // The API needs a User-Agent or it 403s; the credit comes from the file's
 // artist field. The place's name may be named in the file's title OR its
 // description/categories (a butterfly photo's title is the species, not the
 // park — its description says where it was taken), and the location check
-// (commonsLocationOk) must pass: the file's own words name the town or
-// Florida, or its coordinates land in the pilot area.
-async function commonsPhoto(placeName:string,town:string|null):Promise<{url:string;credit:string}|null>{
+// (commonsLocationOk) must pass: the file's own words name the place's
+// actual town, or its coordinates land within a couple of miles of the
+// place itself. Nothing weaker counts — no "Florida" fallback.
+async function commonsPhoto(placeName:string,town:string|null,place:{lat:number;lon:number}|null):Promise<{url:string;credit:string}|null>{
  try{
   const u=new URL("https://commons.wikimedia.org/w/api.php");
   u.searchParams.set("action","query");u.searchParams.set("format","json");
@@ -518,7 +645,7 @@ async function commonsPhoto(placeName:string,town:string|null):Promise<{url:stri
    if(!tokensMatch(tokens,haystack))continue;
    const coord=p?.coordinates?.[0];
    const coords=coord&&Number.isFinite(Number(coord.lat))&&Number.isFinite(Number(coord.lon))?{lat:Number(coord.lat),lon:Number(coord.lon)}:null;
-   if(!commonsLocationOk(town,haystack,coords))continue;
+   if(!commonsLocationOk(place,town,haystack,coords))continue;
    const artist=String(meta?.Artist?.value||"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
    return{url:thumb,credit:artist?`${artist}, via Wikimedia Commons`:"via Wikimedia Commons"};
   }
@@ -541,10 +668,12 @@ async function setCandidate(id:number,status:CandidateStatus,reason:string|null,
 // published row is curated and protected in the SQL itself: its name, town,
 // category, website, summary, hours link, paid, status and season are kept,
 // whatever the pipeline computed — only a draft absorbs new values. A stored
-// photo is never replaced by a failed fetch (the coalesces).
+// photo is never replaced by a failed fetch (the coalesces). The insert also
+// seeds last_reading with the pipeline's own computed summary ($9 again):
+// that reading is the baseline the re-check compares its next guess against.
 async function upsertAttraction(a:{slug:string;name:string;town:string;category:string;address:string|null;latitude:number|null;longitude:number|null;website:string;summaryLine:string;hoursUrl:string;setting:null;paid:boolean;description:string;goodToKnow:null;photoUrl:string|null;imageUrl:string|null;photoCredit:string|null;photoSource:string|null;status:"draft"|"published";untilDate:string|null;seasonStart:string|null;photoStatus:string|null;venueMatch:string;lastChecked:string}):Promise<string|null>{
- const saved=await db.query(`insert into attractions(slug,name,town,category,address,latitude,longitude,website,summary_line,hours_url,setting,paid,description,good_to_know,photo_url,image_url,photo_credit,photo_source,status,until_date,season_start,photo_status,venue_match,last_checked)
-  values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24)
+ const saved=await db.query(`insert into attractions(slug,name,town,category,address,latitude,longitude,website,summary_line,last_reading,hours_url,setting,paid,description,good_to_know,photo_url,image_url,photo_credit,photo_source,status,until_date,season_start,photo_status,venue_match,last_checked)
+  values($1,$2,$3,$4,$5,$6,$7,$8,$9,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24)
   on conflict(slug) do update set
    name=case when attractions.status='published' then attractions.name else excluded.name end,
    town=case when attractions.status='published' then attractions.town else excluded.town end,
@@ -553,6 +682,7 @@ async function upsertAttraction(a:{slug:string;name:string;town:string;category:
    latitude=coalesce(excluded.latitude,attractions.latitude),longitude=coalesce(excluded.longitude,attractions.longitude),
    website=case when attractions.status='published' then attractions.website else excluded.website end,
    summary_line=case when attractions.status='published' then attractions.summary_line else excluded.summary_line end,
+   last_reading=case when attractions.status='published' then attractions.last_reading else excluded.last_reading end,
    hours_url=case when attractions.status='published' then attractions.hours_url else excluded.hours_url end,
    paid=case when attractions.status='published' then attractions.paid else excluded.paid end,
    description=coalesce(nullif(excluded.description,''),attractions.description),
@@ -577,6 +707,29 @@ async function uniqueSlug(placeName:string,town:string|null):Promise<string|null
   const row=(await db.query("select name,town from attractions where slug=$1",[slug]).catch(()=>({rows:[]}))).rows[0];
   if(!row)return slug;
   if(norm(row.name)===norm(placeName)&&(town==null||String(row.town||"").toLowerCase()===town.toLowerCase()))return slug;
+ }
+ return null;
+}
+/** How near an existing place must be for a close name to count as the SAME
+ *  place: the same town, or this many miles apart. */
+export const CLOSE_PLACE_RADIUS_MI=15;
+/** An existing place this candidate would duplicate: a CLOSE name nearby.
+ *  Exact-name rows are skipped — those are this candidate's own row (or an
+ *  exact duplicate), and the slug and venue-match paths already reuse them.
+ *  This check exists for the name that comes back LONGER than the curated
+ *  one — "Flamingo Gardens & Wildlife Sanctuary" vs the curated "Flamingo
+ *  Gardens" — which exact matching waved through into a second page and a
+ *  second card. Published matches win over drafts. */
+async function findClosePlace(placeName:string,town:string|null,latitude:number|null,longitude:number|null):Promise<{slug:string;name:string;status:string}|null>{
+ const {rows}=await db.query("select slug,name,town,status,latitude,longitude from attractions order by (status='published') desc").catch(()=>({rows:[]}));
+ for(const r of rows){
+  const existing=String(r.name||"");
+  if(norm(existing)===norm(placeName))continue;
+  if(!closeNameMatch(placeName,existing))continue;
+  const sameTown=!!town&&String(r.town||"").toLowerCase()===town.toLowerCase();
+  const rLat=r.latitude==null?null:Number(r.latitude),rLng=r.longitude==null?null:Number(r.longitude);
+  const near=latitude!=null&&longitude!=null&&rLat!=null&&rLng!=null&&milesBetween(latitude,longitude,rLat,rLng)<=CLOSE_PLACE_RADIUS_MI;
+  if(sameTown||near)return{slug:String(r.slug),name:existing,status:String(r.status)};
  }
  return null;
 }
@@ -623,6 +776,21 @@ export async function verifyCandidate(candidateId:number):Promise<VerifyResult>{
   await setCandidate(c.id,"published",null,{placeName,town,category});
   return{status:"published",slug:String(live.slug),reason:"already published — left unchanged"};
  }
+ // A close name nearby is the same place under a longer name — creating it
+ // again would put a second page and a second card on the site. A published
+ // match means the place is already live (left unchanged); a draft match
+ // means it is already on file, so this candidate waits with it instead of
+ // duplicating it.
+ const close=await findClosePlace(placeName,town,v?.latitude??null,v?.longitude??null);
+ if(close){
+  if(close.status==="published"){
+   await db.query("update attractions set last_checked=current_date,updated_at=now() where slug=$1",[close.slug]).catch(()=>{});
+   await setCandidate(c.id,"published",null,{placeName,town,category});
+   return{status:"published",slug:close.slug,reason:`already published as ${close.name} — left unchanged`};
+  }
+  await setCandidate(c.id,"draft",`already on file as ${close.name} — not duplicated`,{placeName,town,category});
+  return{status:"draft",slug:close.slug,reason:`already on file as ${close.name} — not duplicated`};
+ }
  const website=await resolveWebsite({...c,placeName,town});
  if(!website){await setCandidate(c.id,"needs-check","no website on file",{placeName,town,category});return{status:"needs-check",slug:null,reason:"no website on file"}}
  const fetched=await fetchPage(website);
@@ -668,24 +836,26 @@ export async function verifyCandidate(candidateId:number):Promise<VerifyResult>{
  if(!address&&latitude==null){await setCandidate(c.id,"needs-check","no address or location on file",{placeName,town,website,category});return{status:"needs-check",slug:null,reason:"no address or location on file"}}
  const slug=await uniqueSlug(placeName,town);
  if(!slug){await setCandidate(c.id,"needs-check","slug collision",{placeName,town,website,category});return{status:"needs-check",slug:null,reason:"slug collision"}}
- // Photo by provenance, under the strict rules (see the header): the place's
- // own site first (its og:image, promos rejected), then Wikimedia Commons
- // (an image that names the place AND places itself in its town/area).
- // No photo passes: the place is a draft, never in browse.
+ // Photo by provenance, under the strict rules (see the header): Wikimedia
+ // Commons FIRST — a photo with a checked location is better evidence than
+ // a site's share image — then the place's own site (its og:image, promos
+ // rejected by file name and by measured shape). No photo passes: the place
+ // is a draft, never in browse.
  let photoUrl:string|null=null,imageUrl:string|null=null,photoCredit:string|null=null,photoSource:"own-site"|"commons"|null=null,photoFail="";
- const og=extractOgImage(fetched.html,website);
- if(og){
-  const stored=await storeAdminPhotoFromUrl(og);
-  if(stored){photoUrl=og;imageUrl=stored;photoCredit=placeName;photoSource="own-site"}
+ const commons=await commonsPhoto(placeName,town,latitude!=null&&longitude!=null?{lat:latitude,lon:longitude}:null);
+ if(commons){
+  const stored=await storeAdminPhotoFromUrl(commons.url);
+  if(stored){photoUrl=commons.url;imageUrl=stored;photoCredit=commons.credit;photoSource="commons"}
   else photoFail=imagesLib.lastAdminPhotoError||"could not store that photo";
  }
  if(!imageUrl){
-  const commons=await commonsPhoto(placeName,town);
-  if(commons){
-   const stored=await storeAdminPhotoFromUrl(commons.url);
-   if(stored){photoUrl=commons.url;imageUrl=stored;photoCredit=commons.credit;photoSource="commons"}
-   else photoFail=imagesLib.lastAdminPhotoError||"could not store that photo";
-  }else if(!photoFail)photoFail="no verified photo found (own site and Commons)";
+  const og=extractOgImage(fetched.html,website);
+  if(og){
+   const own=await ownSitePhoto(og);
+   if("stored" in own){photoUrl=og;imageUrl=own.stored;photoCredit=placeName;photoSource="own-site"}
+   else photoFail=own.error;
+  }
+  if(!imageUrl&&!photoFail)photoFail="no verified photo found (Commons and the place's own site)";
  }
  // A draft that already holds a stored photo keeps it: a failed re-download
  // today must not strip the photo (or, via the gate, the place) — the stored
@@ -739,11 +909,17 @@ export async function runVerify(area:string,limit=MAX_VERIFY_PER_RUN,budgetMs=24
 // line is the watch — but the watch only FLAGS: a changed (or newly
 // unreadable) page sets verify_note for the admin list, it never overwrites
 // the stored summary, and a blocked site flags the place and never drops it.
-// An unchanged page just refreshes the check date. Seasonal displays follow
-// their window (Nov 1 – Jan 1): one whose season has ended is readied for
-// the NEXT season as a draft when its page still lists it (never brought
-// back for the whole year), and a draft whose season has started publishes
-// again when its page still lists it — no manual re-confirmation either way.
+// The comparison is guess against guess: each run saves its reading in
+// last_reading and flags only when the NEXT reading differs from it — the
+// stored (possibly hand-written) summary is never the target, so curated
+// places are not flagged for merely being hand-written, and a real change
+// flags once instead of forever. The first run on a place just saves the
+// baseline. Seasonal displays follow their window (Nov 1 – Jan 1): one
+// whose season has ended is readied for the NEXT season as a draft when its
+// page still lists it (never brought back for the whole year), and a draft
+// whose season has started publishes again only when its page shows THIS
+// season's year or dates — a page that merely still lists the display is
+// years-old evidence, not a return. No manual re-confirmation either way.
 const ymdOf=(v:unknown):string|null=>{const s=dateToYmd(v);return s&&/^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(0,10):null};
 export async function reverifyPlaces(area:string,limit=MAX_REVERIFY_PER_RUN,budgetMs=240000):Promise<{checked:number;updated:number;flagged:number;returned:number;details:{slug:string;result:string}[]}>{
  if(area!==PILOT_AREA)throw new Error(`only the ${PILOT_AREA} pilot is wired — ${area} is not an area yet`);
@@ -751,9 +927,9 @@ export async function reverifyPlaces(area:string,limit=MAX_REVERIFY_PER_RUN,budg
  const t0=Date.now();
  const today=new Date().toISOString().slice(0,10);
  const out={checked:0,updated:0,flagged:0,returned:0,details:[] as {slug:string;result:string}[]};
- const displays=(await db.query(`select slug,name,town,category,website,summary_line,hours_url,until_date,season_start,status from attractions
+ const displays=(await db.query(`select slug,name,town,category,website,summary_line,last_reading,hours_url,until_date,season_start,status from attractions
   where category='display'`).catch(()=>({rows:[]}))).rows;
- const rows=(await db.query(`select slug,name,town,category,website,summary_line,hours_url,until_date,season_start,status from attractions
+ const rows=(await db.query(`select slug,name,town,category,website,summary_line,last_reading,hours_url,until_date,season_start,status from attractions
   where status='published' and category<>'display' order by last_checked asc nulls first limit $1`,[limit*2]).catch(()=>({rows:[]}))).rows;
  const seen=new Set<string>();
  const work=[...displays,...rows].filter((r:any)=>{if(seen.has(String(r.slug)))return false;seen.add(String(r.slug));return true});
@@ -788,15 +964,21 @@ export async function reverifyPlaces(area:string,limit=MAX_REVERIFY_PER_RUN,budg
    await flag(slug,"display not listed on its page — check");continue;
   }
   if(isDisplay&&state==="in"&&String(r.status)!=="published"){
-   // Its season has started: publish it again when its page still lists it.
+   // Its season has started: publish it again only on CURRENT-season
+   // evidence — the page shows this season's year or dates. A page that
+   // merely still lists the display proves nothing: pages and guide
+   // articles stay up for years, and a home that quit would otherwise
+   // reappear every November. No human confirmation either way — the
+   // evidence is the gate, and without it the display stays hidden and
+   // flagged.
    if(!url){await flag(slug,"no hours page on file");continue}
    const fetched=await fetchPage(url);
    if(!fetched.ok){await flag(slug,fetched.reason);continue}
-   if(tokensMatch(placeNameTokens(name),pageText(fetched.html))){
-    await db.query("update attractions set status='published',last_checked=current_date,verify_note=null,updated_at=now() where slug=$1",[slug]).catch(()=>{});
-    out.returned++;out.details.push({slug,result:"returned for the season"});continue;
-   }
-   await flag(slug,"display not listed on its page — check");continue;
+   const seasonText=pageText(fetched.html);
+   if(!tokensMatch(placeNameTokens(name),seasonText)){await flag(slug,"display not listed on its page — check");continue}
+   if(!seasonEvidenceOk(seasonText,today)){await flag(slug,"no sign of this season on its page — stays hidden until the page shows this season's year or dates");continue}
+   await db.query("update attractions set status='published',last_checked=current_date,verify_note=null,updated_at=now() where slug=$1",[slug]).catch(()=>{});
+   out.returned++;out.details.push({slug,result:"returned for the season"});continue;
   }
   if(String(r.status)!=="published")continue;
   if(!url){await flag(slug,"no hours page on file");continue}
@@ -804,12 +986,16 @@ export async function reverifyPlaces(area:string,limit=MAX_REVERIFY_PER_RUN,budg
   if(!fetched.ok){await flag(slug,fetched.reason);continue}
   const text=pageText(fetched.html);
   const fresh=buildSummaryLine(hoursClauseFromText(text),adultPriceFromText(text));
-  const d=reverifyDecision(r.summary_line,fresh);
-  if(d.action==="unchanged"){
-   await db.query("update attractions set last_checked=current_date,verify_note=null,updated_at=now() where slug=$1",[slug]).catch(()=>{});
-   out.checked++;out.details.push({slug,result:"checked, unchanged"});
+  // Guess against guess: compare against the last saved reading, never the
+  // stored summary — and save this reading either way, so a real change
+  // flags once instead of on every run, and a first run only baselines.
+  const plan=reverifyPlan(r.last_reading==null?null:String(r.last_reading),fresh);
+  if(plan.action==="flag"){
+   await db.query("update attractions set last_reading=$2,updated_at=now() where slug=$1",[slug,fresh]).catch(()=>{});
+   await flag(slug,plan.note);
   }else{
-   await flag(slug,d.note);
+   await db.query("update attractions set last_reading=$2,last_checked=current_date,verify_note=null,updated_at=now() where slug=$1",[slug,fresh]).catch(()=>{});
+   out.checked++;out.details.push({slug,result:plan.action==="baseline"?"checked, baseline reading saved":"checked, unchanged"});
   }
  }
  return out;

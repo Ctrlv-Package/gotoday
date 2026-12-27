@@ -175,13 +175,19 @@ const STATEMENTS=[
  // when a place's own site is unreachable or its display is no longer listed
  // (a blocked site flags the place, never drops it). attractions.season_start
  // is the seasonal window's start (until_date is its end): a display shows
- // only inside its window. The unique partial index on place_ingest_runs is
+ // only inside its window. attractions.last_reading is the re-check's own
+ // last GUESSED summary for the place: the flag decision compares each new
+ // guess against it, never against the curated summary_line — a hand-written
+ // summary would never match a guess word for word, so comparing against it
+ // flagged every hand-written place on the first run, permanently. The
+ // unique partial index on place_ingest_runs is
  // the run lock: only one open (unfinished) run may exist at a time, so two
  // runs starting together can't both write the same places.
  `create table if not exists place_candidates(id serial primary key,source_key text unique not null,source_name text not null,title text not null,place_name text,town text,website text,source_url text,category text,status text not null default 'new',reason text,first_seen timestamptz not null default now(),last_seen timestamptz not null default now(),created_at timestamptz not null default now(),updated_at timestamptz not null default now())`,
  `create table if not exists place_ingest_runs(id serial primary key,trigger text,step text,area text,mined int,verified int,published int,failed int,notes text,started_at timestamptz not null default now(),finished_at timestamptz)`,
  `alter table attractions add column if not exists verify_note text`,
  `alter table attractions add column if not exists season_start date`,
+ `alter table attractions add column if not exists last_reading text`,
  `create unique index if not exists place_ingest_one_open_run on place_ingest_runs ((1)) where finished_at is null`,
 ];
 export function ensureSchema(){

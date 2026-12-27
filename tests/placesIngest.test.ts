@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {placeSlug,sourcePlaceName,candidateKey,townCoords,isPilotTown,passesInclusionTest,guessCategory,isPlaceCategory,hoursClauseFromText,adultPriceFromText,buildSummaryLine,pageText,extractOgImage,extractMetaDescription,descriptionFromPage,extractHoursLink,placeNameTokens,tokensMatch,nextJan1,seasonWindow,seasonState,publishGate,reverifyDecision,commonsLocationOk,REJECTED_RETENTION_DAYS,DAILY_ATTRACTION_REASON,PILOT_AREA} from "../lib/placesIngest";
+import {placeSlug,sourcePlaceName,candidateKey,townCoords,isPilotTown,passesInclusionTest,guessCategory,isPlaceCategory,hoursClauseFromText,adultPriceFromText,buildSummaryLine,pageText,extractOgImage,extractMetaDescription,descriptionFromPage,extractHoursLink,placeNameTokens,tokensMatch,placeNameKey,closeNameMatch,photoAspectOk,nextJan1,seasonWindow,seasonState,seasonEvidenceOk,publishGate,reverifyDecision,reverifyPlan,commonsLocationOk,COMMONS_NEAR_MI,REJECTED_RETENTION_DAYS,DAILY_ATTRACTION_REASON,PILOT_AREA} from "../lib/placesIngest";
 
 // Automated places ingestion pipeline (Dec 27, 2026). The DB-backed steps
 // (mine / verify / reverify) run against the real database on preview, so
@@ -176,16 +176,25 @@ test("extractOgImage: promotional art and banner shapes are not the place's phot
  assert.equal(extractOgImage(`<meta property="og:image" content="https://example.com/grounds.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`,"https://example.com/"),"https://example.com/grounds.jpg");
 });
 
-test("commonsLocationOk: a Commons photo must place itself at the place",()=>{
+test("commonsLocationOk: a Commons photo must place itself at the place itself",()=>{
+ // Flamingo Gardens, Davie, FL — the place itself, approximately.
+ const place={lat:26.085,lon:-80.314};
  // Same name, wrong state: rejected on its own words.
- assert.equal(commonsLocationOk("Fort Lauderdale, FL","File:Holiday Park.jpg A municipal park in Erie, Pennsylvania",null),false);
- // The file's description names the town: accepted.
- assert.equal(commonsLocationOk("Coconut Creek, FL","File:Morpho didius 1zz.jpg Location taken: Butterfly World, Coconut Creek, FL USA",null),true);
- // Coordinates decide when the file carries them, either way.
- assert.equal(commonsLocationOk("Miami, FL","File:Some park.jpg",{lat:40.01,lon:-75.1}),false);
- assert.equal(commonsLocationOk("Miami, FL","File:Some park.jpg",{lat:25.79,lon:-80.13}),true);
- // Florida named, town not: accepted (a state-level match is still local).
- assert.equal(commonsLocationOk("Davie, FL","File:Gardens.jpg A botanical garden in Florida",null),true);
+ assert.equal(commonsLocationOk(place,"Fort Lauderdale, FL","File:Holiday Park.jpg A municipal park in Erie, Pennsylvania",null),false);
+ // The file's description names the place's actual town: accepted.
+ assert.equal(commonsLocationOk(null,"Coconut Creek, FL","File:Morpho didius 1zz.jpg Location taken: Butterfly World, Coconut Creek, FL USA",null),true);
+ // Coordinates AT the place (within a couple of miles): accepted.
+ assert.equal(COMMONS_NEAR_MI,2);
+ assert.equal(commonsLocationOk(place,"Davie, FL","File:Gardens.jpg",{lat:26.09,lon:-80.32}),true);
+ // Coordinates merely in the region no longer pass: Miami is ~13 miles from
+ // the place, and the old rule (60 miles around the town) waved it through.
+ assert.equal(commonsLocationOk(place,"Davie, FL","File:Some park.jpg",{lat:25.79,lon:-80.13}),false);
+ // "Florida" alone is no fallback at all — Holiday, FL is a real town 200
+ // miles away, and its coordinates don't save it either.
+ assert.equal(commonsLocationOk(place,"Davie, FL","File:Gardens.jpg A botanical garden in Florida",null),false);
+ assert.equal(commonsLocationOk(place,"Davie, FL","File:Gardens.jpg A garden in Holiday, Florida",{lat:28.19,lon:-82.74}),false);
+ // No place coordinates and no town named: nothing proves the location.
+ assert.equal(commonsLocationOk(null,"Davie, FL","File:Gardens.jpg A lovely garden",null),false);
 });
 
 test("seasonWindow and seasonState: a display shows only inside Nov 1 – Jan 1",()=>{
@@ -236,4 +245,68 @@ test("extractHoursLink and descriptionFromPage: the hours page, and a real descr
 test("hoursClauseFromText: open access with no clock times still verifies",()=>{
  assert.equal(hoursClauseFromText("Open daily from dawn to dusk"),"Open daily from dawn to dusk");
  assert.equal(hoursClauseFromText("The park is open 24 hours"),"The park is open 24 hours");
+});
+
+test("reverifyPlan: guess against guess — the first run baselines, a change flags once",()=>{
+ // No saved reading yet: the first run establishes the baseline and never
+ // flags — this is what stops the 10 hand-written places (whose stored
+ // summaries a guess will never match word for word) from being flagged on
+ // the first run and forever after.
+ assert.deepEqual(reverifyPlan(null,"Daily 9am - 5pm · from $24"),{action:"baseline"});
+ assert.deepEqual(reverifyPlan("","Daily 9am - 5pm · from $24"),{action:"baseline"});
+ // Same reading as last time: nothing happened.
+ assert.deepEqual(reverifyPlan("Daily 9am - 5pm · from $24","Daily 9am - 5pm · from $24"),{action:"unchanged"});
+ // The page's reading actually changed since the last guess: flag. (The
+ // caller saves the new reading either way, so it flags once, not nightly.)
+ assert.equal(reverifyPlan("Daily 9am - 5pm · from $24","Daily 9am - 6pm · from $26").action,"flag");
+ assert.equal(reverifyPlan("Daily 9am - 5pm · from $24","Hours not published").action,"flag");
+});
+
+test("seasonEvidenceOk: a display returns only on this season's year or dates",()=>{
+ const today="2026-12-27"; // the 2026 season: Nov 1, 2026 – Jan 1, 2027
+ // This season's year, named as this season's.
+ assert.equal(seasonEvidenceOk("Graziani Family Christmas Lights — our 2026 display opens nightly at 6pm",today),true);
+ assert.equal(seasonEvidenceOk("Christmas Lights 2026 — the best year yet",today),true);
+ // Real dates belonging to this season, written out, numeric, or ISO.
+ assert.equal(seasonEvidenceOk("Open December 25, 2026 from 6pm to 10pm",today),true);
+ assert.equal(seasonEvidenceOk("The display runs through Jan 1, 2027",today),true);
+ assert.equal(seasonEvidenceOk("Now showing 11/28/2026 – 1/1/2027",today),true);
+ assert.equal(seasonEvidenceOk("Display dates: 2026-12-20 to 2027-01-01",today),true);
+ // A page that merely still lists the display — last season's page, never
+ // updated — is not evidence. Neither are bare recurring dates (no year),
+ // an old year, or a bare © year with no seasonal word near it.
+ assert.equal(seasonEvidenceOk("Graziani Family Christmas Lights — a beloved neighborhood display, open nightly in December",today),false);
+ assert.equal(seasonEvidenceOk("Open Nov 27 – Dec 31, nightly 6pm – 10pm",today),false);
+ assert.equal(seasonEvidenceOk("Our 2024 display was the best yet — thanks for visiting!",today),false);
+ assert.equal(seasonEvidenceOk("© 2026 Graziani. All rights reserved.",today),false);
+ // Next season's evidence doesn't count for this one, and vice versa.
+ assert.equal(seasonEvidenceOk("Christmas Lights 2027 — coming next year",today),false);
+ assert.equal(seasonEvidenceOk("Christmas Lights 2026 — our display opens nightly","2027-12-10"),false);
+ assert.equal(seasonEvidenceOk("Christmas Lights 2027 — our display opens nightly","2027-12-10"),true);
+});
+
+test("closeNameMatch: a longer name for the same place is not a second place",()=>{
+ assert.deepEqual(placeNameKey("Flamingo Gardens & Wildlife Sanctuary"),["flamingo","gardens","wildlife","sanctuary"]);
+ assert.deepEqual(placeNameKey("The Museum of Discovery"),["museum","discovery"]);
+ // The curated place and the same place with a descriptor added.
+ assert.equal(closeNameMatch("Flamingo Gardens & Wildlife Sanctuary","Flamingo Gardens"),true);
+ assert.equal(closeNameMatch("Flamingo Gardens","Flamingo Gardens & Wildlife Sanctuary"),true);
+ // Word order doesn't matter; exact names match too.
+ assert.equal(closeNameMatch("Zoo Miami","Miami Zoo"),true);
+ assert.equal(closeNameMatch("Flamingo Gardens","Flamingo Gardens"),true);
+ // A different distinctive word is a different place.
+ assert.equal(closeNameMatch("Flamingo Gardens","Flamingo Park"),false);
+ assert.equal(closeNameMatch("Zoo Miami","Zoo Tampa"),false);
+ assert.equal(closeNameMatch("Butterfly World","Butterfly Garden"),false);
+});
+
+test("photoAspectOk: the banner test on measured dimensions",()=>{
+ // A normal photo shape passes; a wide banner fails — measured, not declared.
+ assert.equal(photoAspectOk(1200,630),true);
+ assert.equal(photoAspectOk(1600,500),true); // exactly 3.2:1 still passes
+ assert.equal(photoAspectOk(1600,400),false); // 4:1 — a banner
+ assert.equal(photoAspectOk(2400,600),false);
+ // Unmeasurable is unbelievable.
+ assert.equal(photoAspectOk(0,0),false);
+ assert.equal(photoAspectOk(1200,0),false);
 });

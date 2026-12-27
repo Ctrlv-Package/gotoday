@@ -1,22 +1,7 @@
 {
   "crons": [
-    {
-      "path": "/api/ingest",
-      "schedule": "0 10 * * *"
-    },
-    {
-      "path": "/api/ingest",
-      "schedule": "0 18 * * *"
-    },
-    {
-      "path": "/api/places-ingest",
-      "schedule": "30 19 * * *"
-    }
+    { "path": "/api/ingest", "schedule": "0 10 * * *" },
+    { "path": "/api/ingest", "schedule": "0 18 * * *" }
   ],
-  "git": {
-    "deploymentEnabled": {
-      "probe-results": false,
-      "fix/ingest-sources": false
-    }
-  }
+  "git": { "deploymentEnabled": { "probe-results": false, "fix/ingest-sources": false } }
 }
