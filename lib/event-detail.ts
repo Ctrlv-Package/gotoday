@@ -8,7 +8,7 @@ import {googleCalendarLink,icsText,type CalEvent} from "./calendar";
 import {fillFromCopies,expired as expiredImage} from "./copies";
 import {placeScore} from "./places";
 import {discoveryRejection,cleanStaleDates} from "./ingestion/utils";
-import {venueAdmissionPrice} from "./venueAdmission";
+import {venueAdmissionPrice,applyTicketedVenue} from "./venueAdmission";
 import type {EventRecord} from "./ingestion/types";
 export const TZ=DEFAULT_TZ;
 export function decodeHtml(s:string){return decodeEntities(s)}
@@ -54,6 +54,8 @@ export async function loadEvent(id:string):Promise<EventDetail|null>{
  // mentioned cost, for rows ingested before the rule existed (same fallback as the list route).
  // An admission price is a stated price: it clears an assumed-Free mark with it.
  if(!filled.priceText){const ap=venueAdmissionPrice({venue:filled.venue,title:filled.title,desc:filled.description,priceText:filled.priceText});if(ap){filled.priceText=ap;filled.isFree=false;filled.freeAssumed=undefined}}
+ // A ticketed venue with no verified amount (Broward Center): Paid, no number.
+ applyTicketedVenue(filled);
  // An expired Instagram photo link must never reach the page's metadata: link-preview scrapers
  // (WhatsApp…) don't run the hero's client-side fallback, so a dead URL means no preview image.
  // fillFromCopies already drops expired copies; this covers its failure fallback above, which

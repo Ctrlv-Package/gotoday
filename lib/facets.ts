@@ -21,6 +21,22 @@ const KID_EVENT=/\b(trunk[- ]or[- ]treat|trick[- ]or[- ]treat\w*|egg hunts?|pett
 // What makes an "open to everyone" listing a family outing (not a lecture or recital that anyone may attend).
 // Animated / family films shown at movie nights.
 const KIDS_MOVIE=/\b(disney|pixar|dreamworks|illumination|toy story|coco|frozen|moana|encanto|inside out|minions|despicable me|shrek|kung fu panda|zootopia|lilo|finding (nemo|dory)|(the )?incredibles|paw patrol|bluey|trolls|the lion king|aladdin|the little mermaid|beauty and the beast|ratatouille|monsters,? inc|wall-?e|luca|elemental|turning red|onward|hotel transylvania|the super mario bros|spider-?verse|the wild robot|boss baby|madagascar|ice age|how to train your dragon|the grinch|charlie brown|it'?s the great pumpkin|hocus pocus|casper|kids'? movie|family movie|animated|rated (g|pg)(?!-?13)|\((g|pg)\))\b/i;
+// A municipal service, not an outing: a drop-off, collection, disposal or
+// recycling run is a chore the city runs, not a family outing — even when its
+// title carries a festive word ("Christmas Tree Recycling", "Holiday Tree
+// Chipping"). The event's own name is the verified fact; an inferred
+// Family/Kids tag must not override it. A title that names its audience
+// itself ("Family Recycling Day", "Kids Recycling Workshop") keeps it, and so
+// does a stated kid age range or a title that is plainly a celebration
+// ("Recycling Festival") rather than a chore.
+const CIVIC_SERVICE=/\b(recycl\w*|drop[- ]?offs?|disposal|shred\w*|chipp\w*|mulch\w*|hazardous waste|e-?waste|bulk (trash|pickup|items?|waste)|document (destruction|shredding)|food distribution|household hazardous|trash (pickup|collection|disposal))\b/i;
+const CIVIC_CELEBRATION=/\b(festivals?|fests?|fairs?|parades?|carnivals?|celebrations?|expo)\b/i;
+/** True when the title names a civic drop-off/service chore and names no
+ *  audience for it: the listing is a municipal service, not a family outing. */
+export function civicServiceEvent(e:{title?:string;ageMax?:number|null}):boolean{
+ const t=e.title||"";
+ return CIVIC_SERVICE.test(t)&&!CIVIC_CELEBRATION.test(t)&&!has(KIDS,t)&&!has(/\b(famil(y|ies))\b/i,t)&&!(e.ageMax!=null&&e.ageMax<=17);
+}
 const FAMILY_OUTING=/\b(festivals?|fests?|fairs?|parades?|carnivals?|halloween|trunk[- ]or[- ]treat|trick[- ]or[- ]treat(?:ing)?|toys?|pumpkins?|egg hunt|movie|movies|picnic|open house|block party|celebration|holiday|tree lighting|santa|games?|bingo|crafts?|lego|magic|puppets?|circus|zoo|animals?|nature|garden|beach|park|playtime|play|music in the park|concert in the park|fireworks)\b/i;
 const FAMILY_TAGS=/^(family|families)$/i;
 const ADULT=/\b(adults?|21\+|18\+|seniors?|older adults|55\+|50\+|wine|beer|brew(ery|ing)?|cocktails?|margarita|happy hour|bar crawl|pub|networking|career|job fair|resume|medicare|retirement|wealth|investing|taxes|estate planning|book club|singles|ladies night|date night|drag (brunch|show|queens?|bingo|night)|r-rated|rated r\b|mature audiences|explicit|burlesque|bottomless|mimosas?|hookah|sports bar|nfl sunday ticket|monday night football)\b/i;
@@ -155,22 +171,27 @@ export function facetsFor(e:In):Facet[]{
  // The family-film title has to be the event's own title, or the description has to say Disney / Pixar / DreamWorks /
  // rated G or PG / animated ("Beyond Aladdin: The Thousand and One Nights on Film" is an art-film series, not Aladdin).
  const kidsMovie=!adultOnly&&has(/\b(movies?|films?|screening|cinema|movie night|movie in the park|outdoor movie)\b/i,`${t} ${d}`)&&(has(KIDS_MOVIE,t)||has(KIDS_MOVIE,d)&&has(/\b(disney|pixar|dreamworks|illumination|animated|family (film|movie))\b|\brated (g|pg)\b|\((g|pg)\)/i,d));
- if(kids||kidEvent||kidsMovie)out.add("Kids");
+ // A civic drop-off/service chore is not a family outing, whatever the
+ // source's tags or the festive words in its title say (see civicServiceEvent).
+ const civic=civicServiceEvent({title:t,ageMax});
+ if((kids||kidEvent||kidsMovie)&&!civic)out.add("Kids");
  // Family = fine to bring the kids. Adult-themed titles never count; city and parks events count
  // unless they say otherwise; libraries and Ticketmaster have to say so.
  const adultish=has(ADULT,t);
- if(!adultOnly&&!adultish&&(kids||has(FAMILY,t.replace(/\b(all ages|everyone)\b/gi," "))||(has(/\b(all ages|everyone)\b/i,t)&&(kidEvent||has(FAMILY_OUTING,t)))||tagHas(FAMILY_TAGS)&&!tagHas(ADULT_TAGS)||(tagHas(/^everyone$|^all ages$/i)&&(kidEvent||has(FAMILY_OUTING,t)))||has(/\b(famil(y|ies)|kids|children)\b/i,d)||(has(/\ball ages\b/i,d)&&has(FAMILY_OUTING,t))||((CITY_SOURCE(e.source)||FAMILY_SOURCE(e.source))&&!has(ADULT,d)&&!out.has("Music")&&!/\b(theat(er|re)|playhouse|stage|cabaret)\b/i.test(String((e as any).venue||""))&&!/\b(meeting|commission|board|council|workshop|seminar|class)\b/i.test(t))))out.add("Family");
+ if(!adultOnly&&!adultish&&!civic&&(kids||has(FAMILY,t.replace(/\b(all ages|everyone)\b/gi," "))||(has(/\b(all ages|everyone)\b/i,t)&&(kidEvent||has(FAMILY_OUTING,t)))||tagHas(FAMILY_TAGS)&&!tagHas(ADULT_TAGS)||(tagHas(/^everyone$|^all ages$/i)&&(kidEvent||has(FAMILY_OUTING,t)))||has(/\b(famil(y|ies)|kids|children)\b/i,d)||(has(/\ball ages\b/i,d)&&has(FAMILY_OUTING,t))||((CITY_SOURCE(e.source)||FAMILY_SOURCE(e.source))&&!has(ADULT,d)&&!out.has("Music")&&!/\b(theat(er|re)|playhouse|stage|cabaret)\b/i.test(String((e as any).venue||""))&&!/\b(meeting|commission|board|council|workshop|seminar|class)\b/i.test(t))))out.add("Family");
  // A big free-for-all family outing — a festival, fair, parade, carnival, holiday celebration, Trunk or Treat, tree
  // lighting — is great for kids too, so it's Kids as well, unless it's for adults (wine/beer, 21+, "adults") or a
  // grown-up business fair (job, career, college, resource, health, housing, wedding, business, expo).
- if(out.has("Family")&&!out.has("Kids")&&!adultOnly&&!adultish&&!grownUp
+ if(out.has("Family")&&!out.has("Kids")&&!adultOnly&&!adultish&&!grownUp&&!civic
   &&has(/\b(festivals?|fests?|fair|parades?|carnivals?|celebrations?|day of the dead|d[ií]a de (los )?muertos|trunk[- ]or[- ]treat|trick[- ]or[- ]treat|halloween|boo bash|egg hunt|tree lighting|lights? up|holiday (party|celebration|festival|parade|village)|winter wonderland|snow ?fest|block party|family (day|fun day|night)|fun day|luau|touch[- ]a[- ]truck|spring fling|fall fest|harvest|pumpkin|santa|christmas|hanukkah|menorah|kwanzaa|three kings|fourth of july|july 4|independence day|fireworks|movie (night|in the park))\b/i,t)
   &&!has(/\b(job|career|college|university|resource|health|wellness|benefits|housing|vendor|wedding|bridal|real estate|business|employment|hiring|expo|trade|art fair|antiques?|car show|gun|cannabis|beer|wine|spirits|brew|cocktail|whiskey|tequila|oktoberfest|film|shorts|cinema|plants?|orchids?|bonsai|garden club|poetry|public notice)\b/i,t)
   &&!has(ADULT,d.slice(0,400)))out.add("Kids");
  // A stage production (a community theater's play at a city venue, "Presented by Curtain Call Playhouse") isn't a family
  // event because a city calendar lists it or tags it "Family/Kids": it has to say kids/family or be a kids' show itself.
+ // A performing-arts center is a theater for this rule even when its name carries no "theater" word
+ // ("Broward Center for the Performing Arts" — Death Becomes Her, Dec 2026: an adult musical tagged Family).
  {const where=`${String((e as any).venue||"")} ${e.source||""}`;
-  const production=(/\b(playhouse|players|repertory|theat(er|re))\b/i.test(where)&&!/library|libraries|youth|kids|children|junior|\bjr\b|tada|school/i.test(where)&&e.source!=="Ticketmaster")
+  const production=(/\b(playhouse|players|repertory|theat(er|re)|performing arts)\b/i.test(where)&&!/library|libraries|youth|kids|children|junior|\bjr\b|tada|school/i.test(where)&&e.source!=="Ticketmaster")
    ||/\bpresented by\b[^.]{0,60}\b(playhouse|players|theat(er|re) company|repertory|productions)\b/i.test(d);
   if(production&&!kidAges&&!has(KIDS,t)&&!has(KID_EVENT,t)&&!kidsMovie&&!has(/\b(famil(y|ies)|kids|children|all ages)\b/i,d)){out.delete("Kids");out.delete("Family")}}
  if(isBigEvent(e as any))out.add("Big events");

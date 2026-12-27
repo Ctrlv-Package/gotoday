@@ -65,6 +65,17 @@ test("requireAdmin returns null when authed, a 401 otherwise",async()=>{
  }finally{process.env.INGESTION_SECRET=prev}
 });
 
+test("requireAdmin says plainly when no admin secret is configured at all",async()=>{
+ const prev=process.env.INGESTION_SECRET;
+ try{
+  delete process.env.INGESTION_SECRET;
+  const denied=requireAdmin(req("Bearer anything"));
+  assert.ok(denied);
+  assert.equal(denied.status,503);
+  assert.deepEqual(await denied.json(),{ok:false,error:"Admin is not configured on this server (INGESTION_SECRET is not set)"});
+ }finally{process.env.INGESTION_SECRET=prev}
+});
+
 test("adminAuthHeader returns the header to forward, or null",()=>{
  const prevI=process.env.INGESTION_SECRET,prevC=process.env.CRON_SECRET;
  try{

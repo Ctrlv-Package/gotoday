@@ -50,6 +50,12 @@ export function adminAuthHeader(req:AuthedRequest):string|null{
 }
 
 const UNAUTHORIZED={ok:false,error:"Unauthorized"} as const;
+// When the server has no admin secret at all, say so plainly instead of
+// "Unauthorized": a wrong secret and a missing secret are different problems
+// (the box's .env.local lost INGESTION_SECRET on the Dec 2026 Hetzner cutover
+// — the page said "Unauthorized" either way, and nothing said which). The
+// message names the variable, never the value.
+const NOT_CONFIGURED={ok:false,error:"Admin is not configured on this server (INGESTION_SECRET is not set)"} as const;
 
 /** The 401 for a caller that isn't admin. Routes use it as:
  *    const denied=requireAdmin(req); if(denied)return denied;
@@ -57,6 +63,7 @@ const UNAUTHORIZED={ok:false,error:"Unauthorized"} as const;
 // Response.json is the global one, so this stays a plain Response — a valid
 // return from a Next.js route handler, same body and status as before.
 export function requireAdmin(req:AuthedRequest):Response|null{
+ if(!process.env.INGESTION_SECRET)return Response.json(NOT_CONFIGURED,{status:503});
  return isAdminRequest(req)?null:Response.json(UNAUTHORIZED,{status:401});
 }
 

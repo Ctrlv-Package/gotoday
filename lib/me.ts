@@ -6,7 +6,7 @@ import {DEFAULT_TZ,localParts} from "./time";
 import {rowToEvent,startOf,endOf} from "./community";
 import {rrule} from "./repeat";
 import {facetsFor,cleanAges,settingFor,isPaid,diningNotFree,feeInText,type Facet} from "./facets";
-import {venueAdmissionPrice} from "./venueAdmission";
+import {venueAdmissionPrice,applyTicketedVenue} from "./venueAdmission";
 
 const SITE=process.env.NEXT_PUBLIC_SITE_URL||"https://www.mygotoday.com";
 export type MyEventRow={id:number;title:string;start:Date;end:Date|null;tz:string;venue:string|null;city:string;image:string|null;description:string;cancelled:boolean;source:string;date:string;
@@ -24,6 +24,8 @@ export function savedRowToCard(r:any){
  // A venue that charges admission: show Paid + the admission price even when the
  // source never mentioned cost, for rows ingested before the rule existed.
  if(!e.priceText){const ap=venueAdmissionPrice(e);if(ap){e.priceText=ap;e.isFree=false}}
+ // A ticketed venue with no verified amount (Broward Center): Paid, no number.
+ applyTicketedVenue(e);
  const st=settingFor(e);e.tags=[...e.tags.filter((t:string)=>t!=="Indoor"&&t!=="Outdoor"),...(st?[st]:[])];
  // A cost the organizer states in its own event page's cost field is the strongest evidence.
  const pt=String(e.priceText||"");e.statedCost=/\$\s?[1-9]/.test(pt)||feeInText(e)?"paid":/\bfree\b|no (cost|charge)/i.test(pt)?"free":null;
