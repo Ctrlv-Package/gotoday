@@ -242,10 +242,6 @@ export function placeMatchesFilters(a:{category:string;paid:boolean;miles:number
 /** The default browse/search radius for places, in miles — the same 25 the home
  *  search starts on. */
 export const DEFAULT_PLACE_RADIUS_MI=25;
-/** "Quiet day" (Pedro, Dec 27, 2026): fewer than this many events today within the
- *  set distance, after the visitor's filters — the day the home page suggests a
- *  place to go instead ("Nothing on today? Go here"). */
-export const QUIET_DAY_MAX_EVENTS=3;
 /** The town nearest a visitor's location ("Sunrise, FL"), for browse copy that names
  *  the area instead of hard-coding "South Florida". The nearest known town wins;
  *  a visitor with no location gets the site default. */

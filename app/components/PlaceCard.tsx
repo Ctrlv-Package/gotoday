@@ -9,8 +9,7 @@ const SITE=process.env.NEXT_PUBLIC_SITE_URL||"https://www.mygotoday.com";
 export type PlaceCardPlace={slug:string;name:string;town:string;category:string;paid:boolean;summaryLine:string|null;imageUrl:string|null;miles?:number|null};
 
 /** The one place card: the same shape as an event card — photo, name, where and how
- *  far, admission — with a Place badge instead of a date, so the two are never
- *  confused at a glance. Used by the /places browse, the search Places group and the
+ *  far, admission. Used by the /places browse, the search Places group and the
  *  city-page "Places to go in <Town>" section: one card, used everywhere. */
 // `origin` is the query string ("zip=33130" or "lat=..&lng=..") the place links
 // carry, so the detail page measures from the same origin as the search that
@@ -29,7 +28,6 @@ export default function PlaceCard({p,origin}:{p:PlaceCardPlace;origin?:string}){
    <h3><Link href={href}>{p.name}</Link></h3>
    <div className="meta">📍 {p.town}{p.miles!=null?` · ${distanceText(p.miles)} ${t("away")}`:""}</div>
    <div className="meta">{t(categoryLabel(p.category))} · {admissionLabel(p)}</div>
-   <div className="tags"><span className="b place">{t("Place")}</span></div>
    <div className="actions"><Link className="primary" href={href}>{t("View place")}</Link><ShareButton title={p.name} text={placeShareText(p.name,undefined,p.town)} url={`${SITE}${placeSharePath(p.slug)}`}/></div>
   </div>
  </article>;

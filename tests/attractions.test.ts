@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {ES,RU} from "../lib/i18n-dict";
-import {ATTRACTION_SEED,admissionLabel,isAttractionSlug,normVenueName,distanceText,fullAddress,placeShareText,placeSharePath,milesToPlace,dateToYmd,PLACE_CATEGORIES,categoryLabel,sortPlacesByDistance,visitorFromHeaders,visitorFromOrigin,originQuery,DEFAULT_VISITOR,parseHours,isOpenOn,isOpenDuring,TIME_BUCKETS,rangeDays,placeMatchesFilters,nearestTown,QUIET_DAY_MAX_EVENTS,DEFAULT_PLACE_RADIUS_MI} from "../lib/attractions";
+import {ATTRACTION_SEED,admissionLabel,isAttractionSlug,normVenueName,distanceText,fullAddress,placeShareText,placeSharePath,milesToPlace,dateToYmd,PLACE_CATEGORIES,categoryLabel,sortPlacesByDistance,visitorFromHeaders,visitorFromOrigin,originQuery,DEFAULT_VISITOR,parseHours,isOpenOn,isOpenDuring,TIME_BUCKETS,rangeDays,placeMatchesFilters,nearestTown,DEFAULT_PLACE_RADIUS_MI} from "../lib/attractions";
 
 // "Places to go" (Pedro, Dec 24, 2026): places get their own lane, never mixed into the
 // dated event feed. 2A-1 is the first slice only — the attractions table, the place page,
@@ -482,7 +482,7 @@ test("places count is a results heading, same as the Events side",()=>{
 });
 
 test("new strings are translated (Events, No places match, See all places, All places, favorite places, Phase 0 copy)",()=>{
- for(const s of ["Events","No places match that search.","See all places","All places","1 favorite place","{n} favorite places","No favorite places yet.","Places to go any day near {place} — farms, gardens, museums, zoos and more, nearest first.","No places near you yet.","Nothing on today? Go here","No events nearby today — these places are open and worth a visit.","Hours & admission","See official hours & prices","Museums & historic sites","Zoos & aquariums","Water & theme parks","Parks & nature","Beaches","Seasonal displays"]){
+ for(const s of ["Events","No places match that search.","See all places","All places","1 favorite place","{n} favorite places","No favorite places yet.","Places to go any day near {place} — farms, gardens, museums, zoos and more, nearest first.","No places near you yet.","Hours & admission","See official hours & prices","Museums & historic sites","Zoos & aquariums","Water & theme parks","Parks & nature","Beaches","Seasonal displays"]){
   assert.ok(ES[s],`ES missing ${s}`);
   assert.ok(RU[s],`RU missing ${s}`);
  }
@@ -633,7 +633,7 @@ test("seedAttractions backfills photo_url for rows seeded photo-less",()=>{
  assert.ok(src.includes("photo_url is null"),"backfill only fills null photo_url, never overwrites a curated photo");
 });
 
-// ---- Phase 0 (Dec 27, 2026): the photo gate, the admin editor, the quiet day ----
+// ---- Phase 0 (Dec 27, 2026): the photo gate and the admin editor ----
 // The browse gate is one shared filter: published, a stored photo, and — for a
 // seasonal display — still inside the season. The seed backfills the Phase 0
 // fields on existing rows, and records whether the photo store worked.
@@ -646,23 +646,11 @@ test("seedAttractions backfills the Phase 0 fields and records the photo outcome
  assert.ok(src.includes("until_date is null or until_date>=current_date"),"a seasonal display hides after its until date");
  assert.ok(src.includes("status='draft'"),"a photo-less seed row is a draft, never published");
 });
-test("quiet day: fewer than three events today, within the set distance",()=>{
- assert.equal(QUIET_DAY_MAX_EVENTS,3);
+test("place radius and nearest town",()=>{
  assert.equal(DEFAULT_PLACE_RADIUS_MI,25);
  assert.equal(nearestTown(undefined,undefined),"Sunrise, FL");
  assert.equal(nearestTown(26.15,-80.29),"Sunrise, FL");
  assert.equal(nearestTown(40.73,-73.99),"New York, NY");
-});
-test("home page: the quiet-day slot suggests places when today is quiet",()=>{
- const home=readFileSync(new URL("../app/page.tsx",import.meta.url),"utf8");
- assert.ok(home.includes("Nothing on today? Go here"),"quiet-day heading");
- assert.ok(home.includes("QUIET_DAY_MAX_EVENTS"),"quiet day uses the shared threshold");
- assert.ok(home.includes('view==="all"&&range==="today"'),"quiet day is today, all-events only");
- assert.ok(home.includes("places.slice(0,4)"),"quiet day shows a few nearby places");
- assert.ok(home.includes("No events nearby today"),"quiet day explains why places are showing");
- // The slot sits below the event grid, inside the events fragment — never
- // mixed among the event cards.
- assert.ok(home.indexOf("Nothing on today? Go here")>home.indexOf("shown.map("),"quiet day renders after the event grid");
 });
 test("admin places route: test, save and re-verify, with the photo gate",()=>{
  const route=readFileSync(new URL("../app/api/admin/places/route.ts",import.meta.url),"utf8");

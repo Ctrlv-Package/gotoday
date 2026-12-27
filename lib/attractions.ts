@@ -47,7 +47,7 @@ export type AttractionEvent={id:number;title:string;start:Date;timezone:string|n
 // server code and tests keep importing from this module.
 export {isAttractionSlug,normVenueName,admissionLabel,distanceText,fullAddress,placeShareText,placeSharePath,dateToYmd,
  PLACE_CATEGORIES,categoryLabel,visitorFromHeaders,DEFAULT_VISITOR,milesToPlace,nearestTown,
- QUIET_DAY_MAX_EVENTS,DEFAULT_PLACE_RADIUS_MI,
+ DEFAULT_PLACE_RADIUS_MI,
  sortPlacesByDistance,parseHours,isOpenOn,isOpenDuring,TIME_BUCKETS,rangeDays,
  placeMatchesFilters,originQuery} from "./attractionsPure";
 
