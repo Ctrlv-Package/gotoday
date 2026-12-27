@@ -58,6 +58,9 @@ export default function Admin(){
   setPlaceMsg("Saving…");
   const r=await fetch("/api/admin/places",{method:"POST",headers:{authorization:`Bearer ${secret}`,"content-type":"application/json"},body:JSON.stringify(place)});
   const d=await r.json().catch(()=>({}));setPlaceMsg(!d.ok?`Couldn't save: ${d.error||r.status}`:`Saved "${d.saved}" as ${d.status}${d.photoStatus?` (photo: ${d.photoStatus})`:""}${d.note?` — ${d.note}`:""}.`);if(d.ok)load()}
+ async function clearPlaceFlag(slug:string){
+  const r=await fetch("/api/admin/places",{method:"POST",headers:{authorization:`Bearer ${secret}`,"content-type":"application/json"},body:JSON.stringify({slug,clearFlag:true})});
+  const d=await r.json().catch(()=>({}));setPlaceMsg(d.ok?`Flag cleared for "${d.cleared}".`:`Couldn't clear the flag: ${d.error||r.status}`);if(d.ok)load()}
  async function reverifyPlace(){if(!place.slug){setPlaceMsg("Pick a place first.");return}
   setPlaceMsg("Re-verifying photo…");
   const r=await fetch("/api/admin/places",{method:"POST",headers:{authorization:`Bearer ${secret}`,"content-type":"application/json"},body:JSON.stringify({slug:place.slug,reverify:true})});
@@ -134,7 +137,7 @@ export default function Admin(){
     :<ul className="review">{places.map(p=><li key={p.slug}><b>{p.name}</b><span>{p.town} · {p.category} · {p.status}{p.untilDate?` · until ${p.untilDate}`:""}</span>
      <span className="muted">Photo: {p.photoStatus||(p.imageUrl?"stored":"none")}{p.photoCredit?` · ${p.photoCredit}`:""}</span>
      {p.verifyNote?<span className="muted">Check: {p.verifyNote}</span>:null}
-     <div className="ctaRow"><button className="btn ghost" onClick={()=>pickPlace(p.slug)}>Edit</button><a className="btn ghost" href={`/places/${p.slug}`} target="_blank" rel="noreferrer">View</a></div></li>)}</ul>}
+     <div className="ctaRow"><button className="btn ghost" onClick={()=>pickPlace(p.slug)}>Edit</button><a className="btn ghost" href={`/places/${p.slug}`} target="_blank" rel="noreferrer">View</a>{p.verifyNote?<button className="btn ghost" onClick={()=>clearPlaceFlag(p.slug)}>Clear flag</button>:null}</div></li>)}</ul>}
     <div className="ef">
      <label className="efField">Place<select value={place.slug} onChange={e=>pickPlace(e.target.value)}><option value="">New place…</option>{(places||[]).map(p=><option key={p.slug} value={p.slug}>{p.name}</option>)}</select></label>
      <label className="efField">Slug<input value={place.slug} onChange={e=>setPlace({...place,slug:e.target.value})} placeholder="tinez-farms"/></label>

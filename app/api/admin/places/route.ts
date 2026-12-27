@@ -11,7 +11,9 @@ export const dynamic="force-dynamic";
 // POST /api/admin/places {slug, ...} -> add or update a place. With "test": true
 //   it fetches the photo URL and reports the result without saving the place
 //   (the sources pattern). With "reverify": true it re-fetches the stored
-//   photo_url for an existing place and updates its photo status. A place only
+//   photo_url for an existing place and updates its photo status. With
+//   "clearFlag": true it dismisses the place's verify flag by hand (only the
+//   flag — no other field changes). A place only
 //   saves as "published" when a real photo is stored; otherwise it saves as a
 //   draft. A failed re-fetch never drops a stored copy: the photo stays, and
 //   photo_status records the failure for checking.
@@ -50,6 +52,18 @@ export async function POST(req:NextRequest){
   }
   await db.query("update attractions set image_url=$1,photo_status='stored',last_checked=current_date,updated_at=now() where id=$2",[stored,row.id]);
   return NextResponse.json({ok:true,reverified:slug,stored});
+ }
+ // Clear flag: an admin dismissing a place's verify flag by hand — the
+ // warning was checked and is resolved (or was a false alarm). It clears
+ // ONLY the flag: the summary is not written (so the save's summary-
+ // comparison clearing below is not involved), no other field changes,
+ // and last_checked does not move — the next unflagged re-check run
+ // advances it naturally.
+ if(b?.clearFlag){
+  const {rows}=await db.query("select id from attractions where slug=$1",[slug]).catch(()=>({rows:[]}));
+  if(!rows[0])return NextResponse.json({ok:false,error:"no such place"},{status:404});
+  await db.query("update attractions set verify_note=null,updated_at=now() where slug=$1",[slug]);
+  return NextResponse.json({ok:true,cleared:slug});
  }
  const name=String(b?.name||"").trim(),town=String(b?.town||"").trim();
  if(!name||!town)return NextResponse.json({ok:false,error:"name and town are required"},{status:400});

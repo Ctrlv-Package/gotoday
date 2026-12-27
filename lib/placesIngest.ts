@@ -416,6 +416,14 @@ export function reverifyDecision(lastReading:string|null,fresh:string|null):{act
  if(!f||f.startsWith("Hours not published"))return{action:"flag",note:"the place's page no longer shows readable hours — check it"};
  return{action:"flag",note:`the place's page now reads "${f.slice(0,120)}" (last reading: "${s.slice(0,120)}")`};
 }
+/** Whether a stored flag is an UNREACHABLE flag (pure): one set because the
+ *  place's page could not be fetched at all. fetchPage is the only producer
+ *  of such notes, and every one of its failure reasons starts with
+ *  "site unreachable" — change notes (reverifyDecision), seasonal notes and
+ *  "no hours page on file" never do, so the prefix is the discriminator. */
+export function isUnreachableFlag(note:string|null):boolean{
+ return String(note||"").startsWith("site unreachable");
+}
 /** The re-check plan for one place (pure): no saved reading yet — the first
  *  run just establishes the baseline and never flags; otherwise the new
  *  reading is compared against the last guessed one (reverifyDecision), and
@@ -432,12 +440,23 @@ export function reverifyDecision(lastReading:string|null,fresh:string|null):{act
  *  place's hours are exactly what is unconfirmed. So every outcome says
  *  whether the caller may advance last_checked (advanceChecked): only an
  *  UNFLAGGED baseline or unchanged reading earns that. A flagged place
- *  whose page changes AGAIN gets its note updated to the newest change. */
-export function reverifyPlan(lastReading:string|null,fresh:string|null,flagged:boolean):{action:"baseline"|"unchanged"|"flag";note:string|null;advanceChecked:boolean}{
- if(!lastReading)return{action:"baseline",note:null,advanceChecked:!flagged};
+ *  whose page changes AGAIN gets its note updated to the newest change.
+ *
+ *  The ONE exception is an unreachable flag (clearFlag): that flag says
+ *  nothing about the summary — only that the page could not be fetched —
+ *  so when a later run fetches the page again and the fresh reading equals
+ *  the saved one, the block is proven temporary, the place is back to its
+ *  confirmed state, and the flag clears on its own with the check date
+ *  advancing (that run genuinely re-confirmed the place). If the returning
+ *  reading DIFFERS, the plan flags it as a change like any other — the
+ *  note becomes a change note, which never auto-clears. A place with no
+ *  saved reading yet cannot clear this way: there is nothing to match. */
+export function reverifyPlan(lastReading:string|null,fresh:string|null,flagged:boolean,flagNote?:string|null):{action:"baseline"|"unchanged"|"flag";note:string|null;advanceChecked:boolean;clearFlag:boolean}{
+ if(!lastReading)return{action:"baseline",note:null,advanceChecked:!flagged,clearFlag:false};
  const d=reverifyDecision(lastReading,fresh);
- if(d.action==="flag")return{action:"flag",note:d.note,advanceChecked:false};
- return{action:"unchanged",note:null,advanceChecked:!flagged};
+ if(d.action==="flag")return{action:"flag",note:d.note,advanceChecked:false,clearFlag:false};
+ if(flagged&&isUnreachableFlag(flagNote??null))return{action:"unchanged",note:null,advanceChecked:true,clearFlag:true};
+ return{action:"unchanged",note:null,advanceChecked:!flagged,clearFlag:false};
 }
 /** Whether a summary write clears a place's flag (pure): only when the
  *  stored summary ACTUALLY changes to a different value. A write that
@@ -973,6 +992,11 @@ export async function runVerify(area:string,limit=MAX_VERIFY_PER_RUN,budgetMs=24
 // baseline. A flag PERSISTS: it stays until an admin clears it or the
 // stored summary is actually updated (the admin save and the publish
 // upsert both clear it when — and only when — they write a new summary).
+// An admin can also clear any flag by hand (the admin places route's
+// clearFlag action), and one kind clears itself: an UNREACHABLE flag
+// (the page could not be fetched) auto-clears when a later run fetches
+// the page and the reading matches the saved one — that flag never said
+// the summary was wrong.
 // A flagged place whose page stops changing keeps its flag, and its check
 // date stays frozen — the summary is unconfirmed, so the public "checked
 // on" date must not advance and the warning must not quietly expire after
@@ -1061,11 +1085,20 @@ export async function reverifyPlaces(area:string,limit=MAX_REVERIFY_PER_RUN,budg
   // flags once instead of on every run, and a first run only baselines.
   // A flag persists across runs until it is resolved (an admin clearing
   // it, or the summary actually being updated): an unchanged reading on a
-  // flagged place keeps the flag and does not move the check date.
-  const plan=reverifyPlan(r.last_reading==null?null:String(r.last_reading),fresh,!!r.verify_note);
+  // flagged place keeps the flag and does not move the check date. The
+  // exception is an unreachable flag whose site loads again with a
+  // matching reading — that one clears itself (see reverifyPlan).
+  const plan=reverifyPlan(r.last_reading==null?null:String(r.last_reading),fresh,!!r.verify_note,r.verify_note==null?null:String(r.verify_note));
   if(plan.action==="flag"){
    await db.query("update attractions set last_reading=$2,updated_at=now() where slug=$1",[slug,fresh]).catch(()=>{});
    await flag(slug,String(plan.note||"the place's page changed — check it"));
+  }else if(plan.clearFlag){
+   // The flag was unreachable-only and the site loads again with the same
+   // reading as the saved one: the block was temporary and the place is
+   // back to its confirmed state, so the flag clears on its own and the
+   // check date advances — this run genuinely re-confirmed the place.
+   await db.query("update attractions set last_reading=$2,last_checked=current_date,verify_note=null,updated_at=now() where slug=$1",[slug,fresh]).catch(()=>{});
+   out.checked++;out.details.push({slug,result:"checked, unchanged — unreachable flag cleared (site loads again, reading matches)"});
   }else if(plan.advanceChecked){
    await db.query("update attractions set last_reading=$2,last_checked=current_date,updated_at=now() where slug=$1",[slug,fresh]).catch(()=>{});
    out.checked++;out.details.push({slug,result:plan.action==="baseline"?"checked, baseline reading saved":"checked, unchanged"});
