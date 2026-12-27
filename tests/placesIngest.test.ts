@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {placeSlug,sourcePlaceName,candidateKey,townCoords,isPilotTown,passesInclusionTest,guessCategory,isPlaceCategory,hoursClauseFromText,adultPriceFromText,buildSummaryLine,pageText,extractOgImage,extractMetaDescription,descriptionFromPage,extractHoursLink,placeNameTokens,tokensMatch,placeNameKey,closeNameMatch,photoAspectOk,nextJan1,seasonWindow,seasonState,seasonEvidenceOk,publishGate,reverifyDecision,reverifyPlan,summaryWriteClearsFlag,commonsLocationOk,commonsFileIsPhoto,COMMONS_NEAR_MI,REJECTED_RETENTION_DAYS,DAILY_ATTRACTION_REASON,PILOT_AREA} from "../lib/placesIngest";
+import {placeSlug,sourcePlaceName,candidateKey,townCoords,isPilotTown,passesInclusionTest,guessCategory,isPlaceCategory,hoursClauseFromText,adultPriceFromText,buildSummaryLine,pageText,extractOgImage,extractMetaDescription,descriptionFromPage,extractHoursLink,placeNameTokens,tokensMatch,placeNameKey,closeNameMatch,photoAspectOk,nextJan1,seasonWindow,seasonState,seasonEvidenceOk,publishGate,reverifyDecision,reverifyPlan,isUnreachableFlag,summaryWriteClearsFlag,commonsLocationOk,commonsFileIsPhoto,COMMONS_NEAR_MI,REJECTED_RETENTION_DAYS,DAILY_ATTRACTION_REASON,PILOT_AREA} from "../lib/placesIngest";
 
 // Automated places ingestion pipeline (Dec 27, 2026). The DB-backed steps
 // (mine / verify / reverify) run against the real database on preview, so
@@ -253,10 +253,10 @@ test("reverifyPlan: guess against guess — the first run baselines, a change fl
  // summaries a guess will never match word for word) from being flagged on
  // the first run and forever after. An unflagged baseline earns the check
  // date: the reading was just taken and matches nothing stale.
- assert.deepEqual(reverifyPlan(null,"Daily 9am - 5pm · from $24",false),{action:"baseline",note:null,advanceChecked:true});
- assert.deepEqual(reverifyPlan("","Daily 9am - 5pm · from $24",false),{action:"baseline",note:null,advanceChecked:true});
+ assert.deepEqual(reverifyPlan(null,"Daily 9am - 5pm · from $24",false),{action:"baseline",note:null,advanceChecked:true,clearFlag:false});
+ assert.deepEqual(reverifyPlan("","Daily 9am - 5pm · from $24",false),{action:"baseline",note:null,advanceChecked:true,clearFlag:false});
  // Same reading as last time, no flag: nothing happened, check date moves.
- assert.deepEqual(reverifyPlan("Daily 9am - 5pm · from $24","Daily 9am - 5pm · from $24",false),{action:"unchanged",note:null,advanceChecked:true});
+ assert.deepEqual(reverifyPlan("Daily 9am - 5pm · from $24","Daily 9am - 5pm · from $24",false),{action:"unchanged",note:null,advanceChecked:true,clearFlag:false});
  // The page's reading actually changed since the last guess: flag — and
  // flagging never earns the check date. (The caller saves the new reading
  // either way, so it flags once, not nightly.)
@@ -275,7 +275,7 @@ test("reverifyPlan: a flag persists — an unchanged reading never clears it or 
  // this fix, day 2 counted as "unchanged" and cleared both, so the warning
  // vanished after a day while the summary stayed stale.
  const day2=reverifyPlan("Daily 9am - 6pm · from $26","Daily 9am - 6pm · from $26",true);
- assert.deepEqual(day2,{action:"unchanged",note:null,advanceChecked:false});
+ assert.deepEqual(day2,{action:"unchanged",note:null,advanceChecked:false,clearFlag:false});
  // The page changes AGAIN while flagged: the note updates to the newest
  // reading, and the check date still does not move.
  const again=reverifyPlan("Daily 9am - 6pm · from $26","Daily 10am - 6pm · from $26",true);
@@ -285,7 +285,52 @@ test("reverifyPlan: a flag persists — an unchanged reading never clears it or 
  // A place flagged before any reading existed (e.g. by a failed fetch):
  // the baseline run saves the reading but neither clears the flag nor
  // moves the check date.
- assert.deepEqual(reverifyPlan(null,"Daily 9am - 5pm · from $24",true),{action:"baseline",note:null,advanceChecked:false});
+ assert.deepEqual(reverifyPlan(null,"Daily 9am - 5pm · from $24",true),{action:"baseline",note:null,advanceChecked:false,clearFlag:false});
+});
+
+test("reverifyPlan: an unreachable flag auto-clears when the site loads again and the reading matches",()=>{
+ // The block was temporary: the site 403'd for a day (an unreachable flag),
+ // then loads again and the fresh reading equals the saved one — the place
+ // is back to its confirmed state, so the flag clears on its own and the
+ // check date advances (this run genuinely re-confirmed the place).
+ const back=reverifyPlan("Daily 9am - 5pm · from $24","Daily 9am - 5pm · from $24",true,"site unreachable (HTTP 403)");
+ assert.deepEqual(back,{action:"unchanged",note:null,advanceChecked:true,clearFlag:true});
+ // The site loads again but the reading DIFFERS from the saved one: the
+ // place stays flagged — now as a change, with the note updated to the
+ // newest reading — and a change flag never auto-clears.
+ const differs=reverifyPlan("Daily 9am - 5pm · from $24","Daily 9am - 6pm · from $26",true,"site unreachable (HTTP 403)");
+ assert.equal(differs.action,"flag");
+ assert.equal(differs.clearFlag,false);
+ assert.equal(differs.advanceChecked,false);
+ assert.ok(differs.note&&differs.note.includes("6pm"));
+ // A CHANGE flag with a matching reading never auto-clears: it still takes
+ // an admin clear or a summary update.
+ const change=reverifyPlan("Daily 9am - 6pm · from $26","Daily 9am - 6pm · from $26",true,'the place\'s page now reads "Daily 9am - 6pm · from $26" (last reading: "Daily 9am - 5pm · from $24")');
+ assert.deepEqual(change,{action:"unchanged",note:null,advanceChecked:false,clearFlag:false});
+ // Seasonal flags never auto-clear either.
+ const seasonal=reverifyPlan("Daily 9am - 5pm · from $24","Daily 9am - 5pm · from $24",true,"no sign of this season on its page — stays hidden until the page shows this season's year or dates");
+ assert.equal(seasonal.clearFlag,false);
+ assert.equal(seasonal.advanceChecked,false);
+ // No saved reading yet: nothing to match, so even an unreachable flag
+ // survives the baseline run (the next run can match and clear it).
+ const baseline=reverifyPlan(null,"Daily 9am - 5pm · from $24",true,"site unreachable (HTTP 403)");
+ assert.deepEqual(baseline,{action:"baseline",note:null,advanceChecked:false,clearFlag:false});
+});
+
+test("isUnreachableFlag: only fetch-failure notes classify — a second failure keeps the class",()=>{
+ assert.equal(isUnreachableFlag("site unreachable (HTTP 403)"),true);
+ assert.equal(isUnreachableFlag("site unreachable (fetch failed)"),true);
+ // A later run that fails to fetch again re-flags with a fresh fetch
+ // reason: still the unreachable class, so nothing clears on that run and
+ // a future successful match can still auto-clear the flag.
+ assert.equal(isUnreachableFlag("site unreachable (HTTP 503)"),true);
+ // Change, seasonal and missing-page notes are not unreachable flags.
+ assert.equal(isUnreachableFlag("the place's page no longer shows readable hours — check it"),false);
+ assert.equal(isUnreachableFlag("no hours page on file"),false);
+ assert.equal(isUnreachableFlag("display not listed on its page — check"),false);
+ assert.equal(isUnreachableFlag("no sign of this season on its page — stays hidden until the page shows this season's year or dates"),false);
+ assert.equal(isUnreachableFlag(null),false);
+ assert.equal(isUnreachableFlag(""),false);
 });
 
 test("summaryWriteClearsFlag: a flag clears only when the summary actually changes",()=>{
