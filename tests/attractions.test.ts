@@ -2,21 +2,24 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {ES,RU} from "../lib/i18n-dict";
-import {ATTRACTION_SEED,admissionLabel,isAttractionSlug,normVenueName,distanceText,fullAddress,placeShareText,placeSharePath,milesToPlace,dateToYmd,PLACE_CATEGORIES,categoryLabel,sortPlacesByDistance,visitorFromHeaders,visitorFromOrigin,originQuery,DEFAULT_VISITOR,parseHours,isOpenOn,isOpenDuring,TIME_BUCKETS,rangeDays,placeMatchesFilters} from "../lib/attractions";
+import {ATTRACTION_SEED,admissionLabel,isAttractionSlug,normVenueName,distanceText,fullAddress,placeShareText,placeSharePath,milesToPlace,dateToYmd,PLACE_CATEGORIES,categoryLabel,sortPlacesByDistance,visitorFromHeaders,visitorFromOrigin,originQuery,DEFAULT_VISITOR,parseHours,isOpenOn,isOpenDuring,TIME_BUCKETS,rangeDays,placeMatchesFilters,nearestTown,DEFAULT_PLACE_RADIUS_MI} from "../lib/attractions";
 
 // "Places to go" (Pedro, Dec 24, 2026): places get their own lane, never mixed into the
 // dated event feed. 2A-1 is the first slice only — the attractions table, the place page,
 // Tinez Farms seeded as the only entry, and its upcoming events wired by venue match.
 // Every rule below is general: no fixture names a fix for one place.
 
-// ---- Admission label (Pedro's decision 4, Dec 24) ----
+// ---- Admission label (Pedro's decision 4, Dec 24; Phase 0, Dec 27) ----
 // A verified price shows; a place known to charge with no verified price shows
-// "Price not listed" — never a guessed number, never a default to Free.
-test("admissionLabel: free, priced, and price-not-listed",()=>{
+// "Price not listed" — never a guessed number, never a default to Free. The price
+// comes from the summary line ("Daily 9:30 AM–5 PM · from $24"): the "from $X"
+// is the verified adult admission, and the full list lives on the official page.
+test("admissionLabel: free, priced from the summary line, and price-not-listed",()=>{
  assert.equal(admissionLabel({paid:false}),"Free");
- assert.equal(admissionLabel({paid:true,priceText:"$13 adult, $10 child (2–12)"}),"$13 adult, $10 child (2–12)");
- assert.equal(admissionLabel({paid:true,priceText:null}),"Price not listed");
- assert.equal(admissionLabel({paid:true,priceText:"  "}),"Price not listed");
+ assert.equal(admissionLabel({paid:true,summaryLine:"Tue–Sun 10 AM–5 PM · from $13"}),"from $13");
+ assert.equal(admissionLabel({paid:true,summaryLine:"Mon–Sat 10 AM–5 PM; Sun 12 PM–5 PM · from $29.50"}),"from $29.50");
+ assert.equal(admissionLabel({paid:true,summaryLine:"Hours not published"}),"Price not listed");
+ assert.equal(admissionLabel({paid:true,summaryLine:null}),"Price not listed");
  assert.equal(admissionLabel({paid:true}),"Price not listed");
 });
 
@@ -85,9 +88,11 @@ test("ATTRACTION_SEED: ten places, Tinez Farms fully curated",()=>{
  assert.equal(t.website,"https://www.tinezfarms.com/");
  // Hours from the farm's own admission page, crawled Dec 24, 2026: closed Mondays.
  // (Other guides list closed Tuesdays for the Christmas season; the farm's own site wins.)
- assert.ok(t.hours.includes("Monday"),`hours should name the closed day, got: ${t.hours}`);
+ // The summary line carries the day range and the verified "from" adult admission.
+ assert.ok(t.summaryLine.includes("Tue–Sun"),`summary line should carry the day range, got: ${t.summaryLine}`);
+ assert.ok(t.summaryLine.includes("from $13"),`summary line should carry the verified from-price, got: ${t.summaryLine}`);
  assert.equal(t.paid,true);
- assert.ok((t.priceText||"").includes("$"),"a paid place with a verified price shows it");
+ assert.ok((t.summaryLine||"").includes("from $"),"a paid place with a verified price shows it");
  assert.ok(t.description.length>40);
  assert.ok(t.goodToKnow&&t.goodToKnow.length>10);
  assert.ok((t.photoUrl||"").startsWith("https://"),"the place's own photo URL");
@@ -103,16 +108,17 @@ test("ATTRACTION_SEED: ten places, Tinez Farms fully curated",()=>{
   assert.ok(PLACE_CATEGORIES.some(c=>c.key===s.category),`unknown category ${s.category}`);
   assert.ok(s.address.length>10);
   assert.ok(s.website.startsWith("https://"));
-  assert.ok(s.hours.length>5);
+  assert.ok(s.summaryLine.length>5);
+  assert.ok(s.hoursUrl.startsWith("https://"),`${s.slug} links to the official hours page`);
   // Admission and photo differ by kind: the five ticketed places charge and
   // carry a photo; the five Christmas homes are free to view from the street,
   // and two of them (Graziani, Fuccile) have no usable real photo yet — the
   // photo-gap test below names them, so the gap is explicit, not a silent pass.
   if(s.paid){
-   assert.ok((s.priceText||"").includes("$"),`${s.slug} shows a verified price`);
+   assert.ok((s.summaryLine||"").includes("from $"),`${s.slug} shows a verified from-price`);
    assert.ok((s.photoUrl||"").startsWith("https://"),`${s.slug} has a photo — every place gets a related photo, never photo-less`);
   }else{
-   assert.equal(s.priceText,null,`${s.slug} is free — no price to show`);
+   assert.ok(!(s.summaryLine||"").includes("from $"),`${s.slug} is free — no price to show`);
   }
   assert.ok(s.description.length>40);
   assert.ok(s.goodToKnow&&s.goodToKnow.length>10);
@@ -120,6 +126,17 @@ test("ATTRACTION_SEED: ten places, Tinez Farms fully curated",()=>{
   assert.equal(s.lastChecked,"2026-12-24");
   assert.ok(s.latitude!=null&&s.latitude>25&&s.latitude<27,"latitude in South Florida");
   assert.ok(s.longitude!=null&&s.longitude>-81&&s.longitude<-80,"longitude in South Florida");
+  // Phase 0: every place carries a credit for its photo (except the photo-less
+  // draft), a status, and — for the seasonal displays — an until date.
+  if(s.slug==="fuccile-family-christmas-lights"){
+   assert.equal(s.status,"draft","a photo-less place never publishes");
+   assert.equal(s.photoCredit,null,"no photo, no credit");
+  }else{
+   assert.equal(s.status,"published");
+   assert.ok((s.photoCredit||"").length>2,`${s.slug} credits its photo`);
+  }
+  if(s.category==="display")assert.equal(s.untilDate,"2027-01-01",`${s.slug} hides after the season`);
+  else assert.equal(s.untilDate,null,`${s.slug} is not seasonal`);
  }
 });
 
@@ -134,9 +151,9 @@ test("ATTRACTION_SEED: the 2A-2 places — hours, prices, setting, photo",()=>{
  assert.ok(/^3750 S Flamingo Rd/.test(fg.address));
  assert.equal(fg.website,"https://flamingogardens.org/");
  // The garden's own visit page: daily 9:30 AM–5 PM, last entry 4 PM.
- assert.ok(fg.hours.includes("9:30 AM"),`hours should carry the 9:30 open, got: ${fg.hours}`);
+ assert.ok(fg.summaryLine.includes("9:30 AM"),`summary line should carry the 9:30 open, got: ${fg.summaryLine}`);
  assert.equal(fg.setting,"outdoor","a 60-acre garden and sanctuary is an open-air visit");
- assert.ok((fg.priceText||"").includes("$24"),"adult $24 from the garden's own site");
+ assert.ok(fg.summaryLine.includes("from $24"),"adult $24 from the garden's own site");
  assert.ok((fg.photoUrl||"").startsWith("https://flamingogardens.org/"),"the garden's own visit-page hero");
  const mods=bySlug("museum-of-discovery-and-science");
  assert.ok(mods);
@@ -144,7 +161,7 @@ test("ATTRACTION_SEED: the 2A-2 places — hours, prices, setting, photo",()=>{
  assert.equal(mods.category,"museum");
  assert.ok(/^401 SW Second St/.test(mods.address));
  assert.equal(mods.setting,"indoor","five floors of indoor exhibits");
- assert.ok((mods.priceText||"").includes("$29.50"),"online adult $29.50 from the museum's own tickets page");
+ assert.ok(mods.summaryLine.includes("from $29.50"),"online adult $29.50 from the museum's own tickets page");
  assert.ok((mods.photoUrl||"").includes("Museum_of_Discovery_and_Science"),"the museum exterior from Wikimedia Commons (Tamanoeconomico, CC BY-SA 4.0) — the museum's own site has no usable photo");
  const zoo=bySlug("zoo-miami");
  assert.ok(zoo);
@@ -152,7 +169,7 @@ test("ATTRACTION_SEED: the 2A-2 places — hours, prices, setting, photo",()=>{
  assert.equal(zoo.category,"zoo");
  assert.ok(/^12400 SW 152 St/.test(zoo.address));
  assert.equal(zoo.setting,"outdoor","750 acres of open-air exhibits");
- assert.ok((zoo.priceText||"").includes("$30"),"adult $30 from the zoo's own shop (the tickets-page crawl is stale Mar 2025)");
+ assert.ok(zoo.summaryLine.includes("from $30"),"adult $30 from the zoo's own shop (the tickets-page crawl is stale Mar 2025)");
  assert.ok((zoo.photoUrl||"").includes("Samburu_Giraffe_Feeding_Station_at_Zoo_Miami"),"giraffes at the zoo's feeding station from Wikimedia Commons (Jedi94, CC BY-SA) — the zoo's own site has no usable photo");
  const bw=bySlug("butterfly-world");
  assert.ok(bw);
@@ -160,30 +177,40 @@ test("ATTRACTION_SEED: the 2A-2 places — hours, prices, setting, photo",()=>{
  assert.equal(bw.category,"garden");
  assert.ok(/^3600 W Sample Rd/.test(bw.address));
  assert.equal(bw.setting,"outdoor","three massive open-air aviaries plus outdoor gardens");
- assert.ok((bw.priceText||"").includes("$32.50"),"adult $32.50 from the park's own contact page");
- assert.ok((bw.photoUrl||"").includes("Butterfly_World"),"the park's own marketing photo, credited to Butterfly World");
+ assert.ok(bw.summaryLine.includes("from $32.50"),"adult $32.50 from the park's own contact page");
+ // Phase 0 (Dec 27, 2026): the old shebuystravel photo 403s, so the seed now uses
+ // a Wikimedia Commons photo taken AT the park — a Morpho at Butterfly World,
+ // David J. Stang, via Commons — a real photo with provenance, not a stock image.
+ assert.ok((bw.photoUrl||"").includes("Morpho_didius_1zz"),"the Commons Morpho taken at Butterfly World");
+ assert.equal(bw.photoSource,"commons");
+ assert.ok((bw.photoCredit||"").includes("David J. Stang"),"the Commons photo is credited to its author");
 });
 
 // ---- Christmas homes (Dec 24, 2026) ----
 // Residential displays the site was missing entirely (the Graziani / Davie
 // coverage gap), seeded for Christmas Eve at Pedro's go. Free to view from the
 // street; addresses verified (geocoded); hours are the guide's words or "not
-// published", never invented. Category is "garden" — the closest existing
-// category; there is no home/display category yet.
+// published", never invented. Category is "display" — seasonal displays are
+// their own category (Phase 0, Dec 27, 2026); each home hides after the season
+// ends (until 2027-01-01). The Fuccile Family display is a draft: no usable
+// real photo could be found for it on Dec 27 — it stays out of browse until a
+// real photo is stored.
 test("ATTRACTION_SEED: the Christmas homes — free, outdoor, guide-verified",()=>{
  const bySlug=(s:string)=>ATTRACTION_SEED.find(x=>x.slug===s);
  const g=bySlug("graziani-family-christmas-lights");
  assert.ok(g);
  assert.equal(g.name,"Graziani Family Christmas Lights");
  assert.equal(g.town,"Pembroke Pines, FL");
- assert.equal(g.category,"garden");
+ assert.equal(g.category,"display");
  assert.ok(/^2100 NW 112th Terrace/.test(g.address));
  assert.equal(g.setting,"outdoor");
  assert.equal(g.paid,false,"free to view from the street");
- assert.equal(g.priceText,null);
+ assert.ok(!g.summaryLine.includes("from $"),"free — no price to show");
+ assert.equal(g.untilDate,"2027-01-01","the season ends after New Year's Day");
+ assert.equal(g.status,"published");
  // Hours UNVERIFIED for 2026 — the guide-reported typical window, flagged in
  // the seed and in goodToKnow, never asserted as a verified schedule.
- assert.ok(g.hours.includes("6–10 PM"),`hours carry the typical window, got: ${g.hours}`);
+ assert.ok(g.summaryLine.includes("6–10 PM"),`summary line carries the typical window, got: ${g.summaryLine}`);
  assert.ok((g.goodToKnow||"").includes("NOT verified for 2026"),"goodToKnow flags the hours as unverified");
  assert.ok((g.photoUrl||"").includes("i.ytimg.com/vi/HYnTOk1ktNs/hq2.jpg"),"frame from the Dec 2026 YouTube Shorts walkthrough of the actual display");
  const b=bySlug("barbusca-house");
@@ -192,15 +219,17 @@ test("ATTRACTION_SEED: the Christmas homes — free, outdoor, guide-verified",()
  assert.ok(/^100 NE 57th Street/.test(b.address));
  assert.equal(b.setting,"outdoor");
  assert.equal(b.paid,false);
- assert.ok(b.hours.includes("6–10 PM"),`hours carry the guide's window, got: ${b.hours}`);
+ assert.ok(b.summaryLine.includes("6–10 PM"),`summary line carries the guide's window, got: ${b.summaryLine}`);
  assert.ok((b.photoUrl||"").includes("barbusca-house-oakland-park"),"the guide's own photo of the actual house");
  const f=bySlug("fuccile-family-christmas-lights");
  assert.ok(f);
  assert.equal(f.town,"Dania Beach, FL");
  assert.ok(/^306 SE 6th St/.test(f.address));
  assert.equal(f.paid,false);
- assert.ok(f.hours.includes("not published"),"hours are honestly unpublished");
+ assert.ok(f.summaryLine.includes("not published"),"the summary line is honestly unpublished");
  assert.equal(f.photoUrl,null,"no usable real photo yet — see the photo-gap test");
+ assert.equal(f.status,"draft","no photo, no publish — the gate case");
+ assert.equal(f.untilDate,"2027-01-01");
  const m=bySlug("macek-family-christmas-lights");
  assert.ok(m);
  assert.equal(m.town,"Pompano Beach, FL");
@@ -214,7 +243,8 @@ test("ATTRACTION_SEED: the Christmas homes — free, outdoor, guide-verified",()
  assert.equal(h.paid,false);
  assert.ok((h.photoUrl||"").includes("holiday-house-oakland-park"),"the guide's own photo of the actual house");
  for(const s of [g,b,f,m,h]){
-  assert.equal(s!.category,"garden","no home/display category exists yet — garden is the closest");
+  assert.equal(s!.category,"display","Christmas homes are seasonal displays");
+  assert.equal(s!.untilDate,"2027-01-01","every home hides after the season");
   assert.equal(s!.venueMatch,normVenueName(s!.name));
   assert.equal(s!.lastChecked,"2026-12-24");
   assert.ok(s!.latitude!=null&&s!.latitude>25&&s!.latitude<27,"latitude in South Florida");
@@ -233,6 +263,7 @@ test("ATTRACTION_SEED: Fuccile is the one photo-less home, a named gap",()=>{
   assert.ok(s,`${slug} seeded`);
   assert.equal(s.photoUrl,null,`${slug} is photo-less — a known gap, not a silent pass`);
   assert.equal(s.paid,false,`${slug} is free to view`);
+  assert.equal(s.status,"draft",`${slug} is a draft — a photo-less place never publishes`);
  }
  // Every other seed carries a photo.
  for(const s of ATTRACTION_SEED){
@@ -242,31 +273,52 @@ test("ATTRACTION_SEED: Fuccile is the one photo-less home, a named gap",()=>{
 });
 
 // ---- The table lives in schema.ts (not on venues) ----
+// Phase 0 (Dec 27, 2026): the copied hours/price fields are gone — the table
+// carries a summary line, the official hours link, a photo credit and source, a
+// draft/published status, a seasonal until date, and a photo status. Nothing
+// auto-drops: a blocked source flags the place, it never removes it.
 test("schema.ts creates the attractions table; venues gains no attraction columns",()=>{
  const schema=readFileSync(new URL("../lib/schema.ts",import.meta.url),"utf8");
  assert.ok(schema.includes("create table if not exists attractions("),"attractions table DDL present");
+ assert.ok(schema.includes("summary_line text"),"summary line column");
+ assert.ok(schema.includes("hours_url text"),"official hours link column");
+ assert.ok(schema.includes("photo_credit text"),"photo credit column");
+ assert.ok(schema.includes("photo_source text"),"photo source column");
+ assert.ok(schema.includes("status text not null default 'published'"),"draft/published status");
+ assert.ok(schema.includes("until_date date"),"seasonal until date");
+ assert.ok(schema.includes("photo_status text"),"photo status column");
+ assert.ok(schema.includes("drop column if exists hours"),"the copied hours field is dropped");
+ assert.ok(schema.includes("drop column if exists price_text"),"the copied price field is dropped");
  assert.ok(!/alter table venues add column if not exists (hours|price_text|category|last_checked)/.test(schema),"no attraction columns on venues");
 });
 
-// ---- The page route wires the loader and the admission label ----
+// ---- The page route wires the loader and the one hours-and-admission fact ----
 test("app/places/[slug]/page.tsx loads the attraction and shows admission + upcoming events",()=>{
  const page=readFileSync(new URL("../app/places/[slug]/page.tsx",import.meta.url),"utf8");
  assert.ok(page.includes("loadAttraction("),"page loads the attraction");
- assert.ok(page.includes("admissionLabel("),"page shows the admission label");
+ assert.ok(page.includes("Hours & admission"),"page shows the one hours-and-admission fact");
+ assert.ok(page.includes("summaryLine"),"page reads the summary line");
+ assert.ok(page.includes("See official hours & prices"),"page links to the official hours page");
+ assert.ok(page.includes("Photo: ${a.photoCredit}"),"page credits the photo");
  assert.ok(page.includes("Upcoming events here"),"page lists upcoming events here");
  assert.ok(!page.includes("loadEvent("),"place page never loads an event as the subject");
 });
 
 // ---- Browse (2B): categories, proximity order, visitor location ----
 // The browse is one scroll ordered by proximity (Pedro Dec 24: "same like events
-// but by proximity"), with category chips as filters, not tabs.
-test("PLACE_CATEGORIES: the five plan categories, and categoryLabel names them",()=>{
- assert.deepEqual(PLACE_CATEGORIES.map(c=>c.key),["farm","garden","museum","zoo","water"]);
+// but by proximity"), with category chips as filters, not tabs. Phase 0
+// (Dec 27, 2026): the eight merged categories — near-pairs merged from the
+// start, so no place has nowhere to go.
+test("PLACE_CATEGORIES: the eight merged categories, and categoryLabel names them",()=>{
+ assert.deepEqual(PLACE_CATEGORIES.map(c=>c.key),["farm","garden","museum","zoo","water","park","beach","display"]);
  assert.equal(categoryLabel("farm"),"Farms");
  assert.equal(categoryLabel("garden"),"Gardens");
- assert.equal(categoryLabel("museum"),"Museums");
- assert.equal(categoryLabel("zoo"),"Zoos");
- assert.equal(categoryLabel("water"),"Water");
+ assert.equal(categoryLabel("museum"),"Museums & historic sites");
+ assert.equal(categoryLabel("zoo"),"Zoos & aquariums");
+ assert.equal(categoryLabel("water"),"Water & theme parks");
+ assert.equal(categoryLabel("park"),"Parks & nature");
+ assert.equal(categoryLabel("beach"),"Beaches");
+ assert.equal(categoryLabel("display"),"Seasonal displays");
  assert.equal(categoryLabel("vineyard"),"Vineyard");
 });
 
@@ -307,6 +359,12 @@ test("browse page: lists attractions, orders by proximity, filters by category c
  assert.ok(page.includes("PLACE_CATEGORIES"),"browse renders the category chips");
  assert.ok(page.includes("PlaceCard"),"browse renders place cards");
  assert.ok(!page.includes("loadEvent("),"browse never loads events");
+ // Phase 0 (Dec 27, 2026): the copy names the area instead of hard-coding
+ // South Florida, and the distance filter is honest outside it.
+ assert.ok(page.includes("nearestTown("),"browse names the visitor's area");
+ assert.ok(page.includes("No places near you yet."),"browse is honest outside the distance");
+ assert.ok(page.includes("DEFAULT_PLACE_RADIUS_MI"),"browse defaults the distance filter");
+ assert.ok(!page.includes("Places to go any day in South Florida"),"browse no longer hard-codes South Florida");
 });
 
 test("search API: places match by name, with distance when the visitor is known",()=>{
@@ -423,8 +481,8 @@ test("places count is a results heading, same as the Events side",()=>{
  assert.ok(!home.includes('<p className="muted">{places.length'),"the hanging small count label is gone");
 });
 
-test("new strings are translated (Events, No places match, See all places, All places, favorite places)",()=>{
- for(const s of ["Events","No places match that search.","See all places","All places","1 favorite place","{n} favorite places","No favorite places yet."]){
+test("new strings are translated (Events, No places match, See all places, All places, favorite places, Phase 0 copy)",()=>{
+ for(const s of ["Events","No places match that search.","See all places","All places","1 favorite place","{n} favorite places","No favorite places yet.","Places to go any day near {place} — farms, gardens, museums, zoos and more, nearest first.","No places near you yet.","Hours & admission","See official hours & prices","Museums & historic sites","Zoos & aquariums","Water & theme parks","Parks & nature","Beaches","Seasonal displays"]){
   assert.ok(ES[s],`ES missing ${s}`);
   assert.ok(RU[s],`RU missing ${s}`);
  }
@@ -453,12 +511,12 @@ test("nav + back: no Places in the header nav, place page goes back to Places",(
 
 // ---- Hours parsing (full integration, Dec 24) ----
 // WHEN / TIME filter places by the place's own hours: open on that day, open in
-// that time bucket. Curated hours are free text ("Tue–Sun 10 AM–5 PM; closed
-// Mondays"), so the parser is forgiving — and anything it cannot read fails open,
-// never hides a place. Shape: one merged day set + one open/close window.
-const TINEZ="Tue–Sun 10 AM–5 PM; closed Mondays";
+// that time bucket. The summary line carries the hours ("Tue–Sun 10 AM–5 PM ·
+// from $13"), so the parser is forgiving — and anything it cannot read fails
+// open, never hides a place. Shape: one merged day set + one open/close window.
+const TINEZ="Tue–Sun 10 AM–5 PM · from $13";
 const D=(ymd:string)=>new Date(ymd+"T12:00:00");
-test("parseHours: Tinez Farms hours — Tue–Sun 10–5, closed Monday",()=>{
+test("parseHours: Tinez Farms summary line — Tue–Sun 10–5, closed Monday",()=>{
  const p=parseHours(TINEZ);
  assert.ok(p,"parses");
  assert.deepEqual([...(p.days||[])].sort(),[0,2,3,4,5,6]);
@@ -538,7 +596,7 @@ test("rangeDays: today, tomorrow, weekend, picked day",()=>{
 });
 
 // ---- placeMatchesFilters: every filter, and the fail-open rules ----
-const FARM={hours:TINEZ,miles:8,paid:true,category:"farm",setting:"outdoor"};
+const FARM={summaryLine:TINEZ,miles:8,paid:true,category:"farm",setting:"outdoor"};
 test("placeMatchesFilters: radius, admission, category, day, time",()=>{
  assert.equal(placeMatchesFilters(FARM,{}),true,"no filters, matches");
  assert.equal(placeMatchesFilters(FARM,{radius:5}),false,"8 mi is outside 5 mi");
@@ -553,7 +611,7 @@ test("placeMatchesFilters: radius, admission, category, day, time",()=>{
  assert.equal(placeMatchesFilters(FARM,{days:["2026-12-29"],time:"morning"}),true,"open 10 AM, morning bucket");
  assert.equal(placeMatchesFilters(FARM,{time:"evening"}),false,"no day given: closed in the evening every day it is open");
  assert.equal(placeMatchesFilters(FARM,{time:"morning"}),true,"no day given: open in the morning on its open days");
- assert.equal(placeMatchesFilters({...FARM,hours:null},{days:["2026-12-28"],time:"evening"}),true,"unknown hours never hide a place");
+ assert.equal(placeMatchesFilters({...FARM,summaryLine:null},{days:["2026-12-28"],time:"evening"}),true,"unknown hours never hide a place");
  assert.equal(placeMatchesFilters({...FARM,miles:null},{radius:5}),true,"unknown distance never hides a place");
  // Setting (Indoor/Outdoor): the farm is outdoor per its own site.
  assert.equal(placeMatchesFilters(FARM,{setting:"outdoor"}),true,"the farm is outdoor");
@@ -573,6 +631,44 @@ test("seedAttractions backfills photo_url for rows seeded photo-less",()=>{
  const src=readFileSync(new URL("../lib/attractions.ts",import.meta.url),"utf8");
  assert.ok(src.includes("update attractions set photo_url=$1"),"photo backfill present");
  assert.ok(src.includes("photo_url is null"),"backfill only fills null photo_url, never overwrites a curated photo");
+});
+
+// ---- Phase 0 (Dec 27, 2026): the photo gate and the admin editor ----
+// The browse gate is one shared filter: published, a stored photo, and — for a
+// seasonal display — still inside the season. The seed backfills the Phase 0
+// fields on existing rows, and records whether the photo store worked.
+test("seedAttractions backfills the Phase 0 fields and records the photo outcome",()=>{
+ const src=readFileSync(new URL("../lib/attractions.ts",import.meta.url),"utf8");
+ assert.ok(src.includes("summary_line=coalesce(summary_line,$1)"),"summary line backfill fills only nulls");
+ assert.ok(src.includes("photo_status='stored'"),"a stored photo records its outcome");
+ assert.ok(src.includes("failed: ${"),"a failed photo records the reason");
+ assert.ok(src.includes("PUBLISHED_SQL"),"the browse gate is one shared filter");
+ assert.ok(src.includes("until_date is null or until_date>=current_date"),"a seasonal display hides after its until date");
+ assert.ok(src.includes("status='draft'"),"a photo-less seed row is a draft, never published");
+});
+test("place radius and nearest town",()=>{
+ assert.equal(DEFAULT_PLACE_RADIUS_MI,25);
+ assert.equal(nearestTown(undefined,undefined),"Sunrise, FL");
+ assert.equal(nearestTown(26.15,-80.29),"Sunrise, FL");
+ assert.equal(nearestTown(40.73,-73.99),"New York, NY");
+});
+test("admin places route: test, save and re-verify, with the photo gate",()=>{
+ const route=readFileSync(new URL("../app/api/admin/places/route.ts",import.meta.url),"utf8");
+ assert.ok(route.includes("requireAdmin("),"admin only");
+ assert.ok(route.includes("b?.test"),"test mode fetches the photo without saving");
+ assert.ok(route.includes("b?.reverify"),"re-verify re-fetches the stored photo");
+ assert.ok(route.includes("saved as a draft"),"a place without a stored photo saves as a draft");
+ assert.ok(route.includes("on conflict(slug) do update"),"upsert by slug");
+ assert.ok(route.includes("PLACE_CATEGORIES"),"category is validated against the eight");
+ assert.ok(route.includes("isAttractionSlug"),"slug is validated");
+});
+test("admin page: the Places editor lists places with their photo status",()=>{
+ const admin=readFileSync(new URL("../app/admin/page.tsx",import.meta.url),"utf8");
+ assert.ok(admin.includes("/api/admin/places"),"admin loads the places");
+ assert.ok(admin.includes("Test photo"),"editor tests the photo before saving");
+ assert.ok(admin.includes("Re-verify photo"),"editor re-verifies a stored photo");
+ assert.ok(admin.includes("Save place"),"editor saves a place");
+ assert.ok(admin.includes("PLACE_CATEGORIES"),"editor offers the eight categories");
 });
 test("seed: Tinez Farms setting is outdoor",()=>{
  assert.equal(ATTRACTION_SEED[0].slug,"tinez-farms");

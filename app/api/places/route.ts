@@ -1,7 +1,7 @@
 // Places search for the home page's Events/Places tabs — the same search through
 // the place lane, fully integrated with the filters below the tabs (full
 // integration, Dec 24): distance, admission, category, and open-on-those-days /
-// open-in-that-time via the place's hours. A place matches by name when a keyword
+// open-in-that-time via the place's summary line. A place matches by name when a keyword
 // is given; with no keyword it is the nearby places, nearest first — so the Places
 // tab works after any search (ZIP, location, or keyword), not only a typed one.
 // Visitor location, in order: precise lat/lng when the page has them, else the
@@ -11,8 +11,8 @@
 import {NextRequest,NextResponse} from "next/server";
 import {searchAttractions,listAttractions,milesToPlace,sortPlacesByDistance,placeMatchesFilters,visitorFromOrigin} from "../../../lib/attractions";
 export const dynamic="force-dynamic";
-type CardPlace={slug:string;name:string;town:string;category:string;paid:boolean;priceText:string|null;imageUrl:string|null;miles:number|null};
-const toCard=(a:{slug:string;name:string;town:string;category:string;paid:boolean;priceText:string|null;imageUrl:string|null;miles:number|null}):CardPlace=>({slug:a.slug,name:a.name,town:a.town,category:a.category,paid:a.paid,priceText:a.priceText,imageUrl:a.imageUrl,miles:a.miles});
+type CardPlace={slug:string;name:string;town:string;category:string;paid:boolean;summaryLine:string|null;imageUrl:string|null;miles:number|null};
+const toCard=(a:{slug:string;name:string;town:string;category:string;paid:boolean;summaryLine:string|null;imageUrl:string|null;miles:number|null}):CardPlace=>({slug:a.slug,name:a.name,town:a.town,category:a.category,paid:a.paid,summaryLine:a.summaryLine,imageUrl:a.imageUrl,miles:a.miles});
 const CACHE={headers:{"cache-control":"public, s-maxage=300, stale-while-revalidate=900"}};
 export async function GET(req:NextRequest){
  const p=req.nextUrl.searchParams,q=(p.get("q")||"").trim();

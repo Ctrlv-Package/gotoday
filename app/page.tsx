@@ -20,7 +20,7 @@ export default function Home(){
  const[timeFilter,setTimeFilter]=useState("Any time"),[view,setView]=useState<"all"|"big"|"fav">("all"),[bigRange,setBigRange]=useState("today"),[bigRadius,setBigRadius]=useState("25"),[sort,setSort]=useState("Nearest"),[query,setQuery]=useState("");
  const[soon,setSoon]=useState<{place:string|null}|null>(null),[events,setEvents]=useState<EventItem[]>([]),[loading,setLoading]=useState(false),[message,setMessage]=useState(""),[toast,setToast]=useState("");
  // Places that match the search box by name — shown on the Places tab while a search is active, never interleaved with the dated results.
- const[places,setPlaces]=useState<{slug:string;name:string;town:string;category:string;paid:boolean;priceText:string|null;imageUrl:string|null;miles:number|null}[]>([]);
+ const[places,setPlaces]=useState<{slug:string;name:string;town:string;category:string;paid:boolean;summaryLine:string|null;imageUrl:string|null;miles:number|null}[]>([]);
  // Events / Places tab switch, shown whenever results are showing — any search
  // (ZIP, location, or keyword) — never on the pre-search start screen. Events is
  // the default; the two lists are never shown together, never interleaved.

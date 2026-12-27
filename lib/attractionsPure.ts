@@ -15,11 +15,14 @@ export function normVenueName(name:string){
  *  one; "Price not listed" when the place is known to charge but no price was verified —
  *  never a guessed number, never a default to Free (a wrong "Free" on a place is the trust
  *  failure this feature must not make; the event Free-default exists only so events stay
- *  findable under the Free filter, and places have no such need). */
-export function admissionLabel(a:{paid:boolean;priceText?:string|null}){
+ *  findable under the Free filter, and places have no such need). The price comes from the
+ *  place's summary line ("Daily 9:30 AM–5 PM · from $24"): the "from $X" is the verified
+ *  adult admission, not the full price list — the full list lives on the official page
+ *  the summary line links to. */
+export function admissionLabel(a:{paid:boolean;summaryLine?:string|null}){
  if(!a.paid)return "Free";
- const p=(a.priceText||"").trim();
- return p||"Price not listed";
+ const m=(a.summaryLine||"").match(/from\s*(\$[\d,]+(?:\.\d{1,2})?)/i);
+ return m?`from ${m[1]}`:"Price not listed";
 }
 /** "12.4 mi" for a distance in miles; "" when there is no distance to show. */
 export function distanceText(mi:number|null|undefined){
@@ -38,9 +41,9 @@ export function fullAddress(address:string|null|undefined,town:string|null|undef
  return `${a}, ${t}`;
 }
 /** The share text for a place — same shape as the event share text
- *  (title — when · where): name, hours when known, town. */
-export function placeShareText(name:string,hours:string|null|undefined,town:string|null|undefined){
- const parts=[hours&&String(hours).trim(),town&&String(town).trim()].filter(Boolean);
+ *  (title — when · where): name, the summary line when known, town. */
+export function placeShareText(name:string,summaryLine:string|null|undefined,town:string|null|undefined){
+ const parts=[summaryLine&&String(summaryLine).trim(),town&&String(town).trim()].filter(Boolean);
  return parts.length?`${name} — ${parts.join(" · ")}`:name;
 }
 /** The canonical path for a place page. */
@@ -54,14 +57,21 @@ export function dateToYmd(v:unknown){
 }
 
 // ---- Browse (2B): categories, proximity ----
-// The browse filters by category (farms, gardens, museums, zoos, water) — chips, not
-// tabs — and orders by proximity, the same one-scroll feed pattern as events.
+// The browse filters by category — chips, not tabs — and orders by proximity, the
+// same one-scroll feed pattern as events. Phase 0 (Dec 27, 2026) merges the near
+// pairs into eight, so no place is left without a home: a museum is a historic
+// site, a zoo keeps its aquarium, water parks sit with theme parks, and the
+// Christmas homes move out of "garden" into their own seasonal display lane.
+// Theater, market, playground and sports join later, as areas earn them.
 export const PLACE_CATEGORIES=[
  {key:"farm",label:"Farms"},
  {key:"garden",label:"Gardens"},
- {key:"museum",label:"Museums"},
- {key:"zoo",label:"Zoos"},
- {key:"water",label:"Water"},
+ {key:"museum",label:"Museums & historic sites"},
+ {key:"zoo",label:"Zoos & aquariums"},
+ {key:"water",label:"Water & theme parks"},
+ {key:"park",label:"Parks & nature"},
+ {key:"beach",label:"Beaches"},
+ {key:"display",label:"Seasonal displays"},
 ] as const;
 export function categoryLabel(key:string){
  const c=PLACE_CATEGORIES.find(x=>x.key===key);
@@ -110,11 +120,11 @@ export function sortPlacesByDistance<T extends {miles:number|null|undefined}>(it
 }
 
 // ---- Hours: WHEN / TIME filter places by their hours (full integration) ----
-// A place's hours are curated free text ("Tue–Sun 10 AM–5 PM; closed Mondays").
+// A place's hours live in its summary line ("Tue–Sun 10 AM–5 PM · from $13").
 // The parser reads day ranges and opening times out of that text so the WHEN and
 // TIME filters can ask "open on that day" / "open at that time". Anything it
 // cannot read is unknown, and unknown never hides a place (fail-open): a place
-// is only filtered out when its hours positively say it is closed then.
+// is only filtered out when its summary line positively says it is closed then.
 const DAY_WORDS:Record<string,number>={sun:0,sunday:0,mon:1,monday:1,tue:2,tues:2,tuesday:2,wed:3,wednesday:3,thu:4,thur:4,thurs:4,thursday:4,fri:5,friday:5,sat:6,saturday:6};
 export type ParsedHours={days:number[]|null;openMin:number|null;closeMin:number|null};
 export function parseHours(hours:string|null|undefined):ParsedHours|null{
@@ -201,10 +211,10 @@ export function rangeDays(range:string,now=new Date()):string[]{
 }
 /** One place against the home search filters (the server applies this after the
  *  name match): distance, admission, category, setting (Indoor/Outdoor), and
- *  open-on-those-days / open-in-that-time via the hours text. Unknown distance,
+ *  open-on-those-days / open-in-that-time via the summary line's hours. Unknown distance,
  *  unknown hours, or unknown setting never hide a place — only a positive
  *  mismatch does. */
-export function placeMatchesFilters(a:{category:string;paid:boolean;miles:number|null|undefined;hours:string|null|undefined;setting?:string|null},f:{radius?:number|null;paid?:string;cats?:string[];days?:string[];time?:string;setting?:string}):boolean{
+export function placeMatchesFilters(a:{category:string;paid:boolean;miles:number|null|undefined;summaryLine:string|null|undefined;setting?:string|null},f:{radius?:number|null;paid?:string;cats?:string[];days?:string[];time?:string;setting?:string}):boolean{
  if(f.radius!=null&&a.miles!=null&&a.miles>f.radius)return false;
  if(f.paid==="free"&&a.paid)return false;
  if(f.paid==="paid"&&!a.paid)return false;
@@ -219,7 +229,7 @@ export function placeMatchesFilters(a:{category:string;paid:boolean;miles:number
  const days=(f.days||[]).filter(Boolean);
  const time=(f.time||"").toLowerCase();
  if(!days.length&&!time)return true;
- const parsed=parseHours(a.hours);
+ const parsed=parseHours(a.summaryLine);
  if(time==="morning"||time==="afternoon"||time==="evening"){
   // A time with no day: open in that bucket on any day of the week.
   const weekdays=days.length?days.map(d=>new Date(d+"T12:00:00").getDay()):[0,1,2,3,4,5,6];
@@ -227,4 +237,20 @@ export function placeMatchesFilters(a:{category:string;paid:boolean;miles:number
  }
  if(days.length)return days.some(d=>openOnWeekday(parsed,new Date(d+"T12:00:00").getDay()));
  return true;
+}
+
+/** The default browse/search radius for places, in miles — the same 25 the home
+ *  search starts on. */
+export const DEFAULT_PLACE_RADIUS_MI=25;
+/** The town nearest a visitor's location ("Sunrise, FL"), for browse copy that names
+ *  the area instead of hard-coding "South Florida". The nearest known town wins;
+ *  a visitor with no location gets the site default. */
+export function nearestTown(lat:number|undefined,lng:number|undefined):string{
+ if(lat==null||lng==null||!Number.isFinite(lat)||!Number.isFinite(lng))return "Sunrise, FL";
+ let best="Sunrise, FL",bestMi=Infinity;
+ for(const [name,[tlat,tlng]] of Object.entries(CITY_COORDS)){
+  const mi=milesBetween(lat,lng,tlat,tlng);
+  if(mi<bestMi){bestMi=mi;best=name;}
+ }
+ return best;
 }
