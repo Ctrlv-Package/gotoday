@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {placeSlug,sourcePlaceName,candidateKey,townCoords,isPilotTown,passesInclusionTest,guessCategory,isPlaceCategory,hoursClauseFromText,adultPriceFromText,buildSummaryLine,pageText,extractOgImage,extractMetaDescription,descriptionFromPage,extractHoursLink,placeNameTokens,tokensMatch,placeNameKey,closeNameMatch,photoAspectOk,nextJan1,seasonWindow,seasonState,seasonEvidenceOk,publishGate,reverifyDecision,reverifyPlan,commonsLocationOk,COMMONS_NEAR_MI,REJECTED_RETENTION_DAYS,DAILY_ATTRACTION_REASON,PILOT_AREA} from "../lib/placesIngest";
+import {placeSlug,sourcePlaceName,candidateKey,townCoords,isPilotTown,passesInclusionTest,guessCategory,isPlaceCategory,hoursClauseFromText,adultPriceFromText,buildSummaryLine,pageText,extractOgImage,extractMetaDescription,descriptionFromPage,extractHoursLink,placeNameTokens,tokensMatch,placeNameKey,closeNameMatch,photoAspectOk,nextJan1,seasonWindow,seasonState,seasonEvidenceOk,publishGate,reverifyDecision,reverifyPlan,summaryWriteClearsFlag,commonsLocationOk,commonsFileIsPhoto,COMMONS_NEAR_MI,REJECTED_RETENTION_DAYS,DAILY_ATTRACTION_REASON,PILOT_AREA} from "../lib/placesIngest";
 
 // Automated places ingestion pipeline (Dec 27, 2026). The DB-backed steps
 // (mine / verify / reverify) run against the real database on preview, so
@@ -251,15 +251,78 @@ test("reverifyPlan: guess against guess — the first run baselines, a change fl
  // No saved reading yet: the first run establishes the baseline and never
  // flags — this is what stops the 10 hand-written places (whose stored
  // summaries a guess will never match word for word) from being flagged on
- // the first run and forever after.
- assert.deepEqual(reverifyPlan(null,"Daily 9am - 5pm · from $24"),{action:"baseline"});
- assert.deepEqual(reverifyPlan("","Daily 9am - 5pm · from $24"),{action:"baseline"});
- // Same reading as last time: nothing happened.
- assert.deepEqual(reverifyPlan("Daily 9am - 5pm · from $24","Daily 9am - 5pm · from $24"),{action:"unchanged"});
- // The page's reading actually changed since the last guess: flag. (The
- // caller saves the new reading either way, so it flags once, not nightly.)
- assert.equal(reverifyPlan("Daily 9am - 5pm · from $24","Daily 9am - 6pm · from $26").action,"flag");
- assert.equal(reverifyPlan("Daily 9am - 5pm · from $24","Hours not published").action,"flag");
+ // the first run and forever after. An unflagged baseline earns the check
+ // date: the reading was just taken and matches nothing stale.
+ assert.deepEqual(reverifyPlan(null,"Daily 9am - 5pm · from $24",false),{action:"baseline",note:null,advanceChecked:true});
+ assert.deepEqual(reverifyPlan("","Daily 9am - 5pm · from $24",false),{action:"baseline",note:null,advanceChecked:true});
+ // Same reading as last time, no flag: nothing happened, check date moves.
+ assert.deepEqual(reverifyPlan("Daily 9am - 5pm · from $24","Daily 9am - 5pm · from $24",false),{action:"unchanged",note:null,advanceChecked:true});
+ // The page's reading actually changed since the last guess: flag — and
+ // flagging never earns the check date. (The caller saves the new reading
+ // either way, so it flags once, not nightly.)
+ const changed=reverifyPlan("Daily 9am - 5pm · from $24","Daily 9am - 6pm · from $26",false);
+ assert.equal(changed.action,"flag");
+ assert.equal(changed.advanceChecked,false);
+ assert.ok(changed.note);
+ assert.equal(reverifyPlan("Daily 9am - 5pm · from $24","Hours not published",false).action,"flag");
+});
+
+test("reverifyPlan: a flag persists — an unchanged reading never clears it or moves the check date",()=>{
+ // Day 1: the page changes, so the place is flagged and the new reading is
+ // saved. Day 2: the page matches that saved reading — but the stored
+ // summary was never updated, so the flag must STAY (the caller keeps
+ // verify_note when note is null) and the check date must NOT move. Before
+ // this fix, day 2 counted as "unchanged" and cleared both, so the warning
+ // vanished after a day while the summary stayed stale.
+ const day2=reverifyPlan("Daily 9am - 6pm · from $26","Daily 9am - 6pm · from $26",true);
+ assert.deepEqual(day2,{action:"unchanged",note:null,advanceChecked:false});
+ // The page changes AGAIN while flagged: the note updates to the newest
+ // reading, and the check date still does not move.
+ const again=reverifyPlan("Daily 9am - 6pm · from $26","Daily 10am - 6pm · from $26",true);
+ assert.equal(again.action,"flag");
+ assert.equal(again.advanceChecked,false);
+ assert.ok(again.note&&again.note.includes("10am"));
+ // A place flagged before any reading existed (e.g. by a failed fetch):
+ // the baseline run saves the reading but neither clears the flag nor
+ // moves the check date.
+ assert.deepEqual(reverifyPlan(null,"Daily 9am - 5pm · from $24",true),{action:"baseline",note:null,advanceChecked:false});
+});
+
+test("summaryWriteClearsFlag: a flag clears only when the summary actually changes",()=>{
+ // The same summary written again (an admin saving other fields, the
+ // upsert re-computing the same line): the flag stays.
+ assert.equal(summaryWriteClearsFlag("Daily 9am - 5pm","Daily 9am - 5pm"),false);
+ assert.equal(summaryWriteClearsFlag(null,null),false);
+ // A genuinely new summary — via the admin save or the pipeline upsert —
+ // is the flag's resolution: it clears.
+ assert.equal(summaryWriteClearsFlag("Daily 9am - 5pm","Daily 9am - 6pm"),true);
+ assert.equal(summaryWriteClearsFlag(null,"Daily 9am - 5pm"),true);
+ assert.equal(summaryWriteClearsFlag("Daily 9am - 5pm",null),true);
+});
+
+test("commonsFileIsPhoto: only real photo files — no logos, maps, seals, diagrams or documents",()=>{
+ // An SVG logo whose categories name the town passes the name and
+ // location checks — it must die here, on the file itself. (Its rendered
+ // thumbnail is a PNG, so the check reads the file's title, not the
+ // thumbnail URL's extension.)
+ assert.equal(commonsFileIsPhoto("File:Zoo Miami logo.svg"),false);
+ // The word alone rejects it even in a photo format.
+ assert.equal(commonsFileIsPhoto("File:Zoo Miami logo.jpg"),false);
+ // A map is a map even as a PNG; seals and diagrams are graphics too.
+ assert.equal(commonsFileIsPhoto("File:Location map of Zoo Miami.png"),false);
+ assert.equal(commonsFileIsPhoto("File:Flamingo Gardens seal.png"),false);
+ assert.equal(commonsFileIsPhoto("File:Flamingo Gardens diagram.jpg"),false);
+ // Documents and other media are not photos.
+ assert.equal(commonsFileIsPhoto("File:Zoo Miami brochure.pdf"),false);
+ assert.equal(commonsFileIsPhoto("File:Zoo Miami grounds.tif"),false);
+ assert.equal(commonsFileIsPhoto("File:Zoo Miami tour.webm"),false);
+ // Ordinary photos pass, in any whitelisted format.
+ assert.equal(commonsFileIsPhoto("File:Zoo Miami entrance.jpg"),true);
+ assert.equal(commonsFileIsPhoto("File:Flamingo Gardens peacock.JPEG"),true);
+ assert.equal(commonsFileIsPhoto("File:Butterfly World atrium.png"),true);
+ assert.equal(commonsFileIsPhoto("File:Deering Estate lawn.webp"),true);
+ // Whole words only: "Maple" contains "map" but is not the word "map".
+ assert.equal(commonsFileIsPhoto("File:Maple Grove pavilion.jpg"),true);
 });
 
 test("seasonEvidenceOk: a display returns only on this season's year or dates",()=>{

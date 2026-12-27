@@ -38,7 +38,9 @@
 // against the LAST GUESSED reading (attractions.last_reading) — never
 // against the stored summary, which for the hand-written places would never
 // match a guess word for word and would flag them all, forever; the first
-// re-check just saves the baseline reading. Seasonal displays carry a season
+// re-check just saves the baseline reading. A flag persists until an admin
+// clears it or the stored summary is actually updated, and flagging never
+// advances the place's check date. Seasonal displays carry a season
 // window (Nov 1 – Jan 1): outside it they sit as drafts, the re-check
 // readies an ended display for the next season instead of bringing it back
 // for the whole year, and a display returns only when its page shows THIS
@@ -418,11 +420,35 @@ export function reverifyDecision(lastReading:string|null,fresh:string|null):{act
  *  run just establishes the baseline and never flags; otherwise the new
  *  reading is compared against the last guessed one (reverifyDecision), and
  *  the caller saves the new reading either way, so a real change flags once
- *  instead of on every run. */
-export function reverifyPlan(lastReading:string|null,fresh:string|null):{action:"baseline"}|{action:"unchanged"}|{action:"flag";note:string}{
- if(!lastReading)return{action:"baseline"};
+ *  instead of on every run.
+ *
+ *  A flag PERSISTS. verify_note is the record that the stored summary may
+ *  be stale, so once set it stays until an admin clears it or the stored
+ *  summary is actually updated — a later run whose reading merely matches
+ *  the flagged reading must NOT clear it: the summary was never fixed, so
+ *  the warning would vanish after a day and the stale summary would sit
+ *  there unmarked. While a flag is active the check date must not advance
+ *  either — last_checked is the public "hours checked" date, and a flagged
+ *  place's hours are exactly what is unconfirmed. So every outcome says
+ *  whether the caller may advance last_checked (advanceChecked): only an
+ *  UNFLAGGED baseline or unchanged reading earns that. A flagged place
+ *  whose page changes AGAIN gets its note updated to the newest change. */
+export function reverifyPlan(lastReading:string|null,fresh:string|null,flagged:boolean):{action:"baseline"|"unchanged"|"flag";note:string|null;advanceChecked:boolean}{
+ if(!lastReading)return{action:"baseline",note:null,advanceChecked:!flagged};
  const d=reverifyDecision(lastReading,fresh);
- return d.action==="unchanged"?{action:"unchanged"}:{action:"flag",note:d.note};
+ if(d.action==="flag")return{action:"flag",note:d.note,advanceChecked:false};
+ return{action:"unchanged",note:null,advanceChecked:!flagged};
+}
+/** Whether a summary write clears a place's flag (pure): only when the
+ *  stored summary ACTUALLY changes to a different value. A write that
+ *  leaves the summary as it was — an admin saving other fields, the upsert
+ *  re-computing the same line — keeps the flag: the staleness it warns
+ *  about is still unresolved. Both summary-writing paths apply this same
+ *  comparison in SQL: the admin places editor's save, and the pipeline
+ *  upsert (where a published row's summary is protected, so its effective
+ *  next summary is the stored one and the flag always survives). */
+export function summaryWriteClearsFlag(storedSummary:string|null,nextSummary:string|null):boolean{
+ return (storedSummary??null)!==(nextSummary??null);
 }
 /** How close a Commons photo's own coordinates must land to the PLACE
  *  ITSELF (not its town centre, not the area) to count as located there. */
@@ -611,7 +637,30 @@ async function ownSitePhoto(ogUrl:string):Promise<{stored:string}|{error:string}
   return{stored};
  }catch(e:any){return{error:`could not fetch the site's share image (${String(e?.message||e).slice(0,120)})`}}
 }
+/** File types a Commons photo may be: real photo files only. Commons also
+ *  hosts logos (SVG), maps, PDFs, seals and diagrams, and an SVG's rendered
+ *  thumbnail is itself a PNG — so the check reads the FILE's own name (its
+ *  title), never the thumbnail URL's extension. */
+export const COMMONS_PHOTO_EXTS=new Set(["jpg","jpeg","png","webp"]);
+/** Words that mark a Commons file as a graphic, not a photo of the place —
+ *  matched as WHOLE words, so "Maple Grove" is not rejected for containing
+ *  "map". */
+export const COMMONS_NONPHOTO_WORD=/\b(?:logo|map|seal|diagram)\b/i;
+/** Whether a Commons file (by its "File:..." title) can be the place's
+ *  photo at all: a whitelisted photo extension, and no non-photo word in
+ *  the title. "Zoo Miami logo.svg" fails twice over; a location map in PNG
+ *  fails on its title; an ordinary photo passes. */
+export function commonsFileIsPhoto(title:string):boolean{
+ const name=String(title||"").replace(/^File:/i,"").trim();
+ const m=name.match(/\.([a-z0-9]+)$/i);
+ if(!m||!COMMONS_PHOTO_EXTS.has(m[1].toLowerCase()))return false;
+ if(COMMONS_NONPHOTO_WORD.test(name))return false;
+ return true;
+}
 // Wikimedia Commons: an image that names the place AND places itself there.
+// The file itself must be a photo first (commonsFileIsPhoto): a file like
+// "Zoo Miami logo.svg" whose categories name the town would otherwise pass
+// the name and location checks and publish as the place's photo.
 // The API needs a User-Agent or it 403s; the credit comes from the file's
 // artist field. The place's name may be named in the file's title OR its
 // description/categories (a butterfly photo's title is the species, not the
@@ -636,6 +685,7 @@ async function commonsPhoto(placeName:string,town:string|null,place:{lat:number;
   const tokens=placeNameTokens(placeName);
   for(const p of pages){
    const title=String(p?.title||"");
+   if(!commonsFileIsPhoto(title))continue;
    const info=p?.imageinfo?.[0];const thumb=String(info?.thumburl||info?.url||"");
    if(!/^https?:/.test(thumb))continue;
    const meta=info?.extmetadata||{};
@@ -671,6 +721,11 @@ async function setCandidate(id:number,status:CandidateStatus,reason:string|null,
 // photo is never replaced by a failed fetch (the coalesces). The insert also
 // seeds last_reading with the pipeline's own computed summary ($9 again):
 // that reading is the baseline the re-check compares its next guess against.
+// A verify_note flag clears in this upsert only when it writes a NEW
+// summary_line — which, given the published-row protection above, can only
+// happen for a draft: the flag means "the stored summary may be stale", and
+// a genuinely new summary is its resolution. Any other upsert (same summary
+// recomputed, or a published row whose summary is kept) leaves the flag.
 async function upsertAttraction(a:{slug:string;name:string;town:string;category:string;address:string|null;latitude:number|null;longitude:number|null;website:string;summaryLine:string;hoursUrl:string;setting:null;paid:boolean;description:string;goodToKnow:null;photoUrl:string|null;imageUrl:string|null;photoCredit:string|null;photoSource:string|null;status:"draft"|"published";untilDate:string|null;seasonStart:string|null;photoStatus:string|null;venueMatch:string;lastChecked:string}):Promise<string|null>{
  const saved=await db.query(`insert into attractions(slug,name,town,category,address,latitude,longitude,website,summary_line,last_reading,hours_url,setting,paid,description,good_to_know,photo_url,image_url,photo_credit,photo_source,status,until_date,season_start,photo_status,venue_match,last_checked)
   values($1,$2,$3,$4,$5,$6,$7,$8,$9,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24)
@@ -694,7 +749,8 @@ async function upsertAttraction(a:{slug:string;name:string;town:string;category:
    until_date=case when attractions.status='published' then attractions.until_date else excluded.until_date end,
    season_start=case when attractions.status='published' then attractions.season_start else excluded.season_start end,
    photo_status=case when excluded.image_url is not null then 'stored' when excluded.photo_status is not null then excluded.photo_status else attractions.photo_status end,
-   venue_match=excluded.venue_match,last_checked=excluded.last_checked,updated_at=now()
+   venue_match=excluded.venue_match,last_checked=excluded.last_checked,
+   verify_note=case when attractions.status<>'published' and excluded.summary_line is distinct from attractions.summary_line then null else attractions.verify_note end,updated_at=now()
   returning slug`,[a.slug,a.name,a.town,a.category,a.address,a.latitude,a.longitude,a.website,a.summaryLine,a.hoursUrl,a.setting,
    a.paid,a.description,a.goodToKnow,a.photoUrl,a.imageUrl,a.photoCredit,a.photoSource,a.status,a.untilDate,a.seasonStart,
    a.photoStatus,a.venueMatch,a.lastChecked]).catch(()=>({rows:[]}));
@@ -914,7 +970,14 @@ export async function runVerify(area:string,limit=MAX_VERIFY_PER_RUN,budgetMs=24
 // stored (possibly hand-written) summary is never the target, so curated
 // places are not flagged for merely being hand-written, and a real change
 // flags once instead of forever. The first run on a place just saves the
-// baseline. Seasonal displays follow their window (Nov 1 – Jan 1): one
+// baseline. A flag PERSISTS: it stays until an admin clears it or the
+// stored summary is actually updated (the admin save and the publish
+// upsert both clear it when — and only when — they write a new summary).
+// A flagged place whose page stops changing keeps its flag, and its check
+// date stays frozen — the summary is unconfirmed, so the public "checked
+// on" date must not advance and the warning must not quietly expire after
+// a day. Flagging itself never moves the check date either. Seasonal
+// displays follow their window (Nov 1 – Jan 1): one
 // whose season has ended is readied for the NEXT season as a draft when its
 // page still lists it (never brought back for the whole year), and a draft
 // whose season has started publishes again only when its page shows THIS
@@ -927,14 +990,18 @@ export async function reverifyPlaces(area:string,limit=MAX_REVERIFY_PER_RUN,budg
  const t0=Date.now();
  const today=new Date().toISOString().slice(0,10);
  const out={checked:0,updated:0,flagged:0,returned:0,details:[] as {slug:string;result:string}[]};
- const displays=(await db.query(`select slug,name,town,category,website,summary_line,last_reading,hours_url,until_date,season_start,status from attractions
+ const displays=(await db.query(`select slug,name,town,category,website,summary_line,last_reading,hours_url,until_date,season_start,status,verify_note from attractions
   where category='display'`).catch(()=>({rows:[]}))).rows;
- const rows=(await db.query(`select slug,name,town,category,website,summary_line,last_reading,hours_url,until_date,season_start,status from attractions
+ const rows=(await db.query(`select slug,name,town,category,website,summary_line,last_reading,hours_url,until_date,season_start,status,verify_note from attractions
   where status='published' and category<>'display' order by last_checked asc nulls first limit $1`,[limit*2]).catch(()=>({rows:[]}))).rows;
  const seen=new Set<string>();
  const work=[...displays,...rows].filter((r:any)=>{if(seen.has(String(r.slug)))return false;seen.add(String(r.slug));return true});
+ // Flagging NEVER moves the check date: last_checked is the public
+ // "hours checked" date, and a flagged place's hours are exactly what is
+ // unconfirmed. The flag itself persists until an admin clears it or the
+ // stored summary is actually updated (see reverifyPlan).
  const flag=async(slug:string,note:string)=>{
-  await db.query("update attractions set verify_note=$2,last_checked=current_date,updated_at=now() where slug=$1",[slug,note]).catch(()=>{});
+  await db.query("update attractions set verify_note=$2,updated_at=now() where slug=$1",[slug,note]).catch(()=>{});
   out.flagged++;out.details.push({slug,result:`flagged: ${note}`});
  };
  for(const r of work){
@@ -958,7 +1025,10 @@ export async function reverifyPlaces(area:string,limit=MAX_REVERIFY_PER_RUN,budg
    if(!fetched.ok){await flag(slug,fetched.reason);continue}
    if(tokensMatch(placeNameTokens(name),pageText(fetched.html))){
     const win=seasonWindow();
-    await db.query("update attractions set season_start=$2,until_date=$3,status='draft',last_checked=current_date,verify_note=null,updated_at=now() where slug=$1",[slug,win.start,win.until]).catch(()=>{});
+    // Readying for next season confirms nothing about the summary, so the
+    // check date stays where it was — and an active flag survives the
+    // transition (it clears only via an admin save or a summary update).
+    await db.query("update attractions set season_start=$2,until_date=$3,status='draft',updated_at=now() where slug=$1",[slug,win.start,win.until]).catch(()=>{});
     out.returned++;out.details.push({slug,result:`season over — readied for next season (from ${win.start}) as a draft`});continue;
    }
    await flag(slug,"display not listed on its page — check");continue;
@@ -989,13 +1059,23 @@ export async function reverifyPlaces(area:string,limit=MAX_REVERIFY_PER_RUN,budg
   // Guess against guess: compare against the last saved reading, never the
   // stored summary — and save this reading either way, so a real change
   // flags once instead of on every run, and a first run only baselines.
-  const plan=reverifyPlan(r.last_reading==null?null:String(r.last_reading),fresh);
+  // A flag persists across runs until it is resolved (an admin clearing
+  // it, or the summary actually being updated): an unchanged reading on a
+  // flagged place keeps the flag and does not move the check date.
+  const plan=reverifyPlan(r.last_reading==null?null:String(r.last_reading),fresh,!!r.verify_note);
   if(plan.action==="flag"){
    await db.query("update attractions set last_reading=$2,updated_at=now() where slug=$1",[slug,fresh]).catch(()=>{});
-   await flag(slug,plan.note);
-  }else{
-   await db.query("update attractions set last_reading=$2,last_checked=current_date,verify_note=null,updated_at=now() where slug=$1",[slug,fresh]).catch(()=>{});
+   await flag(slug,String(plan.note||"the place's page changed — check it"));
+  }else if(plan.advanceChecked){
+   await db.query("update attractions set last_reading=$2,last_checked=current_date,updated_at=now() where slug=$1",[slug,fresh]).catch(()=>{});
    out.checked++;out.details.push({slug,result:plan.action==="baseline"?"checked, baseline reading saved":"checked, unchanged"});
+  }else{
+   // Flagged, and the reading matches the flagged one: the flag STAYS (the
+   // stored summary was never updated, so the staleness it warns about is
+   // unresolved) and the check date does not move. Only the saved reading
+   // is refreshed, so a further change still flags against the newest guess.
+   await db.query("update attractions set last_reading=$2,updated_at=now() where slug=$1",[slug,fresh]).catch(()=>{});
+   out.checked++;out.details.push({slug,result:"checked, unchanged — flag kept (summary not updated)"});
   }
  }
  return out;
