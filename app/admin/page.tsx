@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import Link from "next/link";
+import {PLACE_CATEGORIES} from "../../lib/attractionsPure";
 // Review public events the automatic check flagged. Uses the INGESTION_SECRET (kept only in this tab).
 type P={id:number;title:string;description:string;date:string;startTime:string;venue:string;address:string;city:string;hostName:string;link:string;reviewReason:string|null;shareUrl:string};
 type Q={id:number;title:string;city:string;venue:string;date:string;source:string;reasons:string[]};
@@ -38,13 +39,38 @@ export default function Admin(){
   else{if(!photo.url.trim()){setPhotoMsg("Paste an image URL or choose a file.");return}
    r=await fetch("/api/admin/images",{method:"POST",headers:{authorization:`Bearer ${secret}`,"content-type":"application/json"},body:JSON.stringify({id,imageUrl:photo.url.trim()})})}
   const d=await r.json().catch(()=>({}));setPhotoMsg(d.ok?`Photo set for "${d.title}".`:`Couldn't set the photo: ${d.error||r.status}`)}
+ // Places: corrections and overrides (the pipeline publishes by itself; this is
+ // not a per-place gate). A place only saves as published with a real stored photo.
+ type AP={slug:string;name:string;town:string;category:string;address:string|null;latitude:number|null;longitude:number|null;website:string|null;summaryLine:string|null;hoursUrl:string|null;setting:string|null;paid:boolean;description:string;goodToKnow:string|null;photoUrl:string|null;imageUrl:string|null;photoCredit:string|null;photoSource:string|null;status:string;untilDate:string|null;photoStatus:string|null;venueMatch:string|null;lastChecked:string|null};
+ const [places,setPlaces]=useState<AP[]|null>(null),[placesErr,setPlacesErr]=useState("");
+ const blankPlace={slug:"",name:"",town:"",category:"farm",address:"",latitude:"",longitude:"",website:"",summaryLine:"",hoursUrl:"",setting:"",paid:false,description:"",goodToKnow:"",photoUrl:"",photoCredit:"",photoSource:"",status:"published",untilDate:"",venueMatch:"",lastChecked:""};
+ const [place,setPlace]=useState(blankPlace),[placeMsg,setPlaceMsg]=useState("");
+ function pickPlace(slug:string){
+  if(!slug){setPlace(blankPlace);return}
+  const p=places?.find(x=>x.slug===slug);if(!p)return;
+  setPlace({slug:p.slug,name:p.name,town:p.town,category:p.category,address:p.address||"",latitude:p.latitude==null?"":String(p.latitude),longitude:p.longitude==null?"":String(p.longitude),website:p.website||"",summaryLine:p.summaryLine||"",hoursUrl:p.hoursUrl||"",setting:p.setting||"",paid:!!p.paid,description:p.description||"",goodToKnow:p.goodToKnow||"",photoUrl:p.photoUrl||"",photoCredit:p.photoCredit||"",photoSource:p.photoSource||"",status:p.status||"published",untilDate:p.untilDate||"",venueMatch:p.venueMatch||"",lastChecked:p.lastChecked||""});
+ }
+ async function testPlacePhoto(){if(!place.slug){setPlaceMsg("Pick a place or enter a slug first.");return}
+  setPlaceMsg("Testing photo…");
+  const r=await fetch("/api/admin/places",{method:"POST",headers:{authorization:`Bearer ${secret}`,"content-type":"application/json"},body:JSON.stringify({slug:place.slug,photoUrl:place.photoUrl,test:true})});
+  const d=await r.json().catch(()=>({}));setPlaceMsg(d.ok?`Photo OK — stored as ${d.stored}.`:`Couldn't store that photo: ${d.error||r.status}`)}
+ async function savePlace(){if(!place.slug){setPlaceMsg("A slug is required (lowercase, e.g. tinez-farms).");return}
+  setPlaceMsg("Saving…");
+  const r=await fetch("/api/admin/places",{method:"POST",headers:{authorization:`Bearer ${secret}`,"content-type":"application/json"},body:JSON.stringify(place)});
+  const d=await r.json().catch(()=>({}));setPlaceMsg(!d.ok?`Couldn't save: ${d.error||r.status}`:`Saved "${d.saved}" as ${d.status}${d.photoStatus?` (photo: ${d.photoStatus})`:""}${d.note?` — ${d.note}`:""}.`);if(d.ok)load()}
+ async function reverifyPlace(){if(!place.slug){setPlaceMsg("Pick a place first.");return}
+  setPlaceMsg("Re-verifying photo…");
+  const r=await fetch("/api/admin/places",{method:"POST",headers:{authorization:`Bearer ${secret}`,"content-type":"application/json"},body:JSON.stringify({slug:place.slug,reverify:true})});
+  const d=await r.json().catch(()=>({}));setPlaceMsg(d.ok?`Photo re-verified for "${d.reverified}".`:`Couldn't re-verify: ${d.error||r.status}`);if(d.ok)load()}
  useEffect(()=>{try{const s=sessionStorage.getItem("gotoday:admin");if(s){setSecret(s);load(s)}}catch{}},[]);
  async function load(s=secret){setErr("");const r=await fetch("/api/admin/community",{headers:{authorization:`Bearer ${s}`},cache:"no-store"});const d=await r.json().catch(()=>({}));
   if(!d.ok){setErr(d.error||"Couldn't load");setList(null);return}try{sessionStorage.setItem("gotoday:admin",s)}catch{}setList(d.pending);
   const q=await fetch("/api/admin/quarantine",{headers:{authorization:`Bearer ${s}`},cache:"no-store"}).then(r=>r.json()).catch(()=>({}));
   if(q.ok){setHeld(q.held);setFlagged(q.flagged);setHeldErr("")}else setHeldErr("Couldn't load held and flagged listings.");
   const rep=await fetch("/api/admin/reports",{headers:{authorization:`Bearer ${s}`},cache:"no-store"}).then(r=>r.json()).catch(()=>({}));
-  if(rep.ok){setReports(rep.reports);setReportsErr("")}else setReportsErr("Couldn't load reports.")}
+  if(rep.ok){setReports(rep.reports);setReportsErr("")}else setReportsErr("Couldn't load reports.");
+  const pl=await fetch("/api/admin/places",{headers:{authorization:`Bearer ${s}`},cache:"no-store"}).then(r=>r.json()).catch(()=>({}));
+  if(pl.ok){setPlaces(pl.places);setPlacesErr("")}else setPlacesErr("Couldn't load places.");}
  async function decide(id:number,approve:boolean){await fetch("/api/admin/community",{method:"POST",headers:{authorization:`Bearer ${secret}`,"content-type":"application/json"},body:JSON.stringify({id,approve})});load()}
  async function decideQ(id:number,approve:boolean){await fetch("/api/admin/quarantine",{method:"POST",headers:{authorization:`Bearer ${secret}`,"content-type":"application/json"},body:JSON.stringify({id,approve})});load()}
  async function approveAllQ(){await fetch("/api/admin/quarantine",{method:"POST",headers:{authorization:`Bearer ${secret}`,"content-type":"application/json"},body:JSON.stringify({approveAll:true})});load()}
@@ -101,6 +127,37 @@ export default function Admin(){
     {showFlagged&&(flagged.length===0?<p>Nothing flagged. 🎉</p>
     :<ul className="review">{flagged.map(q=><li key={q.id}><b>{q.title}</b><span>{String(q.date||"").slice(0,10)} · {[q.venue,q.city].filter(Boolean).join(", ")}{q.source?` · ${q.source}`:""}</span>
      <span className="muted">Flagged for: {q.reasons.join(", ")}</span>
-     <div className="ctaRow"><button className="btn ghost" onClick={()=>decideQ(q.id,true)}>Clear flag</button></div></li>)}</ul>)}</>}</>}
+     <div className="ctaRow"><button className="btn ghost" onClick={()=>decideQ(q.id,true)}>Clear flag</button></div></li>)}</ul>)}</>}
+    <h2 style={{marginTop:28}}>Places</h2>
+    <p className="muted">Places to go — corrections and overrides, not a per-place gate: the pipeline publishes places by itself, and a place only shows to visitors once a real photo is stored. A blocked photo source flags the place here; it never drops it.</p>
+    {placesErr?<p className="muted">{placesErr}</p>:places===null?<p className="muted">Loading…</p>:places.length===0?<p>No places yet.</p>
+    :<ul className="review">{places.map(p=><li key={p.slug}><b>{p.name}</b><span>{p.town} · {p.category} · {p.status}{p.untilDate?` · until ${p.untilDate}`:""}</span>
+     <span className="muted">Photo: {p.photoStatus||(p.imageUrl?"stored":"none")}{p.photoCredit?` · ${p.photoCredit}`:""}</span>
+     <div className="ctaRow"><button className="btn ghost" onClick={()=>pickPlace(p.slug)}>Edit</button><a className="btn ghost" href={`/places/${p.slug}`} target="_blank" rel="noreferrer">View</a></div></li>)}</ul>}
+    <div className="ef">
+     <label className="efField">Place<select value={place.slug} onChange={e=>pickPlace(e.target.value)}><option value="">New place…</option>{(places||[]).map(p=><option key={p.slug} value={p.slug}>{p.name}</option>)}</select></label>
+     <label className="efField">Slug<input value={place.slug} onChange={e=>setPlace({...place,slug:e.target.value})} placeholder="tinez-farms"/></label>
+     <label className="efField">Name<input value={place.name} onChange={e=>setPlace({...place,name:e.target.value})} placeholder="Tinez Farms"/></label>
+     <label className="efField">Town<input value={place.town} onChange={e=>setPlace({...place,town:e.target.value})} placeholder="Miami, FL"/></label>
+     <label className="efField">Category<select value={place.category} onChange={e=>setPlace({...place,category:e.target.value})}>{PLACE_CATEGORIES.map(c=><option key={c.key} value={c.key}>{c.label}</option>)}</select></label>
+     <label className="efField">Address<input value={place.address} onChange={e=>setPlace({...place,address:e.target.value})} placeholder="16405 SW 177th Ave, Miami, FL 33187"/></label>
+     <label className="efField">Latitude<input value={place.latitude} onChange={e=>setPlace({...place,latitude:e.target.value})} placeholder="25.613937"/></label>
+     <label className="efField">Longitude<input value={place.longitude} onChange={e=>setPlace({...place,longitude:e.target.value})} placeholder="-80.4766847"/></label>
+     <label className="efField">Website<input value={place.website} onChange={e=>setPlace({...place,website:e.target.value})} placeholder="https://www.tinezfarms.com/"/></label>
+     <label className="efField">Summary line<input value={place.summaryLine} onChange={e=>setPlace({...place,summaryLine:e.target.value})} placeholder="Tue–Sun 10 AM–5 PM · from $13"/></label>
+     <label className="efField">Official hours link<input value={place.hoursUrl} onChange={e=>setPlace({...place,hoursUrl:e.target.value})} placeholder="https://www.tinezfarms.com/"/></label>
+     <label className="efField">Setting<select value={place.setting} onChange={e=>setPlace({...place,setting:e.target.value})}><option value="">Unknown</option><option value="indoor">Indoor</option><option value="outdoor">Outdoor</option><option value="both">Both</option></select></label>
+     <label><input type="checkbox" checked={place.paid} onChange={e=>setPlace({...place,paid:e.target.checked})}/> Paid admission</label>
+     <label className="efField">Description<input value={place.description} onChange={e=>setPlace({...place,description:e.target.value})}/></label>
+     <label className="efField">Good to know<input value={place.goodToKnow} onChange={e=>setPlace({...place,goodToKnow:e.target.value})}/></label>
+     <label className="efField">Photo URL<input value={place.photoUrl} onChange={e=>setPlace({...place,photoUrl:e.target.value})} placeholder="https://…/photo.jpg"/></label>
+     <label className="efField">Photo credit<input value={place.photoCredit} onChange={e=>setPlace({...place,photoCredit:e.target.value})} placeholder="Tinez Farms"/></label>
+     <label className="efField">Photo source<select value={place.photoSource} onChange={e=>setPlace({...place,photoSource:e.target.value})}><option value="">Unknown</option><option value="own-site">Place's own site</option><option value="commons">Wikimedia Commons</option><option value="guide">Guide</option><option value="video">Video frame</option></select></label>
+     <label className="efField">Status<select value={place.status} onChange={e=>setPlace({...place,status:e.target.value})}><option value="published">Published</option><option value="draft">Draft</option></select></label>
+     <label className="efField">Until date<input type="date" value={place.untilDate} onChange={e=>setPlace({...place,untilDate:e.target.value})}/></label>
+     <label className="efField">Venue match<input value={place.venueMatch} onChange={e=>setPlace({...place,venueMatch:e.target.value})} placeholder="tinez farms"/></label>
+     <label className="efField">Last checked<input type="date" value={place.lastChecked} onChange={e=>setPlace({...place,lastChecked:e.target.value})}/></label>
+     <div className="ctaRow"><button className="btn primary" onClick={savePlace}>Save place</button><button className="btn ghost" onClick={testPlacePhoto}>Test photo</button><button className="btn ghost" onClick={reverifyPlace}>Re-verify photo</button></div>{placeMsg&&<p className="muted">{placeMsg}</p>}
+    </div></>}
   </div></article></div></main>;
 }
