@@ -11,7 +11,7 @@ import {slug} from "../ingestion/utils";
 export type Details={url?:string;summary?:string;goodToKnow?:string;start?:string;end?:string;place?:string;address?:string;free?:boolean|null;kids?:boolean|null;price?:string;image?:string};
 type Ask={title:string;date:string;city:string;place?:string;account:string};
 
-const MODEL=process.env.EVENT_DETAILS_MODEL||process.env.EVENT_EXTRACT_MODEL||"claude-haiku-4-5-20251001";
+const MODEL=process.env.EVENT_DETAILS_MODEL||process.env.EVENT_EXTRACT_MODEL||"claude-haiku-5-5";
 let searchUnavailable="";   // set when the API says web search isn't enabled, so we stop trying this run
 
 const PROMPT=(a:Ask)=>`Find the official web page for this event and summarize it.

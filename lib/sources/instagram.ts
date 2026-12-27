@@ -36,7 +36,7 @@ type Post={id:string;like_count?:number;comments_count?:number;caption?:string;m
 export type ReaderPost=Post;
 
 const GRAPH="https://graph.facebook.com/v26.0";
-const MODEL=process.env.EVENT_EXTRACT_MODEL||"claude-haiku-4-5-20251001";
+const MODEL=process.env.EVENT_EXTRACT_MODEL||"claude-haiku-5-5";
 
 /** Long-lived Meta user tokens last 60 days. Keep the newest one in the database and swap it for a fresh one
  *  when fewer than 20 days remain (needs FB_APP_ID + FB_APP_SECRET); IG_ACCESS_TOKEN in Vercel is the starting token. */

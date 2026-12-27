@@ -105,7 +105,7 @@ ${JSON.stringify({title:v.title,description:v.description,date:v.date,time:v.all
 Reply with JSON only: {"decision":"approve"|"review"|"reject","reason":"short reason"}`;
  try{
   const r=await fetchRetry("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01"},
-   body:JSON.stringify({model:process.env.EVENT_EXTRACT_MODEL||"claude-haiku-4-5-20251001",max_tokens:200,messages:[{role:"user",content:await withPhoto(prompt,v.image)}]})});
+   body:JSON.stringify({model:process.env.EVENT_EXTRACT_MODEL||"claude-haiku-5-5",max_tokens:200,messages:[{role:"user",content:await withPhoto(prompt,v.image)}]})});
   const d:any=await r.json().catch(()=>({}));
   if(!r.ok)return{decision:"review",reason:`Automatic check failed: ${d?.error?.message||r.status}`};
   const j=JSON.parse(((d.content||[]).map((c:any)=>c.text||"").join("").match(/\{[\s\S]*\}/)||["{}"])[0]);
