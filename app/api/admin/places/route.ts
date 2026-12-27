@@ -20,14 +20,14 @@ const num=(v:any)=>{const n=Number(v);return Number.isFinite(n)?n:null};
 export async function GET(req:NextRequest){
  const denied=requireAdmin(req);if(denied)return denied;
  await ensureSchema();
- const {rows}=await db.query(`select id,slug,name,town,category,address,latitude,longitude,website,summary_line,hours_url,setting,paid,description,good_to_know,photo_url,image_url,photo_credit,photo_source,status,until_date,photo_status,venue_match,last_checked
+ const {rows}=await db.query(`select id,slug,name,town,category,address,latitude,longitude,website,summary_line,hours_url,setting,paid,description,good_to_know,photo_url,image_url,photo_credit,photo_source,status,until_date,photo_status,venue_match,last_checked,verify_note
   from attractions order by name`).catch(()=>({rows:[]}));
  return NextResponse.json({ok:true,places:rows.map((r:any)=>({id:Number(r.id),slug:r.slug,name:r.name,town:r.town,category:r.category,
   address:r.address,latitude:r.latitude==null?null:Number(r.latitude),longitude:r.longitude==null?null:Number(r.longitude),
   website:r.website,summaryLine:r.summary_line,hoursUrl:r.hours_url,setting:r.setting,paid:!!r.paid,
   description:r.description||"",goodToKnow:r.good_to_know,photoUrl:r.photo_url,imageUrl:r.image_url,
   photoCredit:r.photo_credit,photoSource:r.photo_source,status:r.status||"published",
-  untilDate:dateToYmd(r.until_date),photoStatus:r.photo_status,venueMatch:r.venue_match,lastChecked:dateToYmd(r.last_checked)}))});
+  untilDate:dateToYmd(r.until_date),photoStatus:r.photo_status,venueMatch:r.venue_match,lastChecked:dateToYmd(r.last_checked),verifyNote:r.verify_note}))});
 }
 
 export async function POST(req:NextRequest){
@@ -88,10 +88,16 @@ export async function POST(req:NextRequest){
   String(b?.description||"").trim(),String(b?.goodToKnow||"").trim()||null,
   photoUrl,imageUrl,String(b?.photoCredit||"").trim()||null,photoSource,finalStatus,untilDate,photoStatus,
   String(b?.venueMatch||"").trim()||normVenueName(name),lastChecked];
+ // The save clears the place's verify flag ONLY when it writes an updated
+ // summary (the SQL below compares the incoming summary against the stored
+ // one): the flag means "the stored summary may be stale", and a new
+ // summary is its resolution. Saving with the summary unchanged leaves
+ // the flag alone.
  const saved=await db.query(`insert into attractions(slug,name,town,category,address,latitude,longitude,website,summary_line,hours_url,setting,paid,description,good_to_know,photo_url,image_url,photo_credit,photo_source,status,until_date,photo_status,venue_match,last_checked)
   values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)
   on conflict(slug) do update set name=excluded.name,town=excluded.town,category=excluded.category,address=excluded.address,
   latitude=excluded.latitude,longitude=excluded.longitude,website=excluded.website,summary_line=excluded.summary_line,
+  verify_note=case when excluded.summary_line is distinct from attractions.summary_line then null else attractions.verify_note end,
   hours_url=excluded.hours_url,setting=excluded.setting,paid=excluded.paid,description=excluded.description,
   good_to_know=excluded.good_to_know,photo_url=excluded.photo_url,image_url=excluded.image_url,
   photo_credit=excluded.photo_credit,photo_source=excluded.photo_source,status=excluded.status,
