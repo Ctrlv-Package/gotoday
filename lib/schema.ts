@@ -18,16 +18,28 @@ const STATEMENTS=[
  // (lib/attractions.ts ATTRACTION_SEED) — NOT columns on venues: venue rows are created
  // per name+address by ingestion, so one place can hold several rows. venue_match is the
  // normalized venue name used to pull the place's upcoming events from the feed.
- // last_checked is the date hours/prices were last verified against the place's own
- // website; a place not checked in six months drops out of browse until re-verified (2C).
+ // last_checked is the date the summary line was last verified against the place's own
+ // website. A place never drops out of browse on age alone (Phase 0, Dec 27, 2026):
+ // a blocked or unreachable source flags the place for checking, never drops it.
  `create table if not exists attractions(id serial primary key,slug text unique not null,name text not null,town text not null,
-   category text not null,address text,latitude double precision,longitude double precision,website text,hours text,setting text,
-   paid boolean not null default false,price_text text,description text not null default '',good_to_know text,
-   photo_url text,image_url text,venue_match text,last_checked date,created_at timestamptz not null default now(),updated_at timestamptz not null default now())`,
+   category text not null,address text,latitude double precision,longitude double precision,website text,summary_line text,hours_url text,setting text,
+   paid boolean not null default false,description text not null default '',good_to_know text,
+   photo_url text,image_url text,photo_credit text,photo_source text,status text not null default 'published',until_date date,photo_status text,venue_match text,last_checked date,created_at timestamptz not null default now(),updated_at timestamptz not null default now())`,
  // Setting (Indoor / Outdoor / both, null = unknown): added after the table existed,
  // so the column lands on existing databases too. A place with no setting on file is
  // never hidden by the Setting filter (fail-open, like unknown hours).
  `alter table attractions add column if not exists setting text`,
+ // Phase 0 (Dec 27, 2026): the summary line + official hours link replace the copied
+ // hours and price fields (nothing goes stale in the database); status/until_date
+ // carry the photo gate and the seasonal hide; photo_credit/photo_source record
+ // the photo's provenance, photo_status its last fetch outcome.
+ `alter table attractions add column if not exists summary_line text, add column if not exists hours_url text,
+   add column if not exists photo_credit text, add column if not exists photo_source text,
+   add column if not exists status text not null default 'published', add column if not exists until_date date,
+   add column if not exists photo_status text`,
+ // The copied hours and price fields are gone (Phase 0): the summary line is the
+ // only hours/price text the site stores, and it links out for the full list.
+ `alter table attractions drop column if exists hours, drop column if exists price_text`,
  // Source configuration: which adapter, its settings, region, time zone, and whether it runs on Vercel or remotely.
  `create table if not exists source_configs(name text primary key,platform text not null,params jsonb not null default '{}',
    source_type text not null default 'official-city',url text,priority int not null default 90,region text,timezone text not null default 'America/New_York',
