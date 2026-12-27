@@ -16,10 +16,25 @@
 //  3. The VENUE_ADMISSION seed list (known ticketed venues).
 //  4. Place-like sources in the registry (a webpage source that IS a place).
 // A photo is verified by provenance (the place's own site, or a Commons image
-// whose title names the place) plus fetch validation — never a stock substitute,
-// never an Instagram CDN link. A place publishes only with a stored photo;
-// photo-less places are drafts, never in browse. A blocked or unreachable site
-// flags the place for checking (verify_note) — it never drops it.
+// that places itself at the place) plus fetch validation — never a stock
+// substitute, never an Instagram CDN link. The rules are strict because nobody
+// checks each photo by hand: an own-site share image that reads as a promo
+// (banner, flyer, "tickets on sale") is rejected, and a Commons image must
+// name the town (or Florida) in its own description/categories, or carry
+// coordinates in the area — a same-named place in another state never passes.
+// A place publishes only with a stored photo; photo-less places are drafts,
+// never in browse. No fact is invented: hours, price and free/paid come only
+// from the place's own page (its hours/tickets page when it has one), stated
+// clearly — a place whose hours or charging can't be read waits in
+// needs-check. A place that is already published is curated: the pipeline
+// never rewrites its name, town, category, summary or status, and the
+// freshness re-check only FLAGS a changed summary (verify_note) instead of
+// overwriting it. Seasonal displays carry a season window (Nov 1 – Jan 1):
+// outside it they sit as drafts, and the re-check readies an ended display
+// for the next season instead of bringing it back for the whole year.
+// A blocked or unreachable site flags the place for checking (verify_note) —
+// it never drops it. Runs are scheduled daily (see app/api/places-ingest and
+// vercel.json) and mutually exclusive (one open run in place_ingest_runs).
 // Pilot first: South Florida tri-county only. Other areas come later, one at a time.
 import {db} from "./db";
 import {ensureSchema} from "./schema";
@@ -27,7 +42,7 @@ import {storeAdminPhotoFromUrl} from "./images";
 import * as imagesLib from "./images";
 import {fetchRetry} from "./http";
 import {decodeEntities} from "./html";
-import {isAttractionSlug,normVenueName,PLACE_CATEGORIES,parseHours} from "./attractionsPure";
+import {isAttractionSlug,normVenueName,PLACE_CATEGORIES,parseHours,dateToYmd} from "./attractionsPure";
 import {admissionForVenue,VENUE_ADMISSION} from "./venueAdmission";
 import {geocodeEvent,venueCoords} from "./ingestion/geocode";
 import {CITY_COORDS,milesBetween} from "./cities";
@@ -69,7 +84,10 @@ export function townCoords(town:string):{latitude:number;longitude:number}|null{
  const t=String(town||"").trim();if(!t)return null;
  const exact=CITY_COORDS[t];if(exact)return{latitude:exact[0],longitude:exact[1]};
  const city=t.split(",")[0].trim().toLowerCase();
- for(const [k,v] of Object.entries(CITY_COORDS))if(k.split(",")[0].trim().toLowerCase()===city)return{latitude:v[0],longitude:v[1]};
+ for(const k of Object.keys(CITY_COORDS)){
+  if(k.split(",")[0].trim().toLowerCase()!==city)continue;
+  const v=CITY_COORDS[k];return{latitude:v[0],longitude:v[1]};
+ }
  return null;
 }
 /** In the pilot area (South Florida tri-county)? Unknown towns are not pilot towns. */
@@ -103,14 +121,20 @@ const CATEGORY_WORDS:[RegExp,string][]=[
  [/museum|historic|history|heritage|monastery|mansion|planetarium|science center|science museum/i,"museum"],
  [/zoo|aquarium|wildlife|animal (park|sanctuary)/i,"zoo"],
  [/garden|botanical|arboretum|orchid|butterfly/i,"garden"],
- [/farm|ranch|grove|orchard|u-pick|berry picking|pumpkin patch/i,"farm"],
+ [/farm|ranch|orchard|u-pick|berry picking|pumpkin patch/i,"farm"],
  [/beach|shore|oceanfront/i,"beach"],
- [/water park|amusement|theme park|rides|coaster|arcade|trampoline|mini golf|bowling/i,"water"],
+ [/water ?park|waterpark|splash|aquatic|theme park|amusement park|roller coaster|coaster/i,"water"],
  [/park|nature|preserve|trail|wetland|everglades|sanctuary|lagoon|riverwalk|boardwalk|state park/i,"park"],
 ];
 export function guessCategory(placeName:string,title:string):string|null{
  const hay=`${placeName||""} ${title||""}`;
- for(const [re,key] of CATEGORY_WORDS)if(re.test(hay))return key;
+ // Indoor play that fits none of the 8 categories waits for one instead of
+ // publishing under a wrong one: a trampoline park is not a water park, and
+ // it is not a nature park either. (And a "grove" in a name is a
+ // neighbourhood as often as a farm — Coconut Grove is not a farm — so
+ // "grove" alone no longer guesses farm.)
+ if(/\b(trampoline|bowling|arcade|laser tag|escape room|mini golf|putt[- ]putt)\b/i.test(hay))return null;
+ for(const pair of CATEGORY_WORDS)if(pair[0].test(hay))return pair[1];
  return null;
 }
 export function isPlaceCategory(key:string|null|undefined){
@@ -141,20 +165,36 @@ export function hoursClauseFromText(text:string):string|null{
   const p=parseHours(line);
   if(p&&p.openMin!=null)return clean(line);
  }
+ // Open access with no clock times ("Open daily", "Dawn to dusk", "Open
+ // 24 hours") is still a verifiable hours statement: the page says when the
+ // place is open, just not in digits.
+ for(const line of lines){
+  if(line.length>200||/\$/.test(line))continue;
+  if(/\bopen\b[^.]{0,50}\b(24 hours|daily|every day|dawn|sunrise)\b/i.test(line)||/\b(dawn to dusk|sunrise to sunset|open year[- ]round)\b/i.test(line))return clean(line);
+ }
  return null;
 }
+/** A money amount as pages write it: "30", "24.95", "1,250" — commas only as
+ *  thousands separators, so the comma in "Adults $30, children $26" is NOT
+ *  part of the price (the old [\d,]+ read "$30," with the comma attached). */
+export const PRICE_AMOUNT="\\d{1,3}(?:,\\d{3})*(?:\\.\\d{1,2})?|\\d+(?:\\.\\d{1,2})?";
+/** The admission price a page states, or null. The number must be tied to an
+ *  admission word — the first "from $X" on a homepage is usually something
+ *  else ("Parties from $299", "Gift cards from $25", "Rentals from $500",
+ *  "Membership from $50/year"), and none of those is admission. A bare
+ *  "from $X" with no admission word nearby doesn't count either. */
 export function adultPriceFromText(text:string):string|null{
  const t=String(text||"");
- const from=t.match(/from\s*\$([\d,]+(?:\.\d{1,2})?)/i);
- if(from){
-  // A membership price ("from $50/year") is not an admission price.
-  const after=t.slice((t.indexOf(from[0])??0)+from[0].length,(t.indexOf(from[0])??0)+from[0].length+24).toLowerCase();
-  if(!/month|year|membership/.test(after))return `$${from[1]}`;
- }
- const adult=t.match(/\$([\d,]+(?:\.\d{1,2})?)\s*(adult|adults|general admission|general)/i);
- if(adult)return `$${adult[1]}`;
- const adultFirst=t.match(/(adult|adults|general admission|general)\s*\$([\d,]+(?:\.\d{1,2})?)/i);
- if(adultFirst)return `$${adultFirst[2]}`;
+ // An admission word tied to the number, on either side: "Adults $30",
+ // "Admission: $20", "Admission is $20", "$24 adult", "$24 general admission".
+ const wordFirst=t.match(new RegExp(`(?:adults?|general admission|admission|entry|tickets?)\\s*(?:is|:|—|–|-)?\\s*\\$(${PRICE_AMOUNT})`,"i"));
+ if(wordFirst)return `$${wordFirst[1]}`;
+ const wordAfter=t.match(new RegExp(`\\$(${PRICE_AMOUNT})\\s*(?:per\\s+)?(?:adults?|general admission)`,"i"));
+ if(wordAfter)return `$${wordAfter[1]}`;
+ // "Admission from $24.95" / "Tickets from $15": the word before "from" must
+ // be an admission word.
+ const from=t.match(new RegExp(`(?:general admission|admission|tickets?|entry)\\s+from\\s*\\$(${PRICE_AMOUNT})`,"i"));
+ if(from)return `$${from[1]}`;
  return null;
 }
 /** The summary line the place page shows: hours plus the verified "from $X",
@@ -174,22 +214,66 @@ export function pageText(html:string):string{
 }
 /** A page's share picture (og:image), resolved to an absolute URL — rejected
  *  when it looks like a logo, icon or favicon (the same rule the webpage source
- *  uses: a site-wide share graphic is not the place's photo). */
+ *  uses: a site-wide share graphic is not the place's photo), when it reads as
+ *  promotional art (a "Tickets on sale!" banner, an event flyer, a sale promo —
+ *  nobody checks these by hand, so the rule has to catch them), or when the
+ *  page declares an extreme banner shape (wider than about 3:1) for it. */
 export function extractOgImage(html:string,baseUrl:string):string|null{
  const h=String(html||"");
  const img=h.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)/i)?.[1]
   ||h.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i)?.[1];
- if(!img||/logo|icon|favicon|avatar|seal|crest/i.test(img))return null;
+ if(!img)return null;
+ if(/logo|icon|favicon|avatar|seal|crest/i.test(img))return null;
+ if(/banner|flyer|poster|promo|sale|discount|coupon|special[-_ ]?offer|tickets?[-_ ]?on[-_ ]?sale|now[-_ ]?open|grand[-_ ]?opening/i.test(img))return null;
+ const w=Number(h.match(/<meta[^>]+property=["']og:image:width["'][^>]+content=["'](\d+)["']/i)?.[1]||0);
+ const ht=Number(h.match(/<meta[^>]+property=["']og:image:height["'][^>]+content=["'](\d+)["']/i)?.[1]||0);
+ if(w>0&&ht>0&&w/ht>3.2)return null;
  try{const u=new URL(img,baseUrl);return u.protocol==="http:"||u.protocol==="https:"?u.toString():null}catch{return null}
 }
-/** A page's own summary (og:description, else meta description), capped. */
+/** A page's own summary (og:description, else meta description), capped.
+ *  Marketing copy ("Buy tickets now!") is not a description of the place —
+ *  it is rejected here, so a place never publishes an ad as its description. */
 export function extractMetaDescription(html:string):string|null{
  const h=String(html||"");
  const d=h.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)/i)?.[1]
   ||h.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description["']/i)?.[1]
   ||h.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)/i)?.[1];
  if(!d)return null;
- return decodeEntities(d).replace(/\s+/g," ").trim().slice(0,300)||null;
+ const clean=decodeEntities(d).replace(/\s+/g," ").trim();
+ if(!clean||/\b(buy tickets|book now|click here|sign up|subscribe|shop now|order now|limited time|% off|sale ends|get tickets)\b/i.test(clean))return null;
+ return clean.slice(0,300)||null;
+}
+/** The place's description: its meta description when that's a real
+ *  description, else the first substantial line of its own page text (a real
+ *  sentence about the place — not a price, not hours, not a call to action),
+ *  else "". An empty description beats a marketing blurb. */
+export function descriptionFromPage(html:string,text:string):string{
+ const meta=extractMetaDescription(html);
+ if(meta)return meta;
+ for(const line of String(text||"").split("\n")){
+  const l=line.trim();
+  if(l.length<60||l.length>300)continue;
+  if(/\$|\b(buy|book now|tickets|sign up|subscribe|click)\b/i.test(l))continue;
+  if(parseHours(l))continue;
+  return l.slice(0,300);
+ }
+ return "";
+}
+/** The page's own hours/tickets link ("Hours", "Plan your visit", "Tickets",
+ *  "Admission") resolved to an absolute URL, or null. Hours and prices are
+ *  read from THAT page when a site has one — the homepage's first numbers are
+ *  usually parties and gift cards, and the re-check watches the hours page. */
+export function extractHoursLink(html:string,baseUrl:string):string|null{
+ const h=String(html||"");
+ const re=/<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+ let m:RegExpExecArray|null;
+ while((m=re.exec(h))!==null){
+  const href=m[1];
+  const label=decodeEntities(m[2].replace(/<[^>]+>/g," ")).replace(/\s+/g," ").trim();
+  if(!/hours|plan your visit|visitor info|tickets|admission/i.test(`${href} ${label}`))continue;
+  try{const u=new URL(href,baseUrl);if(u.protocol==="http:"||u.protocol==="https:")return u.toString()}catch{/* not a usable link */}
+ }
+ return null;
 }
 // The significant words of a place name (3+ letters, minus stopwords) — the
 // test a Commons title or a guide page must pass to count as showing the place.
@@ -206,6 +290,58 @@ export function tokensMatch(tokens:string[],haystack:string):boolean{
  *  and returns next season when the pipeline re-verifies it). */
 export function nextJan1(from=new Date()):string{
  return `${from.getFullYear()+1}-01-01`;
+}
+/** The seasonal window (Nov 1 – Jan 1) a date belongs to: inside the season,
+ *  that season's window; outside it, the NEXT season's — a display verified in
+ *  June is readied for the coming November, never published for the summer.
+ *  A display shows only inside its window (see seasonState). */
+export function seasonWindow(from=new Date()):{start:string;until:string}{
+ const y=from.getFullYear(),mo=from.getMonth(),d=from.getDate();
+ const inSeason=mo===10||mo===11||(mo===0&&d===1);
+ const startYear=inSeason?(mo===0?y-1:y):y;
+ return{start:`${startYear}-11-01`,until:`${startYear+1}-01-01`};
+}
+/** Where a "YYYY-MM-DD" date falls against a seasonal window. */
+export function seasonState(today:string,start:string|null,until:string|null):"before"|"in"|"after"|"none"{
+ if(!start||!until)return"none";
+ if(today<start)return"before";
+ if(today>until)return"after";
+ return"in";
+}
+/** The publish decision (pure — the whole matrix in one place): a place
+ *  publishes only with verified hours, a known charging answer and a stored
+ *  photo, and a display only inside its season. Missing hours or an unknown
+ *  charging answer wait in needs-check (never a "Hours not published" page,
+ *  never a guessed Free); a missing photo or an out-of-season display is a
+ *  draft. */
+export function publishGate(o:{hoursClause:string|null;paid:boolean|null;hasPhoto:boolean;isDisplay:boolean;inSeason:boolean}):{status:"published"|"draft"|"needs-check";reason:string|null}{
+ if(!o.hoursClause)return{status:"needs-check",reason:"no hours found on the place's site"};
+ if(o.paid===null)return{status:"needs-check",reason:"charging unknown"};
+ if(!o.hasPhoto)return{status:"draft",reason:"no verified photo — saved as draft"};
+ if(o.isDisplay&&!o.inSeason)return{status:"draft",reason:"outside its season — saved as draft"};
+ return{status:"published",reason:null};
+}
+/** The change-watch decision (pure): the re-check NEVER overwrites a stored
+ *  summary. An unchanged page just refreshes the check date; a page that now
+ *  reads differently — or whose hours stopped reading at all — flags the
+ *  place for the admin list instead. */
+export function reverifyDecision(stored:string|null,fresh:string|null):{action:"unchanged"}|{action:"flag";note:string}{
+ const s=String(stored||""),f=String(fresh||"");
+ if(f===s)return{action:"unchanged"};
+ if(!f||f.startsWith("Hours not published"))return{action:"flag",note:"the place's page no longer shows readable hours — check it"};
+ return{action:"flag",note:`summary may have changed — the page now reads "${f.slice(0,120)}"`};
+}
+/** The Commons location check (pure): a Commons file counts as THIS place
+ *  only when it places itself here — its coordinates land in the pilot area,
+ *  or its title/description/categories name the town (or Florida). A
+ *  same-named place in another state ("Holiday Park" in Pennsylvania) fails:
+ *  title words alone never prove a photo shows the place. */
+export function commonsLocationOk(town:string|null,haystack:string,coords:{lat:number;lon:number}|null):boolean{
+ if(coords){const tc=townCoords(String(town||""));if(tc)return milesBetween(tc.latitude,tc.longitude,coords.lat,coords.lon)<=PILOT_RADIUS_MI}
+ const hay=String(haystack||"").toLowerCase();
+ const city=String(town||"").split(",")[0].trim().toLowerCase();
+ if(city&&hay.includes(city))return true;
+ return /\bflorida\b/.test(hay);
 }
 
 // ---- Mining: where candidates come from ----
@@ -261,11 +397,21 @@ export async function mineCandidates(area:string):Promise<{mined:number;inserted
    category:guessCategory(placeName,String(r.title)),status:test.ok?"new":"rejected",reason:test.ok?null:test.reason});
   bySource.rejected++;
  }
- // 2. Venue data: top venues by active events in the last 90 days.
- const venues=(await db.query(`select v.name, v.address, v.city, v.latitude, v.longitude, count(*)::int as n
+ // 2. Venue data, South Florida first: pick the pilot towns out of the venue
+ //    table, THEN take the top venues inside them. Taking the site-wide top 60
+ //    first and filtering after would fill the list with libraries and
+ //    northern venues and leave almost nothing local.
+ const cityRows=(await db.query(`select v.city as city
   from venues v join events e on e.venue_id=v.id
   where e.status='active' and e.local_date>=current_date-90 and e.local_date<=current_date+30
-  group by v.name, v.address, v.city, v.latitude, v.longitude order by n desc limit 60`).catch(()=>({rows:[]}))).rows;
+   and v.city is not null
+  group by v.city`).catch(()=>({rows:[]}))).rows;
+ const pilotCities=cityRows.map((r:any)=>String(r.city||"")).filter((c:string)=>!!c&&isPilotTown(c));
+ const venues=pilotCities.length?(await db.query(`select v.name, v.address, v.city, v.latitude, v.longitude, count(*)::int as n
+  from venues v join events e on e.venue_id=v.id
+  where e.status='active' and e.local_date>=current_date-90 and e.local_date<=current_date+30
+   and v.city=any($1)
+  group by v.name, v.address, v.city, v.latitude, v.longitude order by n desc limit 60`,[pilotCities]).catch(()=>({rows:[]}))).rows:[];
  for(const v of venues){
   const city=String(v.city||"");if(!isPilotTown(city))continue;
   const name=String(v.name||"");
@@ -339,26 +485,41 @@ async function fetchPage(url:string):Promise<{ok:true;html:string}|{ok:false;rea
   return{ok:true,html:await r.text()};
  }catch(e:any){return{ok:false,reason:`site unreachable (${String(e?.message||e).slice(0,120)})`}}
 }
-// Wikimedia Commons: the first image whose title names the place. The API
-// needs a User-Agent or it 403s; the credit comes from the file's artist field.
-async function commonsPhoto(placeName:string):Promise<{url:string;credit:string}|null>{
+// Wikimedia Commons: an image that names the place AND places itself there.
+// The API needs a User-Agent or it 403s; the credit comes from the file's
+// artist field. The place's name may be named in the file's title OR its
+// description/categories (a butterfly photo's title is the species, not the
+// park — its description says where it was taken), and the location check
+// (commonsLocationOk) must pass: the file's own words name the town or
+// Florida, or its coordinates land in the pilot area.
+async function commonsPhoto(placeName:string,town:string|null):Promise<{url:string;credit:string}|null>{
  try{
   const u=new URL("https://commons.wikimedia.org/w/api.php");
   u.searchParams.set("action","query");u.searchParams.set("format","json");
   u.searchParams.set("generator","search");u.searchParams.set("gsrsearch",placeName);
-  u.searchParams.set("gsrnamespace","6");u.searchParams.set("gsrlimit","5");
-  u.searchParams.set("prop","imageinfo");u.searchParams.set("iiprop","url|extmetadata");u.searchParams.set("iiurlwidth","960");
+  u.searchParams.set("gsrnamespace","6");u.searchParams.set("gsrlimit","10");
+  u.searchParams.set("prop","imageinfo|coordinates");u.searchParams.set("iiprop","url|extmetadata");u.searchParams.set("iiurlwidth","960");
+  u.searchParams.set("coprimary","primary");
   const r=await fetchRetry(u.toString(),{headers:UA,cache:"no-store"},2,15000);
   if(!r.ok)return null;
   const j:any=await r.json().catch(()=>null);
-  const pages=Object.values(j?.query?.pages||{});
+  const pagesById=j?.query?.pages||{};
+  const pages:any[]=[];
+  for(const k of Object.keys(pagesById))pages.push(pagesById[k]);
   const tokens=placeNameTokens(placeName);
-  for(const p:any of pages){
+  for(const p of pages){
    const title=String(p?.title||"");
-   if(!tokensMatch(tokens,title))continue;
    const info=p?.imageinfo?.[0];const thumb=String(info?.thumburl||info?.url||"");
    if(!/^https?:/.test(thumb))continue;
-   const artist=String(info?.extmetadata?.Artist?.value||"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
+   const meta=info?.extmetadata||{};
+   const desc=String(meta?.ImageDescription?.value||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+   const cats=String(meta?.Categories?.value||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+   const haystack=`${title} ${desc} ${cats}`;
+   if(!tokensMatch(tokens,haystack))continue;
+   const coord=p?.coordinates?.[0];
+   const coords=coord&&Number.isFinite(Number(coord.lat))&&Number.isFinite(Number(coord.lon))?{lat:Number(coord.lat),lon:Number(coord.lon)}:null;
+   if(!commonsLocationOk(town,haystack,coords))continue;
+   const artist=String(meta?.Artist?.value||"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
    return{url:thumb,credit:artist?`${artist}, via Wikimedia Commons`:"via Wikimedia Commons"};
   }
   return null;
@@ -377,25 +538,35 @@ async function setCandidate(id:number,status:CandidateStatus,reason:string|null,
 }
 // The publish upsert (mirrors the admin places route's SQL and its photo gate:
 // a place only publishes with a stored photo; otherwise it is a draft). A
-// curated row is never overwritten blindly — the pipeline fills only what it
-// verified, and a stored photo is never replaced by a failed fetch.
-async function upsertAttraction(a:{slug:string;name:string;town:string;category:string;address:string|null;latitude:number|null;longitude:number|null;website:string;summaryLine:string;hoursUrl:string;setting:null;paid:boolean;description:string;goodToKnow:null;photoUrl:string|null;imageUrl:string|null;photoCredit:string|null;photoSource:string|null;status:"draft"|"published";untilDate:string|null;photoStatus:string|null;venueMatch:string;lastChecked:string}):Promise<string|null>{
- const saved=await db.query(`insert into attractions(slug,name,town,category,address,latitude,longitude,website,summary_line,hours_url,setting,paid,description,good_to_know,photo_url,image_url,photo_credit,photo_source,status,until_date,photo_status,venue_match,last_checked)
-  values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)
-  on conflict(slug) do update set name=excluded.name,town=excluded.town,category=excluded.category,
+// published row is curated and protected in the SQL itself: its name, town,
+// category, website, summary, hours link, paid, status and season are kept,
+// whatever the pipeline computed — only a draft absorbs new values. A stored
+// photo is never replaced by a failed fetch (the coalesces).
+async function upsertAttraction(a:{slug:string;name:string;town:string;category:string;address:string|null;latitude:number|null;longitude:number|null;website:string;summaryLine:string;hoursUrl:string;setting:null;paid:boolean;description:string;goodToKnow:null;photoUrl:string|null;imageUrl:string|null;photoCredit:string|null;photoSource:string|null;status:"draft"|"published";untilDate:string|null;seasonStart:string|null;photoStatus:string|null;venueMatch:string;lastChecked:string}):Promise<string|null>{
+ const saved=await db.query(`insert into attractions(slug,name,town,category,address,latitude,longitude,website,summary_line,hours_url,setting,paid,description,good_to_know,photo_url,image_url,photo_credit,photo_source,status,until_date,season_start,photo_status,venue_match,last_checked)
+  values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24)
+  on conflict(slug) do update set
+   name=case when attractions.status='published' then attractions.name else excluded.name end,
+   town=case when attractions.status='published' then attractions.town else excluded.town end,
+   category=case when attractions.status='published' then attractions.category else excluded.category end,
    address=coalesce(excluded.address,attractions.address),
    latitude=coalesce(excluded.latitude,attractions.latitude),longitude=coalesce(excluded.longitude,attractions.longitude),
-   website=excluded.website,summary_line=excluded.summary_line,hours_url=excluded.hours_url,
-   paid=excluded.paid,description=coalesce(nullif(excluded.description,''),attractions.description),
+   website=case when attractions.status='published' then attractions.website else excluded.website end,
+   summary_line=case when attractions.status='published' then attractions.summary_line else excluded.summary_line end,
+   hours_url=case when attractions.status='published' then attractions.hours_url else excluded.hours_url end,
+   paid=case when attractions.status='published' then attractions.paid else excluded.paid end,
+   description=coalesce(nullif(excluded.description,''),attractions.description),
    photo_url=coalesce(excluded.photo_url,attractions.photo_url),
    image_url=coalesce(excluded.image_url,attractions.image_url),
    photo_credit=coalesce(excluded.photo_credit,attractions.photo_credit),
    photo_source=coalesce(excluded.photo_source,attractions.photo_source),
-   status=excluded.status,until_date=excluded.until_date,
+   status=case when attractions.status='published' then attractions.status else excluded.status end,
+   until_date=case when attractions.status='published' then attractions.until_date else excluded.until_date end,
+   season_start=case when attractions.status='published' then attractions.season_start else excluded.season_start end,
    photo_status=case when excluded.image_url is not null then 'stored' when excluded.photo_status is not null then excluded.photo_status else attractions.photo_status end,
    venue_match=excluded.venue_match,last_checked=excluded.last_checked,updated_at=now()
   returning slug`,[a.slug,a.name,a.town,a.category,a.address,a.latitude,a.longitude,a.website,a.summaryLine,a.hoursUrl,a.setting,
-   a.paid,a.description,a.goodToKnow,a.photoUrl,a.imageUrl,a.photoCredit,a.photoSource,a.status,a.untilDate,
+   a.paid,a.description,a.goodToKnow,a.photoUrl,a.imageUrl,a.photoCredit,a.photoSource,a.status,a.untilDate,a.seasonStart,
    a.photoStatus,a.venueMatch,a.lastChecked]).catch(()=>({rows:[]}));
  return saved.rows[0]?.slug??null;
 }
@@ -421,16 +592,14 @@ async function venueFacts(placeName:string):Promise<{address:string|null;city:st
 }
 export type VerifyResult={status:"published"|"draft"|"needs-check"|"rejected"|"failed"|"skipped";slug:string|null;reason:string|null};
 /** Verify one candidate against its own site and publish it when it passes.
- *  Never invents a fact: a missing website, category, price or photo lands the
- *  candidate in needs-check (or a draft for a missing photo), never a guess. */
+ *  Never invents a fact: no website, no category, no readable hours or an
+ *  unknown charging answer land the candidate in needs-check; a missing photo
+ *  (or a display outside its season) is a draft — never a guess. A place that
+ *  is already published is left completely unchanged. */
 export async function verifyCandidate(candidateId:number):Promise<VerifyResult>{
  const c=await loadCandidate(candidateId);
  if(!c)return{status:"failed",slug:null,reason:"candidate not found"};
  const placeName=(c.placeName||sourcePlaceName(c.sourceName)||c.title).trim();
- if(c.status==="published"){
-  const row=(await db.query("select slug from attractions where venue_match=$1 limit 1",[normVenueName(placeName)]).catch(()=>({rows:[]}))).rows[0];
-  return{status:"published",slug:row?.slug??placeSlug(placeName),reason:null};
- }
  if(!placeName){await setCandidate(c.id,"needs-check","no place name");return{status:"needs-check",slug:null,reason:"no place name"}}
  const test=passesInclusionTest(placeName,c.title);
  if(!test.ok){await setCandidate(c.id,"rejected",test.reason);return{status:"rejected",slug:null,reason:test.reason}}
@@ -443,20 +612,45 @@ export async function verifyCandidate(candidateId:number):Promise<VerifyResult>{
  if(town&&!/^[A-Za-z .]+, [A-Z]{2}$/.test(town))town=null;
  if(town&&!isPilotTown(town))return{status:"skipped",slug:null,reason:`outside the ${PILOT_AREA} pilot (${town})`};
  if(!town){await setCandidate(c.id,"needs-check","no town on file",{placeName,category});return{status:"needs-check",slug:null,reason:"no town on file"}}
+ // A place that is already published is curated: the pipeline never rewrites
+ // it. It is checked before any fetch, so a bad day on its site — a failed
+ // page, a failed photo — costs it nothing: no field changes, no status
+ // change, only the check date moves.
+ const match=normVenueName(placeName);
+ const live=(await db.query("select slug from attractions where venue_match=$1 and status='published' limit 1",[match]).catch(()=>({rows:[]}))).rows[0];
+ if(live){
+  await db.query("update attractions set last_checked=current_date,updated_at=now() where slug=$1",[String(live.slug)]).catch(()=>{});
+  await setCandidate(c.id,"published",null,{placeName,town,category});
+  return{status:"published",slug:String(live.slug),reason:"already published — left unchanged"};
+ }
  const website=await resolveWebsite({...c,placeName,town});
  if(!website){await setCandidate(c.id,"needs-check","no website on file",{placeName,town,category});return{status:"needs-check",slug:null,reason:"no website on file"}}
  const fetched=await fetchPage(website);
  if(!fetched.ok){await setCandidate(c.id,"failed",fetched.reason,{placeName,town,website,category});return{status:"failed",slug:null,reason:fetched.reason}}
- const text=pageText(fetched.html);
+ // Hours and price are read from the place's hours/tickets page when it has
+ // one; the homepage is the fallback. (The homepage's first numbers are
+ // usually parties and gift cards — see adultPriceFromText.)
+ const hoursLink=extractHoursLink(fetched.html,website);
+ let text=pageText(fetched.html);
+ if(hoursLink&&hoursLink!==website){
+  const hf=await fetchPage(hoursLink);
+  if(hf.ok)text=pageText(hf.html);
+ }
+ const hoursUrl=hoursLink||website;
  const hoursClause=hoursClauseFromText(text);
+ // No readable hours, no publish: the place waits in needs-check instead of
+ // going live with a "Hours not published" line.
+ if(!hoursClause){await setCandidate(c.id,"needs-check","no hours found on the place's site",{placeName,town,website,category});return{status:"needs-check",slug:null,reason:"no hours found on the place's site"}}
  let price=adultPriceFromText(text);
  const known=admissionForVenue(placeName);
- if(!price&&known?.priceText){const m=known.priceText.match(/\$([\d,]+(?:\.\d{1,2})?)/);if(m)price=`$${m[1]}`}
+ if(!price&&known?.priceText){const m=known.priceText.match(new RegExp(`\\$(${PRICE_AMOUNT})`));if(m)price=`$${m[1]}`}
  let paid:boolean|null=null;
  if(price)paid=true;
  else if(known)paid=true;
- else if(/\bfree (admission|entry)\b/i.test(text)||/\badmission is free\b/i.test(text))paid=false;
- else if(category==="park"||category==="beach"||category==="display")paid=false;
+ else if(/\bfree (admission|entry)\b/i.test(text)||/\badmission is free\b/i.test(text)||/\bno (admission|entry) (fee|charge)\b/i.test(text))paid=false;
+ // Charging is never guessed from the category: a state park charges per
+ // car, a beach may charge to park, a display may charge to walk through.
+ // Unknown charging waits in needs-check.
  if(paid===null){await setCandidate(c.id,"needs-check","charging unknown",{placeName,town,website,category});return{status:"needs-check",slug:null,reason:"charging unknown"}}
  // Address and coordinates: the venue row first, then the geocoders. An
  // address alone satisfies the inclusion test (coordinates are nice-to-have:
@@ -474,8 +668,10 @@ export async function verifyCandidate(candidateId:number):Promise<VerifyResult>{
  if(!address&&latitude==null){await setCandidate(c.id,"needs-check","no address or location on file",{placeName,town,website,category});return{status:"needs-check",slug:null,reason:"no address or location on file"}}
  const slug=await uniqueSlug(placeName,town);
  if(!slug){await setCandidate(c.id,"needs-check","slug collision",{placeName,town,website,category});return{status:"needs-check",slug:null,reason:"slug collision"}}
- // Photo by provenance: the place's own site first (its og:image), then
- // Wikimedia Commons (an image whose title names the place). No photo: draft.
+ // Photo by provenance, under the strict rules (see the header): the place's
+ // own site first (its og:image, promos rejected), then Wikimedia Commons
+ // (an image that names the place AND places itself in its town/area).
+ // No photo passes: the place is a draft, never in browse.
  let photoUrl:string|null=null,imageUrl:string|null=null,photoCredit:string|null=null,photoSource:"own-site"|"commons"|null=null,photoFail="";
  const og=extractOgImage(fetched.html,website);
  if(og){
@@ -484,33 +680,44 @@ export async function verifyCandidate(candidateId:number):Promise<VerifyResult>{
   else photoFail=imagesLib.lastAdminPhotoError||"could not store that photo";
  }
  if(!imageUrl){
-  const commons=await commonsPhoto(placeName);
+  const commons=await commonsPhoto(placeName,town);
   if(commons){
    const stored=await storeAdminPhotoFromUrl(commons.url);
    if(stored){photoUrl=commons.url;imageUrl=stored;photoCredit=commons.credit;photoSource="commons"}
    else photoFail=imagesLib.lastAdminPhotoError||"could not store that photo";
   }else if(!photoFail)photoFail="no verified photo found (own site and Commons)";
  }
- const published=imageUrl!=null;
- const untilDate=category==="display"?nextJan1():null;
+ // A draft that already holds a stored photo keeps it: a failed re-download
+ // today must not strip the photo (or, via the gate, the place) — the stored
+ // photo still counts.
+ if(!imageUrl){
+  const existing=(await db.query("select photo_url,image_url,photo_credit,photo_source from attractions where slug=$1",[slug]).catch(()=>({rows:[]}))).rows[0];
+  if(existing?.image_url){photoUrl=existing.photo_url??null;imageUrl=String(existing.image_url);photoCredit=existing.photo_credit??null;photoSource=(existing.photo_source as "own-site"|"commons"|null)??null;photoFail=""}
+ }
+ const win=category==="display"?seasonWindow():null;
+ const today=new Date().toISOString().slice(0,10);
+ const gate=publishGate({hoursClause,paid,hasPhoto:imageUrl!=null,isDisplay:category==="display",inSeason:!win||(today>=win.start&&today<=win.until)});
  const saved=await upsertAttraction({slug,name:placeName,town,category,address,latitude,longitude,website,
-  summaryLine:buildSummaryLine(hoursClause,price),hoursUrl:website,setting:null,paid,
-  description:extractMetaDescription(fetched.html)||"",goodToKnow:null,
-  photoUrl,imageUrl,photoCredit,photoSource,status:published?"published":"draft",untilDate,
-  photoStatus:published?"stored":`failed: ${photoFail}`,
-  venueMatch:normVenueName(placeName),lastChecked:new Date().toISOString().slice(0,10)});
+  summaryLine:buildSummaryLine(hoursClause,price),hoursUrl,setting:null,paid,
+  description:descriptionFromPage(fetched.html,pageText(fetched.html)),goodToKnow:null,
+  photoUrl,imageUrl,photoCredit,photoSource,status:gate.status==="published"?"published":"draft",
+  untilDate:win?win.until:null,seasonStart:win?win.start:null,
+  photoStatus:imageUrl?"stored":`failed: ${photoFail}`,
+  venueMatch:match,lastChecked:today});
  if(!saved){await setCandidate(c.id,"failed","could not save the place",{placeName,town,website,category});return{status:"failed",slug:null,reason:"could not save the place"}}
- await setCandidate(c.id,published?"published":"draft",published?null:"no verified photo — saved as draft",{placeName,town,website,category});
- return{status:published?"published":"draft",slug,reason:published?null:"no verified photo — saved as draft"};
+ await setCandidate(c.id,gate.status,gate.reason,{placeName,town,website,category});
+ return{status:gate.status,slug,reason:gate.reason};
 }
 /** Verify the next batch of candidates for one area (new, failed and draft
- *  rows — a draft retries its photo, a failed run retries its website). */
+ *  rows — a draft retries its photo, a failed run retries its website). New
+ *  leads go first; retries follow in least-recently-touched order, so a batch
+ *  of stubborn failures can't starve fresh candidates run after run. */
 export async function runVerify(area:string,limit=MAX_VERIFY_PER_RUN,budgetMs=240000):Promise<{attempted:number;published:number;drafts:number;needsCheck:number;rejected:number;failed:number;skippedOutOfArea:number;details:VerifyResult[]}>{
  if(area!==PILOT_AREA)throw new Error(`only the ${PILOT_AREA} pilot is wired — ${area} is not an area yet`);
  await ensureSchema();
  const t0=Date.now();
  const rows=(await db.query(`select id from place_candidates where status in ('new','failed','draft')
-  order by (town is not null) desc, first_seen limit $1`,[limit*3]).catch(()=>({rows:[]}))).rows;
+  order by (status='new') desc, updated_at asc, first_seen asc limit $1`,[limit*5]).catch(()=>({rows:[]}))).rows;
  const out={attempted:0,published:0,drafts:0,needsCheck:0,rejected:0,failed:0,skippedOutOfArea:0,details:[] as VerifyResult[]};
  for(const r of rows){
   if(out.attempted>=limit||Date.now()-t0>budgetMs)break;
@@ -529,52 +736,80 @@ export async function runVerify(area:string,limit=MAX_VERIFY_PER_RUN,budgetMs=24
 
 // ---- Freshness: change-watch on the extracted hours/price text ----
 // Re-fetching a place's own hours page and comparing the extracted summary
-// line is the watch: a change updates the line, a blocked site flags the place
-// (verify_note) and never drops it, and an unchanged page just refreshes the
-// check date. Seasonal displays past their until date come back automatically
-// when the guide still lists them — no manual re-confirmation.
+// line is the watch — but the watch only FLAGS: a changed (or newly
+// unreadable) page sets verify_note for the admin list, it never overwrites
+// the stored summary, and a blocked site flags the place and never drops it.
+// An unchanged page just refreshes the check date. Seasonal displays follow
+// their window (Nov 1 – Jan 1): one whose season has ended is readied for
+// the NEXT season as a draft when its page still lists it (never brought
+// back for the whole year), and a draft whose season has started publishes
+// again when its page still lists it — no manual re-confirmation either way.
+const ymdOf=(v:unknown):string|null=>{const s=dateToYmd(v);return s&&/^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(0,10):null};
 export async function reverifyPlaces(area:string,limit=MAX_REVERIFY_PER_RUN,budgetMs=240000):Promise<{checked:number;updated:number;flagged:number;returned:number;details:{slug:string;result:string}[]}>{
  if(area!==PILOT_AREA)throw new Error(`only the ${PILOT_AREA} pilot is wired — ${area} is not an area yet`);
  await ensureSchema();
  const t0=Date.now();
  const today=new Date().toISOString().slice(0,10);
  const out={checked:0,updated:0,flagged:0,returned:0,details:[] as {slug:string;result:string}[]};
- const rows=(await db.query(`select slug,name,town,category,website,summary_line,hours_url,until_date,last_checked from attractions
-  where status='published' order by last_checked asc nulls first limit $1`,[limit*2]).catch(()=>({rows:[]}))).rows;
- const seasonal=(await db.query(`select slug,name,town,category,website,summary_line,hours_url,until_date,last_checked from attractions
-  where status='published' and category='display' and until_date<current_date`).catch(()=>({rows:[]}))).rows;
+ const displays=(await db.query(`select slug,name,town,category,website,summary_line,hours_url,until_date,season_start,status from attractions
+  where category='display'`).catch(()=>({rows:[]}))).rows;
+ const rows=(await db.query(`select slug,name,town,category,website,summary_line,hours_url,until_date,season_start,status from attractions
+  where status='published' and category<>'display' order by last_checked asc nulls first limit $1`,[limit*2]).catch(()=>({rows:[]}))).rows;
  const seen=new Set<string>();
- const work=[...seasonal,...rows].filter((r:any)=>{if(seen.has(String(r.slug)))return false;seen.add(String(r.slug));return true});
+ const work=[...displays,...rows].filter((r:any)=>{if(seen.has(String(r.slug)))return false;seen.add(String(r.slug));return true});
+ const flag=async(slug:string,note:string)=>{
+  await db.query("update attractions set verify_note=$2,last_checked=current_date,updated_at=now() where slug=$1",[slug,note]).catch(()=>{});
+  out.flagged++;out.details.push({slug,result:`flagged: ${note}`});
+ };
  for(const r of work){
   if(out.checked+out.updated+out.flagged+out.returned>=limit||Date.now()-t0>budgetMs)break;
   const slug=String(r.slug),name=String(r.name||""),town=String(r.town||"");
   if(!isPilotTown(town))continue;
   const url=String(r.hours_url||r.website||"");
-  const pastSeason=String(r.category||"")==="display"&&r.until_date&&String(r.until_date)<today;
-  if(!url){await db.query("update attractions set verify_note=$2,updated_at=now() where slug=$1",["no hours page on file",slug]).catch(()=>{});out.flagged++;out.details.push({slug,result:"flagged: no hours page on file"});continue}
-  const fetched=await fetchPage(url);
-  if(!fetched.ok){
-   await db.query("update attractions set verify_note=$2,updated_at=now() where slug=$1",[fetched.reason,slug]).catch(()=>{});
-   out.flagged++;out.details.push({slug,result:`flagged: ${fetched.reason}`});continue;
-  }
-  const text=pageText(fetched.html);
-  if(pastSeason){
-   if(tokensMatch(placeNameTokens(name),text)){
-    const until=nextJan1();
-    await db.query("update attractions set until_date=$2,last_checked=current_date,verify_note=null,updated_at=now() where slug=$1",[until,slug]).catch(()=>{});
-    out.returned++;out.details.push({slug,result:`returned next season (until ${until})`});continue;
+  const isDisplay=String(r.category||"")==="display";
+  const until=ymdOf(r.until_date);
+  const start=ymdOf(r.season_start)||(until?`${Number(until.slice(0,4))-1}-11-01`:null);
+  const state=isDisplay?seasonState(today,start,until):"in";
+  if(isDisplay&&state==="before")continue; // not its season yet — nothing to check
+  if(isDisplay&&state==="none")continue;   // no season on file — leave it alone
+  if(isDisplay&&state==="after"){
+   // The season has ended. If the display's page still lists it, ready it
+   // for the next season AS A DRAFT with the next window — the old code
+   // reset the end date to next Jan 1 and left it published, which put a
+   // Christmas display back in browse for the whole year.
+   if(!url){await flag(slug,"no hours page on file");continue}
+   const fetched=await fetchPage(url);
+   if(!fetched.ok){await flag(slug,fetched.reason);continue}
+   if(tokensMatch(placeNameTokens(name),pageText(fetched.html))){
+    const win=seasonWindow();
+    await db.query("update attractions set season_start=$2,until_date=$3,status='draft',last_checked=current_date,verify_note=null,updated_at=now() where slug=$1",[slug,win.start,win.until]).catch(()=>{});
+    out.returned++;out.details.push({slug,result:`season over — readied for next season (from ${win.start}) as a draft`});continue;
    }
-   await db.query("update attractions set verify_note=$2,updated_at=now() where slug=$1",["display not listed on guide — check",slug]).catch(()=>{});
-   out.flagged++;out.details.push({slug,result:"flagged: display not listed on guide"});continue;
+   await flag(slug,"display not listed on its page — check");continue;
   }
-  const price=adultPriceFromText(text);
-  const fresh=buildSummaryLine(hoursClauseFromText(text),price);
-  if(fresh!==String(r.summary_line||"")){
-   await db.query("update attractions set summary_line=$2,last_checked=current_date,verify_note=null,updated_at=now() where slug=$1",[fresh,slug]).catch(()=>{});
-   out.updated++;out.details.push({slug,result:`updated summary line to "${fresh}"`});
-  }else{
+  if(isDisplay&&state==="in"&&String(r.status)!=="published"){
+   // Its season has started: publish it again when its page still lists it.
+   if(!url){await flag(slug,"no hours page on file");continue}
+   const fetched=await fetchPage(url);
+   if(!fetched.ok){await flag(slug,fetched.reason);continue}
+   if(tokensMatch(placeNameTokens(name),pageText(fetched.html))){
+    await db.query("update attractions set status='published',last_checked=current_date,verify_note=null,updated_at=now() where slug=$1",[slug]).catch(()=>{});
+    out.returned++;out.details.push({slug,result:"returned for the season"});continue;
+   }
+   await flag(slug,"display not listed on its page — check");continue;
+  }
+  if(String(r.status)!=="published")continue;
+  if(!url){await flag(slug,"no hours page on file");continue}
+  const fetched=await fetchPage(url);
+  if(!fetched.ok){await flag(slug,fetched.reason);continue}
+  const text=pageText(fetched.html);
+  const fresh=buildSummaryLine(hoursClauseFromText(text),adultPriceFromText(text));
+  const d=reverifyDecision(r.summary_line,fresh);
+  if(d.action==="unchanged"){
    await db.query("update attractions set last_checked=current_date,verify_note=null,updated_at=now() where slug=$1",[slug]).catch(()=>{});
    out.checked++;out.details.push({slug,result:"checked, unchanged"});
+  }else{
+   await flag(slug,d.note);
   }
  }
  return out;
@@ -587,8 +822,20 @@ export async function runPlacesIngest(step:PlacesIngestStep,area:string,opts?:{l
  if(area!==PILOT_AREA)return{ok:false,error:`only the ${PILOT_AREA} pilot is wired — ${area} is not an area yet`};
  await ensureSchema();
  const startedAt=new Date().toISOString(),budgetMs=opts?.budgetMs??240000,t0=Date.now();
- const run=await db.query("insert into place_ingest_runs(trigger,step,area) values($1,$2,$3) returning id",[opts?.trigger||"manual",step,area]).catch(()=>({rows:[]}));
- const runId=run.rows[0]?.id?Number(run.rows[0].id):null;
+ // One run at a time: two runs starting together must not verify (and write)
+ // the same places at once. A stale open run (a crashed invocation) is
+ // closed first; then this run's row goes in under the unique partial index
+ // on place_ingest_runs that allows only ONE open run — a second starter
+ // fails the insert and gets a clear answer instead of a second writer.
+ await db.query("update place_ingest_runs set finished_at=now(),notes=coalesce(notes,'')||' [closed: stale run]' where finished_at is null and started_at<now()-interval '15 minutes'").catch(()=>{});
+ let runId:number|null=null;
+ try{
+  const run=await db.query("insert into place_ingest_runs(trigger,step,area) values($1,$2,$3) returning id",[opts?.trigger||"manual",step,area]);
+  runId=run.rows[0]?.id?Number(run.rows[0].id):null;
+ }catch(e:any){
+  if(e?.code==="23505")return{ok:false,error:"a places ingestion run is already in progress — wait for it to finish"};
+  return{ok:false,error:`could not start the run (${String(e?.message||e).slice(0,120)})`};
+ }
  const left=()=>budgetMs-(Date.now()-t0);
  const summary:PlacesIngestSummary={ok:true,step,area,trigger:opts?.trigger||"manual",mined:0,inserted:0,
   bySource:{rejected:0,venues:0,admission:0,sources:0},attempted:0,published:0,drafts:0,needsCheck:0,rejected:0,failed:0,
@@ -608,7 +855,7 @@ export async function runPlacesIngest(step:PlacesIngestStep,area:string,opts?:{l
   if((step==="reverify"||step==="all")&&left()>10000){
    const r=await reverifyPlaces(area,MAX_REVERIFY_PER_RUN,left());
    summary.reverified=r;
-   summary.notes.push(`re-verified ${r.checked+r.updated+r.flagged+r.returned}: ${r.updated} summary lines updated, ${r.returned} seasonal displays returned, ${r.flagged} flagged for checking`);
+   summary.notes.push(`re-verified ${r.checked+r.updated+r.flagged+r.returned}: ${r.checked} unchanged, ${r.flagged} flagged for checking (summaries are never overwritten), ${r.returned} seasonal displays cycled`);
   }
  }catch(e:any){
   summary.notes.push(`run stopped early: ${String(e?.message||e).slice(0,200)}`);

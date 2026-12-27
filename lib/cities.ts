@@ -17,10 +17,23 @@ export const CITY_COORDS:Record<string,[number,number]>={
 "Miami Springs, FL":[25.8223,-80.2895],"Miami Lakes, FL":[25.9087,-80.3087],"Opa-locka, FL":[25.9023,-80.2503],"Key Biscayne, FL":[25.6937,-80.1628],
 "Aventura, FL":[25.9565,-80.1392],"Sunny Isles Beach, FL":[25.9429,-80.1234],"Pinecrest, FL":[25.6671,-80.3081],"Cutler Bay, FL":[25.5808,-80.3468],
 "Miami Gardens, FL":[25.942,-80.2456],"Sweetwater, FL":[25.7634,-80.3731],"Kendall, FL":[25.6793,-80.3173],
+// Tri-county towns added Dec 27, 2026 (places-ingestion audit): a town missing
+// here counted as "outside the area" and its places were silently skipped —
+// Palmetto Bay (the Deering Estate) was the known miss; the rest are the
+// remaining incorporated tri-county municipalities with venues.
+"Palmetto Bay, FL":[25.6207,-80.3229],"South Miami, FL":[25.7057,-80.29],"Florida City, FL":[25.4478,-80.4794],"Miami Shores, FL":[25.8639,-80.1837],
+"El Portal, FL":[25.8553,-80.1956],"Bal Harbour, FL":[25.8879,-80.1256],"Surfside, FL":[25.8792,-80.1249],"Bay Harbor Islands, FL":[25.8866,-80.1351],
+"North Bay Village, FL":[25.8464,-80.1551],"West Miami, FL":[25.7617,-80.2973],"Hialeah Gardens, FL":[25.8714,-80.3526],"Golden Beach, FL":[25.9683,-80.1227],
+"Medley, FL":[25.8623,-80.3323],"Virginia Gardens, FL":[25.8184,-80.2932],"Biscayne Park, FL":[25.8828,-80.1803],
 "West Palm Beach, FL":[26.7153,-80.0534],"Lake Worth, FL":[26.6168,-80.0684],"Lake Worth Beach, FL":[26.6168,-80.0556],"Boca Raton, FL":[26.3683,-80.1289],
 "Delray Beach, FL":[26.4615,-80.0728],"Boynton Beach, FL":[26.5318,-80.0905],"Wellington, FL":[26.6618,-80.2684],"Jupiter, FL":[26.9342,-80.0942],
 "Royal Palm Beach, FL":[26.7084,-80.2306],"Greenacres, FL":[26.6276,-80.1253],"Palm Beach Gardens, FL":[26.8234,-80.1387],"Belle Glade, FL":[26.6845,-80.6676],
-"Lantana, FL":[26.5865,-80.0521],"Tequesta, FL":[26.9709,-80.1284],"Palm Springs, FL":[26.6359,-80.0962],"Loxahatchee, FL":[26.6837,-80.2798]
+"Lantana, FL":[26.5865,-80.0521],"Tequesta, FL":[26.9709,-80.1284],"Palm Springs, FL":[26.6359,-80.0962],"Loxahatchee, FL":[26.6837,-80.2798],
+"Palm Beach, FL":[26.7056,-80.0364],"Juno Beach, FL":[26.8756,-80.0559],"North Palm Beach, FL":[26.817,-80.0618],"Lake Park, FL":[26.7986,-80.066],
+"Riviera Beach, FL":[26.7756,-80.0627],"Highland Beach, FL":[26.4007,-80.067],"Ocean Ridge, FL":[26.5267,-80.054],"Gulf Stream, FL":[26.4907,-80.0604],
+"Manalapan, FL":[26.5647,-80.0451],"South Palm Beach, FL":[26.5808,-80.0446],"Hypoluxo, FL":[26.5628,-80.108],"Atlantis, FL":[26.5934,-80.1025],
+"Lake Clarke Shores, FL":[26.6484,-80.0804],"Haverhill, FL":[26.6937,-80.1182],"Mangonia Park, FL":[26.7563,-80.0764],"Westlake, FL":[26.7351,-80.295],
+"Pahokee, FL":[26.8212,-80.6657],"South Bay, FL":[26.6643,-80.7178],"Lazy Lake, FL":[26.1667,-80.1458]
 };
 
 // Beyond South Florida (2026-10-24: rest of Florida and New York City).

@@ -1,11 +1,13 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {placeSlug,sourcePlaceName,candidateKey,townCoords,isPilotTown,passesInclusionTest,guessCategory,isPlaceCategory,hoursClauseFromText,adultPriceFromText,buildSummaryLine,pageText,extractOgImage,extractMetaDescription,placeNameTokens,tokensMatch,nextJan1,REJECTED_RETENTION_DAYS,DAILY_ATTRACTION_REASON,PILOT_AREA} from "../lib/placesIngest";
+import {placeSlug,sourcePlaceName,candidateKey,townCoords,isPilotTown,passesInclusionTest,guessCategory,isPlaceCategory,hoursClauseFromText,adultPriceFromText,buildSummaryLine,pageText,extractOgImage,extractMetaDescription,descriptionFromPage,extractHoursLink,placeNameTokens,tokensMatch,nextJan1,seasonWindow,seasonState,publishGate,reverifyDecision,commonsLocationOk,REJECTED_RETENTION_DAYS,DAILY_ATTRACTION_REASON,PILOT_AREA} from "../lib/placesIngest";
 
-// Automated places ingestion pipeline (Dec 27, 2026): pure helpers only.
-// The DB-backed steps (mine / verify / reverify) run against the real database
-// on preview, not here — these tests pin the rules that decide what becomes a
-// place, so a bad guess never publishes under a wrong name, category or price.
+// Automated places ingestion pipeline (Dec 27, 2026). The DB-backed steps
+// (mine / verify / reverify) run against the real database on preview, so
+// these tests pin the DECISIONS those steps make, exercised against
+// representative data: mined candidate rows, page texts the verifier reads,
+// stored summaries the re-check compares, and seasonal windows. A bad guess
+// must never publish under a wrong name, category, price or photo.
 
 test("constants: the rejected-listings window the mine step reads",()=>{
  assert.equal(REJECTED_RETENTION_DAYS,2);
@@ -121,4 +123,117 @@ test("placeNameTokens and tokensMatch: the title must name the place",()=>{
 test("nextJan1: the next January 1",()=>{
  assert.equal(nextJan1(new Date("2026-12-27")),"2027-01-01");
  assert.equal(nextJan1(new Date("2026-01-15")),"2027-01-01");
+});
+
+test("adultPriceFromText: only an admission price counts, never the homepage's other offers",()=>{
+ // The first "from $X" on a homepage is usually a party, a gift card or a
+ // rental — none of those is admission.
+ assert.equal(adultPriceFromText("Parties from $299"),null);
+ assert.equal(adultPriceFromText("Gift cards from $25"),null);
+ assert.equal(adultPriceFromText("Rentals from $500"),null);
+ assert.equal(adultPriceFromText("Memberships from $50/year"),null);
+ // Admission words tied to the number, on either side.
+ assert.equal(adultPriceFromText("Admission is $20"),"$20");
+ assert.equal(adultPriceFromText("Admission: $20"),"$20");
+ assert.equal(adultPriceFromText("$24 general admission"),"$24");
+ // A thousands separator is part of the price; a list comma is not.
+ assert.equal(adultPriceFromText("Tickets $1,250 per group"),"$1,250");
+ assert.equal(adultPriceFromText("Adults $30, children $26"),"$30");
+});
+
+test("guessCategory: indoor play and neighbourhood names no longer guess wrong",()=>{
+ assert.equal(guessCategory("Urban Air Trampoline Park",""),null);
+ assert.equal(guessCategory("Lucky Strike Bowling",""),null);
+ assert.equal(guessCategory("Dave and Busters Arcade",""),null);
+ assert.equal(guessCategory("Coconut Grove",""),null);
+ assert.equal(guessCategory("Rapids Water Park",""),"water");
+ assert.equal(guessCategory("Coconut Creek Butterfly Park",""),"garden");
+});
+
+test("mining rules against candidate data: what a mined row becomes",()=>{
+ // A mined row is (place name, listing title): the inclusion test and the
+ // category guess decide its fate before any fetch happens.
+ const rows:{name:string;title:string;ok:boolean;category:string|null}[]=[
+  {name:"Zoo Miami",title:"Daily admission",ok:true,category:"zoo"},
+  {name:"West Regional Library",title:"Daily hours",ok:false,category:null},
+  {name:"Deering Estate",title:"Daily admission",ok:true,category:null},
+  {name:"Urban Air Trampoline Park",title:"Open daily",ok:true,category:null},
+  {name:"Graziani Family Christmas Lights",title:"Nightly display",ok:true,category:"display"},
+ ];
+ for(const r of rows){
+  assert.equal(passesInclusionTest(r.name,r.title).ok,r.ok,r.name);
+  assert.equal(guessCategory(r.name,r.title),r.category,r.name);
+ }
+ // The Deering Estate's town resolves now (it was silently out of area).
+ assert.notEqual(townCoords("Palmetto Bay, FL"),null);
+ assert.equal(isPilotTown("Palmetto Bay, FL"),true);
+});
+
+test("extractOgImage: promotional art and banner shapes are not the place's photo",()=>{
+ assert.equal(extractOgImage(`<meta property="og:image" content="https://example.com/tickets-on-sale-banner.jpg">`,"https://example.com/"),null);
+ assert.equal(extractOgImage(`<meta property="og:image" content="https://example.com/holiday-promo.jpg">`,"https://example.com/"),null);
+ assert.equal(extractOgImage(`<meta property="og:image" content="https://example.com/grounds.jpg"><meta property="og:image:width" content="1600"><meta property="og:image:height" content="400">`,"https://example.com/"),null);
+ assert.equal(extractOgImage(`<meta property="og:image" content="https://example.com/grounds.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`,"https://example.com/"),"https://example.com/grounds.jpg");
+});
+
+test("commonsLocationOk: a Commons photo must place itself at the place",()=>{
+ // Same name, wrong state: rejected on its own words.
+ assert.equal(commonsLocationOk("Fort Lauderdale, FL","File:Holiday Park.jpg A municipal park in Erie, Pennsylvania",null),false);
+ // The file's description names the town: accepted.
+ assert.equal(commonsLocationOk("Coconut Creek, FL","File:Morpho didius 1zz.jpg Location taken: Butterfly World, Coconut Creek, FL USA",null),true);
+ // Coordinates decide when the file carries them, either way.
+ assert.equal(commonsLocationOk("Miami, FL","File:Some park.jpg",{lat:40.01,lon:-75.1}),false);
+ assert.equal(commonsLocationOk("Miami, FL","File:Some park.jpg",{lat:25.79,lon:-80.13}),true);
+ // Florida named, town not: accepted (a state-level match is still local).
+ assert.equal(commonsLocationOk("Davie, FL","File:Gardens.jpg A botanical garden in Florida",null),true);
+});
+
+test("seasonWindow and seasonState: a display shows only inside Nov 1 – Jan 1",()=>{
+ assert.deepEqual(seasonWindow(new Date(2026,11,27)),{start:"2026-11-01",until:"2027-01-01"});
+ assert.deepEqual(seasonWindow(new Date(2027,0,1)),{start:"2026-11-01",until:"2027-01-01"});
+ assert.deepEqual(seasonWindow(new Date(2027,0,15)),{start:"2027-11-01",until:"2028-01-01"});
+ assert.deepEqual(seasonWindow(new Date(2027,5,15)),{start:"2027-11-01",until:"2028-01-01"});
+ assert.equal(seasonState("2026-12-27","2026-11-01","2027-01-01"),"in");
+ assert.equal(seasonState("2026-10-15","2026-11-01","2027-01-01"),"before");
+ assert.equal(seasonState("2027-01-15","2026-11-01","2027-01-01"),"after");
+ assert.equal(seasonState("2026-12-27",null,null),"none");
+});
+
+test("publishGate: the verify decision against page data",()=>{
+ // Nothing publishes without verified hours — it waits in needs-check.
+ assert.equal(publishGate({hoursClause:null,paid:true,hasPhoto:true,isDisplay:false,inSeason:true}).status,"needs-check");
+ // Unknown charging waits too (never a guessed Free for a state park).
+ assert.equal(publishGate({hoursClause:"Daily 9am - 5pm",paid:null,hasPhoto:true,isDisplay:false,inSeason:true}).status,"needs-check");
+ // No photo: a draft, never in browse.
+ assert.equal(publishGate({hoursClause:"Daily 9am - 5pm",paid:true,hasPhoto:false,isDisplay:false,inSeason:true}).status,"draft");
+ // A display outside its season: a draft until November.
+ assert.equal(publishGate({hoursClause:"Nightly 6pm - 10pm",paid:false,hasPhoto:true,isDisplay:true,inSeason:false}).status,"draft");
+ // Everything verified, in season: published.
+ assert.equal(publishGate({hoursClause:"Daily 9am - 5pm",paid:true,hasPhoto:true,isDisplay:false,inSeason:true}).status,"published");
+ assert.equal(publishGate({hoursClause:"Nightly 6pm - 10pm",paid:false,hasPhoto:true,isDisplay:true,inSeason:true}).status,"published");
+});
+
+test("reverifyDecision: the re-check flags, it never overwrites",()=>{
+ assert.deepEqual(reverifyDecision("Daily 9am - 5pm · from $24","Daily 9am - 5pm · from $24"),{action:"unchanged"});
+ const changed=reverifyDecision("Daily 9am - 5pm · from $24","Daily 9am - 6pm · from $26");
+ assert.equal(changed.action,"flag");
+ // A page whose hours stopped reading flags too — it must not replace a
+ // good stored summary with "Hours not published".
+ const unreadable=reverifyDecision("Daily 9am - 5pm · from $24","Hours not published");
+ assert.equal(unreadable.action,"flag");
+});
+
+test("extractHoursLink and descriptionFromPage: the hours page, and a real description",()=>{
+ const html=`<a href="/visit/hours">Hours &amp; Admission</a><a href="/parties">Parties</a>`;
+ assert.equal(extractHoursLink(html,"https://example.com/"),"https://example.com/visit/hours");
+ assert.equal(extractHoursLink(`<a href="/about">About us</a>`,"https://example.com/"),null);
+ // A marketing blurb is not a description.
+ assert.equal(extractMetaDescription(`<meta name="description" content="Buy tickets now and save!">`),null);
+ assert.equal(descriptionFromPage("",`Short line\nA lovely botanical garden with shaded paths, a butterfly house and room to wander all afternoon long.`),"A lovely botanical garden with shaded paths, a butterfly house and room to wander all afternoon long.");
+ assert.equal(descriptionFromPage("",`Nothing substantial here`), "");
+});
+
+test("hoursClauseFromText: open access with no clock times still verifies",()=>{
+ assert.equal(hoursClauseFromText("Open daily from dawn to dusk"),"Open daily from dawn to dusk");
+ assert.equal(hoursClauseFromText("The park is open 24 hours"),"The park is open 24 hours");
 });

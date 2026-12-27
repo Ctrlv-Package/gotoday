@@ -9,7 +9,8 @@
 import {NextRequest,NextResponse} from "next/server";
 import {requireAdmin} from "../../../../lib/adminAuth";
 import {db} from "../../../../lib/db";
-import {ensureSchema,PILOT_AREA,MAX_VERIFY_PER_RUN,runPlacesIngest} from "../../../../lib/placesIngest";
+import {ensureSchema} from "../../../../lib/schema";
+import {PILOT_AREA,MAX_VERIFY_PER_RUN,runPlacesIngest} from "../../../../lib/placesIngest";
 export const dynamic="force-dynamic";
 export const maxDuration=300;
 
@@ -41,5 +42,7 @@ export async function POST(req:NextRequest){
  const limit=Math.max(1,Math.min(25,Number(b?.limit)||MAX_VERIFY_PER_RUN));
  const result=await runPlacesIngest(stepRaw as "mine"|"verify"|"reverify"|"all",PILOT_AREA,{limit,trigger:"manual"});
  if(!result.ok)return NextResponse.json({ok:false,error:result.error},{status:400});
- return NextResponse.json({ok:true,...result});
+ // The summary already carries ok:true — return it as is (spreading it over
+ // a second ok was one of the type errors that failed the first build).
+ return NextResponse.json(result);
 }
