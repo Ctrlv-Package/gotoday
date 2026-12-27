@@ -6,7 +6,7 @@ import ShareButton from "./ShareButton";
 
 const SITE=process.env.NEXT_PUBLIC_SITE_URL||"https://www.mygotoday.com";
 
-export type PlaceCardPlace={slug:string;name:string;town:string;category:string;paid:boolean;priceText:string|null;imageUrl:string|null;miles?:number|null};
+export type PlaceCardPlace={slug:string;name:string;town:string;category:string;paid:boolean;summaryLine:string|null;imageUrl:string|null;miles?:number|null};
 
 /** The one place card: the same shape as an event card — photo, name, where and how
  *  far, admission — with a Place badge instead of a date, so the two are never
