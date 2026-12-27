@@ -12,7 +12,7 @@ import CalendarChoice from "./components/CalendarChoice";
 import {useT,LangPicker} from "./components/Lang";
 import {loadMe,onSavedChange,guestSaved} from "./components/saved";
 import {type T, type EventItem, AGE_BANDS, CHIPS, SETTINGS, AREAS, RANGES, TIMES, DEFAULT_ZIP, fmt, norm, matchesQueryWords, upcomingDays, dayLabel, nextWeekendLabel, detailHref, store} from "./components/homeShared";
-import {PLACE_CATEGORIES,categoryLabel,rangeDays,originQuery} from "../lib/attractionsPure";
+import {PLACE_CATEGORIES,categoryLabel,rangeDays,originQuery,QUIET_DAY_MAX_EVENTS} from "../lib/attractionsPure";
 export default function Home(){
  const {t,locale}=useT();
  const[zipErr,setZipErr]=useState(""),lastGood=useRef(""),[zip,setZip]=useState(""),[searchedZip,setSearchedZip]=useState(""),[coords,setCoords]=useState<{lat:number;lng:number}|null>(null);
@@ -20,7 +20,7 @@ export default function Home(){
  const[timeFilter,setTimeFilter]=useState("Any time"),[view,setView]=useState<"all"|"big"|"fav">("all"),[bigRange,setBigRange]=useState("today"),[bigRadius,setBigRadius]=useState("25"),[sort,setSort]=useState("Nearest"),[query,setQuery]=useState("");
  const[soon,setSoon]=useState<{place:string|null}|null>(null),[events,setEvents]=useState<EventItem[]>([]),[loading,setLoading]=useState(false),[message,setMessage]=useState(""),[toast,setToast]=useState("");
  // Places that match the search box by name — shown on the Places tab while a search is active, never interleaved with the dated results.
- const[places,setPlaces]=useState<{slug:string;name:string;town:string;category:string;paid:boolean;priceText:string|null;imageUrl:string|null;miles:number|null}[]>([]);
+ const[places,setPlaces]=useState<{slug:string;name:string;town:string;category:string;paid:boolean;summaryLine:string|null;imageUrl:string|null;miles:number|null}[]>([]);
  // Events / Places tab switch, shown whenever results are showing — any search
  // (ZIP, location, or keyword) — never on the pre-search start screen. Events is
  // the default; the two lists are never shown together, never interleaved.
@@ -406,6 +406,18 @@ export default function Home(){
      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span className="shareTxt">{t("Share")}</span>
     </button>
    </>} />)}</div>
+   {/* Quiet day (Phase 0, Pedro Dec 27, 2026): when today has fewer than three
+    events within the set distance, after the visitor's filters, the home page
+    suggests a place to go instead — "Nothing on today? Go here". Places only
+    ever appear in this slot, never mixed among the event cards; the places are
+    the same radius-filtered list the Places tab shows. All/Popular/Favorites
+    and other days keep their own views. */}
+   {!soon&&!loading&&view==="all"&&range==="today"&&filtered.length<QUIET_DAY_MAX_EVENTS&&places.length>0&&<div>
+    <h2 style={{marginTop:28}}>{t("Nothing on today? Go here")}</h2>
+    <p className="muted">{t("No events nearby today — these places are open and worth a visit.")}</p>
+    <div className="grid">{places.slice(0,4).map(p=><PlaceCard key={p.slug} p={p} origin={placeOrigin||undefined}/>)}</div>
+    <p className="placesMore"><a href={placeOrigin?`/places?${placeOrigin}&radius=${radius}`:`/places?radius=${radius}`}>{t("See all places")}</a></p>
+   </div>}
    </>}
    {resultTab==="places"&&<div className="placesResults">
     {/* Same results heading as the Events side (kicker + count), not a hanging
