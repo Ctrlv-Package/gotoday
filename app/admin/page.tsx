@@ -41,7 +41,7 @@ export default function Admin(){
   const d=await r.json().catch(()=>({}));setPhotoMsg(d.ok?`Photo set for "${d.title}".`:`Couldn't set the photo: ${d.error||r.status}`)}
  // Places: corrections and overrides (the pipeline publishes by itself; this is
  // not a per-place gate). A place only saves as published with a real stored photo.
- type AP={slug:string;name:string;town:string;category:string;address:string|null;latitude:number|null;longitude:number|null;website:string|null;summaryLine:string|null;hoursUrl:string|null;setting:string|null;paid:boolean;description:string;goodToKnow:string|null;photoUrl:string|null;imageUrl:string|null;photoCredit:string|null;photoSource:string|null;status:string;untilDate:string|null;photoStatus:string|null;venueMatch:string|null;lastChecked:string|null};
+ type AP={slug:string;name:string;town:string;category:string;address:string|null;latitude:number|null;longitude:number|null;website:string|null;summaryLine:string|null;hoursUrl:string|null;setting:string|null;paid:boolean;description:string;goodToKnow:string|null;photoUrl:string|null;imageUrl:string|null;photoCredit:string|null;photoSource:string|null;status:string;untilDate:string|null;photoStatus:string|null;venueMatch:string|null;lastChecked:string|null;verifyNote:string|null};
  const [places,setPlaces]=useState<AP[]|null>(null),[placesErr,setPlacesErr]=useState("");
  const blankPlace={slug:"",name:"",town:"",category:"farm",address:"",latitude:"",longitude:"",website:"",summaryLine:"",hoursUrl:"",setting:"",paid:false,description:"",goodToKnow:"",photoUrl:"",photoCredit:"",photoSource:"",status:"published",untilDate:"",venueMatch:"",lastChecked:""};
  const [place,setPlace]=useState(blankPlace),[placeMsg,setPlaceMsg]=useState("");
@@ -133,6 +133,7 @@ export default function Admin(){
     {placesErr?<p className="muted">{placesErr}</p>:places===null?<p className="muted">Loading…</p>:places.length===0?<p>No places yet.</p>
     :<ul className="review">{places.map(p=><li key={p.slug}><b>{p.name}</b><span>{p.town} · {p.category} · {p.status}{p.untilDate?` · until ${p.untilDate}`:""}</span>
      <span className="muted">Photo: {p.photoStatus||(p.imageUrl?"stored":"none")}{p.photoCredit?` · ${p.photoCredit}`:""}</span>
+     {p.verifyNote?<span className="muted">Check: {p.verifyNote}</span>:null}
      <div className="ctaRow"><button className="btn ghost" onClick={()=>pickPlace(p.slug)}>Edit</button><a className="btn ghost" href={`/places/${p.slug}`} target="_blank" rel="noreferrer">View</a></div></li>)}</ul>}
     <div className="ef">
      <label className="efField">Place<select value={place.slug} onChange={e=>pickPlace(e.target.value)}><option value="">New place…</option>{(places||[]).map(p=><option key={p.slug} value={p.slug}>{p.name}</option>)}</select></label>

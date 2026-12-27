@@ -167,6 +167,16 @@ const STATEMENTS=[
  // endpoint + hashed IP, fixed one-hour window. Old rows are pruned whenever the schema check runs.
  `create table if not exists rate_limits(key text primary key,count int not null,window_start timestamptz not null default now())`,
  `delete from rate_limits where window_start<now()-interval '2 hours'`,
+ // Automated places ingestion pipeline (Dec 27, 2026): the candidate queue and
+ // the run log. place_candidates keeps every mined lead (a source + title is
+ // one candidate), so the 2-day rejected_events retention never loses a lead
+ // once seen; place_ingest_runs records each mine/verify/reverify run.
+ // attractions.verify_note is the freshness flag the re-verify step writes
+ // when a place's own site is unreachable or its display is no longer listed
+ // (a blocked site flags the place, never drops it).
+ `create table if not exists place_candidates(id serial primary key,source_key text unique not null,source_name text not null,title text not null,place_name text,town text,website text,source_url text,category text,status text not null default 'new',reason text,first_seen timestamptz not null default now(),last_seen timestamptz not null default now(),created_at timestamptz not null default now(),updated_at timestamptz not null default now())`,
+ `create table if not exists place_ingest_runs(id serial primary key,trigger text,step text,area text,mined int,verified int,published int,failed int,notes text,started_at timestamptz not null default now(),finished_at timestamptz)`,
+ `alter table attractions add column if not exists verify_note text`,
 ];
 export function ensureSchema(){
  if(!ready)ready=(async()=>{for(const s of STATEMENTS)await db.query(s)})().catch(e=>{ready=null;throw e});

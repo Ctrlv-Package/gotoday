@@ -20,14 +20,14 @@ const num=(v:any)=>{const n=Number(v);return Number.isFinite(n)?n:null};
 export async function GET(req:NextRequest){
  const denied=requireAdmin(req);if(denied)return denied;
  await ensureSchema();
- const {rows}=await db.query(`select id,slug,name,town,category,address,latitude,longitude,website,summary_line,hours_url,setting,paid,description,good_to_know,photo_url,image_url,photo_credit,photo_source,status,until_date,photo_status,venue_match,last_checked
+ const {rows}=await db.query(`select id,slug,name,town,category,address,latitude,longitude,website,summary_line,hours_url,setting,paid,description,good_to_know,photo_url,image_url,photo_credit,photo_source,status,until_date,photo_status,venue_match,last_checked,verify_note
   from attractions order by name`).catch(()=>({rows:[]}));
  return NextResponse.json({ok:true,places:rows.map((r:any)=>({id:Number(r.id),slug:r.slug,name:r.name,town:r.town,category:r.category,
   address:r.address,latitude:r.latitude==null?null:Number(r.latitude),longitude:r.longitude==null?null:Number(r.longitude),
   website:r.website,summaryLine:r.summary_line,hoursUrl:r.hours_url,setting:r.setting,paid:!!r.paid,
   description:r.description||"",goodToKnow:r.good_to_know,photoUrl:r.photo_url,imageUrl:r.image_url,
   photoCredit:r.photo_credit,photoSource:r.photo_source,status:r.status||"published",
-  untilDate:dateToYmd(r.until_date),photoStatus:r.photo_status,venueMatch:r.venue_match,lastChecked:dateToYmd(r.last_checked)}))});
+  untilDate:dateToYmd(r.until_date),photoStatus:r.photo_status,venueMatch:r.venue_match,lastChecked:dateToYmd(r.last_checked),verifyNote:r.verify_note}))});
 }
 
 export async function POST(req:NextRequest){
