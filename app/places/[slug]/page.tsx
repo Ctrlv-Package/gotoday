@@ -2,6 +2,7 @@ import Link from "next/link";
 import SiteHeader from "../../components/SiteHeader";
 import BackToEvents from "../../components/BackToEvents";
 import HeroImage from "../../components/HeroImage";
+import PlaceUpcomingEvents from "../../components/PlaceUpcomingEvents";
 import ShareButton from "../../events/[id]/ShareButton";
 import {headers} from "next/headers";
 import type {Metadata} from "next";
@@ -65,9 +66,10 @@ export default async function PlacePage({params,searchParams}:{params:Promise<{s
    {map&&<section className="mapBox"><h2>{t("Location")}</h2><p className="muted">{where}</p><iframe title={`${t("Map")}: ${a.name}`} src={map} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/></section>}
    <section className="related"><h2>{t("Upcoming events here")}</h2>
     {a.events.length===0?<p className="muted">{t("No upcoming events listed here right now.")}</p>
-    :<ul>{a.events.map(o=><li key={o.id}><Link href={`/events/db-${o.id}`}><b>{o.title}</b><span>{fmtDate(o.start,{weekday:"short",month:"short",day:"numeric"},o.timezone||undefined,loc)}{isAllDay(o.start,o.timezone||undefined)?"":" · "+fmtTime(o.start,o.timezone||undefined,loc)}</span></Link></li>)}</ul>}
+    :<PlaceUpcomingEvents slug={a.slug} town={a.town} events={a.events.map(o=>({id:o.id,title:o.title,when:fmtDate(o.start,{weekday:"short",month:"short",day:"numeric"},o.timezone||undefined,loc)+(isAllDay(o.start,o.timezone||undefined)?"":" · "+fmtTime(o.start,o.timezone||undefined,loc))}))}/>
    </section>
    <p className="sourceNote">{checked?`${t("Hours and prices verified")} ${checked}. `:null}{t("Details can change — check the official page before you go.")}</p>
   </div>
  </article></div></main>;
 }
+
