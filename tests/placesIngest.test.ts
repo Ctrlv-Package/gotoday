@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {placeSlug,sourcePlaceName,candidateKey,townCoords,isPilotTown,passesInclusionTest,guessCategory,isPlaceCategory,hoursClauseFromText,adultPriceFromText,buildSummaryLine,pageText,extractOgImage,extractMetaDescription,descriptionFromPage,extractHoursLink,placeNameTokens,tokensMatch,placeNameKey,closeNameMatch,photoAspectOk,nextJan1,seasonWindow,seasonState,seasonEvidenceOk,publishGate,reverifyDecision,reverifyPlan,isUnreachableFlag,summaryWriteClearsFlag,commonsLocationOk,commonsFileIsPhoto,COMMONS_NEAR_MI,REJECTED_RETENTION_DAYS,DAILY_ATTRACTION_REASON,PILOT_AREA} from "../lib/placesIngest";
+import {placeSlug,sourcePlaceName,candidateKey,townCoords,isPilotTown,passesInclusionTest,guessCategory,isPlaceCategory,hoursClauseFromText,adultPriceFromText,buildSummaryLine,pageText,extractOgImage,extractMetaDescription,descriptionFromPage,extractHoursLink,placeNameTokens,tokensMatch,placeNameKey,closeNameMatch,photoAspectOk,nextJan1,seasonWindow,seasonState,seasonEvidenceOk,publishGate,reverifyDecision,reverifyPlan,isUnreachableFlag,summaryWriteClearsFlag,verifyRank,commonsLocationOk,commonsFileIsPhoto,COMMONS_NEAR_MI,REJECTED_RETENTION_DAYS,DAILY_ATTRACTION_REASON,PILOT_AREA} from "../lib/placesIngest";
 
 // Automated places ingestion pipeline (Dec 27, 2026). The DB-backed steps
 // (mine / verify / reverify) run against the real database on preview, so
@@ -417,4 +417,41 @@ test("photoAspectOk: the banner test on measured dimensions",()=>{
  // Unmeasurable is unbelievable.
  assert.equal(photoAspectOk(0,0),false);
  assert.equal(photoAspectOk(1200,0),false);
+});
+
+test("verifyRank: publishable pilot candidates first, free skips and retries last",()=>{
+ // New, categorized, in the pilot area — the rows a run exists for.
+ assert.equal(verifyRank({status:"new",category:"garden",town:"Pinecrest, FL"}),0);
+ // New, categorized, town not yet known — it may still be a pilot place.
+ // (A town string that resolves to no coordinates counts as unknown too.)
+ assert.equal(verifyRank({status:"new",category:"garden",town:null}),0);
+ assert.equal(verifyRank({status:"new",category:"garden",town:"Nowhere, ZZ"}),0);
+ // New, categorized, town known to be outside the pilot: "Orlando, FL"
+ // resolves in CITY_COORDS, ~195 mi from the Sunrise pilot center, so the
+ // row will skip for free — behind everything that could publish.
+ assert.equal(verifyRank({status:"new",category:"museum",town:"Orlando, FL"}),1);
+ // New with no category guess: may still resolve a town and skip, so it
+ // follows the categorized rows either way.
+ assert.equal(verifyRank({status:"new",category:null,town:"Pinecrest, FL"}),2);
+ assert.equal(verifyRank({status:"new",category:null,town:null}),2);
+ // Retries last, categorized first.
+ assert.equal(verifyRank({status:"failed",category:"zoo",town:"Sunrise, FL"}),3);
+ assert.equal(verifyRank({status:"draft",category:"zoo",town:"Sunrise, FL"}),3);
+ assert.equal(verifyRank({status:"failed",category:null,town:null}),4);
+ assert.equal(verifyRank({status:"draft",category:null,town:null}),4);
+});
+
+test("verifyRank: a mixed queue sorts publishable-first",()=>{
+ const rows=[
+  {status:"failed",category:null,town:null},
+  {status:"new",category:"museum",town:"Orlando, FL"},
+  {status:"new",category:null,town:null},
+  {status:"new",category:"garden",town:"Pinecrest, FL"},
+  {status:"failed",category:"zoo",town:"Sunrise, FL"},
+  {status:"new",category:"farm",town:null},
+ ];
+ const sorted=[...rows].sort((a,b)=>verifyRank(a)-verifyRank(b));
+ assert.deepEqual(sorted.map(r=>verifyRank(r)),[0,0,1,2,3,4]);
+ assert.equal(sorted[0].town,"Pinecrest, FL");
+ assert.equal(sorted[sorted.length-1].status,"failed");
 });

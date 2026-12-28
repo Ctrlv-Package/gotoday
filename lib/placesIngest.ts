@@ -831,15 +831,16 @@ export async function verifyCandidate(candidateId:number):Promise<VerifyResult>{
  if(!placeName){await setCandidate(c.id,"needs-check","no place name");return{status:"needs-check",slug:null,reason:"no place name"}}
  const test=passesInclusionTest(placeName,c.title);
  if(!test.ok){await setCandidate(c.id,"rejected",test.reason);return{status:"rejected",slug:null,reason:test.reason}}
- const category=c.category||guessCategory(placeName,c.title);
- if(!category||!isPlaceCategory(category)){await setCandidate(c.id,"needs-check","no category guess",{placeName});return{status:"needs-check",slug:null,reason:"no category guess"}}
- // Town first, so an out-of-area candidate costs no network fetch: it stays
- // 'new' for its own area's run instead of being marked anything final.
+ // Town first, so an out-of-area candidate costs no network fetch and no
+ // category verdict: it stays 'new' for its own area's run instead of being
+ // marked anything final.
  const v=await venueFacts(placeName);
  let town=c.town||v?.city||null;
  if(town&&!/^[A-Za-z .]+, [A-Z]{2}$/.test(town))town=null;
  if(town&&!isPilotTown(town))return{status:"skipped",slug:null,reason:`outside the ${PILOT_AREA} pilot (${town})`};
- if(!town){await setCandidate(c.id,"needs-check","no town on file",{placeName,category});return{status:"needs-check",slug:null,reason:"no town on file"}}
+ if(!town){await setCandidate(c.id,"needs-check","no town on file",{placeName});return{status:"needs-check",slug:null,reason:"no town on file"}}
+ const category=c.category||guessCategory(placeName,c.title);
+ if(!category||!isPlaceCategory(category)){await setCandidate(c.id,"needs-check","no category guess",{placeName,town});return{status:"needs-check",slug:null,reason:"no category guess"}}
  // A place that is already published is curated: the pipeline never rewrites
  // it. It is checked before any fetch, so a bad day on its site — a failed
  // page, a failed photo — costs it nothing: no field changes, no status
@@ -953,16 +954,35 @@ export async function verifyCandidate(candidateId:number):Promise<VerifyResult>{
  await setCandidate(c.id,gate.status,gate.reason,{placeName,town,website,category});
  return{status:gate.status,slug,reason:gate.reason};
 }
+/** Verify order for one candidate row (pure): lower is verified sooner, so a
+ *  batch spends its attempts on candidates that can actually publish in the
+ *  pilot area. A 'new' row with a category and a pilot (or not-yet-known)
+ *  town goes first; a 'new' row whose town is known to be outside the pilot
+ *  will skip for free, so it follows everything publishable; a 'new' row
+ *  with no category guess may still resolve a town and skip, so it follows
+ *  the categorized rows; retries (failed / draft) come last, categorized
+ *  first. A town that does not resolve to coordinates counts as unknown. */
+export function verifyRank(r:{status:string;category:string|null;town:string|null}):number{
+ const knownNonPilot=!!r.town&&/^[A-Za-z .]+, [A-Z]{2}$/.test(r.town)&&townCoords(r.town)!=null&&!isPilotTown(r.town);
+ if(r.status==="new"){
+  if(r.category)return knownNonPilot?1:0;
+  return 2;
+ }
+ return r.category?3:4;
+}
 /** Verify the next batch of candidates for one area (new, failed and draft
- *  rows — a draft retries its photo, a failed run retries its website). New
- *  leads go first; retries follow in least-recently-touched order, so a batch
- *  of stubborn failures can't starve fresh candidates run after run. */
+ *  rows — a draft retries its photo, a failed run retries its website). The
+ *  batch is fetched least-recently-touched first, then ordered by
+ *  verifyRank, so publishable pilot candidates are verified before
+ *  out-of-area rows (which skip for free) and before retries — a queue full
+ *  of old out-of-area leads can't starve the places that can go live. */
 export async function runVerify(area:string,limit=MAX_VERIFY_PER_RUN,budgetMs=240000):Promise<{attempted:number;published:number;drafts:number;needsCheck:number;rejected:number;failed:number;skippedOutOfArea:number;details:VerifyResult[]}>{
  if(area!==PILOT_AREA)throw new Error(`only the ${PILOT_AREA} pilot is wired — ${area} is not an area yet`);
  await ensureSchema();
  const t0=Date.now();
- const rows=(await db.query(`select id from place_candidates where status in ('new','failed','draft')
-  order by (status='new') desc, updated_at asc, first_seen asc limit $1`,[limit*5]).catch(()=>({rows:[]}))).rows;
+ const rows=(await db.query(`select id,status,category,town from place_candidates where status in ('new','failed','draft')
+  order by updated_at asc, first_seen asc limit $1`,[Math.min(limit*20,400)]).catch(()=>({rows:[]}))).rows;
+ rows.sort((a:any,b:any)=>verifyRank(a)-verifyRank(b));
  const out={attempted:0,published:0,drafts:0,needsCheck:0,rejected:0,failed:0,skippedOutOfArea:0,details:[] as VerifyResult[]};
  for(const r of rows){
   if(out.attempted>=limit||Date.now()-t0>budgetMs)break;
