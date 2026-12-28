@@ -21,6 +21,13 @@
 #     diverged or locally modified tree makes the run log an error and stop.
 #   - Build gate: the running app is restarted ONLY if `npm run build`
 #     exits 0. A failed build leaves the live app completely untouched.
+#   - Restart waits for death: after SIGTERM the script polls (1s interval,
+#     ~15s deadline) until no next-server process remains AND port 3000
+#     refuses connections, escalating to SIGKILL after ~8s. If the port is
+#     still held at the deadline it logs an error and exits WITHOUT
+#     starting a new server. (The first live run's bare `sleep 2` lost
+#     this race: the new server died EADDRINUSE, the old one finished
+#     dying right after, and the site was down until a manual restart.)
 #   - Guard window: no deploys 19:25–19:45 UTC, while the daily
 #     places-ingest runs; the next cron cycle picks the deploy up.
 #   - Self-copy: the script re-executes from /tmp so a pull that updates
@@ -28,8 +35,10 @@
 #   - Runs that act (or fail) write timestamped lines to
 #     /opt/gotoday/deploy.log; a no-change run logs nothing.
 #
-# NOTE: this script has never been executed anywhere. The first live run
-# on the box is the real proof it works.
+# NOTE: the first live run (Dec 28, 2026) deployed the code but its
+# restart raced the old server and took the site down for ~5 minutes (see
+# the restart bullet above). The wait-for-death restart fix is unproven
+# until the next live deploy runs it.
 
 set -u
 
@@ -111,9 +120,32 @@ log "build ok (${remote_head})"
 
 # Restart — only ever reached after a successful build. pkill matches the
 # next-server process itself (the npm wrapper alone is not the server);
-# tolerate "no process matched".
+# tolerate "no process matched". Then WAIT until the old server is really
+# gone and port 3000 is free before starting the new one: a fixed sleep
+# lost this race on the first live run (new server EADDRINUSE, old server
+# finished dying right after, site down). Poll 1s for up to ~15s; if the
+# process is still alive after ~8s, escalate to SIGKILL; if anything
+# still holds the port at the deadline, log an error and exit WITHOUT
+# starting — a human needs to look.
 pkill -f next-server || true
-sleep 2
+port_free=""
+waited=0
+while [ "$waited" -lt 15 ]; do
+  if ! pgrep -f next-server >/dev/null 2>&1 && ! curl -s -o /dev/null --max-time 2 http://127.0.0.1:3000/ 2>/dev/null; then
+    port_free=1
+    break
+  fi
+  if [ "$waited" -eq 8 ]; then
+    log "old next-server still alive 8s after SIGTERM; escalating to SIGKILL"
+    pkill -9 -f next-server || true
+  fi
+  sleep 1
+  waited=$((waited + 1))
+done
+if [ -z "$port_free" ]; then
+  log "ERROR: port 3000 still held 15s after stopping the old server (${remote_head}); new server NOT started"
+  exit 1
+fi
 if ! setsid --fork npm start >>"$LOG_FILE" 2>&1; then
   log "ERROR: npm start failed to launch (${remote_head})"
   exit 1
