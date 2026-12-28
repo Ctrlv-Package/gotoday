@@ -133,15 +133,27 @@ export function passesInclusionTest(placeName:string,title:string):{ok:true}|{ok
 // ---- Category guess (pure): keywords in the name or title, or null ----
 // Null means "no guess" — the candidate waits for a category instead of
 // publishing under a wrong one. The 8 merged pairs from Phase 0.
+// Broadened Dec 28 after the first live run: names that stalled carried
+// signal words the list did not know — a Smithsonian with no "museum" in
+// its name, a lab of ornithology — and South Florida's own attraction
+// vocabulary (safari, seaquarium, jungle, lighthouse, seashore, winery)
+// was missing entirely. Still name/title words only, still deterministic:
+// a bare university, county or institution name guesses nothing, exactly
+// as before.
 const CATEGORY_WORDS:[RegExp,string][]=[
- [/christmas|holiday lights|lights display|nativity|holiday house/i,"display"],
- [/museum|historic|history|heritage|monastery|mansion|planetarium|science center|science museum/i,"museum"],
- [/zoo|aquarium|wildlife|animal (park|sanctuary)/i,"zoo"],
- [/garden|botanical|arboretum|orchid|butterfly/i,"garden"],
- [/farm|ranch|orchard|u-pick|berry picking|pumpkin patch/i,"farm"],
- [/beach|shore|oceanfront/i,"beach"],
+ [/christmas|holiday lights|lights display|light display|holiday display|nativity|holiday house/i,"display"],
+ // A wildlife refuge is land you walk, not animals on exhibit: it claims
+ // the name before "wildlife" below can route it to the zoo.
+ [/wildlife refuge/i,"park"],
+ // "Fort" the historic site, never the city: Fort Lauderdale, Fort Myers,
+ // Fort Pierce and Fort Worth are place names, not forts.
+ [/museum|historic|history|heritage|monastery|mansion|planetarium|science center|science museum|smithsonian|hall of fame|observatory|lighthouse|\bcastle\b|\bfort(?!\s+(lauderdale|myers|pierce|worth)\b)/i,"museum"],
+ [/zoo|aquarium|wildlife|animal (park|sanctuary)|safari|jungle|seaquarium|oceanarium|aviary|alligator|gator/i,"zoo"],
+ [/garden|botanical|botanic|arboretum|orchid|butterfly|conservatory/i,"garden"],
+ [/farm|ranch|orchard|u-pick|berry picking|pumpkin patch|winery|vineyard|corn maze/i,"farm"],
+ [/beach|shore|oceanfront|seashore/i,"beach"],
  [/water ?park|waterpark|splash|aquatic|theme park|amusement park|roller coaster|coaster/i,"water"],
- [/park|nature|preserve|trail|wetland|everglades|sanctuary|lagoon|riverwalk|boardwalk|state park/i,"park"],
+ [/park|nature|preserve|trail|wetland|everglades|sanctuary|lagoon|riverwalk|boardwalk|state park|refuge|ornithology|swamp/i,"park"],
 ];
 export function guessCategory(placeName:string,title:string):string|null{
  const hay=`${placeName||""} ${title||""}`;

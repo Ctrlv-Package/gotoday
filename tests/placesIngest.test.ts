@@ -455,3 +455,47 @@ test("verifyRank: a mixed queue sorts publishable-first",()=>{
  assert.equal(sorted[0].town,"Pinecrest, FL");
  assert.equal(sorted[sorted.length-1].status,"failed");
 });
+
+test("guessCategory: the Dec 28 broadening — signal words the first list missed",()=>{
+ // The Dec 27 live run stalled on names whose signal word was not in the
+ // list at all. A Smithsonian is a museum even when the word "museum" is
+ // not in its name.
+ assert.equal(guessCategory("Smithsonian Institution Building",""),"museum");
+ assert.equal(guessCategory("Smithsonian Marine Station",""),"museum");
+ assert.equal(guessCategory("International Swimming Hall of Fame",""),"museum");
+ assert.equal(guessCategory("Hillsboro Inlet Lighthouse",""),"museum");
+ assert.equal(guessCategory("Coral Castle",""),"museum");
+ assert.equal(guessCategory("Fort Foster",""),"museum");
+ // South Florida's zoo vocabulary: safaris, jungles and seaquariums are
+ // zoos & aquariums even with no "zoo" or "aquarium" in the name.
+ assert.equal(guessCategory("Lion Country Safari",""),"zoo");
+ assert.equal(guessCategory("Miami Seaquarium",""),"zoo");
+ assert.equal(guessCategory("Monkey Jungle",""),"zoo");
+ assert.equal(guessCategory("Gatorland",""),"zoo");
+ assert.equal(guessCategory("National Aviary",""),"zoo");
+ // A wildlife refuge is parks & nature, never the zoo its "wildlife"
+ // would otherwise claim.
+ assert.equal(guessCategory("J.N. Ding Darling National Wildlife Refuge",""),"park");
+ assert.equal(guessCategory("Cornell Lab of Ornithology",""),"park");
+ // Gardens, farms and beaches under their other names.
+ assert.equal(guessCategory("Botanica Wichita",""),"garden");
+ assert.equal(guessCategory("Garfield Park Conservatory",""),"garden");
+ assert.equal(guessCategory("Schnebly Redland's Winery",""),"farm");
+ assert.equal(guessCategory("Canaveral National Seashore",""),"beach");
+ // The title is a signal too, when the name alone carries none.
+ assert.equal(guessCategory("The Kampong","Botanical garden tours"),"garden");
+});
+
+test("guessCategory: the broadening guesses nothing new from no signal",()=>{
+ // The other half of the Dec 27 stalls: bare institutions and governments
+ // are not places with a category, and they still guess nothing.
+ assert.equal(guessCategory("Cornell University",""),null);
+ assert.equal(guessCategory("University of Georgia",""),null);
+ assert.equal(guessCategory("University of Delaware",""),null);
+ assert.equal(guessCategory("Arlington County",""),null);
+ // "Fort" the city is not a fort: a Fort Lauderdale location line in the
+ // title must not turn an unsignalled place into a museum.
+ assert.equal(guessCategory("Sunset Marina","Boat rentals in Fort Lauderdale"),null);
+ // An estate is still not a signal (Deering Estate waits, as before).
+ assert.equal(guessCategory("Deering Estate","Daily admission"),null);
+});
