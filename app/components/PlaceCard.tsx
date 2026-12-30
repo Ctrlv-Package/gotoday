@@ -7,7 +7,7 @@ import {trackEvent} from "../../lib/analytics";
 
 const SITE=process.env.NEXT_PUBLIC_SITE_URL||"https://www.mygotoday.com";
 
-export type PlaceCardPlace={slug:string;name:string;town:string;category:string;paid:boolean;summaryLine:string|null;imageUrl:string|null;miles?:number|null};
+export type PlaceCardPlace={slug:string;name:string;town:string;category:string;paid:boolean;freeAssumed?:boolean;summaryLine:string|null;imageUrl:string|null;miles?:number|null};
 
 /** The one place card: the same shape as an event card — photo, name, where and how
  *  far, admission. Used by the /places browse, the search Places group and the
@@ -30,6 +30,7 @@ export default function PlaceCard({p,origin}:{p:PlaceCardPlace;origin?:string}){
    <h3><Link href={href} onClick={track}>{p.name}</Link></h3>
    <div className="meta">📍 {p.town}{p.miles!=null?` · ${distanceText(p.miles)} ${t("away")}`:""}</div>
    <div className="meta">{t(categoryLabel(p.category))} · {admissionLabel(p)}</div>
+   {p.freeAssumed&&!p.paid&&<div className="hint">⚠️ {t("Free — price not confirmed")}</div>}
    <div className="actions"><Link className="primary" href={href} onClick={track}>{t("View place")}</Link><ShareButton title={p.name} text={placeShareText(p.name,undefined,p.town)} url={`${SITE}${placeSharePath(p.slug)}`}/></div>
   </div>
  </article>;

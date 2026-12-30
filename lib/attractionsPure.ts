@@ -13,9 +13,11 @@ export function normVenueName(name:string){
 }
 /** The admission line a place page shows (Pedro, Dec 24): a verified price when there is
  *  one; "Price not listed" when the place is known to charge but no price was verified —
- *  never a guessed number, never a default to Free (a wrong "Free" on a place is the trust
- *  failure this feature must not make; the event Free-default exists only so events stay
- *  findable under the Free filter, and places have no such need). The price comes from the
+ *  never a guessed number. A place whose charging could not be read at all carries
+ *  paid=false ONLY under the assumed-Free rule (Dec 30, 2026 — the events rule): the
+ *  pipeline sets free_assumed and the page and card carry the "Marked as free" warning,
+ *  so the default is never silent — a wrong "Free" with no warning is the trust failure
+ *  this feature must not make. The price comes from the
  *  place's summary line ("Daily 9:30 AM–5 PM · from $24"): the "from $X" is the verified
  *  adult admission, not the full price list — the full list lives on the official page
  *  the summary line links to. */

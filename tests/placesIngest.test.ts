@@ -211,8 +211,18 @@ test("seasonWindow and seasonState: a display shows only inside Nov 1 – Jan 1"
 test("publishGate: the verify decision against page data",()=>{
  // Nothing publishes without verified hours — it waits in needs-check.
  assert.equal(publishGate({hoursClause:null,paid:true,hasPhoto:true,isDisplay:false,inSeason:true}).status,"needs-check");
- // Unknown charging waits too (never a guessed Free for a state park).
- assert.equal(publishGate({hoursClause:"Daily 9am - 5pm",paid:null,hasPhoto:true,isDisplay:false,inSeason:true}).status,"needs-check");
+ // Unknown charging publishes as Free with the assumed-Free warning (Dec 30,
+ // 2026 — the events rule): the gate no longer stalls on it. The caller
+ // resolves paid:null to Free + free_assumed, so the warning is on the page —
+ // never a silent Free, and never a guessed price.
+ assert.equal(publishGate({hoursClause:"Daily 9am - 5pm",paid:null,hasPhoto:true,isDisplay:false,inSeason:true}).status,"published");
+ assert.equal(publishGate({hoursClause:"Daily 9am - 5pm",paid:null,hasPhoto:true,isDisplay:false,inSeason:true}).reason,null);
+ // The other gates still apply to an unknown-charging place: no photo is a
+ // draft, an out-of-season display is a draft, and missing hours still wait
+ // in needs-check — only the charging stall is gone.
+ assert.equal(publishGate({hoursClause:"Daily 9am - 5pm",paid:null,hasPhoto:false,isDisplay:false,inSeason:true}).status,"draft");
+ assert.equal(publishGate({hoursClause:"Nightly 6pm - 10pm",paid:null,hasPhoto:true,isDisplay:true,inSeason:false}).status,"draft");
+ assert.equal(publishGate({hoursClause:null,paid:null,hasPhoto:true,isDisplay:false,inSeason:true}).status,"needs-check");
  // No photo: a draft, never in browse.
  assert.equal(publishGate({hoursClause:"Daily 9am - 5pm",paid:true,hasPhoto:false,isDisplay:false,inSeason:true}).status,"draft");
  // A display outside its season: a draft until November.
@@ -439,6 +449,11 @@ test("verifyRank: publishable pilot candidates first, free skips and retries las
  assert.equal(verifyRank({status:"draft",category:"zoo",town:"Sunrise, FL"}),3);
  assert.equal(verifyRank({status:"failed",category:null,town:null}),4);
  assert.equal(verifyRank({status:"draft",category:null,town:null}),4);
+ // A needs-check row stuck on "charging unknown" ranks with the retries —
+ // runVerify picks it up again under the Dec 30, 2026 rule, so the rows that
+ // stalled on charging alone publish instead of staying stuck.
+ assert.equal(verifyRank({status:"needs-check",category:"zoo",town:"Sunrise, FL"}),3);
+ assert.equal(verifyRank({status:"needs-check",category:null,town:null}),4);
 });
 
 test("verifyRank: a mixed queue sorts publishable-first",()=>{

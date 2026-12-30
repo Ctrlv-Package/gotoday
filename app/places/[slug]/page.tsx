@@ -58,6 +58,7 @@ export default async function PlacePage({params,searchParams}:{params:Promise<{s
     {a.summaryLine&&<div className="fact"><div className="k">{t("Hours & admission")}</div><div className="v">{a.summaryLine}</div>{a.hoursUrl&&<a className="inline" href={a.hoursUrl} target="_blank" rel="noreferrer">{t("See official hours & prices")} ↗</a>}</div>}
     <div className="fact"><div className="k">{t("Where")}</div><div className="v">{displayCase(street||a.town)}</div><div className="s">{a.town}{dist?` · ${dist} ${t("away")}`:""}</div><a className="inline" href={directionsForPlace(a.name,a.address,a.town)} target="_blank" rel="noreferrer">{t("Get directions")} ↗</a></div>
    </div>
+   {a.freeAssumed&&!a.paid&&<div className="goodToKnow" role="note"><span className="gtkIcon" aria-hidden="true">⚠️</span><div><b>{t("Marked as free")}</b><p>{t("No price information was found. Please confirm with the organizer.")}</p></div></div>}
    {a.website&&a.website!==a.hoursUrl&&<div className="ctaRow"><a className="btn primary" href={a.website} target="_blank" rel="noreferrer">{t("Official website")} ↗</a></div>}
    <p className="disclaimer">{t("Hours and prices can change. GoToday doesn't run this place — please confirm the hours and admission with the place before you go.")}</p>
    <div className="ctaGrid"><ShareButton title={a.name} text={placeShareText(a.name,a.summaryLine,a.town)}/></div>
