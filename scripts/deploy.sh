@@ -16,7 +16,9 @@
 #   chmod +x /opt/gotoday/scripts/deploy.sh
 #
 # Safety properties:
-#   - flock: overlapping runs cannot collide; a second run exits quietly.
+#   - flock: overlapping runs cannot collide; a second run logs
+#     "deploy skipped: lock held" and exits (loud, not silent — see the
+#     fd-inheritance warning at the lock below for why).
 #   - Fast-forward only: git pull --ff-only. Never force, never reset. A
 #     diverged or locally modified tree makes the run log an error and stop.
 #   - Build gate: the running app is restarted ONLY if `npm run build`
@@ -79,9 +81,33 @@ cd "$APP_DIR" || {
   exit 1
 }
 
-# One deploy at a time. If the lock is held, another run is working — go away.
+# One deploy at a time. The lock is fd 9 on the lock file, flock-ed.
+#
+# FD-INHERITANCE TRAP (bit us Dec 29, 2026 — do not reintroduce): an
+# flock is released only when EVERY fd referring to it has been closed,
+# and children inherit their parent's open fds. The restart section
+# below launches the app as a daemon; if that launch inherits fd 9,
+# the app holds this lock for its entire life, every later deploy run
+# fails flock -n, and nothing ever deploys again. (The diagnosis then:
+# fuser on the lock file showed the app's own pid — the app started by
+# the Dec 29 deploy had been holding the lock ever since.) Two rules
+# keep it from coming back:
+#   1. The app launch closes fd 9 (9>&-) — see the restart section.
+#      Any future long-lived child must do the same.
+#   2. A blocked run LOGS that it was blocked (with the holder's pid
+#      when fuser is available). One line per cron tick while broken
+#      is intended: loud beats silent. No-change runs stay silent.
 exec 9>"$LOCK_FILE"
 if ! flock -n 9; then
+  holder=""
+  if command -v fuser >/dev/null 2>&1; then
+    holder=$(fuser "$LOCK_FILE" 2>/dev/null | tr -d '\n' | sed 's/^ *//; s/ *$//')
+  fi
+  if [ -n "$holder" ]; then
+    log "deploy skipped: lock held by pid ${holder}"
+  else
+    log "deploy skipped: lock held"
+  fi
   exit 0
 fi
 
@@ -151,7 +177,11 @@ if [ -z "$port_free" ]; then
   log "ERROR: port 3000 still held 15s after stopping the old server (${remote_head}); new server NOT started"
   exit 1
 fi
-if ! setsid --fork npm start >>"$LOG_FILE" 2>&1; then
+# 9>&- closes the deploy lock fd for the launch — and, through
+# setsid's fork, for the app itself: the app must never inherit fd 9,
+# or it holds the deploy lock for life (see the fd-inheritance warning
+# at the lock above).
+if ! setsid --fork npm start >>"$LOG_FILE" 2>&1 9>&-; then
   log "ERROR: npm start failed to launch (${remote_head})"
   exit 1
 fi
