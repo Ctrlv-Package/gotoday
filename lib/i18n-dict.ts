@@ -459,7 +459,19 @@ export const ES:Record<string,string>={
 "You loved this event — tap to take it back": "Te encantó este evento — toca para quitarlo",
 "Sign in to say you loved it": "Inicia sesión para decir que te encantó",
 "says you've been and it was great — it counts toward the event's \"Worth going\" tag": "dice que ya fuiste y te encantó: cuenta para la etiqueta \"Vale la pena\" del evento",
-"Sign in to say you loved it — it counts toward the event's \"Worth going\" tag.": "Inicia sesión para decir que te encantó: cuenta para la etiqueta \"Vale la pena\" del evento."
+"Sign in to say you loved it — it counts toward the event's \"Worth going\" tag.": "Inicia sesión para decir que te encantó: cuenta para la etiqueta \"Vale la pena\" del evento.",
+"Which day?": "¿Qué día?"
+"Change day": "Cambiar de día"
+"Added": "Agregado"
+"Sign in to save this event to My GoToday, so it's there on all your devices. Saving never adds anything to your calendar — that's a separate button, only when you tap it.": "Inicia sesión para guardar este evento en Mi GoToday, para que esté en todos tus dispositivos. Guardar nunca agrega nada a tu calendario: eso es un botón aparte, solo cuando lo tocas."
+"keeps it in My GoToday — saving never adds anything to your calendar": "lo guarda en Mi GoToday — guardar nunca agrega nada a tu calendario"
+"adds the date you pick to your calendar": "agrega la fecha que elijas a tu calendario"
+"Events you add with the Calendar button go to your GoToday calendar and stay up to date. Google Calendar can take up to a day to show new ones; tap to see My GoToday.": "Los eventos que agregues con el botón Calendario van a tu calendario de GoToday y se mantienen actualizados. Google Calendar puede tardar hasta un día en mostrar los nuevos; toca para ver Mi GoToday."
+"Subscribe once and the events you add with the Calendar button show up in your calendar by themselves.": "Suscríbete una vez y los eventos que agregues con el botón Calendario aparecerán solos en tu calendario."
+"subscribe once in Google or Apple Calendar and the events you add to your calendar appear there by themselves.": "suscríbete una vez en Google o Apple Calendar y los eventos que agregues a tu calendario aparecerán ahí solos."
+"Tap the ♡ on any event to save it — saving asks you to sign in (it's free), so your events are here on every device, not just this browser.": "Toca el ♡ en cualquier evento para guardarlo: guardar te pide iniciar sesión (es gratis), para que tus eventos estén aquí en todos tus dispositivos, no solo en este navegador."
+"This link is private to you. Anyone with it can see the events in your GoToday calendar, so don't post it publicly.": "Este enlace es privado. Cualquiera que lo tenga puede ver los eventos de tu calendario de GoToday, así que no lo publiques."
+
 };
 export const RU:Record<string,string>={
 "Waiting for {app}'s next check": "Ждём следующей проверки: {app}",
@@ -920,5 +932,17 @@ export const RU:Record<string,string>={
 "You loved this event — tap to take it back": "Вам понравилось это событие — нажмите, чтобы отменить",
 "Sign in to say you loved it": "Войдите, чтобы отметить, что вам понравилось",
 "says you've been and it was great — it counts toward the event's \"Worth going\" tag": "значит, что вы уже были там и вам понравилось: это засчитывается для отметки «Стоит посетить»",
-"Sign in to say you loved it — it counts toward the event's \"Worth going\" tag.": "Войдите, чтобы отметить, что вам понравилось: это засчитывается для отметки события «Стоит посетить»."
+"Sign in to say you loved it — it counts toward the event's \"Worth going\" tag.": "Войдите, чтобы отметить, что вам понравилось: это засчитывается для отметки события «Стоит посетить».",
+"Which day?": "Какой день?"
+"Change day": "Изменить день"
+"Added": "Добавлено"
+"Sign in to save this event to My GoToday, so it's there on all your devices. Saving never adds anything to your calendar — that's a separate button, only when you tap it.": "Войдите, чтобы сохранить это событие в «Мой GoToday» — оно будет на всех ваших устройствах. Сохранение никогда ничего не добавляет в ваш календарь — для этого есть отдельная кнопка, только когда вы её нажимаете."
+"keeps it in My GoToday — saving never adds anything to your calendar": "сохраняет его в «Мой GoToday» — сохранение никогда ничего не добавляет в ваш календарь"
+"adds the date you pick to your calendar": "добавляет выбранную вами дату в ваш календарь"
+"Events you add with the Calendar button go to your GoToday calendar and stay up to date. Google Calendar can take up to a day to show new ones; tap to see My GoToday.": "События, которые вы добавляете кнопкой «Календарь», попадают в ваш календарь GoToday и остаются актуальными. Google Календарь может показывать новые события с задержкой до дня; нажмите, чтобы открыть «Мой GoToday»."
+"Subscribe once and the events you add with the Calendar button show up in your calendar by themselves.": "Подпишитесь один раз — и события, которые вы добавляете кнопкой «Календарь», будут появляться в вашем календаре сами."
+"subscribe once in Google or Apple Calendar and the events you add to your calendar appear there by themselves.": "подпишитесь один раз в Google или Apple Календаре — и события, которые вы добавляете в календарь, будут появляться там сами."
+"Tap the ♡ on any event to save it — saving asks you to sign in (it's free), so your events are here on every device, not just this browser.": "Нажмите ♡ на любом событии, чтобы сохранить его: сохранение попросит вас войти (это бесплатно), чтобы ваши события были здесь на каждом устройстве, а не только в этом браузере."
+"This link is private to you. Anyone with it can see the events in your GoToday calendar, so don't post it publicly.": "Эта ссылка только для вас. Любой, у кого она есть, может видеть события в вашем календаре GoToday, поэтому не публикуйте её."
+
 };
