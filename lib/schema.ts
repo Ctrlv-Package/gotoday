@@ -199,6 +199,12 @@ const STATEMENTS=[
  // column existed — those keep their existing Free/Paid reading with no warning.
  `alter table attractions add column if not exists free_assumed boolean not null default false`,
  `create unique index if not exists place_ingest_one_open_run on place_ingest_runs ((1)) where finished_at is null`,
+ // Mail health (Dec 30, 2026): one row (id=1) holding when the last account email
+ // (verification / password reset / report) last succeeded, when one last failed, and
+ // why — written by sendEmail (lib/emailHealth.ts), read back by /api/db-health. It
+ // exists because a deleted Resend key failed every send from Dec 26-30, 2026 and
+ // left no trace anywhere; the next dead mail path should be visible in one look.
+ `create table if not exists email_health(id int primary key,last_success_at timestamptz,last_failure_at timestamptz,last_error text)`,
 ];
 export function ensureSchema(){
  if(!ready)ready=(async()=>{for(const s of STATEMENTS)await db.query(s)})().catch(e=>{ready=null;throw e});
