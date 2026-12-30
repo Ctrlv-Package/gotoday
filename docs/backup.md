@@ -57,12 +57,14 @@ cd /opt/gotoday
 ```
 
 ```
-sudo apt update
+curl https://rclone.org/install.sh | sudo bash
 ```
 
-```
-sudo apt install -y rclone
-```
+Do **not** install rclone from apt (`sudo apt install -y rclone`):
+Ubuntu 24.04's packaged rclone (v1.66) is too old — it does not know the
+`Backblaze` S3 provider mode the backup scripts use, and uploads fail with
+B2's "Location constraint specifies another region" error. The official
+installer above puts in a current rclone that knows that provider.
 
 ```
 rclone version
@@ -212,6 +214,17 @@ pg_restore --no-owner --no-privileges -d "postgres://gotoday:PASSWORD@localhost:
 - `rclone upload failed` / `rclone download failed` — check `B2_BUCKET`,
   `B2_KEY_ID`, `B2_APPLICATION_KEY` and `B2_ENDPOINT`. The endpoint must
   match the bucket's region (copy it from the bucket page, Step 1).
+- `S3: CreateBucket ... AccessDenied: not entitled` (during upload) —
+  rclone tried to check for / create the bucket, but the `gotoday-backup`
+  application key is scoped to the one bucket and can never create
+  buckets. The scripts set `RCLONE_CONFIG_B2_NO_CHECK_BUCKET=true` in
+  `setup_rclone()` (`scripts/backup-lib.sh`) to skip that check — if you
+  see this error, the box is running an older copy of the script; pull the
+  latest code.
+- `Location constraint specifies another region` (during upload) — the
+  rclone on the box is too old and does not know the `Backblaze` S3
+  provider mode (Ubuntu 24.04's apt build, v1.66, is one). Install the
+  current rclone with the official installer (Step 2).
 - `the dump does not contain the images table` — something is wrong with
   the dump; do not trust that backup, report it.
 - `could not create a scratch database` (restore check) — the database
