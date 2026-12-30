@@ -119,17 +119,33 @@ export function isPilotTown(town:string|null|undefined){
 
 // ---- The inclusion test (pure): a place is somewhere you go any day ----
 // Excluded: libraries (event venues, and Broward alone has ~37 branches),
-// civic buildings and schools (not public attractions), and program-like
-// titles (a class or workshop is an event, not a place).
+// civic buildings and schools (not public attractions), program-like
+// titles (a class or workshop is an event, not a place), library branches
+// whose names never say "library" ("Davie/Cooper City Branch" — the branch
+// suffix is the tell), and aggregator/listing sites (an events guide is a
+// source, not a place: its city pages name no place at all).
 const PROGRAM_WORDS=/\b(class|classes|workshop|storytime|story time|program|programme|meeting|lecture|seminar|tryout|audition|registration|sign[- ]up|orientation|tour(?!ism))\b/i;
 const CIVIC=/^(city|town|village)\s+of\b/i;
 const CIVIC_BUILDING=/\b(city hall|town hall|county (courthouse|administration|center)|school|elementary|middle school|high school)\b/i;
+// A name ENDING in "Branch" is a library branch in the venue data this
+// pipeline mines (Broward and Miami-Dade name their branches so); a name
+// that merely starts with the word ("Branch Brook Park") is a place.
+const LIBRARY_BRANCH=/\bbranch(\s+library)?\s*$/i;
+// Listing sites and event guides: when a rejected listing is mined by
+// source, the brand IS the candidate name — and the brand is not a place.
+const AGGREGATOR_NAME=/\b(all\s?events|mommy\s?poppins|funday\s?finder|noelly|eventbrite|songkick|bandsintown|stubhub|seatgeek|vivid\s?seats)\b/i;
+// A listicle/listing page's title ("Events in Miami", "Things to do in
+// Miami this weekend") names a page of listings, not a place.
+const LISTICLE_TITLE=/^(things to do|events in|events this|what'?s on)\b|\bthings to do\b/i;
 export function passesInclusionTest(placeName:string,title:string):{ok:true}|{ok:false;reason:string}{
  const name=String(placeName||"").trim();
  if(!name)return{ok:false,reason:"no place name"};
  if(/librar/i.test(name))return{ok:false,reason:"library (event venue, not a Place)"};
+ if(LIBRARY_BRANCH.test(name))return{ok:false,reason:"library branch (event venue, not a Place)"};
  if(CIVIC.test(name)||CIVIC_BUILDING.test(name))return{ok:false,reason:"civic building or school, not a public attraction"};
  if(/^(online|virtual|tba|tbd|various|multiple)\b/i.test(name))return{ok:false,reason:"not a physical place"};
+ if(AGGREGATOR_NAME.test(name))return{ok:false,reason:"aggregator or listing site, not a place"};
+ if(LISTICLE_TITLE.test(String(title||"")))return{ok:false,reason:"a listing or guide page, not a place"};
  if(PROGRAM_WORDS.test(String(title||"")))return{ok:false,reason:"a program or class, not a place"};
  return{ok:true};
 }
@@ -509,21 +525,38 @@ export function commonsLocationOk(place:{lat:number;lon:number}|null,town:string
 // ---- Mining: where candidates come from ----
 // Every mined row lands in place_candidates on first sight (upsert by
 // source_key), so the 2-day rejected_events retention never loses a lead.
-// A rejected candidate stays rejected; a needs-check candidate whose missing
-// field turns up (a website, a town) goes back to 'new' for another try.
+// A rejected candidate stays rejected — and a candidate the inclusion test
+// NOW rejects (a library branch, an aggregator) is rejected on re-sight
+// too while it is still waiting (new / needs-check / failed), so the
+// stalled backlog drains at mine time instead of spending a verify
+// attempt; a published or draft row is never downgraded by a re-mine. A
+// needs-check candidate whose missing field turns up (a website, a town)
+// goes back to 'new' for another try. A re-sight NEVER moves a row in the
+// verify order: the conflict update below advances last_seen only —
+// updated_at, which the verify batch orders by (least-recently-touched
+// first), is written by verify outcomes (setCandidate), not by mining, so
+// a lead re-mined every day keeps the queue position its first sight
+// earned instead of starving the rows behind it.
+export const CANDIDATE_UPSERT_SQL=`insert into place_candidates(source_key,source_name,title,place_name,town,website,source_url,category,status,reason)
+ values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+ on conflict(source_key) do update set last_seen=now(),
+  website=coalesce(place_candidates.website,excluded.website),
+  town=coalesce(place_candidates.town,excluded.town),
+  category=coalesce(place_candidates.category,excluded.category),
+  source_url=coalesce(place_candidates.source_url,excluded.source_url),
+  status=case
+   when excluded.status='rejected' and place_candidates.status in ('new','needs-check','failed') then 'rejected'
+   when place_candidates.status='needs-check' and (excluded.website is not null or excluded.town is not null) then 'new'
+   else place_candidates.status end,
+  reason=case
+   when excluded.status='rejected' and place_candidates.status in ('new','needs-check','failed') then excluded.reason
+   when place_candidates.status='needs-check' and (excluded.website is not null or excluded.town is not null) then null
+   else place_candidates.reason end
+ returning (xmax=0) as inserted`;
 async function upsertCandidates(rows:{sourceKey:string;sourceName:string;title:string;placeName:string|null;town:string|null;website:string|null;sourceUrl:string|null;category:string|null;status:CandidateStatus;reason:string|null}[]):Promise<{seen:number;inserted:number}>{
  let inserted=0;
  for(const r of rows){
-  const res=await db.query(`insert into place_candidates(source_key,source_name,title,place_name,town,website,source_url,category,status,reason)
-   values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-   on conflict(source_key) do update set last_seen=now(),updated_at=now(),
-    website=coalesce(place_candidates.website,excluded.website),
-    town=coalesce(place_candidates.town,excluded.town),
-    category=coalesce(place_candidates.category,excluded.category),
-    source_url=coalesce(place_candidates.source_url,excluded.source_url),
-    status=case when place_candidates.status='needs-check' and (excluded.website is not null or excluded.town is not null) then 'new' else place_candidates.status end,
-    reason=case when place_candidates.status='needs-check' and (excluded.website is not null or excluded.town is not null) then null else place_candidates.reason end
-   returning (xmax=0) as inserted`,[r.sourceKey,r.sourceName,r.title,r.placeName,r.town,r.website,r.sourceUrl,r.category,r.status,r.reason]).catch(()=>({rows:[]}));
+  const res=await db.query(CANDIDATE_UPSERT_SQL,[r.sourceKey,r.sourceName,r.title,r.placeName,r.town,r.website,r.sourceUrl,r.category,r.status,r.reason]).catch(()=>({rows:[]}));
   if(res.rows[0]?.inserted)inserted++;
  }
  return{seen:rows.length,inserted};
@@ -836,20 +869,33 @@ async function venueFacts(placeName:string):Promise<{address:string|null;city:st
  return{address:r.address||null,city:r.city||null,
   latitude:r.latitude==null?null:Number(r.latitude),longitude:r.longitude==null?null:Number(r.longitude)};
 }
-export type VerifyResult={status:"published"|"draft"|"needs-check"|"rejected"|"failed"|"skipped";slug:string|null;reason:string|null};
+export type VerifyResult={status:"published"|"draft"|"needs-check"|"rejected"|"failed"|"skipped";slug:string|null;reason:string|null;free?:boolean};
+/** Does a verify outcome consume one of the run's counted attempts (pure)?
+ *  Only a candidate that was actually fetched and evaluated for publish
+ *  counts. Outcomes resolved at the gate, before any fetch — no place
+ *  name, an inclusion-test rejection, no town, no category, no website —
+ *  carry free:true and resolve without counting, the same way an
+ *  out-of-area skip never counts: a queue full of junk that can never
+ *  publish must not spend the day's real attempts. */
+export function verifyAttemptCounts(res:VerifyResult):boolean{
+ return res.status!=="skipped"&&!res.free;
+}
 /** Verify one candidate against its own site and publish it when it passes.
  *  Never invents a fact: no website, no category or no readable hours land
  *  the candidate in needs-check; an unknown charging answer publishes as
  *  Free with the assumed-Free warning (the events rule), never a guessed
  *  price; a missing photo (or a display outside its season) is a draft. A
- *  place that is already published is left completely unchanged. */
+ *  place that is already published is left completely unchanged. The
+ *  verdicts reached before any fetch (no name, the inclusion test, no
+ *  town, no category, no website) are marked free: they cost the run no
+ *  counted attempt (see verifyAttemptCounts). */
 export async function verifyCandidate(candidateId:number):Promise<VerifyResult>{
  const c=await loadCandidate(candidateId);
  if(!c)return{status:"failed",slug:null,reason:"candidate not found"};
  const placeName=(c.placeName||sourcePlaceName(c.sourceName)||c.title).trim();
- if(!placeName){await setCandidate(c.id,"needs-check","no place name");return{status:"needs-check",slug:null,reason:"no place name"}}
+ if(!placeName){await setCandidate(c.id,"needs-check","no place name");return{status:"needs-check",slug:null,reason:"no place name",free:true}}
  const test=passesInclusionTest(placeName,c.title);
- if(!test.ok){await setCandidate(c.id,"rejected",test.reason);return{status:"rejected",slug:null,reason:test.reason}}
+ if(!test.ok){await setCandidate(c.id,"rejected",test.reason);return{status:"rejected",slug:null,reason:test.reason,free:true}}
  // Town first, so an out-of-area candidate costs no network fetch and no
  // category verdict: it stays 'new' for its own area's run instead of being
  // marked anything final.
@@ -857,9 +903,9 @@ export async function verifyCandidate(candidateId:number):Promise<VerifyResult>{
  let town=c.town||v?.city||null;
  if(town&&!/^[A-Za-z .]+, [A-Z]{2}$/.test(town))town=null;
  if(town&&!isPilotTown(town))return{status:"skipped",slug:null,reason:`outside the ${PILOT_AREA} pilot (${town})`};
- if(!town){await setCandidate(c.id,"needs-check","no town on file",{placeName});return{status:"needs-check",slug:null,reason:"no town on file"}}
+ if(!town){await setCandidate(c.id,"needs-check","no town on file",{placeName});return{status:"needs-check",slug:null,reason:"no town on file",free:true}}
  const category=c.category||guessCategory(placeName,c.title);
- if(!category||!isPlaceCategory(category)){await setCandidate(c.id,"needs-check","no category guess",{placeName,town});return{status:"needs-check",slug:null,reason:"no category guess"}}
+ if(!category||!isPlaceCategory(category)){await setCandidate(c.id,"needs-check","no category guess",{placeName,town});return{status:"needs-check",slug:null,reason:"no category guess",free:true}}
  // A place that is already published is curated: the pipeline never rewrites
  // it. It is checked before any fetch, so a bad day on its site — a failed
  // page, a failed photo — costs it nothing: no field changes, no status
@@ -887,7 +933,7 @@ export async function verifyCandidate(candidateId:number):Promise<VerifyResult>{
   return{status:"draft",slug:close.slug,reason:`already on file as ${close.name} — not duplicated`};
  }
  const website=await resolveWebsite({...c,placeName,town});
- if(!website){await setCandidate(c.id,"needs-check","no website on file",{placeName,town,category});return{status:"needs-check",slug:null,reason:"no website on file"}}
+ if(!website){await setCandidate(c.id,"needs-check","no website on file",{placeName,town,category});return{status:"needs-check",slug:null,reason:"no website on file",free:true}}
  const fetched=await fetchPage(website);
  if(!fetched.ok){await setCandidate(c.id,"failed",fetched.reason,{placeName,town,website,category});return{status:"failed",slug:null,reason:fetched.reason}}
  // Hours and price are read from the place's hours/tickets page when it has
@@ -1004,20 +1050,23 @@ export function verifyRank(r:{status:string;category:string|null;town:string|nul
  *  The batch is fetched least-recently-touched first, then ordered by
  *  verifyRank, so publishable pilot candidates are verified before
  *  out-of-area rows (which skip for free) and before retries — a queue full
- *  of old out-of-area leads can't starve the places that can go live. */
-export async function runVerify(area:string,limit=MAX_VERIFY_PER_RUN,budgetMs=240000):Promise<{attempted:number;published:number;drafts:number;needsCheck:number;rejected:number;failed:number;skippedOutOfArea:number;details:VerifyResult[]}>{
+ *  of old out-of-area leads can't starve the places that can go live. The
+ *  cap counts only real attempts (verifyAttemptCounts): candidates the
+ *  gate resolves without a fetch are tallied as `free` and the batch keeps
+ *  going until the cap is spent on candidates that were actually fetched. */
+export async function runVerify(area:string,limit=MAX_VERIFY_PER_RUN,budgetMs=240000):Promise<{attempted:number;published:number;drafts:number;needsCheck:number;rejected:number;failed:number;skippedOutOfArea:number;free:number;details:VerifyResult[]}>{
  if(area!==PILOT_AREA)throw new Error(`only the ${PILOT_AREA} pilot is wired — ${area} is not an area yet`);
  await ensureSchema();
  const t0=Date.now();
  const rows=(await db.query(`select id,status,category,town from place_candidates where status in ('new','failed','draft') or (status='needs-check' and reason='charging unknown')
   order by updated_at asc, first_seen asc limit $1`,[Math.min(limit*20,400)]).catch(()=>({rows:[]}))).rows;
  rows.sort((a:any,b:any)=>verifyRank(a)-verifyRank(b));
- const out={attempted:0,published:0,drafts:0,needsCheck:0,rejected:0,failed:0,skippedOutOfArea:0,details:[] as VerifyResult[]};
+ const out={attempted:0,published:0,drafts:0,needsCheck:0,rejected:0,failed:0,skippedOutOfArea:0,free:0,details:[] as VerifyResult[]};
  for(const r of rows){
   if(out.attempted>=limit||Date.now()-t0>budgetMs)break;
   const res=await verifyCandidate(Number(r.id));
   if(res.status==="skipped"){out.skippedOutOfArea++;continue}
-  out.attempted++;
+  if(verifyAttemptCounts(res))out.attempted++;else out.free++;
   if(res.status==="published")out.published++;
   else if(res.status==="draft")out.drafts++;
   else if(res.status==="needs-check")out.needsCheck++;
@@ -1165,7 +1214,7 @@ export async function reverifyPlaces(area:string,limit=MAX_REVERIFY_PER_RUN,budg
 
 // ---- The run: mine, verify, re-verify, in that order, inside one budget ----
 export type PlacesIngestStep="mine"|"verify"|"reverify"|"all";
-export type PlacesIngestSummary={ok:true;step:PlacesIngestStep;area:string;trigger:string;mined:number;inserted:number;bySource:{rejected:number;venues:number;admission:number;sources:number};attempted:number;published:number;drafts:number;needsCheck:number;rejected:number;failed:number;skippedOutOfArea:number;reverified:{checked:number;updated:number;flagged:number;returned:number};notes:string[];startedAt:string;finishedAt:string};
+export type PlacesIngestSummary={ok:true;step:PlacesIngestStep;area:string;trigger:string;mined:number;inserted:number;bySource:{rejected:number;venues:number;admission:number;sources:number};attempted:number;published:number;drafts:number;needsCheck:number;rejected:number;failed:number;skippedOutOfArea:number;resolvedFree:number;reverified:{checked:number;updated:number;flagged:number;returned:number};notes:string[];startedAt:string;finishedAt:string};
 export async function runPlacesIngest(step:PlacesIngestStep,area:string,opts?:{limit?:number;budgetMs?:number;trigger?:string}):Promise<PlacesIngestSummary|{ok:false;error:string}>{
  if(area!==PILOT_AREA)return{ok:false,error:`only the ${PILOT_AREA} pilot is wired — ${area} is not an area yet`};
  await ensureSchema();
@@ -1187,7 +1236,7 @@ export async function runPlacesIngest(step:PlacesIngestStep,area:string,opts?:{l
  const left=()=>budgetMs-(Date.now()-t0);
  const summary:PlacesIngestSummary={ok:true,step,area,trigger:opts?.trigger||"manual",mined:0,inserted:0,
   bySource:{rejected:0,venues:0,admission:0,sources:0},attempted:0,published:0,drafts:0,needsCheck:0,rejected:0,failed:0,
-  skippedOutOfArea:0,reverified:{checked:0,updated:0,flagged:0,returned:0},notes:[],startedAt,finishedAt:""};
+  skippedOutOfArea:0,resolvedFree:0,reverified:{checked:0,updated:0,flagged:0,returned:0},notes:[],startedAt,finishedAt:""};
  try{
   if(step==="mine"||step==="all"){
    const m=await mineCandidates(area);
@@ -1197,8 +1246,8 @@ export async function runPlacesIngest(step:PlacesIngestStep,area:string,opts?:{l
   if((step==="verify"||step==="all")&&left()>10000){
    const v=await runVerify(area,opts?.limit??MAX_VERIFY_PER_RUN,left());
    summary.attempted=v.attempted;summary.published=v.published;summary.drafts=v.drafts;summary.needsCheck=v.needsCheck;
-   summary.rejected=v.rejected;summary.failed=v.failed;summary.skippedOutOfArea=v.skippedOutOfArea;
-   summary.notes.push(`verified ${v.attempted}: ${v.published} published, ${v.drafts} drafts (no photo), ${v.needsCheck} need checking, ${v.rejected} rejected, ${v.failed} failed, ${v.skippedOutOfArea} out of area`);
+   summary.rejected=v.rejected;summary.failed=v.failed;summary.skippedOutOfArea=v.skippedOutOfArea;summary.resolvedFree=v.free;
+   summary.notes.push(`verified ${v.attempted}: ${v.published} published, ${v.drafts} drafts (no photo), ${v.needsCheck} need checking, ${v.rejected} rejected, ${v.failed} failed, ${v.skippedOutOfArea} out of area${v.free?`, ${v.free} resolved at the gate (no fetch, not counted)`:""}`);
   }
   if((step==="reverify"||step==="all")&&left()>10000){
    const r=await reverifyPlaces(area,MAX_REVERIFY_PER_RUN,left());
