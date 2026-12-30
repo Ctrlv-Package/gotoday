@@ -35,7 +35,7 @@ export type Attraction={
  id:number;slug:string;name:string;town:string;category:string;address:string|null;
  latitude:number|null;longitude:number|null;website:string|null;summaryLine:string|null;hoursUrl:string|null;
  setting:string|null;
- paid:boolean;description:string;goodToKnow:string|null;
+ paid:boolean;freeAssumed?:boolean;description:string;goodToKnow:string|null;
  imageUrl:string|null;photoUrl:string|null;photoCredit:string|null;photoSource:string|null;
  status:string;untilDate:string|null;photoStatus:string|null;venueMatch:string|null;lastChecked:string|null;
 };
@@ -493,7 +493,7 @@ async function storeSeedPhoto(photoUrl:string,id:number):Promise<void>{
  *  never render; a blocked source flags the place for checking, never drops it —
  *  there is no age-based drop. */
 const PUBLISHED_SQL=`status='published' and image_url is not null and (until_date is null or until_date>=current_date)`;
-const ATTRACTION_COLS=`id,slug,name,town,category,address,latitude,longitude,website,summary_line,hours_url,setting,paid,description,good_to_know,image_url,photo_url,photo_credit,photo_source,status,until_date,photo_status,venue_match,last_checked`;
+const ATTRACTION_COLS=`id,slug,name,town,category,address,latitude,longitude,website,summary_line,hours_url,setting,paid,free_assumed,description,good_to_know,image_url,photo_url,photo_credit,photo_source,status,until_date,photo_status,venue_match,last_checked`;
 
 /** One row from the attractions table -> the Attraction the pages use. The mapping
  *  lives in exactly one place so the place page, the browse and search all read a row
@@ -501,7 +501,7 @@ const ATTRACTION_COLS=`id,slug,name,town,category,address,latitude,longitude,web
 function mapAttractionRow(r:any):Attraction{
  return{id:Number(r.id),slug:r.slug,name:r.name,town:r.town,category:r.category,address:r.address,
   latitude:r.latitude==null?null:Number(r.latitude),longitude:r.longitude==null?null:Number(r.longitude),
-  website:r.website,summaryLine:r.summary_line,hoursUrl:r.hours_url,setting:r.setting,paid:!!r.paid,description:r.description||"",
+  website:r.website,summaryLine:r.summary_line,hoursUrl:r.hours_url,setting:r.setting,paid:!!r.paid,freeAssumed:!!r.free_assumed||undefined,description:r.description||"",
   goodToKnow:r.good_to_know,imageUrl:r.image_url,photoUrl:r.photo_url,photoCredit:r.photo_credit,photoSource:r.photo_source,
   status:r.status||"published",untilDate:dateToYmd(r.until_date),photoStatus:r.photo_status,venueMatch:r.venue_match,lastChecked:dateToYmd(r.last_checked)};
 }

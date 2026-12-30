@@ -188,6 +188,12 @@ const STATEMENTS=[
  `alter table attractions add column if not exists verify_note text`,
  `alter table attractions add column if not exists season_start date`,
  `alter table attractions add column if not exists last_reading text`,
+ // Whether a place's Free mark is the assumed-Free default (the places pipeline
+ // checked the place's own site and found no price information — Dec 30, 2026,
+ // the events rule): the place page and card warn the reader to confirm, exactly
+ // like events (events.free_assumed). False for every row saved before this
+ // column existed — those keep their existing Free/Paid reading with no warning.
+ `alter table attractions add column if not exists free_assumed boolean not null default false`,
  `create unique index if not exists place_ingest_one_open_run on place_ingest_runs ((1)) where finished_at is null`,
 ];
 export function ensureSchema(){

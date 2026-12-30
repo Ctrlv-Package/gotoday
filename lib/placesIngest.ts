@@ -30,8 +30,12 @@
 // A place publishes only with a stored photo; photo-less places are drafts,
 // never in browse. No fact is invented: hours, price and free/paid come only
 // from the place's own page (its hours/tickets page when it has one), stated
-// clearly — a place whose hours or charging can't be read waits in
-// needs-check. A place that is already published is curated: the pipeline
+// clearly — a place whose hours can't be read waits in needs-check.
+// Charging that can't be read no longer waits (Dec 30, 2026): the place
+// publishes as Free with the assumed-Free warning events use
+// (attractions.free_assumed) — the reader is told no price information was
+// found; a price itself is still never guessed. A place that is already
+// published is curated: the pipeline
 // never rewrites its name, town, category, summary or status, and the
 // freshness re-check only FLAGS a change (verify_note) instead of
 // overwriting anything. The flag decision compares each new guessed reading
@@ -402,14 +406,15 @@ export function seasonEvidenceOk(text:string,today:string):boolean{
  return false;
 }
 /** The publish decision (pure — the whole matrix in one place): a place
- *  publishes only with verified hours, a known charging answer and a stored
- *  photo, and a display only inside its season. Missing hours or an unknown
- *  charging answer wait in needs-check (never a "Hours not published" page,
- *  never a guessed Free); a missing photo or an out-of-season display is a
- *  draft. */
+ *  publishes only with verified hours and a stored photo, and a display
+ *  only inside its season. Missing hours wait in needs-check (never a
+ *  "Hours not published" page). Charging is NOT a gate (Dec 30, 2026): an
+ *  unknown charging answer (paid === null) publishes as Free with the
+ *  assumed-Free warning — the events rule — so the caller resolves null to
+ *  Free plus the warning marker; a missing photo or an out-of-season
+ *  display is a draft. */
 export function publishGate(o:{hoursClause:string|null;paid:boolean|null;hasPhoto:boolean;isDisplay:boolean;inSeason:boolean}):{status:"published"|"draft"|"needs-check";reason:string|null}{
  if(!o.hoursClause)return{status:"needs-check",reason:"no hours found on the place's site"};
- if(o.paid===null)return{status:"needs-check",reason:"charging unknown"};
  if(!o.hasPhoto)return{status:"draft",reason:"no verified photo — saved as draft"};
  if(o.isDisplay&&!o.inSeason)return{status:"draft",reason:"outside its season — saved as draft"};
  return{status:"published",reason:null};
@@ -757,9 +762,9 @@ async function setCandidate(id:number,status:CandidateStatus,reason:string|null,
 // happen for a draft: the flag means "the stored summary may be stale", and
 // a genuinely new summary is its resolution. Any other upsert (same summary
 // recomputed, or a published row whose summary is kept) leaves the flag.
-async function upsertAttraction(a:{slug:string;name:string;town:string;category:string;address:string|null;latitude:number|null;longitude:number|null;website:string;summaryLine:string;hoursUrl:string;setting:null;paid:boolean;description:string;goodToKnow:null;photoUrl:string|null;imageUrl:string|null;photoCredit:string|null;photoSource:string|null;status:"draft"|"published";untilDate:string|null;seasonStart:string|null;photoStatus:string|null;venueMatch:string;lastChecked:string}):Promise<string|null>{
- const saved=await db.query(`insert into attractions(slug,name,town,category,address,latitude,longitude,website,summary_line,last_reading,hours_url,setting,paid,description,good_to_know,photo_url,image_url,photo_credit,photo_source,status,until_date,season_start,photo_status,venue_match,last_checked)
-  values($1,$2,$3,$4,$5,$6,$7,$8,$9,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24)
+async function upsertAttraction(a:{slug:string;name:string;town:string;category:string;address:string|null;latitude:number|null;longitude:number|null;website:string;summaryLine:string;hoursUrl:string;setting:null;paid:boolean;freeAssumed:boolean;description:string;goodToKnow:null;photoUrl:string|null;imageUrl:string|null;photoCredit:string|null;photoSource:string|null;status:"draft"|"published";untilDate:string|null;seasonStart:string|null;photoStatus:string|null;venueMatch:string;lastChecked:string}):Promise<string|null>{
+ const saved=await db.query(`insert into attractions(slug,name,town,category,address,latitude,longitude,website,summary_line,last_reading,hours_url,setting,paid,description,good_to_know,photo_url,image_url,photo_credit,photo_source,status,until_date,season_start,photo_status,venue_match,last_checked,free_assumed)
+  values($1,$2,$3,$4,$5,$6,$7,$8,$9,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25)
   on conflict(slug) do update set
    name=case when attractions.status='published' then attractions.name else excluded.name end,
    town=case when attractions.status='published' then attractions.town else excluded.town end,
@@ -771,6 +776,7 @@ async function upsertAttraction(a:{slug:string;name:string;town:string;category:
    last_reading=case when attractions.status='published' then attractions.last_reading else excluded.last_reading end,
    hours_url=case when attractions.status='published' then attractions.hours_url else excluded.hours_url end,
    paid=case when attractions.status='published' then attractions.paid else excluded.paid end,
+   free_assumed=case when attractions.status='published' then attractions.free_assumed else excluded.free_assumed end,
    description=coalesce(nullif(excluded.description,''),attractions.description),
    photo_url=coalesce(excluded.photo_url,attractions.photo_url),
    image_url=coalesce(excluded.image_url,attractions.image_url),
@@ -784,7 +790,7 @@ async function upsertAttraction(a:{slug:string;name:string;town:string;category:
    verify_note=case when attractions.status<>'published' and excluded.summary_line is distinct from attractions.summary_line then null else attractions.verify_note end,updated_at=now()
   returning slug`,[a.slug,a.name,a.town,a.category,a.address,a.latitude,a.longitude,a.website,a.summaryLine,a.hoursUrl,a.setting,
    a.paid,a.description,a.goodToKnow,a.photoUrl,a.imageUrl,a.photoCredit,a.photoSource,a.status,a.untilDate,a.seasonStart,
-   a.photoStatus,a.venueMatch,a.lastChecked]).catch(()=>({rows:[]}));
+   a.photoStatus,a.venueMatch,a.lastChecked,a.freeAssumed]).catch(()=>({rows:[]}));
  return saved.rows[0]?.slug??null;
 }
 async function uniqueSlug(placeName:string,town:string|null):Promise<string|null>{
@@ -832,10 +838,11 @@ async function venueFacts(placeName:string):Promise<{address:string|null;city:st
 }
 export type VerifyResult={status:"published"|"draft"|"needs-check"|"rejected"|"failed"|"skipped";slug:string|null;reason:string|null};
 /** Verify one candidate against its own site and publish it when it passes.
- *  Never invents a fact: no website, no category, no readable hours or an
- *  unknown charging answer land the candidate in needs-check; a missing photo
- *  (or a display outside its season) is a draft — never a guess. A place that
- *  is already published is left completely unchanged. */
+ *  Never invents a fact: no website, no category or no readable hours land
+ *  the candidate in needs-check; an unknown charging answer publishes as
+ *  Free with the assumed-Free warning (the events rule), never a guessed
+ *  price; a missing photo (or a display outside its season) is a draft. A
+ *  place that is already published is left completely unchanged. */
 export async function verifyCandidate(candidateId:number):Promise<VerifyResult>{
  const c=await loadCandidate(candidateId);
  if(!c)return{status:"failed",slug:null,reason:"candidate not found"};
@@ -906,8 +913,14 @@ export async function verifyCandidate(candidateId:number):Promise<VerifyResult>{
  else if(/\bfree (admission|entry)\b/i.test(text)||/\badmission is free\b/i.test(text)||/\bno (admission|entry) (fee|charge)\b/i.test(text))paid=false;
  // Charging is never guessed from the category: a state park charges per
  // car, a beach may charge to park, a display may charge to walk through.
- // Unknown charging waits in needs-check.
- if(paid===null){await setCandidate(c.id,"needs-check","charging unknown",{placeName,town,website,category});return{status:"needs-check",slug:null,reason:"charging unknown"}}
+ // Unknown charging no longer waits (Dec 30, 2026 — the events rule): the
+ // place publishes as Free WITH the assumed-Free warning (free_assumed),
+ // so the reader is told no price information was found. A price is still
+ // never invented — the summary line carries none — and a price found on a
+ // later verify clears the mark through the upsert (a published row is
+ // curated and keeps its own reading until an admin updates it).
+ const freeAssumed=paid===null;
+ if(paid===null)paid=false;
  // Address and coordinates: the venue row first, then the geocoders. An
  // address alone satisfies the inclusion test (coordinates are nice-to-have:
  // the browse puts a place with no distance last, never hides it).
@@ -956,7 +969,7 @@ export async function verifyCandidate(candidateId:number):Promise<VerifyResult>{
  const today=new Date().toISOString().slice(0,10);
  const gate=publishGate({hoursClause,paid,hasPhoto:imageUrl!=null,isDisplay:category==="display",inSeason:!win||(today>=win.start&&today<=win.until)});
  const saved=await upsertAttraction({slug,name:placeName,town,category,address,latitude,longitude,website,
-  summaryLine:buildSummaryLine(hoursClause,price),hoursUrl,setting:null,paid,
+  summaryLine:buildSummaryLine(hoursClause,price),hoursUrl,setting:null,paid,freeAssumed,
   description:descriptionFromPage(fetched.html,pageText(fetched.html)),goodToKnow:null,
   photoUrl,imageUrl,photoCredit,photoSource,status:gate.status==="published"?"published":"draft",
   untilDate:win?win.until:null,seasonStart:win?win.start:null,
@@ -972,8 +985,9 @@ export async function verifyCandidate(candidateId:number):Promise<VerifyResult>{
  *  town goes first; a 'new' row whose town is known to be outside the pilot
  *  will skip for free, so it follows everything publishable; a 'new' row
  *  with no category guess may still resolve a town and skip, so it follows
- *  the categorized rows; retries (failed / draft) come last, categorized
- *  first. A town that does not resolve to coordinates counts as unknown. */
+ *  the categorized rows; retries (failed / draft / a "charging unknown"
+ *  needs-check row) come last, categorized first. A town that does not
+ *  resolve to coordinates counts as unknown. */
 export function verifyRank(r:{status:string;category:string|null;town:string|null}):number{
  const knownNonPilot=!!r.town&&/^[A-Za-z .]+, [A-Z]{2}$/.test(r.town)&&townCoords(r.town)!=null&&!isPilotTown(r.town);
  if(r.status==="new"){
@@ -983,8 +997,11 @@ export function verifyRank(r:{status:string;category:string|null;town:string|nul
  return r.category?3:4;
 }
 /** Verify the next batch of candidates for one area (new, failed and draft
- *  rows — a draft retries its photo, a failed run retries its website). The
- *  batch is fetched least-recently-touched first, then ordered by
+ *  rows — a draft retries its photo, a failed run retries its website — plus
+ *  needs-check rows stuck on "charging unknown": the Dec 30, 2026 rule
+ *  publishes those as assumed-Free, so they retry here instead of staying
+ *  stuck; other needs-check reasons still wait for their missing field).
+ *  The batch is fetched least-recently-touched first, then ordered by
  *  verifyRank, so publishable pilot candidates are verified before
  *  out-of-area rows (which skip for free) and before retries — a queue full
  *  of old out-of-area leads can't starve the places that can go live. */
@@ -992,7 +1009,7 @@ export async function runVerify(area:string,limit=MAX_VERIFY_PER_RUN,budgetMs=24
  if(area!==PILOT_AREA)throw new Error(`only the ${PILOT_AREA} pilot is wired — ${area} is not an area yet`);
  await ensureSchema();
  const t0=Date.now();
- const rows=(await db.query(`select id,status,category,town from place_candidates where status in ('new','failed','draft')
+ const rows=(await db.query(`select id,status,category,town from place_candidates where status in ('new','failed','draft') or (status='needs-check' and reason='charging unknown')
   order by updated_at asc, first_seen asc limit $1`,[Math.min(limit*20,400)]).catch(()=>({rows:[]}))).rows;
  rows.sort((a:any,b:any)=>verifyRank(a)-verifyRank(b));
  const out={attempted:0,published:0,drafts:0,needsCheck:0,rejected:0,failed:0,skippedOutOfArea:0,details:[] as VerifyResult[]};
