@@ -1,7 +1,7 @@
 import {NextResponse} from "next/server";
 import {currentUser} from "../../../lib/auth";
 import {db} from "../../../lib/db";
-import {calendarConnected} from "../../../lib/me";
+import {calendarConnected,calendarAddDates} from "../../../lib/me";
 export const dynamic="force-dynamic";
 // Who's signed in (if anyone) and what they've saved/followed, for the Save and Follow buttons.
 export async function GET(){
@@ -15,5 +15,5 @@ export async function GET(){
  // Guest replies the host hasn't looked at yet (a dot on their avatar).
  const nr=(await db.query("select c.title,c.share_token,count(*)::int as n from rsvps r join community_events c on c.id=r.community_event_id where c.user_id=$1 and c.status<>'deleted' and r.created_at>coalesce(c.rsvp_seen_at,'epoch') group by 1,2 order by max(r.created_at) desc",[u.id]).catch(()=>({rows:[]}))).rows as any[];
  const newReplies=nr.reduce((a,x)=>a+x.n,0),newRepliesFor=nr.slice(0,3).map(x=>({title:x.title,share:x.share_token,n:x.n}));
- return NextResponse.json({signedIn:true,name:u.name,email:u.email,image:u.image,saved,following,mine,newReplies,newRepliesFor,calConnected:await calendarConnected(u.id)},{headers:{"cache-control":"no-store"}});
+ return NextResponse.json({signedIn:true,name:u.name,email:u.email,image:u.image,saved,following,mine,newReplies,newRepliesFor,calConnected:await calendarConnected(u.id),calAdds:await calendarAddDates(u.id)},{headers:{"cache-control":"no-store"}});
 }
