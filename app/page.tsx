@@ -401,7 +401,7 @@ export default function Home(){
    <div className="grid">{shown.map((e,i)=><EventCard key={e.id||e.title+i} e={e} href={detailHref(e)} showSaves={view==="fav"} actions={<>
     <a className="primary" href={detailHref(e)}>{t("View details")}</a>
     {e.id?.startsWith("db-")&&<SaveButton compact item={{id:e.id,title:e.title,date:e.date,venue:e.venue||e.city}}/>}
-    {e.id&&<CalendarChoice compact id={e.id} base={`/events/${encodeURIComponent(e.id)}`}/>}
+    {e.id&&<CalendarChoice compact id={e.id} base={`/events/${encodeURIComponent(e.id)}`} date={e.date}/>}
     <button type="button" className="share" title={t("Share")} onClick={()=>share(e)} aria-label={`${t("Share")}: ${e.title}`}>
      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span className="shareTxt">{t("Share")}</span>
     </button>
