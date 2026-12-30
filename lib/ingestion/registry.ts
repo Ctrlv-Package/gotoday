@@ -212,6 +212,7 @@ export const SEED_SOURCES:SourceConfig[]=[
  // ---- New York City ----
  {name:"NYC Parks",platform:"nyc-parks",params:{},source_type:"official-city",url:"https://www.nycgovparks.org/events",priority:98,region:"nyc"},
  {name:"Ticketmaster New York",platform:"ticketmaster",params:{latlong:"40.7306,-73.9866",radius:15,label:"New York City"},source_type:"ticketing",url:"https://www.ticketmaster.com",priority:60,region:"nyc"},
+ {name:"The Shed",platform:"webpage",params:{url:"https://www.theshed.org/program",city:"New York, NY",venue:"The Shed",address:"545 W 30th St, New York, NY 10001"},source_type:"venue",url:"https://www.theshed.org/program",priority:90,region:"nyc"},
  {name:"Ticketmaster Tampa Bay",platform:"ticketmaster",params:{latlong:"27.9506,-82.4572",radius:35,label:"Tampa Bay"},source_type:"ticketing",url:"https://www.ticketmaster.com",priority:60,region:"tampa"},
  {name:"Ticketmaster Jacksonville",platform:"ticketmaster",params:{latlong:"30.3322,-81.6557",radius:35,label:"Jacksonville"},source_type:"ticketing",url:"https://www.ticketmaster.com",priority:60,region:"jacksonville"},
  {name:"Ticketmaster Daytona Beach",platform:"ticketmaster",params:{latlong:"29.2108,-81.0228",radius:30,label:"Daytona Beach"},source_type:"ticketing",url:"https://www.ticketmaster.com",priority:60,region:"volusia"},
