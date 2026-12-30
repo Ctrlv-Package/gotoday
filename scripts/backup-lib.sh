@@ -67,6 +67,10 @@ setup_rclone() {
   export RCLONE_CONFIG_B2_ENDPOINT="$B2_ENDPOINT"
   export RCLONE_CONFIG_B2_REGION="${B2_REGION:-us-west-000}"
   export RCLONE_CONFIG_B2_ACL=private
+  # The application key is scoped to this one bucket and can never create
+  # buckets, so rclone must not check for / try to create the bucket (it is
+  # created by hand in Step 1 of docs/backup.md).
+  export RCLONE_CONFIG_B2_NO_CHECK_BUCKET=true
 }
 
 # b2://<bucket>/<prefix> — the prefix keeps backups in one folder.
