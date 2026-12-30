@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {db} from "../../../lib/db";
 import {aiPostsCap,capReached,summarizeReaderByDay,summarizeReaderRows} from "../../../lib/readerCounts";
+import {readEmailHealth} from "../../../lib/emailHealth";
 export const dynamic="force-dynamic";
 export async function GET(){
   try{
@@ -23,6 +24,10 @@ export async function GET(){
     }
     out.aiCap=aiPostsCap();
     out.paidCapReached=capReached(out.aiPostsToday.claude,out.aiCap);
+    // Account-email health: when the last verification/reset email actually went out,
+    // and when one last failed and why (lib/emailHealth.ts). Nulls when no send has
+    // been recorded yet; readEmailHealth never throws, so this can't take the page down.
+    out.email=await readEmailHealth();
     return NextResponse.json(out);
   }catch(e){
     console.error("DB health check failed",e);
