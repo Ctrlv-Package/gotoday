@@ -34,6 +34,11 @@
 #     deploy.sh itself cannot corrupt the run already in progress.
 #   - Runs that act (or fail) write timestamped lines to
 #     /opt/gotoday/deploy.log; a no-change run logs nothing.
+#   - Auth-origin check: after a healthy deploy, scripts/check-auth-origin.sh
+#     verifies Google sign-in points at the public site, never the internal
+#     localhost origin (the Dec 30, 2026 redirect_uri_mismatch bug). A
+#     failure writes a loud AUTH CHECK FAILED line to the log but never
+#     fails or rolls back the deploy — the deploy already succeeded.
 #
 # NOTE: the first live run (Dec 28, 2026) deployed the code but its
 # restart raced the old server and took the site down for ~5 minutes (see
@@ -168,6 +173,14 @@ done
 
 if [ -n "$healthy" ]; then
   log "deployed ${remote_head}; health ok:true"
+  # Auth-origin smoke check (see scripts/check-auth-origin.sh): Google
+  # sign-in must send people to Google with the public site as its return
+  # address. Run via bash so the check works even if the pulled file lost
+  # its executable bit. A failure is a loud log line only — never a
+  # rollback of a deploy that already passed its health check.
+  if ! bash "$APP_DIR/scripts/check-auth-origin.sh" https://mygotoday.com >>"$LOG_FILE" 2>&1; then
+    log "AUTH CHECK FAILED: Google sign-in is not pointing at the public site address (see the check output above)"
+  fi
   exit 0
 fi
 
