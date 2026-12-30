@@ -4,13 +4,32 @@ import {useT} from "./Lang";
 import {isSaved,setSaved,onSavedChange,loadMe,type SavedItem} from "./saved";
 import {trackEvent} from "../../lib/analytics";
 
-/** Heart button: save an event (in this browser for guests, to the account when signed in). */
+/** Heart button: save an event to the account. Saving needs sign-in — a guest who taps
+ *  is sent to sign in, and the save finishes when they come back. Saving only saves:
+ *  it never adds anything to a calendar (that's the Calendar button's separate job). */
 export default function SaveButton({item,compact=false}:{item:SavedItem;compact?:boolean}){
  const {t}=useT();
  const [on,setOn]=useState(false),[busy,setBusy]=useState(false),[mine,setMine]=useState(false);
  useEffect(()=>{let live=true;const check=()=>Promise.all([isSaved(item.id),loadMe()]).then(([v,m])=>{if(live){const own=!!m.mine?.includes(item.id);setMine(own);setOn(v||own)}});check();const off=onSavedChange(check);return()=>{live=false;off()}},[item.id]);
+ // Came back from signing in after tapping Save as a guest: finish the save.
+ useEffect(()=>{
+  const u=new URL(location.href);
+  if(u.searchParams.get("save")!==item.id)return;
+  u.searchParams.delete("save");u.searchParams.delete("signedin");history.replaceState(null,"",u.pathname+(u.search||""));
+  loadMe().then(m=>{if(m.signedIn&&!m.saved?.includes(item.id))setSaved(item,true).then(()=>trackEvent("save_event")).catch(()=>{})});
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[]);
  const toggle=async()=>{
-  if(busy)return;setBusy(true);const next=!on;setOn(next);
+  if(busy)return;
+  // Guests don't get a browser-only save: sign in first, then the save lands in the
+  // account, where My GoToday can actually show it.
+  const m=await loadMe();
+  if(!m.signedIn){
+   const u=new URL(location.href);u.searchParams.set("save",item.id);
+   location.href=`/signin?next=${encodeURIComponent(u.pathname+(u.search||""))}&why=save`;
+   return;
+  }
+  setBusy(true);const next=!on;setOn(next);
   try{await setSaved(item,next);if(next)trackEvent("save_event")}catch{setOn(!next)}finally{setBusy(false)}
  };
  const label=on?t("Saved"):t("Save");

@@ -1,9 +1,12 @@
 "use client";
-// Saved events, for guests and signed-in people alike. Guests' saves live in this browser; once they sign in,
-// those move into their account (and then show on every device and in their personal calendar).
+// Saved events live in the account: saving takes signing in — a guest who taps the heart is
+// sent to sign in first, and the save finishes when they come back (SaveButton). Saves made
+// before that rule, still sitting in this browser, move into the account at sign-in.
+// Saving never touches anyone's calendar: calendar adds are recorded separately
+// (recordCalAdd), only ever from the Calendar button, one picked day at a time.
 export type SavedItem={id:string;title:string;date?:string;venue?:string};
 const KEY="gotoday:saved";
-type Me={signedIn:boolean;name?:string|null;email?:string;image?:string|null;saved?:string[];following?:number[];mine?:string[];calConnected?:boolean};
+type Me={signedIn:boolean;name?:string|null;email?:string;image?:string|null;saved?:string[];following?:number[];mine?:string[];calConnected?:boolean;calAdds?:Record<string,string[]>};
 
 let me:Promise<Me>|null=null;
 const listeners=new Set<()=>void>();
@@ -40,14 +43,25 @@ export async function isSaved(id:string){const m=await loadMe();return m.signedI
 
 export async function setSaved(item:SavedItem,on:boolean){
  const m=await loadMe();
- if(m.signedIn){
-  const r=await fetch("/api/me/saved",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:item.id,on})});
-  if(!r.ok)throw new Error("save failed");
-  m.saved=on?[...new Set([...(m.saved||[]),item.id])]:(m.saved||[]).filter(x=>x!==item.id);
- }else{
-  const list=guestSaved().filter(x=>x.id!==item.id);
-  setGuest(on?[item,...list]:list);
- }
+ // No account, no save: the heart sends guests to sign in instead of writing a
+ // browser-only save they could never find again (the merge in loadMe still adopts
+ // saves left in this browser from before this rule).
+ if(!m.signedIn)throw new Error("Sign in to save");
+ const r=await fetch("/api/me/saved",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:item.id,on})});
+ if(!r.ok)throw new Error("save failed");
+ m.saved=on?[...new Set([...(m.saved||[]),item.id])]:(m.saved||[]).filter(x=>x!==item.id);
+ notify();
+}
+
+/** Remember a Calendar-button add: this event, on this one picked day. Only ever called
+ *  from the calendar flow — a signed-in person's pick joins their GoToday calendar feed;
+ *  guests' one-off adds (an .ics file, a Google Calendar tab) leave nothing behind. */
+export async function recordCalAdd(id:string,date:string){
+ const m=await loadMe();if(!m.signedIn)return;
+ const r=await fetch("/api/me/calendar-add",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id,date})}).catch(()=>null);
+ if(!r?.ok)return;
+ const list=m.calAdds?.[id]||[];
+ if(!list.includes(date))m.calAdds={...(m.calAdds||{}),[id]:[...list,date].sort()};
  notify();
 }
 

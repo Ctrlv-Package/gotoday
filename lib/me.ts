@@ -5,6 +5,7 @@ import type {CalEvent} from "./calendar";
 import {DEFAULT_TZ,localParts} from "./time";
 import {rowToEvent,startOf,endOf} from "./community";
 import {rrule} from "./repeat";
+import {shiftToDate} from "./event-days";
 import {facetsFor,cleanAges,settingFor,isPaid,diningNotFree,feeInText,type Facet} from "./facets";
 import {venueAdmissionPrice,applyTicketedVenue} from "./venueAdmission";
 
@@ -80,9 +81,25 @@ export async function followedSeries(userId:number):Promise<Followed[]>{
  return rows.map((r:any)=>({seriesId:r.id,title:r.title,town:r.town,next:N.get(r.id)||null,last:L.get(r.id)||null}));
 }
 
-/** Everything for the personal calendar: saved events plus every listed date of followed events (one per day). */
+/** The days this person has put each event on their calendar with the Calendar button,
+ *  by event key ("db-123" -> ["2027-01-10", …]), for the calendar buttons' state. */
+export async function calendarAddDates(userId:number):Promise<Record<string,string[]>>{
+ const {rows}=await db.query("select event_id,on_date::text as d from calendar_adds where user_id=$1 order by on_date",[userId]).catch(()=>({rows:[]}));
+ const out:Record<string,string[]>={};
+ for(const r of rows as any[]){const k=`db-${r.event_id}`;(out[k]??=[]).push(String(r.d))}
+ return out;
+}
+
+/** Everything for the personal calendar: the events this person created, every listed date of
+ *  followed events (one per day), and the events they added with the Calendar button — each of
+ *  those on the one day they picked. Saved events are NOT here: saving and adding to a calendar
+ *  are two different actions (Dec 30, 2026), and only the Calendar button writes calendar_adds. */
 export async function calendarEvents(userId:number){
- const saved=await savedEvents(userId,60);
+ // Events added with the Calendar button, each on its picked day (recent past kept, so a day
+ // that just went by — and a cancellation of it — still reaches subscribed calendars).
+ const added=(await db.query(`select ${COLS},ca.on_date::text as on_date from calendar_adds ca join events e on e.id=ca.event_id
+   join sources s on s.id=e.source_id left join venues v on v.id=e.venue_id
+   where ca.user_id=$1 and ca.on_date>=current_date-60 order by ca.on_date`,[userId]).catch(()=>({rows:[]}))).rows.map((r:any)=>({...row(r),onDate:String(r.on_date)}));
  // Events this person created on GoToday (public or private, also while a public one waits for review).
  const mine=(await db.query(`select * from community_events where user_id=$1 and status in ('live','pending') and (start_date>=current_date-60 or coalesce(repeat->>'kind','none')<>'none')`,[userId]).catch(()=>({rows:[]}))).rows.map(rowToEvent);
  const fol=(await db.query(`select distinct on (e.series_id,e.local_date) ${COLS} from follows f join events e on e.series_id=f.series_id
@@ -95,10 +112,16 @@ export async function calendarEvents(userId:number){
   seen.add(`${c.title.toLowerCase()}|${c.date}`);
   out.push({e:{uid:`gotoday-c${c.id}`,title:c.title,description:c.description,location:[c.venue,c.address,c.city].filter(Boolean).join(", "),start:startOf(c),end:endOf(c),allDay:c.allDay,tz:c.tz,url:`${SITE}/e/${c.shareToken}`,rrule:rrule(c.date,c.repeat)||undefined}});
  }
- for(const r of [...fol,...saved]){
+ for(const r of fol){
   const k=`${r.title.toLowerCase()}|${r.date}`;if(seen.has(k))continue;seen.add(k);
   out.push({cancelled:r.cancelled,e:{uid:`gotoday-${r.id}`,title:r.title,description:r.description,location:[r.venue,r.city].filter(Boolean).join(", "),
    start:r.start,end:r.end,allDay:isAllDay(r.start,r.tz),tz:r.tz,url:`${SITE}/events/db-${r.id}`}});
+ }
+ for(const r of added){
+  const s=shiftToDate(r,r.onDate);
+  const k=`${r.title.toLowerCase()}|${r.onDate}`;if(seen.has(k))continue;seen.add(k);
+  out.push({cancelled:r.cancelled,e:{uid:`gotoday-${r.id}-${r.onDate}`,title:r.title,description:r.description,location:[r.venue,r.city].filter(Boolean).join(", "),
+   start:s?s.start:r.start,end:s?s.end:r.end,allDay:s?s.allDay:isAllDay(r.start,r.tz),tz:r.tz,url:`${SITE}/events/db-${r.id}`}});
  }
  return out;
 }

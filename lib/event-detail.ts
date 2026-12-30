@@ -5,6 +5,7 @@ import {ensureSchema} from "./schema";
 
 import {DEFAULT_TZ,localParts} from "./time";
 import {googleCalendarLink,icsText,type CalEvent} from "./calendar";
+import {shiftToDate} from "./event-days";
 import {fillFromCopies,expired as expiredImage} from "./copies";
 import {placeScore} from "./places";
 import {discoveryRejection,cleanStaleDates} from "./ingestion/utils";
@@ -182,6 +183,15 @@ export function whereText(e:EventDetail){const v=venueName(e.venue,e.address);co
 /** Calendar-ready shape of an event (see lib/calendar.ts for the Google/Outlook/Apple formats). */
 export function toCalEvent(e:EventDetail,pageUrl:string):CalEvent{
  return{uid:`gotoday-${e.id}`,title:e.title,description:e.description,location:whereText(e),start:e.start,end:e.end,allDay:isAllDay(e.start,e.tz),tz:e.tz,url:pageUrl};
+}
+/** The event on one picked day of a multi-day run (the Calendar button's day picker):
+ *  that day with the listing's own times, under its own calendar id, so two days of the
+ *  same run can sit side by side in someone's calendar. A day outside the run (or no
+ *  day) gives the event exactly as listed. */
+export function toCalEventOn(e:EventDetail,pageUrl:string,date:string|null):CalEvent{
+ const base=toCalEvent(e,pageUrl);if(!date)return base;
+ const s=shiftToDate(e,date);if(!s)return base;
+ return{...base,start:s.start,end:s.end,allDay:s.allDay,uid:`gotoday-${e.id}-${date}`};
 }
 export function googleCalendarUrl(e:EventDetail,pageUrl:string){return googleCalendarLink(toCalEvent(e,pageUrl))}
 // Directions and the map go by the place's name and address (Google finds "Sanctuary Park, Southwest Ranches"

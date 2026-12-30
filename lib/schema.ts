@@ -99,6 +99,10 @@ const STATEMENTS=[
  `create index if not exists event_actions_event_idx on event_actions(event_id)`,
  `create index if not exists events_quarantine_idx on events(local_date) where status='quarantine' or quarantine_reason is not null`,
  `create table if not exists saved_events(user_id int not null references users(id) on delete cascade,event_id int not null,created_at timestamptz default now(),primary key(user_id,event_id))`,
+ // Calendar adds are their own rows, apart from saves (Dec 30, 2026): a row exists only when the
+ // person tapped Calendar and picked this day. Saving an event never writes here, so the heart
+ // can't put anything into anyone's calendar — the personal feed serves these rows, one per day picked.
+ `create table if not exists calendar_adds(user_id int not null references users(id) on delete cascade,event_id int not null,on_date date not null,created_at timestamptz default now(),primary key(user_id,event_id,on_date))`,
  // Personal calendar status: when they tapped "Add to …", and when a calendar app last read the feed (and which).
  `alter table users add column if not exists cal_clicked_at timestamptz,add column if not exists cal_clicked text,
    add column if not exists cal_fetched_at timestamptz,add column if not exists cal_client text`,

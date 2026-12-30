@@ -84,7 +84,7 @@ export default async function CommunityEventPage({params,searchParams}:{params:P
   {e.link&&<div className="ctaRow"><a className="btn primary" href={e.link} target="_blank" rel="noreferrer nofollow ugc">{e.isFree?"More info ↗":"Tickets & info ↗"}</a></div>}
   <div className={`ctaGrid${dbId&&!ended?"":" two"}`}>
    {dbId&&<SaveButton item={{id:`db-${dbId}`,title:e.title,date,venue:e.venue||e.city}}/>}
-   {!ended&&(dbId?<CalendarChoice base={`/e/${token}`} id={`db-${dbId}`} connected={calConnected}/>:<AddToCalendar base={`/e/${token}`}/>)}
+   {!ended&&(dbId?<CalendarChoice base={`/e/${token}`} id={`db-${dbId}`} connected={calConnected} date={date}/>:<AddToCalendar base={`/e/${token}`}/>)}
    <ShareButton title={e.title} text={`${e.title} · ${w.date}, ${w.time}${e.venue?` at ${e.venue}`:""}`}/>
   </div>
   {canFollow&&<div className="ctaFollow"><FollowButton id={`db-${dbId}`} signedIn={!!user} initial={following} back={`/e/${token}`}/></div>}

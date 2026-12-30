@@ -207,6 +207,13 @@ nav{display:flex;justify-content:space-between;align-items:center;max-width:1180
 .calMenu b{font-size:15px;display:flex;align-items:center;gap:8px}
 .calMenu em{font-style:normal;font-size:11px;font-weight:800;color:var(--accent);background:var(--accent-soft);padding:2px 7px;border-radius:99px}
 .calMenu span{font-size:13px;color:var(--muted)}
+.calDayNote{padding:8px 12px 4px;font-weight:700;font-size:15px}
+.calDays{max-height:44vh;overflow-y:auto;display:flex;flex-direction:column}
+.calMenu button.calDay{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:10px 12px;border:0;background:none;border-radius:10px;cursor:pointer;color:var(--ink);text-align:left;font:inherit;width:100%}
+@media(hover:hover){.calMenu button.calDay:hover,.calMenu button.calDay:focus{background:var(--soft)}}
+.calMenu button.calDay b{font-size:15px;display:flex;align-items:center;gap:8px}
+.calMenu button.calDay span{font-size:13px;color:var(--muted)}
+.calMenu .calChange{border-bottom:1px solid var(--line);border-radius:10px 10px 0 0;margin-bottom:4px}
 /* Create / manage events */
 .createBtn{background:var(--ink);color:#fff;text-decoration:none;font-weight:800;font-size:14px;height:36px;padding:0 14px;border-radius:999px;white-space:nowrap}
 .navLink{color:var(--accent);font-weight:800;text-decoration:none;font-size:15px}

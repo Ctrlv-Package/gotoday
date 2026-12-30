@@ -13,6 +13,7 @@ import {currentUser} from "../../../lib/auth";
 import {db} from "../../../lib/db";
 import {seriesOf,followable} from "../../../lib/series";
 import {localParts} from "../../../lib/time";
+import {occurrenceDays} from "../../../lib/event-days";
 import type {Metadata} from "next";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
@@ -47,6 +48,13 @@ export default async function EventPage({params}:{params:Promise<{id:string}>}){
  if(e.source==="GoToday Community"&&/\/e\/[\w-]+$/.test(e.officialUrl))redirect(new URL(e.officialUrl).pathname);
  const h=await headers(),origin=`${h.get("x-forwarded-proto")||"https"}://${h.get("host")}`,pageUrl=`${origin}/events/${encodeURIComponent(id)}`;
  const {otherDates,atVenue}=await loadRelated(e);
+ // The days this event can be added to a calendar on: its own run (an exhibition's first
+ // to last date), with separate listings for other dates folded in — a listing carries its
+ // own exact times and page, so it wins its date over the run's span entry.
+ const startDate=localParts(e.start,e.tz).date;
+ const dayMap=new Map<string,{date:string;timeLabel?:string;base?:string}>(occurrenceDays(e,{loc}).map(d=>[d.date,{date:d.date,timeLabel:d.timeLabel||undefined}]));
+ for(const o of otherDates){const od=localParts(o.start,e.tz).date;if(od===startDate)continue;dayMap.set(od,{date:od,timeLabel:isAllDay(o.start,e.tz)?undefined:fmtTime(o.start,e.tz,loc),base:`/events/db-${o.id}`})}
+ const calDays=[...dayMap.values()].sort((a,b)=>a.date.localeCompare(b.date));
  // "Passed" means the event's day (its last day, if it runs several) is over in local time. On the day itself,
  // it only says it ended when the listing gives an end time that has gone by.
  const lastDay=localParts(e.end&&e.end>e.start?e.end:e.start,e.tz).date,todayLocal=localParts(new Date(),e.tz).date;
@@ -59,7 +67,8 @@ export default async function EventPage({params}:{params:Promise<{id:string}>}){
  const user=await currentUser().catch(()=>null);
  const series=await seriesOf(e.id).catch(()=>null);
  const canFollow=!!series&&e.source!=="Ticketmaster"&&await followable(series,e.title,String(e.description||"")).catch(()=>false);
- // Their GoToday calendar is connected (a calendar app reads it, or they just added it): saved = already in their calendar.
+ // Their GoToday calendar is connected (a calendar app reads it, or they just added it): a day they
+ // added with the Calendar button is already in it. Saving alone never puts an event there.
  const calConnected=!!user&&await calendarConnected(user.id);
  const following=!!(user&&series&&(await db.query("select 1 from follows where user_id=$1 and series_id=$2",[user.id,series]).catch(()=>({rowCount:0}))).rowCount);
  // Trust row: loves (this listing + its family), saves, follows — and whether you loved it.
@@ -128,14 +137,14 @@ export default async function EventPage({params}:{params:Promise<{id:string}>}){
      <p className="disclaimer">{t("Event details come from public sources and can change. GoToday doesn't organize these events or sell tickets — please confirm the time, place, and tickets with the organizer or venue before you go.")}</p>
      <div className="ctaGrid">
       <SaveButton item={{id:`db-${e.id}`,title:e.title,date:new Intl.DateTimeFormat("en-CA",{timeZone:e.tz}).format(e.start),venue:e.venue||e.city}}/>
-      {!ended&&<CalendarChoice base={`/events/${encodeURIComponent(id)}`} id={`db-${e.id}`} connected={calConnected}/>}
+      {!ended&&<CalendarChoice base={`/events/${encodeURIComponent(id)}`} id={`db-${e.id}`} connected={calConnected} days={calDays.length>1?calDays:undefined} date={startDate}/>}
       <ShareButton title={e.title} text={`${e.title} — ${fmtDate(e.start,undefined,e.tz,loc)}${isAllDay(e.start,e.tz)?"":`, ${fmtTime(e.start,e.tz,loc)}`} · ${e.venue||e.city}`}/>
      </div>
      <div className="ctaFollow">
       {canFollow&&<FollowButton id={`db-${e.id}`} signedIn={!!user} initial={following}/>}
       <LoveButton id={`db-${e.id}`} signedIn={!!user} initial={userLoved}/>
      </div>
-     <p className="ctaHelp">♡ <b>{t("Save")}</b> {calConnected?t("keeps it in My GoToday and adds it to your GoToday calendar (Google Calendar can take up to a day to show new events)"):t("keeps it in My GoToday")}{!ended&&!calConnected?<> · 📅 <b>{t("Calendar")}</b> {t("adds this date to your calendar")}</>:null}{canFollow?<> · 🔔 <b>{t("Remind me next year")}</b> {t("gets you next year's date as soon as it's announced")}</>:null}{<> · ♥ <b>{t("Loved it")}</b> {t("says you've been and it was great — it counts toward the event's \"Worth going\" tag")}</>}</p>
+     <p className="ctaHelp">♡ <b>{t("Save")}</b> {t("keeps it in My GoToday — saving never adds anything to your calendar")}{!ended?<> · 📅 <b>{t("Calendar")}</b> {t("adds the date you pick to your calendar")}</>:null}{canFollow?<> · 🔔 <b>{t("Remind me next year")}</b> {t("gets you next year's date as soon as it's announced")}</>:null}{<> · ♥ <b>{t("Loved it")}</b> {t("says you've been and it was great — it counts toward the event's \"Worth going\" tag")}</>}</p>
 
      {e.goodToKnow&&<div className="goodToKnow" role="note"><span className="gtkIcon" aria-hidden="true">⚠️</span><div><b>{t("Good to know")}</b><p>{e.goodToKnow}</p></div></div>}
 
