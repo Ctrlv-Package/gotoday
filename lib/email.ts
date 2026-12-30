@@ -2,19 +2,34 @@
 // The app sends directly with RESEND_API_KEY; the digest relay (Cloudflare
 // Worker) is a separate path for digests only. If the key isn't set, email
 // sign-in shows as "being set up" and Google keeps working.
+// Every attempt's outcome is recorded for /api/db-health and every failure is
+// logged with its evidence (lib/emailHealth.ts): from Dec 26-30, 2026 a deleted
+// Resend key failed every send for four days and nothing anywhere said so.
 import {publicOrigin} from "./site";
+import {emailKind,recipientDomain,recordEmailFailure,recordEmailSuccess,summarizeHttpFailure,summarizeThrownError} from "./emailHealth";
 
 export const emailConfigured=()=>!!process.env.RESEND_API_KEY;
 const FROM="GoToday <hello@mygotoday.com>";
 
 export async function sendEmail(to:string,subject:string,html:string):Promise<boolean>{
- const key=process.env.RESEND_API_KEY;if(!key)return false;
+ const kind=emailKind(subject),domain=recipientDomain(to),at=new Date();
+ // A failed send is logged with its evidence (status + Resend's response body, or the
+ // network error) and recorded for the health page. Never the API key, and never the
+ // email itself: its body carries the verification/reset token.
+ const fail=async(error:string)=>{
+  console.error(`[email] send failed kind=${kind} domain=${domain} at=${at.toISOString()} error=${error}`);
+  await recordEmailFailure(error,at);
+  return false;
+ };
+ const key=process.env.RESEND_API_KEY;
+ if(!key)return fail("RESEND_API_KEY is not set");
  try{
   const r=await fetch("https://api.resend.com/emails",{method:"POST",
    headers:{Authorization:`Bearer ${key}`,"content-type":"application/json"},
    body:JSON.stringify({from:FROM,to,subject,html})});
-  return r.ok;
- }catch{return false}
+  if(r.ok){await recordEmailSuccess(at);return true}
+  return fail(summarizeHttpFailure(r.status,await r.text().catch(()=>"")));
+ }catch(e){return fail(summarizeThrownError(e))}
 }
 
 const wrap=(title:string,body:string)=>`<!doctype html><html><body style="font-family:system-ui,sans-serif;color:#1f1f1f;max-width:560px;margin:0 auto;padding:24px"><h2 style="margin:0 0 12px">${title}</h2>${body}<p style="color:#71717a;font-size:13px;margin-top:24px">GoToday — mygotoday.com</p></body></html>`;
