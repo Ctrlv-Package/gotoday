@@ -14,6 +14,7 @@ import CopyLink from "../components/CopyLink";
 import {highlightCreated} from "../../lib/createChoice";
 import ShareButton from "../components/ShareButton";
 import CalendarChoice from "../components/CalendarChoice";
+import {occurrenceDays} from "../../lib/event-days";
 import {stockPicture} from "../../lib/stockPhotos";
 import {existingImageKeys} from "../../lib/images";
 import {getLang} from "../../lib/lang-server";
@@ -49,7 +50,7 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
       <li><b>{t("Saved events on every device")}</b> — {t("your phone and computer stay in sync.")}</li>
       <li><b>{t("Your events in one place")}</b> — {t("events you create are listed here with their share and manage links, on any device.")}</li>
       <li><b>{t("Remind me next year")}</b> — {t("when a festival or fair you liked comes back, its new date shows up for you as soon as it's announced.")}</li>
-      <li><b>{t("Your own GoToday calendar")}</b> — {t("subscribe once in Google or Apple Calendar and everything you save appears there by itself.")}</li>
+      <li><b>{t("Your own GoToday calendar")}</b> — {t("subscribe once in Google or Apple Calendar and the events you add to your calendar appear there by themselves.")}</li>
       <li><b>{t("Your language everywhere")}</b> — {t("pick English, Español or Русский once and GoToday uses it on all your devices.")}</li>
      </ul>
      <Link className="btn primary" href="/signin">{t("Sign in or create an account")}</Link>
@@ -176,7 +177,7 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
   return <MeExpandableCard key={r.id} id={`db-${r.id}`} title={r.title} e={card} cancelled={r.cancelled} detail={savedDetail(r)} actions={<>
    <a className="primary" href={`/events/db-${r.id}`}>{t("View details")}</a>
    <SaveButton compact item={{id:`db-${r.id}`,title:r.title,date:r.date}}/>
-   <CalendarChoice compact id={`db-${r.id}`} base={`/events/db-${r.id}`}/>
+   <CalendarChoice compact id={`db-${r.id}`} base={`/events/db-${r.id}`} date={r.date} days={(()=>{const ds=occurrenceDays(r,{loc});return ds.length>1?ds.map(d=>({date:d.date,timeLabel:d.timeLabel||undefined})):undefined})()}/>
    <ShareButton title={r.title} text={`${r.title} — ${when(r,loc)} · ${r.venue||r.city}`} url={`${SITE}/events/db-${r.id}`}/>
   </>} />;
  };
@@ -254,7 +255,7 @@ export default async function Me({searchParams}:{searchParams?:Promise<{deleted?
     <h2 className="meSettingsH">{t("Settings")}</h2>
     <section className="meSection">
      <h2>{t("Your GoToday calendar")}</h2>
-     <p className="muted">{t("Subscribe once and every event you save shows up in your calendar by itself.")}</p>
+     <p className="muted">{t("Subscribe once and the events you add with the Calendar button show up in your calendar by themselves.")}</p>
      <CalendarLinks feed={feed} initial={cal}/>
     </section>
 
