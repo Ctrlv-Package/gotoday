@@ -522,7 +522,9 @@ test("passesInclusionTest: library branches and listing sites are not places",()
  assert.equal(passesInclusionTest("Davie/Cooper City Branch","").ok,false);
  assert.equal(passesInclusionTest("Imperial Point Branch","").ok,false);
  assert.equal(passesInclusionTest("Wall Township Branch","").ok,false);
- assert.equal(passesInclusionTest("Davie/Cooper City Branch","").reason,"library branch (event venue, not a Place)");
+ const branch=passesInclusionTest("Davie/Cooper City Branch","");
+ assert.equal(branch.ok,false);
+ if(!branch.ok)assert.equal(branch.reason,"library branch (event venue, not a Place)");
  // A name that merely STARTS with the word is a place, not a branch.
  assert.equal(passesInclusionTest("Branch Brook Park","").ok,true);
  // Aggregators and guides: the brand is a source, not a place — its city
@@ -531,7 +533,9 @@ test("passesInclusionTest: library branches and listing sites are not places",()
  assert.equal(passesInclusionTest("Mommy Poppins","").ok,false);
  assert.equal(passesInclusionTest("FundayFinder","").ok,false);
  assert.equal(passesInclusionTest("Noelly Christmas Lights","").ok,false);
- assert.equal(passesInclusionTest("AllEvents","").reason,"aggregator or listing site, not a place");
+ const aggregator=passesInclusionTest("AllEvents","");
+ assert.equal(aggregator.ok,false);
+ if(!aggregator.ok)assert.equal(aggregator.reason,"aggregator or listing site, not a place");
  // A listicle title names a page of listings, not a place.
  assert.equal(passesInclusionTest("Miami Events Guide","Events in Miami").ok,false);
  assert.equal(passesInclusionTest("Miami Events Guide","Things to do in Miami this weekend").ok,false);
