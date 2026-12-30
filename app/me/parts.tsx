@@ -14,7 +14,7 @@ export function GuestSaved(){
  if(list===null)return null;
  return <section className="meSection">
   <h2>{t("Saved on this device")} <span className="count">{list.length}</span></h2>
-  {list.length===0?<p className="muted">{t("Tap the ♡ on any event to save it here. Saved events stay in this browser; sign in to keep them on all your devices.")}</p>
+  {list.length===0?<p className="muted">{t("Tap the ♡ on any event to save it — saving asks you to sign in (it's free), so your events are here on every device, not just this browser.")}</p>
   :<ul className="meList">{list.map(x=><li key={x.id}>
     <a href={`/events/${x.id}`}><b>{x.title}</b><span>{x.date?new Date(x.date+"T12:00:00").toLocaleDateString(locale,{weekday:"short",month:"short",day:"numeric"}):""}{x.venue?` · ${x.venue}`:""}</span></a>
     <SaveButton compact item={x}/>
@@ -177,7 +177,7 @@ export function CalendarLinks({feed,initial}:{feed:string;initial:CalStatus}){
   <div className="calSubBtns">
    <button type="button" className="btn ghost" onClick={copy}>{copied?t("Copied ✓"):t("Copy link")}</button>
   </div>
-  <p className="authFine">{t("This link is private to you. Anyone with it can see the events you've saved, so don't post it publicly.")} <button type="button" className="linkBtn small" disabled={busy} onClick={reset}>{t("Make a new link")}</button></p>
+  <p className="authFine">{t("This link is private to you. Anyone with it can see the events in your GoToday calendar, so don't post it publicly.")} <button type="button" className="linkBtn small" disabled={busy} onClick={reset}>{t("Make a new link")}</button></p>
  </div>;
 }
 
