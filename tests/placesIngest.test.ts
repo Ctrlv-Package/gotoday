@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {placeSlug,sourcePlaceName,candidateKey,townCoords,isPilotTown,passesInclusionTest,guessCategory,isPlaceCategory,hoursClauseFromText,adultPriceFromText,buildSummaryLine,pageText,extractOgImage,extractMetaDescription,descriptionFromPage,extractHoursLink,placeNameTokens,tokensMatch,placeNameKey,closeNameMatch,photoAspectOk,nextJan1,seasonWindow,seasonState,seasonEvidenceOk,publishGate,reverifyDecision,reverifyPlan,isUnreachableFlag,summaryWriteClearsFlag,verifyRank,commonsLocationOk,commonsFileIsPhoto,COMMONS_NEAR_MI,REJECTED_RETENTION_DAYS,DAILY_ATTRACTION_REASON,PILOT_AREA} from "../lib/placesIngest";
+import {placeSlug,sourcePlaceName,candidateKey,townCoords,isPilotTown,passesInclusionTest,guessCategory,isPlaceCategory,hoursClauseFromText,adultPriceFromText,buildSummaryLine,pageText,extractOgImage,extractMetaDescription,descriptionFromPage,extractHoursLink,placeNameTokens,tokensMatch,placeNameKey,closeNameMatch,photoAspectOk,nextJan1,seasonWindow,seasonState,seasonEvidenceOk,publishGate,reverifyDecision,reverifyPlan,isUnreachableFlag,summaryWriteClearsFlag,verifyRank,verifyAttemptCounts,CANDIDATE_UPSERT_SQL,commonsLocationOk,commonsFileIsPhoto,COMMONS_NEAR_MI,REJECTED_RETENTION_DAYS,DAILY_ATTRACTION_REASON,PILOT_AREA} from "../lib/placesIngest";
 
 // Automated places ingestion pipeline (Dec 27, 2026). The DB-backed steps
 // (mine / verify / reverify) run against the real database on preview, so
@@ -513,4 +513,65 @@ test("guessCategory: the broadening guesses nothing new from no signal",()=>{
  assert.equal(guessCategory("Sunset Marina","Boat rentals in Fort Lauderdale"),null);
  // An estate is still not a signal (Deering Estate waits, as before).
  assert.equal(guessCategory("Deering Estate","Daily admission"),null);
+});
+
+test("passesInclusionTest: library branches and listing sites are not places",()=>{
+ // Library branches whose names never say "library" (the Dec 29, 2026
+ // queue: Broward and Miami-Dade name their branches "X Branch", and the
+ // old test only knew the word "library" — they slipped in as farms).
+ assert.equal(passesInclusionTest("Davie/Cooper City Branch","").ok,false);
+ assert.equal(passesInclusionTest("Imperial Point Branch","").ok,false);
+ assert.equal(passesInclusionTest("Wall Township Branch","").ok,false);
+ const branch=passesInclusionTest("Davie/Cooper City Branch","");
+ assert.equal(branch.ok,false);
+ if(!branch.ok)assert.equal(branch.reason,"library branch (event venue, not a Place)");
+ // A name that merely STARTS with the word is a place, not a branch.
+ assert.equal(passesInclusionTest("Branch Brook Park","").ok,true);
+ // Aggregators and guides: the brand is a source, not a place — its city
+ // pages and listicles name no place at all.
+ assert.equal(passesInclusionTest("AllEvents","").ok,false);
+ assert.equal(passesInclusionTest("Mommy Poppins","").ok,false);
+ assert.equal(passesInclusionTest("FundayFinder","").ok,false);
+ assert.equal(passesInclusionTest("Noelly Christmas Lights","").ok,false);
+ const aggregator=passesInclusionTest("AllEvents","");
+ assert.equal(aggregator.ok,false);
+ if(!aggregator.ok)assert.equal(aggregator.reason,"aggregator or listing site, not a place");
+ // A listicle title names a page of listings, not a place.
+ assert.equal(passesInclusionTest("Miami Events Guide","Events in Miami").ok,false);
+ assert.equal(passesInclusionTest("Miami Events Guide","Things to do in Miami this weekend").ok,false);
+ // Real places still pass, with ordinary listing titles.
+ assert.equal(passesInclusionTest("Zoo Miami","Daily admission").ok,true);
+ assert.equal(passesInclusionTest("Tinez Farms","Open daily").ok,true);
+});
+
+test("verifyAttemptCounts: only a fetched, evaluated candidate spends an attempt",()=>{
+ // Gate resolutions (free:true) never count: the candidate was never
+ // fetched, so junk that can never publish can't spend the day's cap.
+ assert.equal(verifyAttemptCounts({status:"needs-check",slug:null,reason:"no town on file",free:true}),false);
+ assert.equal(verifyAttemptCounts({status:"needs-check",slug:null,reason:"no category guess",free:true}),false);
+ assert.equal(verifyAttemptCounts({status:"needs-check",slug:null,reason:"no website on file",free:true}),false);
+ assert.equal(verifyAttemptCounts({status:"rejected",slug:null,reason:"library branch (event venue, not a Place)",free:true}),false);
+ // An out-of-area skip never counts either (the original free outcome).
+ assert.equal(verifyAttemptCounts({status:"skipped",slug:null,reason:"outside the south-florida pilot (Orlando, FL)"}),false);
+ // Everything past the fetch counts, whatever the verdict.
+ assert.equal(verifyAttemptCounts({status:"needs-check",slug:null,reason:"no hours found on the place's site"}),true);
+ assert.equal(verifyAttemptCounts({status:"failed",slug:null,reason:"site unreachable (HTTP 403)"}),true);
+ assert.equal(verifyAttemptCounts({status:"published",slug:"zoo-miami",reason:null}),true);
+ assert.equal(verifyAttemptCounts({status:"draft",slug:null,reason:"no verified photo — saved as draft"}),true);
+});
+
+test("candidate upsert: a re-mine refreshes last_seen only — the verify order never moves",()=>{
+ const conflict=CANDIDATE_UPSERT_SQL.slice(CANDIDATE_UPSERT_SQL.indexOf("on conflict"));
+ // last_seen advances (the lead was seen again); updated_at and first_seen
+ // do not — the verify batch orders by them, so a daily re-mine used to
+ // reshuffle the queue and starve the rows behind the freshly re-seen
+ // ones. A re-mined candidate keeps its verify-order position.
+ assert.ok(conflict.includes("last_seen=now()"));
+ assert.ok(!conflict.includes("updated_at"));
+ assert.ok(!conflict.includes("first_seen"));
+ // A row the inclusion test now rejects is rejected on re-sight while it
+ // is still waiting (new / needs-check / failed), so the stalled backlog
+ // drains at mine time; a published or draft row is never downgraded.
+ assert.ok(conflict.includes("excluded.status='rejected'"));
+ assert.ok(conflict.includes("place_candidates.status in ('new','needs-check','failed')"));
 });
