@@ -1,10 +1,11 @@
 import {NextRequest,NextResponse} from "next/server";
 import {emailSignup,safeNext} from "../../../../../lib/auth";
+import {publicOrigin} from "../../../../../lib/site";
 import {checkRateLimit} from "../../../../../lib/rateLimit";
 export const dynamic="force-dynamic";
 // POST /api/auth/email/signup (email, password, name?) -> verification email; nothing signs in yet.
 export async function POST(req:NextRequest){
- const origin=req.nextUrl.origin,f=await req.formData().catch(()=>null);
+ const origin=publicOrigin(req.nextUrl.origin),f=await req.formData().catch(()=>null);
  const next=safeNext(f?.get("next")?.toString()||"/me");
  const limited=await checkRateLimit(req,"signup");
  if(!limited.allowed)return NextResponse.redirect(new URL(`/signin?mode=signup&error=${encodeURIComponent("Too many signups from this address. Please wait a bit and try again.")}&next=${encodeURIComponent(next)}`,origin));
