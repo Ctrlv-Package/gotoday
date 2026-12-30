@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 import {validate,createEvent} from "../../../lib/community";
 import {currentUser} from "../../../lib/auth";
+import {publicOrigin} from "../../../lib/site";
 import {checkRateLimit} from "../../../lib/rateLimit";
 export const dynamic="force-dynamic";
 export const maxDuration=60;
@@ -13,7 +14,7 @@ export async function POST(req:NextRequest){
  const limited=await checkRateLimit(req,"communityCreate");
  if(!limited.allowed)return NextResponse.json({ok:false,errors:["Too many events created from this address. Please wait a bit and try again."]},{status:429,headers:{"Retry-After":String(limited.retryAfterSeconds)}});
  const ip=(req.headers.get("x-forwarded-for")||"").split(",")[0].trim()||"unknown";
- const origin=req.nextUrl.origin;
+ const origin=publicOrigin(req.nextUrl.origin);
  const user=await currentUser().catch(()=>null);   // signed in: the event goes into their My GoToday
  const out=await createEvent(r.v,ip,origin,user?.id);
  if("error" in out)return NextResponse.json({ok:false,errors:[out.error]},{status:422});

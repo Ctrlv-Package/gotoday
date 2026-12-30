@@ -13,6 +13,7 @@ import {cookies} from "next/headers";
 import {db} from "./db";
 import {ensureSchema,ensureSchemaSoft} from "./schema";
 import {emailConfigured,resetEmail,sendEmail,verificationEmail} from "./email";
+import {publicOrigin} from "./site";
 
 export const SESSION_COOKIE="gt_session";
 const OAUTH_COOKIE="gt_oauth";
@@ -53,7 +54,11 @@ export const safeNext=(n:string|null|undefined)=>n&&/^\/(?!\/)[^\s]*$/.test(n)?n
 
 // ---------- Google ----------
 export const googleConfigured=()=>!!(process.env.AUTH_GOOGLE_ID&&process.env.AUTH_GOOGLE_SECRET);
-const redirectUri=(origin:string)=>`${origin}/api/auth/callback/google`;
+// The redirect URI is built from the canonical public origin, never the raw request
+// origin: behind the production proxy the request origin is the internal listener
+// (https://localhost:3000), which Google rejects with redirect_uri_mismatch. Both
+// googleStart and googleFinish go through here, so the two always agree. See lib/site.ts.
+const redirectUri=(origin:string)=>`${publicOrigin(origin)}/api/auth/callback/google`;
 
 /** Step 1: send the person to Google's sign-in page. */
 export async function googleStart(origin:string,next:string){
