@@ -11,6 +11,14 @@ const STATEMENTS=[
  `update events set local_date=(start_at at time zone timezone)::date where local_date is null`,
  `create index if not exists events_local_date_idx on events(local_date) where status='active'`,
  `create index if not exists events_latlng_idx on events(latitude,longitude) where status='active'`,
+ // The feed's own shape (Dec 31, 2026): it filters a date window and sorts by start_at,
+ // so give it an index in that order — without one, the next-7/next-30 views scanned and
+ // sorted every active row in the window on every search. The second index leads with
+ // the date so a located search can narrow by day and box together (the old latlng
+ // index alone can't serve the window, and the "or latitude is null" branch kept the
+ // planner from using it for the box at all).
+ `create index if not exists events_feed_date_start_idx on events(local_date,start_at) where status='active'`,
+ `create index if not exists events_feed_date_latlng_idx on events(local_date,latitude,longitude) where status='active'`,
  // Geocoded places ("Weston, FL" -> lat/lng), so every event can be placed on the map even without a street address.
  `create table if not exists places(key text primary key,latitude double precision,longitude double precision,updated_at timestamptz default now())`,
  // Local attractions ("Places to go"): hand-curated places, never mixed into the dated
@@ -167,6 +175,16 @@ const STATEMENTS=[
  `create table if not exists event_love(user_id int not null references users(id) on delete cascade,event_id int not null,
    series_id int,loved_year int not null,created_at timestamptz default now(),primary key(user_id,event_id))`,
  `create unique index if not exists event_love_user_series_idx on event_love(user_id,series_id) where series_id is not null`,
+ // Live "worth it" votes (Dec 31, 2026): one row per user per occurrence — vote is
+ // 1 (worth it) or -1 (not worth it), tags are the offered one-tap words. No foreign
+ // key on event_id on purpose (like event_love): retention cleanup deletes old
+ // listings, but a past edition's verdict still speaks for its family ("Last time:
+ // 82% said worth it"), so the vote keeps the occurrence's series and local date.
+ `create table if not exists event_votes(user_id int not null references users(id) on delete cascade,event_id int not null,
+   series_id int,event_date date not null,vote smallint not null,tags text[] not null default '{}',
+   created_at timestamptz default now(),updated_at timestamptz default now(),primary key(user_id,event_id))`,
+ `create index if not exists event_votes_event_idx on event_votes(event_id)`,
+ `create index if not exists event_votes_series_idx on event_votes(series_id,event_date desc)`,
  // What the source says you need in order to attend (proof of residency, an ID, an age limit,
  // tickets/registration required): read at ingestion, shown as a "Good to know" callout on the page.
  `alter table events add column if not exists good_to_know text`,
@@ -222,5 +240,14 @@ export function ensureSchema(){
   * page down with it. The failure is logged, and the next write still retries the check, so a genuine
   * schema change still lands. Writes always use the fatal ensureSchema() above. */
 export function ensureSchemaSoft(){
- return ensureSchema().catch(e=>{console.warn("schema check failed, serving reads anyway:",e instanceof Error?e.message:String(e))});
+ if(!softRetryDue(softFailedAt,Date.now()))return Promise.resolve();
+ return ensureSchema().catch(e=>{softFailedAt=Date.now();console.warn("schema check failed, serving reads anyway:",e instanceof Error?e.message:String(e))});
 }
+/** A failed schema pass clears `ready`, so without a pause every later read would re-run
+ *  all ~200 statements before answering — during exactly the database trouble that caused
+ *  the failure, when the box can least afford it. After a soft (read-path) failure, soft
+ *  reads wait out this pause before trying the pass again; the fatal path is untouched,
+ *  so a write still retries — and heals — immediately. */
+export const SOFT_RETRY_MS=60_000;
+let softFailedAt=0;
+export const softRetryDue=(lastFailedAt:number,now:number)=>lastFailedAt===0||now-lastFailedAt>=SOFT_RETRY_MS;
