@@ -49,9 +49,10 @@ test("a stored answer comes back only for its own key, until the TTL runs out",(
 test("the size cap evicts the oldest entries first",()=>{
  eventsCacheClear();
  for(let i=0;i<EVENTS_CACHE_MAX_ENTRIES+5;i++)eventsCacheSet(`k=${i}`,{i},2_000_000+i);
- assert.equal(eventsCacheGet("k=0",2_100_000),null);
- assert.equal(eventsCacheGet("k=4",2_100_000),null);
- assert.deepEqual(eventsCacheGet(`k=${EVENTS_CACHE_MAX_ENTRIES+4}`,2_100_000),{i:EVENTS_CACHE_MAX_ENTRIES+4});
+ // Checked inside the TTL, so a null here can only mean eviction, not expiry.
+ assert.equal(eventsCacheGet("k=0",2_050_000),null);
+ assert.equal(eventsCacheGet("k=4",2_050_000),null);
+ assert.deepEqual(eventsCacheGet(`k=${EVENTS_CACHE_MAX_ENTRIES+4}`,2_050_000),{i:EVENTS_CACHE_MAX_ENTRIES+4});
 });
 
 test("a hit refreshes an entry's place in line, so a popular search survives the cap",()=>{
