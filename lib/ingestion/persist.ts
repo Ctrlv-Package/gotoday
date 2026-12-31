@@ -2,7 +2,10 @@ import {placeholderVenue} from "../sources/pageCost";
 import {sourceEnd} from "./horizon";
 import {db} from "../db";
 import {activeSources} from "./registry";
-import {normalize,discoveryRejection,classifyEventType,dedupeKey,isCancellationNotice} from "./utils";
+import {normalize,discoveryRejection,classifyEventType,dedupeKey,isCancellationNotice,slug} from "./utils";
+import {fetchRetry} from "../http";
+import {pageText} from "../sources/webpage";
+import {resolveReportOutcome,isAggregatorSourceType,pageStatesCancellation} from "../reports";
 import {quarantineReasons,autoFix} from "./quarantine";
 import {healRecordPhoto,MAX_PHOTO_HEALS_PER_SOURCE} from "../photoBackfill";
 import {ensureSchema} from "../schema";
@@ -86,6 +89,62 @@ export function staleSweepAllowed(accepted:number,activeRows:number):boolean{
  return true;
 }
 
+// ---- Listing reports: force re-verify + automatic resolution (Pedro's process, Dec 31, 2026) ----
+// A signed-in reader's "report something wrong" never changes a listing by itself. When a source
+// with open reports runs, the reported events are genuinely re-read — their cached readings are
+// dropped first, below — and after the run each report is settled from what the run found, by
+// the rules in lib/reports.ts (resolveReportOutcome). A report must never break ingestion:
+// every step here is best-effort and swallows its own failures.
+type OpenReport={id:number;event_id:number;reason:string;title:string;city:string|null;local_date:unknown;source_url:string|null;official_url:string|null;start_at:unknown;end_at:unknown;venue_id:number|null;price_text:string|null;is_free:boolean|null;image_url:string|null};
+async function openReportsForSource(sourceId:number):Promise<OpenReport[]>{
+ try{
+  const {rows}=await db.query(`select r.id,r.event_id,r.reason,e.title,e.city,e.local_date,e.source_url,e.official_url,e.start_at,e.end_at,e.venue_id,e.price_text,e.is_free,e.image_url
+   from event_reports r join events e on e.id=r.event_id
+   where r.kind='listing' and r.status='open' and e.source_id=$1`,[sourceId]);
+  return rows as OpenReport[];
+ }catch{return[]}
+}
+/** Drop the cached readings of the reported events, so this run reads them fresh instead of
+ *  serving the saved reading: an Instagram post's extraction and a listing page's reading both
+ *  live in social_posts under the page/post URL (the events' source_url / official_url), and
+ *  the official-page look-up lives in event_details under slug(title)|date|slug(city). */
+async function bustReportReadCaches(reports:OpenReport[]){
+ const urls=[...new Set(reports.flatMap(r=>[r.source_url,r.official_url]).filter((x):x is string=>!!x))];
+ if(urls.length)await db.query("delete from social_posts where permalink=any($1)",[urls]).catch(()=>{});
+ const day=(d:unknown)=>d instanceof Date?d.toISOString().slice(0,10):String(d).slice(0,10);
+ const keys=reports.map(r=>`${slug(r.title)}|${day(r.local_date)}|${slug(r.city||"")}`);
+ if(keys.length)await db.query("delete from event_details where key=any($1)",[keys]).catch(()=>{});
+}
+/** The listing fields a re-read could correct; compared before/after the run to tell a fix
+ *  from a mere re-check. */
+const reportSnapshot=(r:{start_at:unknown;end_at:unknown;venue_id:number|null;price_text:string|null;is_free:boolean|null;image_url:string|null})=>
+ [r.start_at?new Date(r.start_at as any).getTime():0,r.end_at?new Date(r.end_at as any).getTime():0,r.venue_id??0,r.price_text||"",r.is_free?"free":"paid",r.image_url||""].join("|");
+/** For a 'Cancelled' report only: does the event's official page itself state a cancellation?
+ *  A page that can't be read states nothing — the report then settles (or not) on absence. */
+async function officialPageStatesCancellation(url:string):Promise<boolean>{
+ try{
+  const r=await fetchRetry(url,{headers:{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36","Accept":"text/html,*/*;q=0.8"},cache:"no-store"},1,15000);
+  if(!r.ok)return false;
+  return pageStatesCancellation(pageText(await r.text()));
+ }catch{return false}
+}
+async function resolveReportsAfterRun(s:EventSource,reports:OpenReport[],runStarted:Date,readComplete:boolean){
+ for(const r of reports){
+  try{
+   const now=(await db.query("select status,start_at,end_at,venue_id,price_text,is_free,image_url,last_verified_at,official_url from events where id=$1",[r.event_id])).rows[0];
+   const close=async(status:string,detail:string)=>{await db.query("update event_reports set status=$1,resolved_at=now(),resolution=$2 where id=$3 and status='open'",[status,detail,r.id])};
+   if(!now){await close("inconclusive","The listing no longer exists.");continue}
+   const reVerified=!!now.last_verified_at&&new Date(now.last_verified_at)>=runStarted;
+   const changed=reVerified&&reportSnapshot(now)!==reportSnapshot(r);
+   let cancellationConfirmed=false;
+   if(!reVerified&&r.reason==="Cancelled"&&now.official_url)cancellationConfirmed=await officialPageStatesCancellation(now.official_url);
+   const outcome=resolveReportOutcome({reVerified,changed,readComplete,aggregator:isAggregatorSourceType(s.type),runProtected:!!now.end_at&&new Date(now.end_at)>=runStarted,cancellationConfirmed});
+   if(outcome.deactivate)await db.query("update events set status='stale',updated_at=now() where id=$1 and status='active'",[r.event_id]);
+   await close(outcome.status,outcome.status==="checked_fixed"?"Re-read from the source; the listing was updated.":outcome.status==="checked_no_change"?"Re-read from the source; it matches the listing.":outcome.status==="confirmed_removed"?(cancellationConfirmed?"The official page states the event is cancelled.":"The source no longer lists it."):"The re-check could not settle it; the listing stays up.");
+  }catch{/* one report's resolution never fails the run */}
+ }
+}
+
 /** Ingest one source. `getRaw` fetches its records (or returns records fetched elsewhere). */
 export async function runSource(s:EventSource,getRaw:()=>Promise<EventRecord[]>):Promise<SourceSummary>{
  await ensureSchema();
@@ -93,6 +152,10 @@ export async function runSource(s:EventSource,getRaw:()=>Promise<EventRecord[]>)
  let found=0,accepted=0,quarantined=0,rejected=0;
  try{
   const runStarted=new Date();
+  // Events with an open reader report are re-read fresh this run (their cached readings are
+  // dropped first) and their reports settled after the persist step, below.
+  const openReports=await openReportsForSource(sourceId);
+  if(openReports.length)await bustReportReadCaches(openReports);
   const raw=await getRaw();
   found=raw.length;
   // An Instagram account with no upcoming events is normal; a calendar feed returning nothing usually means it broke.
@@ -138,11 +201,14 @@ export async function runSource(s:EventSource,getRaw:()=>Promise<EventRecord[]>)
   // Only a successful refresh may mark this source's older events as stale — and
   // only a complete one: a degraded read skips the sweep (and says so) instead of
   // switching off everything it failed to re-read.
+  let sweepOk=false;
   if(accepted>0){
    const activeRows=(await db.query("select count(*)::int as n from events where source_id=$1 and status='active'",[sourceId])).rows[0]?.n??0;
-   if(staleSweepAllowed(accepted,activeRows))await db.query(STALE_SWEEP_SQL,[sourceId,runStarted]);
+   sweepOk=staleSweepAllowed(accepted,activeRows);
+   if(sweepOk)await db.query(STALE_SWEEP_SQL,[sourceId,runStarted]);
    else console.log(`ingestion ${s.name}: stale sweep skipped — degraded read (accepted ${accepted} of ${activeRows} active rows)`);
   }
+  if(openReports.length)await resolveReportsAfterRun(s,openReports,runStarted,sweepOk);
   await db.query("update ingestion_runs set finished_at=now(),status='success',records_found=$1,records_accepted=$2,records_rejected=$3 where id=$4",[found,accepted,rejected,runId]);
   await applyCardFixes(sourceId).catch(()=>{});   // fixes set by hand (a card's real page, its registration) outlive every re-read
   await db.query("update sources set last_success_at=now(),last_error=null,updated_at=now() where id=$1",[sourceId]);
