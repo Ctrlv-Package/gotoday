@@ -63,6 +63,29 @@ export function isDailyOffering(item:EventRecord,daily:Set<string>,sourceName:st
  return !/librar/i.test(sourceName||"")&&daily.has(dailyKey(item.title,item.venue))&&!/ticketmaster/i.test(platform||"");
 }
 
+/** The post-run stale sweep: rows of this source that this run did not re-verify go
+ *  'stale' (public pages only read 'active'). The end_at guard is Pedro's rule
+ *  (Dec 30, 2026): a row whose run has not ended — its end_at is at or after the
+ *  run's start — is NEVER staled by a missed check-in; only its end date passing,
+ *  or an explicit cancellation, retires it. (Christmas Wonderland, db-11033470: the
+ *  fair ran to Jan 3, but a Dec 30 sweep switched its listings off and its page
+ *  became "Event unavailable" while the fair was still on.) */
+export const STALE_SWEEP_SQL=`update events set status='stale',updated_at=now() where source_id=$1 and status='active' and last_verified_at < $2 and not (end_at is not null and end_at >= $2)`;
+
+/** Whether this run's stale sweep may fire at all. `accepted` is how many records
+ *  this run actually re-verified; `activeRows` is how many active rows the source
+ *  holds. A run that re-verified fewer than half of a source's active rows only
+ *  read part of the source — a degraded read (e.g. the AI reader's daily quota
+ *  ran out mid-run and the read collapsed) — so "not seen this run" must not be
+ *  read as "gone": the sweep is skipped and the source's listings stay as they
+ *  were. The >3 floor mirrors the zero-records guard in runSource: a small source
+ *  is allowed to shrink on a healthy read. */
+export function staleSweepAllowed(accepted:number,activeRows:number):boolean{
+ if(accepted<=0)return false;
+ if(activeRows>3&&accepted<activeRows/2)return false;
+ return true;
+}
+
 /** Ingest one source. `getRaw` fetches its records (or returns records fetched elsewhere). */
 export async function runSource(s:EventSource,getRaw:()=>Promise<EventRecord[]>):Promise<SourceSummary>{
  await ensureSchema();
@@ -112,8 +135,14 @@ export async function runSource(s:EventSource,getRaw:()=>Promise<EventRecord[]>)
   for(let i=0;i<good.length;i+=5){const batch=good.slice(i,i+5);
    await Promise.all(batch.map(async e=>{const g=autoFix(await geocodeEvent(e)),reasons=quarantineReasons(g);
     if(reasons.length)quarantined++;else accepted++;await saveEvent(sourceId,g,s.timezone||DEFAULT_TZ,reasons.length?reasons.join(","):null)}))}
-  // Only a successful refresh may mark this source's older events as stale.
-  if(accepted>0)await db.query("update events set status='stale',updated_at=now() where source_id=$1 and status='active' and last_verified_at < $2",[sourceId,runStarted]);
+  // Only a successful refresh may mark this source's older events as stale — and
+  // only a complete one: a degraded read skips the sweep (and says so) instead of
+  // switching off everything it failed to re-read.
+  if(accepted>0){
+   const activeRows=(await db.query("select count(*)::int as n from events where source_id=$1 and status='active'",[sourceId])).rows[0]?.n??0;
+   if(staleSweepAllowed(accepted,activeRows))await db.query(STALE_SWEEP_SQL,[sourceId,runStarted]);
+   else console.log(`ingestion ${s.name}: stale sweep skipped — degraded read (accepted ${accepted} of ${activeRows} active rows)`);
+  }
   await db.query("update ingestion_runs set finished_at=now(),status='success',records_found=$1,records_accepted=$2,records_rejected=$3 where id=$4",[found,accepted,rejected,runId]);
   await applyCardFixes(sourceId).catch(()=>{});   // fixes set by hand (a card's real page, its registration) outlive every re-read
   await db.query("update sources set last_success_at=now(),last_error=null,updated_at=now() where id=$1",[sourceId]);
