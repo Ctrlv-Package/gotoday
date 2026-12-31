@@ -577,19 +577,22 @@ export async function fetchInstagram(cfg:InstagramConfig,startDate:string,endDat
  // their time or place go first: enrichment is what rescues them, and without it they do not
  // publish. Soonest first, a few per account per run (each look-up is cached, so the rest are
  // done on later runs). The cap is 8, not 4: the publish gate makes enrichment load-bearing,
- // and a cached look-up costs nothing the second time; the paid web search stays off by default.
+ // and a cached look-up costs nothing the second time; the paid web search is on by default (EVENT_DETAILS_WEB_SEARCH=off turns it off).
  const isRoundup=ROUNDUP_USERNAMES.has(cfg.username);
  const missing=(x:EventRecord)=>(!x.time&&!x.allDay)||(isRoundup&&!x.city&&x.venue===cfg.venue)?0:1;
  const thin=out.filter(e=>needsVenueLookup(e,isRoundup,cfg.venue)).sort((a,b)=>missing(a)-missing(b)||a.date.localeCompare(b.date)).slice(0,Number(process.env.EVENT_DETAILS_PER_ACCOUNT||8));
  for(const e of thin){
   if(spent()>210e3)break;
   try{
-   // Free first: the sites the post links to and the account's own website. The paid web search only
-   // runs if EVENT_DETAILS_WEB_SEARCH=on is set in Vercel (off by default).
+   // Free first: the sites the post links to and the account's own website. The paid web search
+   // runs by default — it is part of how thin events get verified details — and
+   // EVENT_DETAILS_WEB_SEARCH=off is the deliberate kill switch. (It used to be opt-in,
+   // =on set in Vercel, and the flag never made it to the Hetzner box, so detail
+   // enrichment has run cache-only since the move.)
    const post=found.find(f=>`${cfg.idPrefix}-${slug(f.title)}-${f.date}`===e.id)?.post;
    let d=await freeLookup({title:e.title,date:e.date,city:cfg.city,sites:[...captionSites(post?.caption||""),...(website?[website]:[])]});
-   // Already-paid look-ups are still used from the cache; new ones only when switched on.
-   if(!d)d=await lookupDetails({title:e.title,date:e.date,city:cfg.city,place:e.venue!==cfg.venue?e.venue:undefined,account:cfg.username},process.env.EVENT_DETAILS_WEB_SEARCH!=="on");
+   // Already-paid look-ups are still used from the cache; new ones run unless switched off.
+   if(!d)d=await lookupDetails({title:e.title,date:e.date,city:cfg.city,place:e.venue!==cfg.venue?e.venue:undefined,account:cfg.username},process.env.EVENT_DETAILS_WEB_SEARCH==="off");
    if(!d)continue;
    applyDetailsToRecord(e,d,cfg.venue);
   }catch(err:any){console.log(`event details ${e.title}: ${err?.message||err}`)}
