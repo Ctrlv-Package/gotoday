@@ -43,3 +43,27 @@ test("a single post still falls back to its caption, and an earlier reading alwa
  assert.deepEqual(fallbackForUnread(true,prev,()=>captionOnly(pagePost())),prev);
  assert.deepEqual(fallbackForUnread(false,prev,()=>captionOnly(pagePost())),prev);
 });
+
+import {readPageText} from "../lib/sources/instagram";
+import {db} from "../lib/db";
+
+test("readPageText: when every configured reader fails, a listing page read throws (no caption scrape)",async()=>{
+ const saved={g:process.env.GEMINI_API_KEY,a:process.env.ANTHROPIC_API_KEY,f:process.env.AI_PAID_FALLBACK};
+ process.env.GEMINI_API_KEY="test-key";process.env.ANTHROPIC_API_KEY="test-key";delete process.env.AI_PAID_FALLBACK;
+ const realFetch=globalThis.fetch,realQuery=(db as any).query;
+ (db as any).query=async()=>({rows:[]});
+ globalThis.fetch=(async(url:string)=>{
+  const u=String(url);
+  if(u.includes("generativelanguage.googleapis.com"))return{ok:false,status:400,json:async()=>({error:{message:"API key not valid"}})} as any;
+  if(u.includes("api.anthropic.com"))return{ok:false,status:400,json:async()=>({error:{message:"Your credit balance is too low"}})} as any;
+  return{ok:false,status:404,json:async()=>({})} as any;
+ }) as any;
+ try{
+  await assert.rejects(readPageText("Fall Festival\nSaturday, December 20, 2026 · 4-8pm\nFun for everyone.","https://example.com/events","Example Hall","Miami, FL"),/listing page cannot be caption-read/);
+ }finally{
+  globalThis.fetch=realFetch;(db as any).query=realQuery;
+  if(saved.g===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=saved.g;
+  if(saved.a===undefined)delete process.env.ANTHROPIC_API_KEY;else process.env.ANTHROPIC_API_KEY=saved.a;
+  if(saved.f===undefined)delete process.env.AI_PAID_FALLBACK;else process.env.AI_PAID_FALLBACK=saved.f;
+ }
+});

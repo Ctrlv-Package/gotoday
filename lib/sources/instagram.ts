@@ -342,11 +342,7 @@ async function paidToday():Promise<number>{
  }
 }
 async function cached(p:Post,venue:string,city:string,roundup=false,allowNew=true,page=false):Promise<Extracted[]>{
- if(!process.env.ANTHROPIC_API_KEY&&!process.env.GEMINI_API_KEY){
-  // A listing page has no caption to scrape: with no AI reader configured, the read has failed.
-  if(page)throw new Error("Cannot read a listing page: no AI reader is configured (GEMINI_API_KEY / ANTHROPIC_API_KEY)");
-  return captionOnly(p);   // don't cache the weaker caption-only reading
- }
+ if(!process.env.ANTHROPIC_API_KEY&&!process.env.GEMINI_API_KEY)return captionOnly(p);   // don't cache the weaker caption-only reading. No reader configured at all is the documented captions-only mode; a CONFIGURED reader that fails (the NoCredit paths below) is the failure a listing-page read must not survive.
  let prev:Extracted[]|null=null;   // an earlier reading, kept if a new one can't be done today
  const id=`${p.id}:v8`;   // bump when the reading logic changes, so posts are read again (v8: itemized lists transcribed into summary; v7: allDay + coverShowsEvent fields)
  const {rows}=await db.query("select extracted from social_posts where id=$1",[id]);
@@ -620,8 +616,8 @@ export async function fetchInstagram(cfg:InstagramConfig,startDate:string,endDat
 /** Read a plain web page (a parish festival page, a club's events page) with the same AI reader as Instagram posts:
  *  its visible text is the "caption", read as a round-up so every dated event on it is listed. The reading is saved
  *  under the text's fingerprint, so the AI only runs again when the page changes.
- *  A page read that no reader can complete THROWS (see fallbackForUnread): a listing
- *  page is never caption-scraped. */
+ *  A page read whose configured reader fails THROWS (see fallbackForUnread): a listing
+ *  page is never caption-scraped after a failed read. */
 export async function readPageText(text:string,url:string,venue:string,city:string):Promise<Extracted[]>{
  let h=2166136261;for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);
  const p:Post={id:`page3:${(h>>>0).toString(36)}:${text.length}`,caption:text,media_type:"TEXT",permalink:url,timestamp:new Date().toISOString()};
