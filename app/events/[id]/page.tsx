@@ -9,6 +9,8 @@ import FollowButton from "../../components/FollowButton";
 import LoveButton from "../../components/LoveButton";
 import TrustRow from "../../components/TrustRow";
 import {loveStatsFor} from "../../../lib/love";
+import LiveVote from "../../components/LiveVote";
+import {publicVerdict,voteWindow,lastTimeVerdict,topTags} from "../../../lib/votes";
 import {currentUser} from "../../../lib/auth";
 import {db} from "../../../lib/db";
 import {seriesOf,followable} from "../../../lib/series";
@@ -84,6 +86,22 @@ export default async function EventPage({params}:{params:Promise<{id:string}>}){
  const saveCount=Number((await db.query("select count(*)::int as n from saved_events where event_id=$1",[e.id]).catch(()=>({rows:[{n:0}]}))).rows[0]?.n||0);
  const followCount=series?Number((await db.query("select count(*)::int as n from follows where series_id=$1",[series]).catch(()=>({rows:[{n:0}]}))).rows[0]?.n||0):0;
  const userLoved=!!(user&&(await db.query("select 1 from event_love where user_id=$1 and (event_id=$2 or series_id=$3)",[user.id,e.id,series]).catch(()=>({rowCount:0}))).rowCount);
+ // Live "worth it" verdicts (lib/votes.ts): this occurrence's public verdict — null
+ // until 3 people have voted, so the counts never reach the page below that — the
+ // tags voters picked most, your own vote, and, for a returning event with no public
+ // verdict of its own yet, the last edition's ("Last time: …").
+ const voteAgg=(await db.query("select vote,count(*)::int as n from event_votes where event_id=$1 group by vote",[e.id]).catch(()=>({rows:[]}))).rows;
+ let vUp=0,vDown=0;for(const r of voteAgg){if(Number(r.vote)===1)vUp=Number(r.n);else if(Number(r.vote)===-1)vDown=Number(r.n)}
+ const verdict=publicVerdict(vUp,vDown);
+ const voteTagCounts=verdict?(await db.query("select unnest(tags) as tag,count(*)::int as n from event_votes where event_id=$1 group by tag order by n desc",[e.id]).catch(()=>({rows:[]}))).rows:[];
+ const yourVoteRow=user?(await db.query("select vote,tags from event_votes where user_id=$1 and event_id=$2",[user.id,e.id]).catch(()=>({rows:[]}))).rows[0]:null;
+ const votePhase=voteWindow({start:e.start,end:e.end,tz:e.tz},new Date()).phase;
+ let lastTime:{pct:number;total:number}|null=null;
+ if(series&&!verdict){
+  const past=(await db.query("select event_id,event_date::text as event_date,sum(case when vote=1 then 1 else 0 end)::int as up,sum(case when vote=-1 then 1 else 0 end)::int as down from event_votes where series_id=$1 and event_id<>$2 and event_date<$3::date group by event_id,event_date",[series,e.id,startDate]).catch(()=>({rows:[]}))).rows;
+  const lt=lastTimeVerdict(past.map((r:any)=>({event_id:Number(r.event_id),event_date:String(r.event_date),up:Number(r.up),down:Number(r.down)})),e.id);
+  if(lt)lastTime={pct:lt.pct,total:lt.total};
+ }
  const regFull=/full/i.test(e.registrationText||"");
  // A ticket sale goes dead once the show starts (Ticketmaster stops online sales at
  // showtime), so a ticketed event that is on right now gets a label, not a buy button —
@@ -149,6 +167,7 @@ export default async function EventPage({params}:{params:Promise<{id:string}>}){
      <div className="ctaFollow">
       {canFollow&&<FollowButton id={`db-${e.id}`} signedIn={!!user} initial={following}/>}
       <LoveButton id={`db-${e.id}`} signedIn={!!user} initial={userLoved}/>
+      <LiveVote id={`db-${e.id}`} signedIn={!!user} phase={votePhase} verdict={verdict} topTags={topTags(voteTagCounts.map((r:any)=>({tag:String(r.tag),n:Number(r.n)})))} yourVote={yourVoteRow?{vote:Number(yourVoteRow.vote),tags:Array.isArray(yourVoteRow.tags)?yourVoteRow.tags:[]}:null} lastTime={lastTime}/>
       <ReportButton kind="listing" id={e.id}/>
      </div>
      <p className="ctaHelp">♡ <b>{t("Save")}</b> {t("keeps it in My GoToday — saving never adds anything to your calendar")}{!ended?<> · 📅 <b>{t("Calendar")}</b> {t("adds the date you pick to your calendar")}</>:null}{canFollow?<> · 🔔 <b>{t("Remind me next year")}</b> {t("gets you next year's date as soon as it's announced")}</>:null}{<> · ♥ <b>{t("Loved it")}</b> {t("says you've been and it was great — it counts toward the event's \"Worth going\" tag")}</>}</p>

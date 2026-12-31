@@ -476,6 +476,18 @@ export const ES:Record<string,string>={
 "subscribe once in Google or Apple Calendar and the events you add to your calendar appear there by themselves.": "suscríbete una vez en Google o Apple Calendar y los eventos que agregues a tu calendario aparecerán ahí solos.",
 "Tap the ♡ on any event to save it — saving asks you to sign in (it's free), so your events are here on every device, not just this browser.": "Toca el ♡ en cualquier evento para guardarlo: guardar te pide iniciar sesión (es gratis), para que tus eventos estén aquí en todos tus dispositivos, no solo en este navegador.",
 "This link is private to you. Anyone with it can see the events in your GoToday calendar, so don't post it publicly.": "Este enlace es privado. Cualquiera que lo tenga puede ver los eventos de tu calendario de GoToday, así que no lo publiques.",
+"There now? Is it worth it?": "¿Estás ahí ahora? ¿Vale la pena?",
+"Worth it": "Vale la pena",
+"Not worth it": "No vale la pena",
+"{up} of {total} there say worth it": "{up} de {total} personas allí dicen que vale la pena",
+"{pct}% said worth it · {total} votes": "El {pct}% dijo que vale la pena · {total} votos",
+"Last time: {pct}% said worth it": "La última vez: el {pct}% dijo que vale la pena",
+"Packed": "Abarrotado",
+"Long lines": "Filas largas",
+"Kids love it": "A los niños les encanta",
+"Boring": "Aburrido",
+"Sign in to say whether it's worth it": "Inicia sesión para decir si vale la pena",
+"Sign in to say whether this event is worth it while it's on. The verdict only shows once a few people there have weighed in.": "Inicia sesión para decir si este evento vale la pena mientras está ocurriendo. El veredicto solo se muestra cuando varias personas que están allí han opinado.",
 
 };
 export const RU:Record<string,string>={
@@ -954,5 +966,17 @@ export const RU:Record<string,string>={
 "subscribe once in Google or Apple Calendar and the events you add to your calendar appear there by themselves.": "подпишитесь один раз в Google или Apple Календаре — и события, которые вы добавляете в календарь, будут появляться там сами.",
 "Tap the ♡ on any event to save it — saving asks you to sign in (it's free), so your events are here on every device, not just this browser.": "Нажмите ♡ на любом событии, чтобы сохранить его: сохранение попросит вас войти (это бесплатно), чтобы ваши события были здесь на каждом устройстве, а не только в этом браузере.",
 "This link is private to you. Anyone with it can see the events in your GoToday calendar, so don't post it publicly.": "Эта ссылка только для вас. Любой, у кого она есть, может видеть события в вашем календаре GoToday, поэтому не публикуйте её.",
+"There now? Is it worth it?": "Вы сейчас там? Оно того стоит?",
+"Worth it": "Того стоит",
+"Not worth it": "Не стоит",
+"{up} of {total} there say worth it": "{up} из {total} на месте говорят, что оно того стоит",
+"{pct}% said worth it · {total} votes": "{pct}% сказали, что оно того стоит · голосов: {total}",
+"Last time: {pct}% said worth it": "В прошлый раз: {pct}% сказали, что оно того стоит",
+"Packed": "Очень людно",
+"Long lines": "Длинные очереди",
+"Kids love it": "Детям нравится",
+"Boring": "Скучно",
+"Sign in to say whether it's worth it": "Войдите, чтобы сказать, стоит ли оно того",
+"Sign in to say whether this event is worth it while it's on. The verdict only shows once a few people there have weighed in.": "Войдите, чтобы сказать, стоит ли это событие того, пока оно идёт. Вердикт показывается только после того, как выскажутся несколько человек на месте.",
 
 };

@@ -12,6 +12,7 @@ import { bestPicture } from "../../../lib/pictures";
 import { choosePlace } from "../../../lib/places";
 import { sameEvent, familyPictures, familyKey, shareProductionEvidence } from "../../../lib/copies";
 import { loveStatsFor } from "../../../lib/love";
+import { eventsCacheKey, eventsCacheGet, eventsCacheSet } from "../../../lib/eventsCache";
 import { sameEventCard, words, town } from "../../../lib/sameCard";
 import { stockPicture } from "../../../lib/stockPhotos";
 import { existingImageKeys } from "../../../lib/images";
@@ -86,6 +87,27 @@ export function mergeCopy(keep:any,other:any){
 }
 
 export async function GET(request:NextRequest){
+ // The finished answer is kept in memory for a minute (lib/eventsCache.ts): the same
+ // search inside the minute skips the whole pipeline below. Serving it to anyone is
+ // safe because this route's answer is the same for every visitor — it never reads
+ // the session. The counts it carries are totals across everyone (how many people
+ // saved an event), never the requesting person's own state; your saves, loves and
+ // votes load separately through /api/me and the page merges them in. If per-user
+ // fields ever join this payload, this cache must go, or be keyed by user.
+ const key=eventsCacheKey(request.nextUrl.searchParams);
+ const hit=eventsCacheGet(key) as {body:any;cacheControl:string|null}|null;
+ if(hit)return NextResponse.json(hit.body,hit.cacheControl?{headers:{"cache-control":hit.cacheControl}}:undefined);
+ const built=await buildEventsResponse(request);
+ if(built.cacheable)eventsCacheSet(key,{body:built.body,cacheControl:built.cacheControl});
+ return NextResponse.json(built.body,built.cacheControl?{headers:{"cache-control":built.cacheControl}}:undefined);
+}
+
+/** One search's answer, built by the full dedup/picture pipeline. Split from GET so
+ *  the finished body can be cached as a whole. `cacheable` is false for the one
+ *  answer that must never be replayed: a ZIP lookup that failed because the lookup
+ *  service didn't answer — caching that would stretch a momentary hiccup into a
+ *  minute of "unavailable" for that ZIP. */
+async function buildEventsResponse(request:NextRequest):Promise<{body:any;cacheable:boolean;cacheControl:string|null}>{
  const p=request.nextUrl.searchParams,postalCode=p.get("postalCode")||"33326",radius=Math.min(100,Math.max(1,Number(p.get("radius"))||25)),range=p.get("range")||"today";
  const clientToday=p.get("today"),today=clientToday&&/^\d{4}-\d{2}-\d{2}$/.test(clientToday)?clientToday:todayIn(DEFAULT_TZ);
  // Number(null) is 0, so only parse coordinates that were actually sent.
@@ -95,10 +117,10 @@ export async function GET(request:NextRequest){
  if(!Number.isFinite(lat)||!Number.isFinite(lng)||(lat===0&&lng===0)){
   const z=await zipCoords(postalCode);usedZip=z.ok;
   // Not a real US ZIP (e.g. 00000, 99999): say so instead of showing some other area's events.
-  if(!z.ok&&z.reason==="bad")return NextResponse.json({invalidZip:true,events:[],coverage:{covered:true}});
+  if(!z.ok&&z.reason==="bad")return{body:{invalidZip:true,events:[],coverage:{covered:true}},cacheable:true,cacheControl:null};
   // The lookup service didn't answer: say that too — never silently fall back to
   // Sunrise FL coordinates and show another area's events with no warning.
-  if(!z.ok)return NextResponse.json({zipLookupFailed:true,events:[],coverage:{covered:true}});
+  if(!z.ok)return{body:{zipLookupFailed:true,events:[],coverage:{covered:true}},cacheable:false,cacheControl:null};
   [lat,lng]=z.coords;
  }
  const w=windowDates(range,today);
@@ -301,7 +323,8 @@ export async function GET(request:NextRequest){
  const localCount=events.filter((e:any)=>e.source!=="Ticketmaster").length;
  // No results: tell the page whether that's "nothing this day" or "we're not in this area yet".
  const coverage=events.length?{covered:true}:{covered:await covered(lat,lng,today),place:usedZip?zipPlaceName(postalCode)||null:null};
- // Same search within 10 minutes is answered from Vercel's cache, not the database (keeps the free database tier happy).
+ // (Answers are cached for a minute by GET above — there is no Vercel edge cache in
+ // front of the box anymore; the s-maxage below now only speaks to any future CDN.)
  // Favorites (popular=1): how many people saved each card (any of its copies); the most-loved come first on the page.
  if(popular&&events.length){
   const ids=[...new Set(events.flatMap((e:any)=>e._ids||[]))];
@@ -328,7 +351,7 @@ export async function GET(request:NextRequest){
  }
  // Trust row (cards + detail): saves, follows and loves for every card, from the rows already
  // stored. Love counts are grouped by (event, family, year) so one tap is never counted twice.
- // Counts ride the route's 10-minute cache, like the rest of the listing data.
+ // Counts ride the route's one-minute cache, like the rest of the listing data.
  if(events.length){
   const ids=[...new Set(events.flatMap((e:any)=>e._ids||[]))],series=[...new Set(events.flatMap((e:any)=>e._series||[]))];
   const [sv,fo,lv]=await Promise.all([
@@ -348,5 +371,6 @@ export async function GET(request:NextRequest){
   }
  }
  for(const e of events as any[]){delete e._ids;delete e._sources;delete e._likes;delete e._series}
- return NextResponse.json({coverage,events:events.slice(0,2000).map((e:any)=>{const d=cleanStaleDates(e.desc,e.date);return{...e,desc:d.length>320?d.slice(0,317)+"…":d}}),range,startDate:w.startDate,endDate:w.endDate,center:[lat,lng],radius,q:qRaw||undefined,localCount,ticketmasterCount:events.length-localCount,total:events.length},{headers:{"cache-control":"public, s-maxage=600, stale-while-revalidate=1800"}});
+ const body={coverage,events:events.slice(0,2000).map((e:any)=>{const d=cleanStaleDates(e.desc,e.date);return{...e,desc:d.length>320?d.slice(0,317)+"…":d}}),range,startDate:w.startDate,endDate:w.endDate,center:[lat,lng],radius,q:qRaw||undefined,localCount,ticketmasterCount:events.length-localCount,total:events.length};
+ return{body,cacheable:true,cacheControl:"public, s-maxage=600, stale-while-revalidate=1800"};
 }
