@@ -15,6 +15,7 @@ export default async function SignIn({searchParams}:{searchParams:Promise<Record
  const why=t(p.why==="save"?"Sign in to save this event to My GoToday, so it's there on all your devices. Saving never adds anything to your calendar — that's a separate button, only when you tap it."
   :p.why==="follow"?"Sign in so we can remind you when this event is back next year. We'll add next year's date to My GoToday and your GoToday calendar as soon as it's announced."
   :p.why==="love"?"Sign in to say you loved it — it counts toward the event's \"Worth going\" tag."
+  :p.why==="report"?"Sign in to report what's wrong with this event. The event stays up — we re-check it against its source, and only fix or remove it if the source confirms something is wrong."
   :"Keep your saved events on all your devices, get reminded when your favorite events come back next year, and get a personal calendar that fills itself.");
  const mode=p.mode==="signup"?"signup":p.mode==="forgot"?"forgot":"signin";
  const withNext=(q:string)=>`${q}${q.includes("?")?"&":"?"}next=${encodeURIComponent(next)}`;

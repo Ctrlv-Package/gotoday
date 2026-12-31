@@ -149,6 +149,7 @@ export default async function EventPage({params}:{params:Promise<{id:string}>}){
      <div className="ctaFollow">
       {canFollow&&<FollowButton id={`db-${e.id}`} signedIn={!!user} initial={following}/>}
       <LoveButton id={`db-${e.id}`} signedIn={!!user} initial={userLoved}/>
+      <ReportButton kind="listing" id={e.id}/>
      </div>
      <p className="ctaHelp">♡ <b>{t("Save")}</b> {t("keeps it in My GoToday — saving never adds anything to your calendar")}{!ended?<> · 📅 <b>{t("Calendar")}</b> {t("adds the date you pick to your calendar")}</>:null}{canFollow?<> · 🔔 <b>{t("Remind me next year")}</b> {t("gets you next year's date as soon as it's announced")}</>:null}{<> · ♥ <b>{t("Loved it")}</b> {t("says you've been and it was great — it counts toward the event's \"Worth going\" tag")}</>}</p>
 
@@ -167,7 +168,6 @@ export default async function EventPage({params}:{params:Promise<{id:string}>}){
      </section>}
 
      <p className="sourceNote">{t("Listed by")} <b>{sourceLabel(e)}</b>. {t("Details can change — check the official page before you go.")}</p>
-     <ReportButton kind="listing" id={e.id}/>
     </div>
    </article>
   </div>
