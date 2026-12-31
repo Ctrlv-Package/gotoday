@@ -18,7 +18,7 @@ export const VOTE_TAGS=[
  {key:"kids-love-it",label:"Kids love it"},
  {key:"boring",label:"Boring"},
 ] as const;
-const TAG_LABELS=new Map<string,string>(VOTE_TAGS.map(t=>[t.key,t.label]));
+const TAG_LABELS=new Map<string,string>(VOTE_TAGS.map((t):[string,string]=>[t.key,t.label]));
 
 /** Keep only the offered tags, once each. Anything else a client sends is dropped. */
 export function cleanVoteTags(input:unknown):string[]{
