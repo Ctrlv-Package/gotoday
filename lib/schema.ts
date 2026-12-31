@@ -147,12 +147,19 @@ const STATEMENTS=[
  `alter table users add column if not exists locked_until timestamptz`,
  `create table if not exists email_tokens(token_hash text primary key,user_id int not null references users(id) on delete cascade,
    purpose text not null,expires_at timestamptz not null,created_at timestamptz default now())`,
- // Visitor reports about event pages ("wrong date", "cancelled", ...). No foreign key on purpose: listings
- // are deleted by the retention cleanup, and a report about a deleted listing is simply history. Reports
- // never change a listing by themselves — an admin reads them and acts.
+ // Reports about event pages ("wrong date", "cancelled", ...). No foreign key on purpose: listings
+ // are deleted by the retention cleanup, and a report about a deleted listing is simply history.
+ // Listing reports (Pedro's process, Dec 31, 2026) carry the reporting user's id and resolve
+ // themselves at the next ingestion run of the event's source — resolved_at + resolution record
+ // how (lib/reports.ts resolveReportOutcome). Community reports stay anonymous (user_id null)
+ // and still wait for an admin, as before.
  `create table if not exists event_reports(id serial primary key,kind text not null,event_id int not null,
    reason text not null,note text, status text not null default 'open',created_at timestamptz default now())`,
  `create index if not exists event_reports_open_idx on event_reports(created_at desc) where status='open'`,
+ `alter table event_reports add column if not exists user_id int`,
+ `alter table event_reports add column if not exists resolved_at timestamptz`,
+ `alter table event_reports add column if not exists resolution text`,
+ `create index if not exists event_reports_open_event_idx on event_reports(event_id) where status='open'`,
  // "Loved it" taps: one row per user per event family. No foreign key on event_id on purpose:
  // retention cleanup deletes old listings, but their loves still count toward the family
  // (like event_reports). series_id null = a one-off with no family. loved_year is the year of
