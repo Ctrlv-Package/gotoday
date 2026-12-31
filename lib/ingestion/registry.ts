@@ -195,6 +195,7 @@ export const SEED_SOURCES:SourceConfig[]=[
  oc("City of Doral","https://www.cityofdoral.com/Events-directory","Doral, FL","doral","miami-dade"),
  oc("City of Sunny Isles Beach","https://www.sibfl.gov/Parks-Recreation/Events/Event-Calendar","Sunny Isles Beach, FL","sib","miami-dade"),
  {name:"Boca Raton Public Library",platform:"libcal",params:{site:"bocalibrary",idPrefix:"brpl",defaultVenue:"Boca Raton Public Library",defaultCity:"Boca Raton, FL"},source_type:"official-city",url:"https://bocalibrary.libcal.com/calendar",priority:90,region:"palm-beach"},
+ {name:"Miami Wonderland",platform:"webpage",params:{url:"https://miamiwonderland.com/calendar-of-events/",city:"Miami, FL",venue:"Tropical Park",address:"7900 SW 40th St, Miami, FL 33155"},source_type:"venue",url:"https://miamiwonderland.com/calendar-of-events/",priority:90,region:"miami-dade"},
  // ---- Orlando area ----
  oc("City of Orlando","https://www.orlando.gov/Events","Orlando, FL","orlando","orlando"),
  oc("City of Kissimmee","https://www.kissimmee.gov/Events-directory","Kissimmee, FL","kissimmee","orlando"),
