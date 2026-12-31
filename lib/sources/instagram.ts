@@ -201,10 +201,11 @@ function parseEvents(text:string,who:string):Extracted[]{
 }
 
 /** Google Gemini's free tier (GEMINI_API_KEY from aistudio.google.com) reads flyers at no cost.
- *  Same prompt and images as Claude. Once a Gemini key is set, a Gemini failure no longer falls
- *  back to paid Claude by default: the post is left uncached, read from its caption for now, and
- *  re-read by Gemini on a later run. Set AI_PAID_FALLBACK=on in Vercel to restore the old
- *  Claude-within-the-daily-budget fallback. Without a Gemini key, Claude is still the reader. */
+ *  Same prompt and images as Claude. When Gemini fails (daily quota used up, busy, bad key),
+ *  the paid Claude reader is the fallback — on by default, within the daily paid cap
+ *  (AI_POSTS_PER_DAY); AI_PAID_FALLBACK=off is the deliberate kill switch. A read no
+ *  reader could complete is left uncached and retried on a later run. Without a Gemini
+ *  key, Claude is still the reader. */
 // Gemini 2.x models are no longer offered to new keys; 3.5 Flash-Lite reads images and has a free tier.
 const GEMINI_MODEL=process.env.GEMINI_MODEL&&!/gemini-2\./.test(process.env.GEMINI_MODEL)?process.env.GEMINI_MODEL:"gemini-3.5-flash-lite";   // pinned: the "gemini-flash-latest" alias points at the newest Flash, whose free quota can be far smaller; 2.5 Flash is the generous-quota model. Override with GEMINI_MODEL in Vercel.
 // Free-tier limits are per model (about 500 readings a day each): when one model's daily limit is used up, the next
@@ -271,9 +272,13 @@ async function extractWithClaude(p:Post,venue:string,city:string,roundup=false,a
  if(process.env.GEMINI_API_KEY){
   try{return{events:await askGemini([...imgs,text]),reader:"gemini"}}
   catch(e:any){console.log(`gemini: ${e?.message||e}`);
-   // A free key is set, so a Gemini failure (quota, busy, bad key) must not silently bill Claude.
+   // Pedro's standing design: Gemini first, the paid Claude reader as the fallback when
+   // Gemini fails, within the daily paid cap (see cached). The fallback is ON by
+   // default; AI_PAID_FALLBACK=off is the deliberate kill switch. (It used to be
+   // opt-in — AI_PAID_FALLBACK=on, set in Vercel — and the flag never made it to
+   // the Hetzner box, so the backup silently never engaged there.)
    // NoCredit leaves the post uncached: it is caption-read for now and retried on a later run.
-   if(process.env.AI_PAID_FALLBACK!=="on")throw new NoCredit(`Gemini reading failed (${e?.message||e}); paid Claude fallback is off — set AI_PAID_FALLBACK=on in Vercel to allow it`)}
+   if(process.env.AI_PAID_FALLBACK==="off")throw new NoCredit(`Gemini reading failed (${e?.message||e}); paid Claude fallback is off (AI_PAID_FALLBACK=off)`)}
  }
  if(!process.env.ANTHROPIC_API_KEY||!allowClaude)throw new NoCredit("no paid reading available");
  try{return{events:await askClaude([...imgs,text]),reader:"claude"}}
@@ -310,6 +315,21 @@ export function captionOnly(p:Post):Extracted[]{
 }
 
 class NoCredit extends Error{}
+
+/** What stands in for a read no reader could complete today (quota or credit exhausted).
+ *  A single post: its earlier reading if it has one, else its caption scrape — one post
+ *  misread for a day is a small, self-healing error. A listing PAGE (readPageText): nothing
+ *  may stand in. The caption scrape of a whole page finds at most one record, and returning
+ *  it would impersonate a successful read of the page — the source's run would "succeed"
+ *  on that one record and its stale sweep would retire every other listing as gone
+ *  (Dec 30, 2026: the Gemini quota ran out, a listing page "read" as one scraped record,
+ *  and the sweep switched off a fair that was still running). A page read that no reader
+ *  completed throws instead, so the run is marked an error and nothing is swept. */
+export function fallbackForUnread(page:boolean,prev:Extracted[]|null,scrape:()=>Extracted[]):Extracted[]{
+ if(prev)return prev;
+ if(page)throw new NoCredit("AI reader unavailable (quota or credit exhausted): a listing page cannot be caption-read");
+ return scrape();
+}
 /** Paid (Claude) reads today, in New York time. Until the reader column exists (it lands with
  *  the first schema run after it was added), fall back to counting every read today — the old,
  *  stricter behaviour — so a missing column never opens unlimited paid reading. */
@@ -321,8 +341,12 @@ async function paidToday():Promise<number>{
   return (await db.query(`select count(*)::int as n from social_posts where created_at>=${dayStart}`)).rows[0]?.n||0;
  }
 }
-async function cached(p:Post,venue:string,city:string,roundup=false,allowNew=true):Promise<Extracted[]>{
- if(!process.env.ANTHROPIC_API_KEY&&!process.env.GEMINI_API_KEY)return captionOnly(p);   // don't cache the weaker caption-only reading
+async function cached(p:Post,venue:string,city:string,roundup=false,allowNew=true,page=false):Promise<Extracted[]>{
+ if(!process.env.ANTHROPIC_API_KEY&&!process.env.GEMINI_API_KEY){
+  // A listing page has no caption to scrape: with no AI reader configured, the read has failed.
+  if(page)throw new Error("Cannot read a listing page: no AI reader is configured (GEMINI_API_KEY / ANTHROPIC_API_KEY)");
+  return captionOnly(p);   // don't cache the weaker caption-only reading
+ }
  let prev:Extracted[]|null=null;   // an earlier reading, kept if a new one can't be done today
  const id=`${p.id}:v8`;   // bump when the reading logic changes, so posts are read again (v8: itemized lists transcribed into summary; v7: allDay + coverShowsEvent fields)
  const {rows}=await db.query("select extracted from social_posts where id=$1",[id]);
@@ -346,10 +370,10 @@ async function cached(p:Post,venue:string,city:string,roundup=false,allowNew=tru
  // fallback never fired once Gemini's free limit was over. It now counts Claude reads only.
  const paid=await paidToday();
  const allowed=paidReadAllowed(paid,cap,!!prev);
- if(!allowed&&!process.env.GEMINI_API_KEY)return prev??captionOnly(p);
+ if(!allowed&&!process.env.GEMINI_API_KEY)return fallbackForUnread(page,prev,()=>captionOnly(p));
  let read:{events:Extracted[];reader:"gemini"|"claude"};
  try{read=await extractWithClaude(p,venue,city,roundup,allowed)}
- catch(e){if(e instanceof NoCredit)return prev??captionOnly(p);throw e}   // not cached: read properly once credit is back
+ catch(e){if(e instanceof NoCredit)return fallbackForUnread(page,prev,()=>captionOnly(p));throw e}   // not cached: read properly once credit is back
  const ev=read.events;
  // The reader returns the price per event, but it can miss one the caption states plainly
  // (Winter Wonderland, Dec 2026: "$24 adults (12+) | $17 children (3-11) …" in the caption,
@@ -595,11 +619,13 @@ export async function fetchInstagram(cfg:InstagramConfig,startDate:string,endDat
 
 /** Read a plain web page (a parish festival page, a club's events page) with the same AI reader as Instagram posts:
  *  its visible text is the "caption", read as a round-up so every dated event on it is listed. The reading is saved
- *  under the text's fingerprint, so the AI only runs again when the page changes. */
+ *  under the text's fingerprint, so the AI only runs again when the page changes.
+ *  A page read that no reader can complete THROWS (see fallbackForUnread): a listing
+ *  page is never caption-scraped. */
 export async function readPageText(text:string,url:string,venue:string,city:string):Promise<Extracted[]>{
  let h=2166136261;for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);
  const p:Post={id:`page3:${(h>>>0).toString(36)}:${text.length}`,caption:text,media_type:"TEXT",permalink:url,timestamp:new Date().toISOString()};
- return cached(p,venue,city,true);
+ return cached(p,venue,city,true,true,true);
 }
 export type {Extracted};
 

@@ -23,7 +23,7 @@ import {placeScore} from "../../../lib/places";
 import {getLang} from "../../../lib/lang-server";
 import {tFor,LOCALE} from "../../../lib/i18n";
 type T=(s:string,v?:Record<string,string|number>)=>string;
-import {loadEvent,loadRelated,fmtDate,fmtTime,timeRange,isAllDay,directionsUrl,mapEmbedUrl,whereText,displayCase,addressLine,venueName,ticketLinkState,type EventDetail} from "../../../lib/event-detail";
+import {loadEvent,liveOccurrenceId,loadRelated,fmtDate,fmtTime,timeRange,isAllDay,directionsUrl,mapEmbedUrl,whereText,displayCase,addressLine,venueName,ticketLinkState,type EventDetail} from "../../../lib/event-detail";
 
 export const dynamic="force-dynamic";
 
@@ -43,7 +43,13 @@ export default async function EventPage({params}:{params:Promise<{id:string}>}){
  const {id}=await params;
  const lang=await getLang(),t=tFor(lang),loc=LOCALE[lang];
  const e=await loadEvent(id);
- if(!e)return <main className="detail"><div className="detailWrap"><Link href="/?fresh=1" className="detailLogo">Go<span>Today</span></Link><h1>{t("Event unavailable")}</h1><p>{t("This event may have ended or been removed.")}</p><Link href="/">{t("Find something else to do →")}</Link></div></main>;
+ if(!e){
+  // A retired copy of an event that is still on (yesterday's date of a fair that runs
+  // all week): send the visitor to the live copy instead of a dead end.
+  const liveId=await liveOccurrenceId(id).catch(()=>null);
+  if(liveId&&`db-${liveId}`!==id)redirect(`/events/db-${liveId}`);
+  return <main className="detail"><div className="detailWrap"><Link href="/?fresh=1" className="detailLogo">Go<span>Today</span></Link><h1>{t("Event unavailable")}</h1><p>{t("This event may have ended or been removed.")}</p><Link href="/">{t("Find something else to do →")}</Link></div></main>;
+ }
  // Events people created on GoToday live on their own page (RSVPs, host details).
  if(e.source==="GoToday Community"&&/\/e\/[\w-]+$/.test(e.officialUrl))redirect(new URL(e.officialUrl).pathname);
  const h=await headers(),origin=`${h.get("x-forwarded-proto")||"https"}://${h.get("host")}`,pageUrl=`${origin}/events/${encodeURIComponent(id)}`;

@@ -68,6 +68,25 @@ export async function loadEvent(id:string):Promise<EventDetail|null>{
  return{...filled,description:cleanStaleDates(filled.description,day)};
 }
 
+/** The live copy of an event whose linked copy has been retired: when the requested
+ *  row is 'stale' but the same event is still on — another occurrence of it (same
+ *  source, same title, same venue: the loadRelated match) is active and current or
+ *  upcoming — that occurrence's id, so the event page can send the visitor there
+ *  instead of a dead end. Only stale rows are rescued: a quarantined or cancelled
+ *  listing stays gone. (Dec 30, 2026: Christmas Wonderland's Dec 29 copy was swept
+ *  while the fair ran to Jan 3, and its shared link showed "Event unavailable".) */
+export async function liveOccurrenceId(id:string):Promise<number|null>{
+ const n=parseId(id);if(!n)return null;
+ await ensureSchema();
+ const {rows}=await db.query("select status,source_id,title,venue_id from events where id=$1 limit 1",[n]);
+ const r=rows[0];
+ if(!r||r.status!=="stale")return null;
+ const sib=await db.query(`select e.id from events e where e.status='active' and e.source_id=$1 and lower(e.title)=lower($2)
+  and e.venue_id is not distinct from $3 and (e.start_at>=now()-interval '3 hours' or (e.end_at is not null and e.end_at>=now()))
+  order by e.start_at limit 1`,[r.source_id,r.title,r.venue_id]);
+ return sib.rows[0]?Number(sib.rows[0].id):null;
+}
+
 export type Related={id:number;title:string;start:Date;venue:string|null;city:string};
 /** Other upcoming dates/locations of the same program, and other events at the same venue. */
 export async function loadRelated(e:EventDetail){
