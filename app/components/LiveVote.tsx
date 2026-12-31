@@ -58,10 +58,16 @@ export default function LiveVote({id,signedIn,phase,verdict,topTags,yourVote,las
      {VOTE_TAGS.map(x=><button key={x.key} type="button" className={`voteTag${tags.includes(x.key)?" on":""}`} aria-pressed={tags.includes(x.key)} disabled={busy} onClick={()=>toggleTag(x.key)}>{t(x.label)}</button>)}
     </div>
     {note&&<p className="followNote" role="status">{note}</p>}
-   </>:<div className="voteBtns">
-    <a className="btn ghost voteBtn" href={signin}>👍 {t("Worth it")}</a>
-    <a className="btn ghost voteBtn" href={signin}>👎 {t("Not worth it")}</a>
-   </div>}
+   </>:<>
+    <div className="voteBtns">
+     <a className="btn ghost voteBtn" href={signin}>👍 {t("Worth it")}</a>
+     <a className="btn ghost voteBtn" href={signin}>👎 {t("Not worth it")}</a>
+    </div>
+    <div className="voteTags">
+     {VOTE_TAGS.map(x=><a key={x.key} className="voteTag" href={signin}>{t(x.label)}</a>)}
+    </div>
+    <p className="followNote">{t("Sign in to cast your vote")}</p>
+   </>}
   </>}
  </div>;
 }

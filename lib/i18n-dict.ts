@@ -488,6 +488,7 @@ export const ES:Record<string,string>={
 "Boring": "Aburrido",
 "Sign in to say whether it's worth it": "Inicia sesión para decir si vale la pena",
 "Sign in to say whether this event is worth it while it's on. The verdict only shows once a few people there have weighed in.": "Inicia sesión para decir si este evento vale la pena mientras está ocurriendo. El veredicto solo se muestra cuando varias personas que están allí han opinado.",
+"Sign in to cast your vote": "Inicia sesión para votar",
 
 };
 export const RU:Record<string,string>={
@@ -978,5 +979,6 @@ export const RU:Record<string,string>={
 "Boring": "Скучно",
 "Sign in to say whether it's worth it": "Войдите, чтобы сказать, стоит ли оно того",
 "Sign in to say whether this event is worth it while it's on. The verdict only shows once a few people there have weighed in.": "Войдите, чтобы сказать, стоит ли это событие того, пока оно идёт. Вердикт показывается только после того, как выскажутся несколько человек на месте.",
+"Sign in to cast your vote": "Войдите, чтобы проголосовать",
 
 };
