@@ -7,6 +7,7 @@ import {fetchRetry} from "../http";
 import {pageText} from "../sources/webpage";
 import {resolveReportOutcome,isAggregatorSourceType,pageStatesCancellation} from "../reports";
 import {quarantineReasons,autoFix} from "./quarantine";
+import {selfResolveSource} from "./selfResolve";
 import {healRecordPhoto,MAX_PHOTO_HEALS_PER_SOURCE} from "../photoBackfill";
 import {ensureSchema} from "../schema";
 import {validationErrors} from "./validate";
@@ -48,6 +49,11 @@ export async function saveEvent(sourceId:number,e:EventRecord,tz:string,quaranti
  const start=zonedToUtc(e.date,e.time,tz),end=e.endTime?zonedToUtc(e.date,e.endTime,tz):null;await db.query(`insert into events(source_id,external_id,title,description,start_at,end_at,venue_id,city,category,genre,event_type,tags,is_free,is_family_friendly,is_kids_activity,price_text,image_url,official_url,source_url,fingerprint,age_min,age_max,registration_url,registration_text,recurrence,timezone,local_date,latitude,longitude,status,confidence,quarantine_reason,good_to_know,free_assumed,last_verified_at,updated_at)
 values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$35,$36,now(),now())
 on conflict(fingerprint) do update set title=excluded.title,description=case when $34 and (excluded.description is null or excluded.description ~* '^official .* event\.$' or length(excluded.description)<40) and length(coalesce(events.description,''))>length(coalesce(excluded.description,'')) then events.description else excluded.description end,start_at=excluded.start_at,end_at=excluded.end_at,venue_id=case when $33 and events.venue_id is not null then events.venue_id else excluded.venue_id end,city=excluded.city,category=excluded.category,genre=excluded.genre,event_type=excluded.event_type,tags=excluded.tags,is_free=case when $34 and excluded.price_text is null and events.price_text is not null then events.is_free else excluded.is_free end,price_text=case when $34 then coalesce(excluded.price_text,events.price_text) else excluded.price_text end,image_url=${IMAGE_UPSERT},official_url=excluded.official_url,source_url=excluded.source_url,age_min=excluded.age_min,age_max=excluded.age_max,registration_url=excluded.registration_url,registration_text=excluded.registration_text,recurrence=excluded.recurrence,timezone=excluded.timezone,local_date=excluded.local_date,latitude=case when $33 and events.venue_id is not null then events.latitude else excluded.latitude end,longitude=case when $33 and events.venue_id is not null then events.longitude else excluded.longitude end,is_family_friendly=excluded.is_family_friendly,is_kids_activity=excluded.is_kids_activity,last_verified_at=now(),updated_at=now(),status=excluded.status,quarantine_reason=excluded.quarantine_reason,good_to_know=case when $34 then coalesce(excluded.good_to_know,events.good_to_know) else excluded.good_to_know end,free_assumed=excluded.free_assumed`,[sourceId,e.id,e.title,e.desc||null,start,end&&end>start?end:null,v,e.city||null,e.category||null,e.genre||null,e.eventType||classifyEventType(e)||"unknown",e.tags||[],!!e.isFree,(e.tags||[]).some(x=>/family/i.test(x)),(e.tags||[]).includes("Kids"),e.priceText||null,e.image||null,e.url,e.sourceUrl||null,fingerprint,e.ageMin??null,e.ageMax??null,e.registrationUrl||null,e.registrationText||null,e.recurrence||null,tz,e.date,pt?.latitude??null,pt?.longitude??null,status,status==="quarantine"?0:100,quarantine||null,genericVenue(e),!/ · instagram$/i.test(String(e.source||"")),e.goodToKnow||null,!!e.freeAssumed]);
+ // Hold age for the self-resolve auto-reject (lib/ingestion/selfResolve.ts): quarantined_at is
+ // stamped when a row enters quarantine, kept across re-reads while it stays held, and cleared
+ // when it publishes — updated_at alone can't say how long a hold has sat, because every
+ // re-read refreshes it. Only rows entering, leaving or sitting in quarantine pay for this.
+ if(quarantine||prev==="quarantine")await db.query(`update events set quarantined_at=case when status='quarantine' then coalesce(quarantined_at,now()) else null end where fingerprint=$1`,[fingerprint]).catch(()=>{});
  if(e.likes!=null)await db.query("update events set likes=$1 where fingerprint=$2",[e.likes,fingerprint]).catch(()=>{})}
 type SourceSummary={source:string;found:number;accepted:number;quarantined:number;rejected:number;status:"success"|"error"|"skipped";rejectionReasons?:any[];error?:string};
 
@@ -209,6 +215,11 @@ export async function runSource(s:EventSource,getRaw:()=>Promise<EventRecord[]>)
    else console.log(`ingestion ${s.name}: stale sweep skipped — degraded read (accepted ${accepted} of ${activeRows} active rows)`);
   }
   if(openReports.length)await resolveReportsAfterRun(s,openReports,runStarted,sweepOk);
+  // Held and flagged rows of this source settle themselves against today's rules (chunk 3):
+  // a hold whose blocking condition no longer reproduces publishes, a flag that no longer
+  // reproduces clears, a hold the fixer can't settle ages out to a rejection. Best-effort,
+  // like the report resolution above — it never fails the run.
+  await selfResolveSource(sourceId,s.name).catch(()=>{});
   await db.query("update ingestion_runs set finished_at=now(),status='success',records_found=$1,records_accepted=$2,records_rejected=$3 where id=$4",[found,accepted,rejected,runId]);
   await applyCardFixes(sourceId).catch(()=>{});   // fixes set by hand (a card's real page, its registration) outlive every re-read
   await db.query("update sources set last_success_at=now(),last_error=null,updated_at=now() where id=$1",[sourceId]);
