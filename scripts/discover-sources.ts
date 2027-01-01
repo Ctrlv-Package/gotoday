@@ -7,12 +7,15 @@
 // Or a candidates file (DISCOVER_FILE) with lines "Name | City, ST | https://site | region".
 // With SAVE=1 (+ GOTODAY_URL, INGESTION_SECRET), confirmed sources are saved to GoToday: tested from
 // the site first; if the site can't reach them (firewall), saved as remote (fetched by the GitHub job).
+// Every candidate with a config is also pre-tested (test + dryRun: the site's own fetcher runs the
+// next 14 days, nothing is saved), so the results arrive with pass/fail per candidate; tested-OK
+// candidates that weren't auto-saved are listed ready to add — the human step stays the one save.
 // Set USE_BROWSER=1 to fetch through headless Chrome (for sites that block plain HTTP clients).
 import {appendFileSync,readFileSync} from "node:fs";
 import {installBrowserFetch,closeBrowserFetch} from "./browser-fetch";
 
 type Cand={name?:string;city:string;url:string;region?:string;tz?:string};
-type Found={input:string;platform:string;confidence:"confirmed"|"likely";config?:any;note:string};
+type Found={input:string;platform:string;confidence:"confirmed"|"likely";config?:any;note:string;tested?:{pass:boolean|null;count?:number;note:string}};
 const UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36","Accept":"text/html,application/xhtml+xml,*/*"};
 const get=async(url:string)=>{try{const r=await fetch(url,{headers:UA,signal:AbortSignal.timeout(25000)});return{status:r.status,text:r.ok?await r.text():""}}catch(e:any){return{status:0,text:"",error:String(e?.message||e)}}};
 const titleName=(html:string,host:string)=>(html.match(/<title>([^<|–-]+)/i)?.[1]||host).trim();
@@ -170,14 +173,34 @@ async function probe(c:Cand):Promise<Found[]>{
 // Resolve redirects once (apex -> www): the password header is dropped on a redirect to another host.
 let resolved:string|undefined;
 async function siteBase(){if(resolved)return resolved;const u=(process.env.GOTODAY_URL||"").replace(/\/$/,"");try{resolved=new URL((await fetch(u)).url).origin}catch{resolved=u}return resolved}
-async function save(f:Found,c:Cand){
- const base=await siteBase(),secret=process.env.INGESTION_SECRET||"";
+const bodyOf=(f:Found,c:Cand)=>{
  const body={...f.config,region:c.region,timezone:c.tz||"America/New_York"};
  if(c.tz&&["ical","tribe","localist"].includes(String(body.platform)))body.params={...(body.params||{}),tz:c.tz};   // Panhandle west of the Apalachicola is Central time
+ return body;
+};
+async function save(f:Found,c:Cand){
+ const base=await siteBase(),secret=process.env.INGESTION_SECRET||"";
+ const body=bodyOf(f,c);
  const post=async(extra:any)=>{const r=await fetch(`${base}/api/admin/sources`,{method:"POST",headers:{"content-type":"application/json",authorization:`Bearer ${secret}`},body:JSON.stringify({...body,...extra})});return{status:r.status,json:await r.json().catch(()=>({}))}};
  let r=await post({test:body.platform!=="instagram"});
  if(r.status===422)r=await post({remote:true,test:false}).then(x=>({...x,json:{...x.json,remote:true}}));
  return r.status===200?(r.json.remote?"saved (remote)":`saved (${r.json.sample?.count??"?"} events in 14 days)`):`not saved: ${r.json.error||r.status}`;
+}
+
+/** The add-path test without the add: POST the config with test+dryRun, so the site's own fetcher
+ *  runs the next 14 days and reports — nothing is saved. Instagram is never site-tested (its save
+ *  is untested too) and remote-only configs can't be tested from the site (the GitHub job fetches
+ *  them), so both report pass:null instead of a fake verdict. */
+async function testCandidate(f:Found,c:Cand):Promise<{pass:boolean|null;count?:number;note:string}>{
+ if(f.platform==="instagram")return{pass:null,note:"not tested (Instagram)"};
+ if(f.config?.remote)return{pass:null,note:"not tested from the site (remote-only — the GitHub job fetches it)"};
+ const base=await siteBase(),secret=process.env.INGESTION_SECRET||"";
+ try{
+  const r=await fetch(`${base}/api/admin/sources`,{method:"POST",headers:{"content-type":"application/json",authorization:`Bearer ${secret}`},body:JSON.stringify({...bodyOf(f,c),test:true,dryRun:true})});
+  const j:any=await r.json().catch(()=>({}));
+  if(r.status===200&&j.ok)return{pass:true,count:j.sample?.count??0,note:`${j.sample?.count??0} events in 14 days`};
+  return{pass:false,note:String(j.error||`HTTP ${r.status}`).slice(0,140)};
+ }catch(e:any){return{pass:false,note:String(e?.message||e).slice(0,140)}}
 }
 
 const sigOf=(platform:string,params:any)=>`${platform}:${JSON.stringify(Object.entries(params||{}).filter(([k])=>!/^(default(City|Venue)|city|venue|branchCities|label)$/.test(k)).sort())}`;
@@ -212,15 +235,24 @@ async function main(){
    if(x.config&&savedSigs.has(sig)){console.log(`skip (same calendar as ${savedSigs.get(sig)}) ${x.input}`);continue}
    // A source already saved under this name keeps its settings (a re-check never swaps a working calendar for another).
    if(x.config&&knownNames.has(x.config.name)&&process.env.REDISCOVER!=="1"){console.log(`skip (already saved as ${x.config.name}) ${x.input}`);continue}
+   // Pre-test every candidate (nothing is saved): the results list carries pass/fail per candidate.
+   if(x.config&&process.env.GOTODAY_URL&&process.env.INGESTION_SECRET)x.tested=await testCandidate(x,c).catch((e:any)=>({pass:false,note:String(e?.message||e).slice(0,140)}));
    if(doSave&&x.config&&x.confidence==="confirmed")saved=await save(x,c).catch(e=>`not saved: ${e?.message||e}`);
    if(x.config&&saved?.startsWith("saved")){savedSigs.set(sig,x.config.name);knownNames.add(x.config.name)}   // a second find for the same site this run doesn't replace the first
-   all.push({...x,saved});console.log(`${x.platform.padEnd(14)} ${x.confidence.padEnd(9)} ${x.input}  — ${x.note}${saved?`  [${saved}]`:""}`);
+   const t=x.tested?`  [test: ${x.tested.pass===true?`PASS — ${x.tested.note}`:x.tested.pass===false?`FAIL — ${x.tested.note}`:x.tested.note}]`:"";
+   all.push({...x,saved});console.log(`${x.platform.padEnd(14)} ${x.confidence.padEnd(9)} ${x.input}  — ${x.note}${t}${saved?`  [${saved}]`:""}`);
   }
  }
  const needsReview=all.filter(x=>x.config&&x.confidence!=="confirmed");
  console.log("\nNeeds a manual look (likely platform, not auto-saved):\n"+JSON.stringify(needsReview.map(x=>x.config),null,1));
- if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,["### Source discovery","","| Site | Platform | Confidence | Notes | Saved |","|---|---|---|---|---|",
-  ...all.map(x=>`| ${x.input} | ${x.platform} | ${x.confidence} | ${x.note.replace(/\|/g,"/").slice(0,200)} | ${x.saved||""} |`),"",
+ // Candidates the site's own fetcher already proved (14 days, dry run) but that weren't auto-saved:
+ // the human step left is exactly one save per config.
+ const readyToAdd=all.filter(x=>x.config&&x.tested?.pass===true&&!(x.saved||"").startsWith("saved"));
+ if(readyToAdd.length)console.log("\nTested OK — ready to add (one click each: save the config in admin):\n"+JSON.stringify(readyToAdd.map(x=>x.config),null,1));
+ const testCell=(x:(typeof all)[number])=>!x.tested?"":x.tested.pass===true?`✅ ${x.tested.count??0} events in 14 days`:x.tested.pass===false?`❌ ${x.tested.note.replace(/\|/g,"/")}`:`— ${x.tested.note.replace(/\|/g,"/")}`;
+ if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,["### Source discovery","","| Site | Platform | Confidence | Notes | Test (14 days) | Saved |","|---|---|---|---|---|---|",
+  ...all.map(x=>`| ${x.input} | ${x.platform} | ${x.confidence} | ${x.note.replace(/\|/g,"/").slice(0,200)} | ${testCell(x)} | ${x.saved||""} |`),"",
+  readyToAdd.length?"#### Tested OK — ready to add (one click each: save the config in admin)\n```json\n"+JSON.stringify(readyToAdd.map(x=>x.config),null,1)+"\n```":"",
   needsReview.length?"#### Likely matches to review\n```json\n"+JSON.stringify(needsReview.map(x=>x.config),null,1)+"\n```":"",""].join("\n"));
  await closeBrowserFetch();
 }
