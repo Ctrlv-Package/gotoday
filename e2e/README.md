@@ -22,6 +22,17 @@ E2E_BASE_URL=https://<preview>.vercel.app npx playwright test --project=smoke
 
 `E2E_BASE_URL` defaults to `https://mygotoday.com`.
 
+## Nightly failure reporting
+
+The nightly workflow `.github/workflows/ui-nightly.yml` runs the full suite
+(smoke + write) against production. After the run,
+`scripts/ui-test-report.mjs` keeps one GitHub issue (label `ui-tests`) in step
+with the result, following the site-watch pattern: a red night opens or updates
+the issue naming each failed test, its file, the target and the Playwright
+error, with traces and screenshots attached to the workflow run as artifacts;
+the next green night comments "back up" and closes the issue. A green night
+with no open issue stays silent.
+
 ## Rules for new tests
 
 - A test that writes belongs in `write/`, must use the test account

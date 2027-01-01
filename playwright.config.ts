@@ -24,5 +24,8 @@ export default defineConfig({
   },
   projects: [
     {name: "smoke", testDir: "./e2e/smoke", use: {...devices["Desktop Chrome"]}},
+    // Write flows run only in the nightly production run (chunk 10's
+    // workflow), never on PRs: previews share the production database.
+    {name: "write", testDir: "./e2e/write", use: {...devices["Desktop Chrome"]}},
   ],
 });
