@@ -9,7 +9,9 @@
 //   event; different users may each report.
 // - Community-event reports: anonymous (reason + optional note, no account, no contact details).
 //   A community event has no source to re-check against, so these still wait in the admin review
-//   list until a person acts on them.
+//   list until a person acts on them — with two exceptions that need no person: a report whose
+//   event's date has passed (either kind) dismisses itself, and a report whose listing no
+//   longer exists closes itself as inconclusive (persist.ts closeOutReports, chunk 4).
 export const REPORT_REASONS=["Wrong date or time","Wrong place","Wrong price","Cancelled","Wrong photo","Other"] as const;
 // Reasons a stored report or an older client may still carry. "Wrong details" was offered until
 // Dec 31, 2026, when the categories were aligned to Pedro's list; it stays acceptable so nothing
@@ -27,7 +29,8 @@ export function validateReport(kind:unknown,id:unknown,reason:unknown,note:unkno
 // ---- Automatic resolution of listing reports (the decision rules; persist.ts gathers the facts) ----
 
 /** The statuses a listing report can resolve to. "open" is the only state a report is submitted
- *  into; the admin's manual dismissal uses "resolved" (app/api/admin/reports). */
+ *  into; dismissal — the admin's by hand (app/api/admin/reports), or the automatic past-date
+ *  dismissal in persist.ts closeOutReports — uses "resolved". */
 export type ReportResolution="checked_fixed"|"checked_no_change"|"confirmed_removed"|"inconclusive";
 
 /** Source types that merely re-list other people's events (AllEvents' rolling city pages, the

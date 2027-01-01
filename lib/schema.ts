@@ -160,7 +160,8 @@ const STATEMENTS=[
  // Listing reports (Pedro's process, Dec 31, 2026) carry the reporting user's id and resolve
  // themselves at the next ingestion run of the event's source — resolved_at + resolution record
  // how (lib/reports.ts resolveReportOutcome). Community reports stay anonymous (user_id null)
- // and still wait for an admin, as before.
+ // and still wait for an admin, as before — except a report whose event's date has passed
+ // (either kind) or whose listing is gone, which closes itself (persist.ts closeOutReports).
  `create table if not exists event_reports(id serial primary key,kind text not null,event_id int not null,
    reason text not null,note text, status text not null default 'open',created_at timestamptz default now())`,
  `create index if not exists event_reports_open_idx on event_reports(created_at desc) where status='open'`,

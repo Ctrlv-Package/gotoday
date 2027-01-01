@@ -227,11 +227,43 @@ export async function runSource(s:EventSource,getRaw:()=>Promise<EventRecord[]>)
  }
 }
 
+// ---- Report closeout: the tail the per-source resolution can't reach (chunk 4, Jan 1, 2027) ----
+// resolveReportsAfterRun settles a listing report when its event's source runs. Three kinds of
+// open report that run can never reach: the event's date has passed (its source may never run
+// again, and there is nothing left to fix on an event that is over), the listing is gone
+// (deleted by retention or a rejection — event_reports has no foreign key on purpose, so the
+// report outlives it), and a community report on an event that is over or deleted (community
+// reports otherwise wait for an admin: there is no source to re-check them against). Those
+// close themselves here, at the end of every ingestion pass, so the admin reports list only
+// ever holds reports a person genuinely still needs to see. A past-date close is a dismissal
+// ("resolved", the admin's own word for it); a report about a listing that no longer exists
+// closes "inconclusive", the same word resolveReportsAfterRun uses for that case. A repeating
+// community event is exempt from the past-date close: its start_date is only its first date.
+// Nothing here ever touches a listing — a report alone still cannot hide or remove anything.
+export const REPORT_CLOSEOUT_SQL={
+ pastListing:`update event_reports r set status='resolved',resolved_at=now(),resolution='The event''s date has passed; closed automatically.' from events e where r.kind='listing' and r.status='open' and r.event_id=e.id and e.local_date<current_date`,
+ pastCommunity:`update event_reports r set status='resolved',resolved_at=now(),resolution='The event''s date has passed; closed automatically.' from community_events c where r.kind='community' and r.status='open' and r.event_id=c.id and c.start_date<current_date and c.repeat is null`,
+ orphanListing:`update event_reports r set status='inconclusive',resolved_at=now(),resolution='The listing no longer exists.' where r.kind='listing' and r.status='open' and not exists(select 1 from events e where e.id=r.event_id)`,
+ orphanCommunity:`update event_reports r set status='inconclusive',resolved_at=now(),resolution='The listing no longer exists.' where r.kind='community' and r.status='open' and not exists(select 1 from community_events c where c.id=r.event_id)`,
+};
+export async function closeOutReports():Promise<{pastDate:number;orphaned:number}>{
+ let pastDate=0,orphaned=0;
+ try{pastDate+=(await db.query(REPORT_CLOSEOUT_SQL.pastListing)).rowCount??0}catch{}
+ try{pastDate+=(await db.query(REPORT_CLOSEOUT_SQL.pastCommunity)).rowCount??0}catch{}
+ try{orphaned+=(await db.query(REPORT_CLOSEOUT_SQL.orphanListing)).rowCount??0}catch{}
+ try{orphaned+=(await db.query(REPORT_CLOSEOUT_SQL.orphanCommunity)).rowCount??0}catch{}
+ if(pastDate||orphaned)console.log(`ingestion: report closeout — ${pastDate} past-date, ${orphaned} orphaned reports closed`);
+ return{pastDate,orphaned};
+}
+
 export async function persistIngestion(startDate:string,endDate:string,only?:string){
  const list=(await activeSources()).filter(s=>!only||s.name.toLowerCase()===only.toLowerCase());
  if(only&&list.length===0)throw new Error(`Unknown, paused, or remote-only source: ${only}`);
  const summary:SourceSummary[]=[];
  for(const s of list)summary.push(await runSource(s,()=>s.fetch(startDate,sourceEnd(s,endDate))));
+ // Reports whose event is over (or gone) close themselves — see closeOutReports above.
+ // Best-effort: it never fails a run.
+ await closeOutReports().catch(()=>{});
  return summary;
 }
 
