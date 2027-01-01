@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {verdictFor,publicVerdict,parseVoteInput,cleanVoteTags,topTags,voteWindow,lastTimeVerdict,lastTimeVerdictForIds,verdictWord,cardVerdict,LIVE_VOTE_MIN_PUBLIC} from "../lib/votes";
+import {verdictFor,publicVerdict,parseVoteInput,cleanVoteTags,topTags,voteWindow,lastTimeVerdict,lastTimeVerdictForIds,verdictWord,cardVerdict,foldCardVotes,LIVE_VOTE_MIN_PUBLIC} from "../lib/votes";
 import {zonedToUtc} from "../lib/time";
 import {POST} from "../app/api/me/vote/route";
 
@@ -145,4 +145,22 @@ test("last time by ids: every merged copy is excluded, not just one",()=>{
  assert.equal(lastTimeVerdictForIds(rows,new Set([7,3])),null);
  // The single-id reading the event page uses is the same function underneath.
  assert.deepEqual(lastTimeVerdict(rows,7),lastTimeVerdictForIds(rows,new Set([7])));
+});
+
+test("a card counts each person once, however many of its listings they voted on",()=>{
+ // One person voted on three copies of the same event: still one person —
+ // three copies must never fake the 3-person public line.
+ const one=[{user_id:1,vote:1,tags:["packed"]},{user_id:1,vote:1,tags:["packed"]},{user_id:1,vote:1,tags:["packed"]}];
+ assert.deepEqual(foldCardVotes(one),{up:1,down:0,tagCounts:[{tag:"packed",n:1}]});
+ assert.equal(cardVerdict({ownUp:foldCardVotes(one).up,ownDown:0,tagCounts:[],pastEditions:[],ownIds:new Set([7]),beforeDate:"2027-01-01"}),null);
+ // Their latest vote wins, with its tags: a change of mind on a later copy
+ // replaces the earlier vote instead of adding to it (rows arrive in
+ // updated_at order).
+ const changed=[{user_id:1,vote:1,tags:["packed"]},{user_id:1,vote:-1,tags:["boring"]}];
+ assert.deepEqual(foldCardVotes(changed),{up:0,down:1,tagCounts:[{tag:"boring",n:1}]});
+ // Different people still add up — and three of them make a public verdict.
+ const three=[{user_id:1,vote:-1,tags:[]},{user_id:2,vote:-1,tags:["long-lines"]},{user_id:3,vote:1,tags:["long-lines"]}];
+ const f=foldCardVotes(three);
+ assert.deepEqual(f,{up:1,down:2,tagCounts:[{tag:"long-lines",n:2}]});
+ assert.equal(cardVerdict({ownUp:f.up,ownDown:f.down,tagCounts:f.tagCounts,pastEditions:[],ownIds:new Set([7]),beforeDate:"2027-01-01"})?.total,3);
 });

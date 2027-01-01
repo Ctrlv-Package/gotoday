@@ -138,3 +138,22 @@ export function cardVerdict(input:{
  const lt=lastTimeVerdictForIds(input.pastEditions.filter(r=>r.event_date<input.beforeDate),input.ownIds);
  return lt?{pct:lt.pct,total:lt.total,up:lt.up,down:lt.down,tags:[],lastTime:true}:null;
 }
+
+/** Fold one card's raw vote rows into per-person counts. A card can merge
+ *  several listings of the same event (its copies), and event_votes is unique
+ *  per (user, listing) — so summing the listings' tallies would count a person
+ *  once per copy they voted on, and one person voting on three copies could
+ *  fake the 3-person public line and put words in the crowd's mouth. Rows must
+ *  arrive in updated_at order (the caller's query sorts by it; the vote
+ *  upsert bumps updated_at): a person's latest vote across the card's
+ *  listings is the one that counts, with that vote's tags. */
+export function foldCardVotes(rows:{user_id:number;vote:number;tags?:string[]}[]):{up:number;down:number;tagCounts:{tag:string;n:number}[]}{
+ const byUser=new Map<number,{vote:number;tags:string[]}>();
+ for(const r of rows)byUser.set(r.user_id,{vote:r.vote,tags:Array.isArray(r.tags)?r.tags:[]});
+ let up=0,down=0;const counts=new Map<string,number>();
+ for(const v of byUser.values()){
+  if(v.vote===1)up++;else if(v.vote===-1)down++;
+  for(const tag of cleanVoteTags(v.tags))counts.set(tag,(counts.get(tag)||0)+1);
+ }
+ return{up,down,tagCounts:[...counts].map(([tag,n])=>({tag,n}))};
+}
