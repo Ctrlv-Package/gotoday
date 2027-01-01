@@ -1,0 +1,60 @@
+name: UI tests nightly
+
+on:
+  schedule:
+    # 08:00 UTC = 3:00 AM EST / 4:00 AM EDT — off-peak Eastern.
+    - cron: "0 8 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ui-nightly
+  cancel-in-progress: false
+
+jobs:
+  ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Run the full suite against production
+        id: run
+        continue-on-error: true
+        env:
+          E2E_BASE_URL: https://mygotoday.com
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+          INGESTION_SECRET: ${{ secrets.INGESTION_SECRET }}
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ui-results.json
+        run: npx playwright test
+      - name: Upload traces and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-nightly-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+      - name: Report the result
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          E2E_BASE_URL: https://mygotoday.com
+        run: node scripts/ui-test-report.mjs ui-results.json
+      - name: Fail the run if the tests failed
+        if: steps.run.outcome == 'failure'
+        run: exit 1
