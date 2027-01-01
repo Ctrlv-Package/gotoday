@@ -18,8 +18,10 @@ export async function GET(req:NextRequest){
 // disagree with (a wrong early decision the borrow exposes). POST ?redecide=stale: fresh-read decisions
 // naming a topic the list no longer has. POST ?redecide-topic=<key>: fresh-read titles the keywords
 // place in <key> but the AI decided otherwise — the migration after a topic is added (civic).
-// Re-decision is admin-triggered, never automatic in ingest: each re-read costs a free-tier AI call,
-// and a re-read that returns the same topic must not loop.
+// Re-decision from here is admin-triggered (bigger, on-demand passes). Ingestion also runs ONE
+// bounded automatic pass per morning run (redecideAutoBounded in lib/stockPhotos): stale decisions
+// and borrowed-photo disagreements, at most one AI call, and a title whose re-read returns the
+// same topic is marked settled there so it can't loop. Each re-read costs a free-tier AI call.
 export async function POST(req:NextRequest){
  const denied=requireAdmin(req);if(denied)return denied;
  const p=req.nextUrl.searchParams,model=p.get("model")||undefined;

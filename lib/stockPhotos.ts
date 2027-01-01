@@ -3,7 +3,7 @@ import {storeImage} from "./images";
 import * as images from "./images";
 import {TOPICS, NEVER, REJECTED_PHOTO_IDS, type Topic} from "./stockPhotoData";
 export {TOPICS};
-import {decidedTopics,titleKey} from "./photoTopic";
+import {decidedTopics,titleKey,redecideKeys} from "./photoTopic";
 
 // Events with no picture of their own (a library program, a city class) get a real photo of that kind of event from
 // Pixabay (free; copies may be kept). A small library is built once: several photos per event type, saved on our side.
@@ -235,6 +235,50 @@ export async function mismatchedDecisions(topic:string,limit=40):Promise<string[
   if(needsTopicRedecision(decided,keyword,topic))out.push(titleKey(r.title));
  }
  return out;
+}
+
+// ---- Bounded automatic re-decide (plan §A #12): the scheduled counterpart of the admin phototopics
+// re-decide buttons. One pass spends at most ONE AI call (40 titles): stale decisions first (naming a
+// topic the list no longer has — they can never serve their own topic's photo), then borrowed-photo
+// disagreements from borrowedDecisions. The loop guard the admin route's comment asks for is data,
+// not hope: a title whose re-read returns the SAME topic is recorded in photo_topic_settled, and
+// unsettledKeys never offers it to the automatic pass again — it can only be re-read by hand from
+// admin, or automatically after its decision actually changes (a change clears the mark below).
+// borrowedDecisions' own 7-day age guard stays as a second brake.
+const settledSchema=()=>db.query("create table if not exists photo_topic_settled(key text primary key,topic text not null,at timestamptz default now())");
+
+/** Which of `keys` a bounded auto re-decide should still read: all of them except the settled ones —
+ *  a key is settled when a previous auto re-decide already re-read it and the decision came back as
+ *  the very topic recorded in photo_topic_settled; reading it again would return the same answer
+ *  and loop forever. A key whose recorded settled topic no longer matches its current decision is
+ *  unsettled again (the decision moved, so the old verdict proves nothing). Pure: tests drive it. */
+export function unsettledKeys(keys:string[],settled:Map<string,string>,decisions:Map<string,string>):string[]{
+ return keys.filter(k=>settled.get(k)!==decisions.get(k));
+}
+
+export async function redecideAutoBounded():Promise<{mode:string;redecided:number;settled:number;waiting:number;errors:string[]}>{
+ await settledSchema();
+ const valid=new Set(TOPICS.map(t=>t.key));
+ const {rows:all}=await db.query("select key,topic from photo_topics").catch(()=>({rows:[] as any[]}));
+ const stale=all.filter((r:any)=>String(r.topic)!=="none"&&!valid.has(String(r.topic))).map((r:any)=>String(r.key));
+ if(stale.length){const r=await redecideKeys(stale);return{mode:"stale",redecided:r.redecided,settled:0,waiting:r.waiting,errors:r.errors}}
+ const cands=await borrowedDecisions(40);
+ if(!cands.length)return{mode:"borrowed",redecided:0,settled:0,waiting:0,errors:[]};
+ const decisions=await decidedTopics();
+ const {rows:srows}=await db.query("select key,topic from photo_topic_settled").catch(()=>({rows:[] as any[]}));
+ const settled=new Map<string,string>(srows.map((r:any)=>[String(r.key),String(r.topic)]));
+ const keys=unsettledKeys(cands,settled,decisions);
+ if(!keys.length)return{mode:"borrowed",redecided:0,settled:0,waiting:0,errors:[]};
+ const before=new Map(keys.map(k=>[k,decisions.get(k)]));
+ const r=await redecideKeys(keys);
+ const after=await decidedTopics();
+ let settledNow=0;
+ for(const k of keys){
+  const now=after.get(k);
+  if(now&&now===before.get(k)){await db.query("insert into photo_topic_settled(key,topic) values($1,$2) on conflict(key) do update set topic=excluded.topic,at=now()",[k,now]).catch(()=>{});settledNow++}
+  else await db.query("delete from photo_topic_settled where key=$1",[k]).catch(()=>{});
+ }
+ return{mode:"borrowed",redecided:r.redecided,settled:settledNow,waiting:r.waiting,errors:r.errors};
 }
 
 /** Fill order for under-filled topics: wanted first (the missing-photo log), then emptiest first —

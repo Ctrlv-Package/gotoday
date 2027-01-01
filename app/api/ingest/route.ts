@@ -9,7 +9,7 @@ import {db} from "../../../lib/db";
 import {cityCoords} from "../../../lib/ingestion/geocode";
 import {assignSeries} from "../../../lib/series";
 import {purgeImages} from "../../../lib/images";
-import {buildLibrary} from "../../../lib/stockPhotos";
+import {buildLibrary,redecideAutoBounded} from "../../../lib/stockPhotos";
 import {backfillEventPhotos,backfillMissingPhotos} from "../../../lib/photoBackfill";
 import {backfillWeekendBroward} from "../../../lib/weekendBrowardBackfill";
 import {rereadSweep} from "../../../lib/reread";
@@ -118,6 +118,10 @@ async function run(req:NextRequest){
   // ran, so without this they wait until tomorrow's run to be AI-read.
   // (The midday run skips housekeeping and this too: it re-reads sources only.)
   if(!midday&&left()>70e3)await Promise.race([decidePending(6).catch(()=>{}),new Promise(r=>setTimeout(r,60e3))]);
+  // Morning only: ONE bounded photo-topic re-decide (stale decisions, then borrowed-photo
+  // disagreements; at most one AI call, and a title whose re-read returns the same topic is
+  // marked settled so it can't loop) — the admin phototopics re-decide buttons, on a schedule.
+  if(!midday&&left()>70e3)await Promise.race([redecideAutoBounded().catch(()=>{}),new Promise(r=>setTimeout(r,60e3))]);
   const ok=results.filter(r=>r?.status==="success").length,deferred=results.filter(r=>r?.status==="deferred").length;
   if(log?.rows?.[0])await db.query("update ingest_log set finished_at=now(),succeeded=$2,failed=$3 where id=$1",[log.rows[0].id,ok,results.length-ok-deferred]).catch(()=>{});
   return NextResponse.json({ok:true,startDate:ymd(now),endDate:ymd(end),sources:results});

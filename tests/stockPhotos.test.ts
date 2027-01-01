@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {pickLibraryPhoto,pickLibraryPhotoWithSource,pickTopic,relatedTopic,resolvePhotoTopic,missingFallback,needsRedecision,needsTopicRedecision,fillOrder,LIBRARY_PER_TOPIC,libraryTarget,TOPICS} from "../lib/stockPhotos";
+import {pickLibraryPhoto,pickLibraryPhotoWithSource,pickTopic,relatedTopic,resolvePhotoTopic,missingFallback,needsRedecision,needsTopicRedecision,unsettledKeys,fillOrder,LIBRARY_PER_TOPIC,libraryTarget,TOPICS} from "../lib/stockPhotos";
 
 // The library photo pick, without a database: topic → /img/ URLs.
 const lib=(o:Record<string,string[]>)=>new Map(Object.entries(o));
@@ -238,4 +238,15 @@ test("fillOrder: wanted first, then emptiest first, stable in TOPICS order withi
  assert.deepEqual(fillOrder(["a","b","c","d","e"],counts,new Set(["d"])),["d","a","c","b","e"]);
  assert.deepEqual(fillOrder(["a","b","c","d","e"],counts,new Set(["b","d"])),["d","b","a","c","e"]);
  assert.deepEqual(fillOrder([],counts,new Set()),[]);
+});
+
+test("unsettledKeys: a title re-read once with the same answer is never auto-re-read again",()=>{
+ const settled=new Map([["story time","storytime"],["chess club","chess"]]);
+ const decisions=new Map([["story time","storytime"],["chess club","games"],["pumpkin fest","pumpkin"]]);
+ // "story time" settled as storytime and still decided storytime: out — reading it again loops.
+ // "chess club" settled as chess but now decided games: the decision moved, so it's back in.
+ // "pumpkin fest" was never settled: in.
+ assert.deepEqual(unsettledKeys(["story time","chess club","pumpkin fest"],settled,decisions),["chess club","pumpkin fest"]);
+ assert.deepEqual(unsettledKeys([],settled,decisions),[]);
+ assert.deepEqual(unsettledKeys(["story time"],new Map(),decisions),["story time"]);
 });
