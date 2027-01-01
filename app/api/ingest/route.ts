@@ -11,6 +11,7 @@ import {purgeImages} from "../../../lib/images";
 import {buildLibrary} from "../../../lib/stockPhotos";
 import {backfillEventPhotos,backfillMissingPhotos} from "../../../lib/photoBackfill";
 import {backfillWeekendBroward} from "../../../lib/weekendBrowardBackfill";
+import {rereadSweep} from "../../../lib/reread";
 import {ensureSchema} from "../../../lib/schema";
 import {isMiddayIngest} from "../../../lib/ingestion/midday";
 // Call the site by its public address: a scheduled run may arrive on an internal Vercel URL that
@@ -81,6 +82,7 @@ async function run(req:NextRequest){
   if(left()>210e3)await Promise.race([backfillEventPhotos(SITE).catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // one-time photo backfill for two past events whose flyers were never stored (then a no-op)
   if(left()>210e3)await Promise.race([backfillMissingPhotos().catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // general photo backfill: photo-less upcoming events get their organizer's photo (then a no-op per URL)
   if(left()>210e3)await Promise.race([backfillWeekendBroward().catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // Weekend Broward rows the reader will never re-read: the same feed enrichment, re-run over the stored rows (then a no-op once fixed)
+  if(left()>210e3)await Promise.race([rereadSweep({limit:25,budgetMs:55e3}).catch(()=>{}),new Promise(r=>setTimeout(r,60e3))]);   // self-heal sweep: re-reads stored rows missing admission / good-to-know / end time, oldest first, capped per run and per day — the admin one-row-at-a-time re-read, automated
   if(left()>210e3)await Promise.race([refreshRepeating(SITE).catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // repeating community events: list the next dates
   if(left()>210e3)await Promise.race([decidePending(6).catch(()=>{}),new Promise(r=>setTimeout(r,60e3))]);   // photo types for new event titles (AI, free tier) — 6 calls need ~40-60 s (4.5 s pacing + latency), so the old 25 s cap only awaited ~3
   if(left()>210e3)await Promise.race([assignSeries().catch(()=>{}),new Promise(r=>setTimeout(r,25e3))]);   // annual-event families for listings added since the last run
