@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {placeSlug,sourcePlaceName,candidateKey,townCoords,isPilotTown,passesInclusionTest,guessCategory,isPlaceCategory,hoursClauseFromText,adultPriceFromText,buildSummaryLine,pageText,extractOgImage,extractMetaDescription,descriptionFromPage,extractHoursLink,placeNameTokens,tokensMatch,placeNameKey,closeNameMatch,photoAspectOk,nextJan1,seasonWindow,seasonState,seasonEvidenceOk,publishGate,reverifyDecision,reverifyPlan,isUnreachableFlag,summaryWriteClearsFlag,verifyRank,verifyAttemptCounts,CANDIDATE_UPSERT_SQL,commonsLocationOk,commonsFileIsPhoto,COMMONS_NEAR_MI,REJECTED_RETENTION_DAYS,DAILY_ATTRACTION_REASON,PILOT_AREA} from "../lib/placesIngest";
+import {placeSlug,sourcePlaceName,candidateKey,townCoords,isPilotTown,passesInclusionTest,guessCategory,isPlaceCategory,hoursClauseFromText,adultPriceFromText,buildSummaryLine,pageText,extractOgImage,extractMetaDescription,descriptionFromPage,extractHoursLink,placeNameTokens,tokensMatch,placeNameKey,closeNameMatch,photoAspectOk,nextJan1,seasonWindow,seasonState,seasonEvidenceOk,publishGate,reverifyDecision,reverifyPlan,isUnreachableFlag,summaryWriteClearsFlag,verifyRank,verifyAttemptCounts,photoRetryDue,reverifyQueue,CANDIDATE_UPSERT_SQL,commonsLocationOk,commonsFileIsPhoto,COMMONS_NEAR_MI,REJECTED_RETENTION_DAYS,DAILY_ATTRACTION_REASON,PILOT_AREA} from "../lib/placesIngest";
 
 // Automated places ingestion pipeline (Dec 27, 2026). The DB-backed steps
 // (mine / verify / reverify) run against the real database on preview, so
@@ -574,4 +574,30 @@ test("candidate upsert: a re-mine refreshes last_seen only — the verify order 
  // drains at mine time; a published or draft row is never downgraded.
  assert.ok(conflict.includes("excluded.status='rejected'"));
  assert.ok(conflict.includes("place_candidates.status in ('new','needs-check','failed')"));
+});
+
+test("photoRetryDue: a photo that never stored, or whose last fetch failed, is due a retry",()=>{
+ // No stored copy yet (the draft the photo gate is holding): due, whatever the status note says.
+ assert.equal(photoRetryDue({category:"farm",photo_url:"https://x/p.jpg",image_url:null,photo_status:null}),true);
+ assert.equal(photoRetryDue({category:"farm",photo_url:"https://x/p.jpg",image_url:"",photo_status:"failed: could not store that photo"}),true);
+ // Stored copy exists but a later re-fetch failed: the admin button would retry it, so the queue does too.
+ assert.equal(photoRetryDue({category:"farm",photo_url:"https://x/p.jpg",image_url:"/img/a",photo_status:"failed: 404"}),true);
+ // Stored and healthy: not due.
+ assert.equal(photoRetryDue({category:"farm",photo_url:"https://x/p.jpg",image_url:"/img/a",photo_status:"stored"}),false);
+ assert.equal(photoRetryDue({category:"farm",photo_url:"https://x/p.jpg",image_url:"/img/a",photo_status:null}),false);
+ // Nothing to fetch, or a seasonal display (its re-check gates on season evidence, not the photo).
+ assert.equal(photoRetryDue({category:"farm",photo_url:"",image_url:null,photo_status:null}),false);
+ assert.equal(photoRetryDue({category:"farm",photo_url:null,image_url:null,photo_status:"failed: x"}),false);
+ assert.equal(photoRetryDue({category:"display",photo_url:"https://x/p.jpg",image_url:null,photo_status:null}),false);
+});
+
+test("reverifyQueue: flagged first, then displays, then the rotation — deduped, cap never cuts flags",()=>{
+ const f=[{slug:"flag-b"},{slug:"flag-a"}],d=[{slug:"disp-1"},{slug:"flag-a"}],r=[{slug:"old-1"},{slug:"disp-1"},{slug:"old-2"}];
+ assert.deepEqual(reverifyQueue(f,d,r,50).map(x=>x.slug),["flag-b","flag-a","disp-1","old-1","old-2"]);
+ // A small cap trims the rotation, never the flagged queue.
+ assert.deepEqual(reverifyQueue(f,d,r,3).map(x=>x.slug),["flag-b","flag-a","disp-1"]);
+ const many=Array.from({length:60},(_,i)=>({slug:`flag-${i}`}));
+ assert.equal(reverifyQueue(many,[],r,50).length,60);
+ // Rows without a slug can't be worked and drop out.
+ assert.deepEqual(reverifyQueue([{slug:""}],[{slug:"x"}],[],10).map(x=>x.slug),["x"]);
 });
