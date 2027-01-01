@@ -13,7 +13,11 @@ type PublicVerdict={total:number;up:number;down:number;pct:number};
  *  people have voted (the server withholds the counts below that: `verdict` is
  *  null), and after the event it stays as history. A returning event with no
  *  verdict of its own shows its last edition's ("Last time: …"). Guests see the
- *  verdict; the buttons take them to sign in first, like Save and Report. */
+ *  verdict; the buttons take them to sign in first, like Save and Report.
+ *  The verdict line is the always-visible part; the voting controls fold away
+ *  behind the question itself (Pedro, Jan 1, 2027 — the chips read as labels
+ *  sitting in the open), which expands on tap. Someone who already voted
+ *  starts expanded, so their own vote and its highlight stay in view. */
 export default function LiveVote({id,signedIn,phase,verdict,topTags,yourVote,lastTime}:{
  id:string;signedIn:boolean;phase:"before"|"live"|"after";
  verdict:PublicVerdict|null;topTags:string[];
@@ -25,6 +29,7 @@ export default function LiveVote({id,signedIn,phase,verdict,topTags,yourVote,las
  const [tags,setTags]=useState<string[]>(yourVote?.tags||[]);
  const [verd,setVerd]=useState<PublicVerdict|null>(verdict);
  const [busy,setBusy]=useState(false),[note,setNote]=useState("");
+ const [open,setOpen]=useState(!!yourVote);
  const signin=`/signin?next=${encodeURIComponent(`/events/${id}`)}&why=vote`;
  const cast=async(v:number,tg:string[])=>{
   setBusy(true);setNote("");
@@ -47,8 +52,12 @@ export default function LiveVote({id,signedIn,phase,verdict,topTags,yourVote,las
   {verd&&phase==="live"&&<p className="liveVerdict"><span className="liveDot" aria-hidden="true"/> <b>{t("Happening now")}</b> · {t("{up} of {total} there say worth it",{up:verd.up,total:verd.total})}{tagLine}</p>}
   {verd&&phase==="after"&&<p className="liveVerdict">{t("{pct}% said worth it · {total} votes",{pct:verd.pct,total:verd.total})}{tagLine}</p>}
   {!verd&&lastTime&&<p className="liveVerdict lastTime">{t("Last time: {pct}% said worth it",{pct:lastTime.pct})}</p>}
-  {phase==="live"&&<>
-   <p className="liveQ">{t("There now? Is it worth it?")}</p>
+  {phase==="live"&&<div className="voteFold">
+   <button type="button" className="voteHead" aria-expanded={open} onClick={()=>setOpen(o=>!o)}>
+    <span>{t("There now? Is it worth it?")}</span>
+    <span className={`voteChev${open?" open":""}`} aria-hidden="true">▾</span>
+   </button>
+   {open&&<div className="voteBody">
    {signedIn?<>
     <div className="voteBtns">
      <button type="button" className={`btn ghost voteBtn${mine===1?" on":""}`} aria-pressed={mine===1} disabled={busy} onClick={()=>cast(1,tags)}>👍 {t("Worth it")}</button>
@@ -68,6 +77,7 @@ export default function LiveVote({id,signedIn,phase,verdict,topTags,yourVote,las
     </div>
     <p className="followNote">{t("Sign in to cast your vote")}</p>
    </>}
-  </>}
+   </div>}
+  </div>}
  </div>;
 }

@@ -3,6 +3,7 @@ import type {ReactNode} from "react";
 import {useT} from "./Lang";
 import TrustRow from "./TrustRow";
 import {costLabel,cardBadges} from "../../lib/facets";
+import {VOTE_TAGS,verdictWord} from "../../lib/votes";
 import {imageSrcSet,imageVariantUrl,CARD_IMAGE_WIDTHS,CARD_IMAGE_SIZES} from "../../lib/imageUrls";
 import {artFor,fitPic,fmt,ageLabel,type EventItem} from "./homeShared";
 
@@ -19,7 +20,7 @@ import {artFor,fitPic,fmt,ageLabel,type EventItem} from "./homeShared";
  *  outside it, so Save / Share / Manage keep working, and the expanded detail
  *  renders inside the card below the actions. Without onToggle the markup is
  *  exactly as before. */
-export type CardEvent=EventItem&{saves?:number;moreDates?:string[];worthGoing?:boolean;loves?:number;lovedBefore?:number;follows?:number;backupImage?:string};
+export type CardEvent=EventItem&{saves?:number;moreDates?:string[];worthGoing?:boolean;loves?:number;lovedBefore?:number;follows?:number;backupImage?:string;voteVerdict?:{pct:number;total:number;tags:string[];lastTime?:boolean}|null};
 
 export default function EventCard({e,href,statusBadge,cancelled,extra,actions,showSaves,hideCost,photoNote,expanded,onToggle,toggleLabel,expandedDetail}:{
  e:CardEvent;href?:string;statusBadge?:string;cancelled?:boolean;extra?:ReactNode;actions?:ReactNode;showSaves?:boolean;hideCost?:boolean;photoNote?:string;
@@ -45,6 +46,12 @@ export default function EventCard({e,href,statusBadge,cancelled,extra,actions,sh
  </>;
  const body=<>
   <h3>{href&&!expandable?<a href={href}>{e.title}</a>:e.title}</h3>
+  {/* The live "worth it" verdict (lib/votes.ts): the server only sends it once the
+   *  verdict is public (3+ votes), so below that line the card shows nothing at
+   *  all — no placeholder, and nothing while voting is merely open. */}
+  {e.voteVerdict&&(e.voteVerdict.lastTime
+   ?<div className="cardVote lastTime">{t("Last time: {pct}% said worth it",{pct:e.voteVerdict.pct})}</div>
+   :(()=>{const w=verdictWord(e.voteVerdict!.pct);return <div className="cardVote">{w.emoji} {t(w.label)}{e.voteVerdict!.tags.length>0&&<span className="liveTagWords"> · {e.voteVerdict!.tags.map(k=>{const x=VOTE_TAGS.find(v=>v.key===k);return x?t(x.label):""}).filter(Boolean).join(" · ")}</span>}</div>})()}
   <div className="meta">🗓 {fmt(e.date,e.time,t,locale)}{e.live&&<b className="liveNow"> · {t("Happening now")}</b>}{showSaves&&e.saves&&e.saves>0&&<span className="moreDates"> · ❤️ {e.saves===1?t("1 save"):t("{n} saves",{n:String(e.saves)})}</span>}{e.moreDates&&e.moreDates.length>0&&<span className="moreDates"> · {e.moreDates.length===1?t("+1 more day"):t("+{n} more days",{n:String(e.moreDates.length)})}</span>}</div>
   <div className="meta locLine"><span className="locV" title={e.venue||e.city}>📍 {e.venue||e.city}</span><span className="locD">{typeof e.distanceMiles==="number"?`\u00a0· ${e.distanceMiles.toFixed(1)} mi`:""}{e.moreLocations?<b title={(e.otherVenues||[]).join(", ")}>{`\u00a0· `+t("+{n} more",{n:e.moreLocations})}</b>:null}</span></div>
   {extra}

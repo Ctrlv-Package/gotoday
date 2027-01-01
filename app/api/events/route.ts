@@ -12,6 +12,7 @@ import { bestPicture } from "../../../lib/pictures";
 import { choosePlace } from "../../../lib/places";
 import { sameEvent, familyPictures, familyKey, shareProductionEvidence } from "../../../lib/copies";
 import { loveStatsFor } from "../../../lib/love";
+import { cardVerdict, publicVerdict } from "../../../lib/votes";
 import { eventsCacheKey, eventsCacheGet, eventsCacheSet } from "../../../lib/eventsCache";
 import { sameEventCard, words, town } from "../../../lib/sameCard";
 import { stockPicture } from "../../../lib/stockPhotos";
@@ -349,25 +350,45 @@ async function buildEventsResponse(request:NextRequest):Promise<{body:any;cachea
    e.popularity=Math.round(10*(3*((e.facets||[]).includes("Big events")?1:0)+2*Math.max(0,(e._sources||1)-1)+1.5*Math.log2(1+(e._likes||0))+4*saves+acts+3*follows+2*(ser.some((id:number)=>L.has(id))?1:0)))/10}
   events=events.filter((e:any)=>e.popularity>=3).sort((a:any,b:any)=>b.popularity-a.popularity).slice(0,60);
  }
- // Trust row (cards + detail): saves, follows and loves for every card, from the rows already
+ // Trust row (cards + detail): saves, follows, loves and the public "worth it"
+ // verdict for every card, from the rows already
  // stored. Love counts are grouped by (event, family, year) so one tap is never counted twice.
  // Counts ride the route's one-minute cache, like the rest of the listing data.
  if(events.length){
   const ids=[...new Set(events.flatMap((e:any)=>e._ids||[]))],series=[...new Set(events.flatMap((e:any)=>e._series||[]))];
-  const [sv,fo,lv]=await Promise.all([
+  const [sv,fo,lv,vv,pe]=await Promise.all([
    db.query("select event_id,count(*)::int n from saved_events where event_id=any($1) group by event_id",[ids]).catch(()=>({rows:[]})),
    db.query("select series_id,count(*)::int n from follows where series_id=any($1) group by series_id",[series]).catch(()=>({rows:[]})),
    db.query("select event_id,series_id,loved_year,count(*)::int n from event_love where event_id=any($1) or series_id=any($2) group by event_id,series_id,loved_year",[ids,series]).catch(()=>({rows:[]})),
+   db.query("select event_id,sum(case when vote=1 then 1 else 0 end)::int as up,sum(case when vote=-1 then 1 else 0 end)::int as down from event_votes where event_id=any($1) group by event_id",[ids]).catch(()=>({rows:[]})),
+   db.query("select series_id,event_id,event_date::text as event_date,sum(case when vote=1 then 1 else 0 end)::int as up,sum(case when vote=-1 then 1 else 0 end)::int as down from event_votes where series_id=any($1) group by series_id,event_id,event_date",[series]).catch(()=>({rows:[]})),
   ]);
   const sm=new Map(sv.rows.map((r:any)=>[Number(r.event_id),Number(r.n)]));
   const fm=new Map(fo.rows.map((r:any)=>[Number(r.series_id),Number(r.n)]));
   const lrows=lv.rows.map((r:any)=>({event_id:r.event_id==null?null:Number(r.event_id),series_id:r.series_id==null?null:Number(r.series_id),loved_year:Number(r.loved_year),n:Number(r.n)}));
+  // Card verdicts (lib/votes.ts): the same two grouped reads serve every card —
+  // this occurrence's votes, and its series' past editions for "Last time". A
+  // card only ever receives a verdict that is already public (3+ votes): below
+  // the line cardVerdict returns null and the counts stay on the server. The
+  // tag words are read in one more grouped query, only for the listings whose
+  // own verdict is public.
+  const vm=new Map(vv.rows.map((r:any)=>[Number(r.event_id),{up:Number(r.up),down:Number(r.down)}]));
+  const perows=pe.rows.map((r:any)=>({series_id:r.series_id==null?null:Number(r.series_id),event_id:Number(r.event_id),event_date:String(r.event_date),up:Number(r.up),down:Number(r.down)}));
+  const ownOf=(e:any)=>{let up=0,down=0;for(const id of e._ids||[]){const v=vm.get(id);if(v){up+=v.up;down+=v.down}}return{up,down}};
+  const publicIds=[...new Set(events.filter((e:any)=>publicVerdict(ownOf(e).up,ownOf(e).down)).flatMap((e:any)=>e._ids||[]))];
+  const tg=publicIds.length?(await db.query("select event_id,unnest(tags) as tag,count(*)::int as n from event_votes where event_id=any($1) group by event_id,tag",[publicIds]).catch(()=>({rows:[]}))).rows:[];
+  const tm=new Map<number,Map<string,number>>();
+  for(const r of tg as any[]){const id=Number(r.event_id);let m=tm.get(id);if(!m){m=new Map();tm.set(id,m)}m.set(String(r.tag),(m.get(String(r.tag))||0)+Number(r.n))}
   for(const e of events as any[]){
    const eids=e._ids||[],ser=e._series||[];
    e.saves=eids.reduce((a:number,id:number)=>a+(sm.get(id)||0),0);
    e.follows=ser.reduce((a:number,id:number)=>a+(fm.get(id)||0),0);
    const s=loveStatsFor(lrows,{ids:eids,seriesIds:ser,year:Number(String(e.date||"").slice(0,4))||new Date().getFullYear()});
    e.loves=s.loves;e.lovedBefore=s.lovedBefore;e.worthGoing=s.worthGoing;
+   const o=ownOf(e),merged=new Map<string,number>();
+   for(const id of eids){const m=tm.get(id);if(m)for(const [tag,n] of m)merged.set(tag,(merged.get(tag)||0)+n)}
+   const cv=cardVerdict({ownUp:o.up,ownDown:o.down,tagCounts:[...merged].map(([tag,n])=>({tag,n})),pastEditions:perows.filter(r=>r.series_id!=null&&ser.includes(r.series_id as number)),ownIds:new Set(eids),beforeDate:String(e.date||"")});
+   if(cv)e.voteVerdict=cv;
   }
  }
  for(const e of events as any[]){delete e._ids;delete e._sources;delete e._likes;delete e._series}
