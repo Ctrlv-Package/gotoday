@@ -27,3 +27,5 @@ npm run dev
 - `docs/photos.md` — when photo selection is "done": the stopping rule for photo tuning.
 - City landing pages live at `/today/<city>` (e.g. `/today/fort-lauderdale`), with
   `/today/<city>/<category>` for family, kids, music, free and more.
+
+<!-- ci probe: no-op -->
