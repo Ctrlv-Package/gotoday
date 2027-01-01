@@ -33,3 +33,59 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+
+  e2e-smoke:
+    # Browser smoke tests (read-only: no sign-in, no writes) against the PR's
+    # Vercel preview. The preview URL is discovered from the Vercel deployment
+    # for this commit, falling back to the Vercel bot's PR comment; the job
+    # fails loudly if no preview shows up rather than silently skipping.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      deployments: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Find the Vercel preview URL
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          url=""
+          for i in $(seq 1 40); do
+            dep=$(gh api "repos/$REPO/deployments?sha=$SHA&per_page=10" --jq '[.[] | select(.environment=="Preview")][0].id // empty' 2>/dev/null || true)
+            if [ -n "$dep" ]; then
+              url=$(gh api "repos/$REPO/deployments/$dep/statuses?per_page=5" --jq '.[0].environment_url // empty' 2>/dev/null || true)
+            fi
+            if [ -z "$url" ]; then
+              # The bot comment's hash URL (gotoday-<hash>-...), never the -git- branch URL.
+              url=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq '.[].body' 2>/dev/null | grep -oE 'https://[a-z0-9.-]+\.vercel\.app' | grep -v -- '-git-' | head -n1 || true)
+            fi
+            if [ -n "$url" ]; then break; fi
+            sleep 30
+          done
+          if [ -z "$url" ]; then echo "::error::No Vercel preview URL found for $SHA"; exit 1; fi
+          echo "E2E_BASE_URL=$url" >> "$GITHUB_ENV"
+          echo "Preview under test: $url"
+      - name: Run the read-only smoke suite
+        run: npx playwright test --project=smoke
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-smoke-${{ github.event.pull_request.number }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
