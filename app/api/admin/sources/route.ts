@@ -41,10 +41,8 @@ export async function GET(req:NextRequest){
  return NextResponse.json({ok:true,lastRun,lastGithub,details,quality,sources:configs.map(c=>({...c,status:status.get(c.name)||null})),platforms:Object.fromEntries(Object.entries(PLATFORMS).map(([k,v])=>[k,{describe:v.describe,params:v.params}]))});
 }
 
-// POST /api/admin/sources  {name, platform, params, url?, region?, timezone?, remote?, enabled?, priority?, source_type?, test?, dryRun?}
+// POST /api/admin/sources  {name, platform, params, url?, region?, timezone?, remote?, enabled?, priority?, source_type?, test?}
 // Adds or updates a source. With "test": true it fetches the next 14 days first and refuses to save if it fails.
-// With "test" and "dryRun": true it only reports the fetch (ok + sample) and saves NOTHING — discovery
-// pre-tests every candidate that way, so a candidate list arrives with pass/fail before anyone clicks "add".
 export async function POST(req:NextRequest){
  const denied=requireAdmin(req);if(denied)return denied;
  let b:any;try{b=await req.json()}catch{return NextResponse.json({ok:false,error:"Invalid JSON"},{status:400})}
@@ -57,7 +55,6 @@ export async function POST(req:NextRequest){
    const evs=await buildFetcher(b.platform,b.params||{},{name:b.name})(now.toISOString().slice(0,10),end.toISOString().slice(0,10));
    sample={count:evs.length,first:evs.slice(0,5).map(e=>({title:e.title,date:e.date,time:e.time,venue:e.venue,city:e.city,url:e.url}))};
   }catch(e:any){return NextResponse.json({ok:false,error:`Test fetch failed: ${e?.message||e}`},{status:422})}
-  if(b.dryRun)return NextResponse.json({ok:true,tested:true,dryRun:true,sample});
  }
  await loadSourceConfigs();
  await db.query(`insert into source_configs(name,platform,params,source_type,url,priority,region,timezone,enabled,remote,updated_at) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,now())
