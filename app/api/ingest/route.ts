@@ -1,4 +1,5 @@
 import {refreshRepeating} from "../../../lib/community";
+import {drainRegeo} from "../../../lib/regeo";
 import {adminAuthHeader} from "../../../lib/adminAuth";
 import {decidePending} from "../../../lib/photoTopic";
 import {NextRequest,NextResponse} from "next/server";
@@ -89,6 +90,11 @@ async function run(req:NextRequest){
   // Upcoming events saved without a map position get their town's center, so searches can find them.
   if(left()>200e3)try{const {rows}=await db.query("select distinct city from events where latitude is null and status='active' and local_date>=current_date and city is not null limit 40");
    for(const {city} of rows){const p=await cityCoords(city);if(p)await db.query("update events set latitude=$1,longitude=$2 where latitude is null and city=$3",[p.latitude,p.longitude,city])}}catch{}
+  // Map-point repair, self-driving: towns get their real centers and venues their own points,
+  // drained in this run's leftover window until the backlog is gone — the loop the admin regeo
+  // route used to need a human to keep calling.
+  if(left()>200e3)await Promise.race([drainRegeo("towns",45e3).catch(()=>{}),new Promise(r=>setTimeout(r,50e3))]);
+  if(left()>200e3)await Promise.race([drainRegeo("venues",45e3).catch(()=>{}),new Promise(r=>setTimeout(r,50e3))]);
   }
   // Many regions now: stalest sources first, 10 at a time, and no new start after 4 minutes, so the run always
   // finishes inside its time limit and whatever didn't fit goes first next time.
