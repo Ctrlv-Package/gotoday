@@ -51,7 +51,7 @@ export default function EventCard({e,href,statusBadge,cancelled,extra,actions,sh
    *  all — no placeholder, and nothing while voting is merely open. */}
   {e.voteVerdict&&(e.voteVerdict.lastTime
    ?<div className="cardVote lastTime">{t("Last time: {pct}% said worth it",{pct:e.voteVerdict.pct})}</div>
-   :(()=>{const w=verdictWord(e.voteVerdict!.pct);return <div className="cardVote">{w.emoji} {t(w.label)}{e.voteVerdict!.tags.length>0&&<span className="liveTagWords"> · {e.voteVerdict!.tags.map(k=>{const x=VOTE_TAGS.find(v=>v.key===k);return x?t(x.label):""}).filter(Boolean).join(" · ")}</span>}</div>})()}
+   :(()=>{const w=verdictWord(e.voteVerdict!.pct);return <div className="cardVote">{w.emoji} {t(w.label)}{e.voteVerdict!.tags.length>0&&<span className="liveTagWords"> · {e.voteVerdict!.tags.map(k=>{const x=VOTE_TAGS.find(v=>v.key===k);return x?t(x.label):""}).filter(Boolean).join(" · ")}</span>}</div>})())}
   <div className="meta">🗓 {fmt(e.date,e.time,t,locale)}{e.live&&<b className="liveNow"> · {t("Happening now")}</b>}{showSaves&&e.saves&&e.saves>0&&<span className="moreDates"> · ❤️ {e.saves===1?t("1 save"):t("{n} saves",{n:String(e.saves)})}</span>}{e.moreDates&&e.moreDates.length>0&&<span className="moreDates"> · {e.moreDates.length===1?t("+1 more day"):t("+{n} more days",{n:String(e.moreDates.length)})}</span>}</div>
   <div className="meta locLine"><span className="locV" title={e.venue||e.city}>📍 {e.venue||e.city}</span><span className="locD">{typeof e.distanceMiles==="number"?`\u00a0· ${e.distanceMiles.toFixed(1)} mi`:""}{e.moreLocations?<b title={(e.otherVenues||[]).join(", ")}>{`\u00a0· `+t("+{n} more",{n:e.moreLocations})}</b>:null}</span></div>
   {extra}
