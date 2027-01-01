@@ -145,6 +145,12 @@ const STATEMENTS=[
  // Quarantine (quality system): why a held listing is held; null means it published normally.
  // Public queries only read status='active', so a 'quarantine' row is invisible until approved.
  `alter table events add column if not exists quarantine_reason text`,
+ // When a row entered quarantine (stamped by saveEvent in lib/ingestion/persist.ts): the
+ // self-resolve step (lib/ingestion/selfResolve.ts) auto-rejects a hold that has sat too
+ // long, and hold age needs the day the hold began, not the last re-read. Rows already
+ // held are backfilled from updated_at — the best stamp they have.
+ `alter table events add column if not exists quarantined_at timestamptz`,
+ `update events set quarantined_at=updated_at where status='quarantine' and quarantined_at is null`,
  // Email + password sign-in: the password is stored only as a scrypt hash (see lib/auth.ts),
  // never in plain text. email_verified_at is set when the address is proven — by a verification
  // link, a password reset link, or a Google sign-in for the same email. email_tokens holds the
