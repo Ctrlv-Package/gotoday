@@ -90,12 +90,70 @@ export type EditionVerdict={eventId:number;date:string;total:number;up:number;do
  *  listing's retention cleanup, like event_love). Editions that never reached the
  *  public line don't speak for the family. */
 export function lastTimeVerdict(rows:{event_id:number;event_date:string;up:number;down:number}[],excludeEventId:number):EditionVerdict|null{
+ return lastTimeVerdictForIds(rows,new Set([excludeEventId]));
+}
+
+/** The same "last time" reading for a feed card, which can stand for several
+ *  listings at once (its merged copies): every one of the card's own listings
+ *  is excluded, not just one. */
+export function lastTimeVerdictForIds(rows:{event_id:number;event_date:string;up:number;down:number}[],excludeIds:ReadonlySet<number>):EditionVerdict|null{
  let best:EditionVerdict|null=null;
  for(const r of rows){
-  if(r.event_id===excludeEventId)continue;
+  if(excludeIds.has(r.event_id))continue;
   const v=verdictFor(r.up,r.down);
   if(!v.showPublic)continue;
   if(!best||r.event_date>best.date)best={eventId:r.event_id,date:r.event_date,total:v.total,up:v.up,down:v.down,pct:v.pct};
  }
  return best;
+}
+
+/** The card's one-word reading of a public verdict: an emoji and a short label
+ *  keyed off the worth-it share, so a browser sees the judgement, not just a
+ *  percentage. The label is a dictionary string — the card translates it. */
+export function verdictWord(pct:number):{emoji:string;label:string}{
+ if(pct>=70)return{emoji:"👍",label:"Worth it"};
+ if(pct>=50)return{emoji:"👍",label:"Mostly worth it"};
+ if(pct>=30)return{emoji:"👎",label:"Mostly not worth it"};
+ return{emoji:"👎",label:"Not worth it"};
+}
+
+export type CardVerdict={pct:number;total:number;up:number;down:number;tags:string[];lastTime:boolean};
+
+/** What a feed card may show, folded from grouped vote rows: this occurrence's
+ *  public verdict with its top tags, or — when the occurrence has none — the
+ *  series' last public edition ("Last time"), exactly the event page's two
+ *  readings. Below the public line both are null and neither the counts nor
+ *  the tags leave the server: a card never hints at a 1–0 or 2–1 score.
+ *  `pastEditions` are the series' grouped editions; only ones before
+ *  `beforeDate` (the card's own local date) can speak as "last time". */
+export function cardVerdict(input:{
+ ownUp:number;ownDown:number;
+ tagCounts:{tag:string;n:number}[];
+ pastEditions:{event_id:number;event_date:string;up:number;down:number}[];
+ ownIds:ReadonlySet<number>;
+ beforeDate:string;
+}):CardVerdict|null{
+ const v=publicVerdict(input.ownUp,input.ownDown);
+ if(v)return{...v,tags:topTags(input.tagCounts),lastTime:false};
+ const lt=lastTimeVerdictForIds(input.pastEditions.filter(r=>r.event_date<input.beforeDate),input.ownIds);
+ return lt?{pct:lt.pct,total:lt.total,up:lt.up,down:lt.down,tags:[],lastTime:true}:null;
+}
+
+/** Fold one card's raw vote rows into per-person counts. A card can merge
+ *  several listings of the same event (its copies), and event_votes is unique
+ *  per (user, listing) — so summing the listings' tallies would count a person
+ *  once per copy they voted on, and one person voting on three copies could
+ *  fake the 3-person public line and put words in the crowd's mouth. Rows must
+ *  arrive in updated_at order (the caller's query sorts by it; the vote
+ *  upsert bumps updated_at): a person's latest vote across the card's
+ *  listings is the one that counts, with that vote's tags. */
+export function foldCardVotes(rows:{user_id:number;vote:number;tags?:string[]}[]):{up:number;down:number;tagCounts:{tag:string;n:number}[]}{
+ const byUser=new Map<number,{vote:number;tags:string[]}>();
+ for(const r of rows)byUser.set(r.user_id,{vote:r.vote,tags:Array.isArray(r.tags)?r.tags:[]});
+ let up=0,down=0;const counts=new Map<string,number>();
+ for(const v of byUser.values()){
+  if(v.vote===1)up++;else if(v.vote===-1)down++;
+  for(const tag of cleanVoteTags(v.tags))counts.set(tag,(counts.get(tag)||0)+1);
+ }
+ return{up,down,tagCounts:[...counts].map(([tag,n])=>({tag,n}))};
 }

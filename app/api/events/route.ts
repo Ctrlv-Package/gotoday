@@ -12,6 +12,7 @@ import { bestPicture } from "../../../lib/pictures";
 import { choosePlace } from "../../../lib/places";
 import { sameEvent, familyPictures, familyKey, shareProductionEvidence } from "../../../lib/copies";
 import { loveStatsFor } from "../../../lib/love";
+import { cardVerdict, foldCardVotes } from "../../../lib/votes";
 import { eventsCacheKey, eventsCacheGet, eventsCacheSet } from "../../../lib/eventsCache";
 import { sameEventCard, words, town } from "../../../lib/sameCard";
 import { stockPicture } from "../../../lib/stockPhotos";
@@ -349,25 +350,44 @@ async function buildEventsResponse(request:NextRequest):Promise<{body:any;cachea
    e.popularity=Math.round(10*(3*((e.facets||[]).includes("Big events")?1:0)+2*Math.max(0,(e._sources||1)-1)+1.5*Math.log2(1+(e._likes||0))+4*saves+acts+3*follows+2*(ser.some((id:number)=>L.has(id))?1:0)))/10}
   events=events.filter((e:any)=>e.popularity>=3).sort((a:any,b:any)=>b.popularity-a.popularity).slice(0,60);
  }
- // Trust row (cards + detail): saves, follows and loves for every card, from the rows already
+ // Trust row (cards + detail): saves, follows, loves and the public "worth it"
+ // verdict for every card, from the rows already
  // stored. Love counts are grouped by (event, family, year) so one tap is never counted twice.
  // Counts ride the route's one-minute cache, like the rest of the listing data.
  if(events.length){
   const ids=[...new Set(events.flatMap((e:any)=>e._ids||[]))],series=[...new Set(events.flatMap((e:any)=>e._series||[]))];
-  const [sv,fo,lv]=await Promise.all([
+  const [sv,fo,lv,vv,pe]=await Promise.all([
    db.query("select event_id,count(*)::int n from saved_events where event_id=any($1) group by event_id",[ids]).catch(()=>({rows:[]})),
    db.query("select series_id,count(*)::int n from follows where series_id=any($1) group by series_id",[series]).catch(()=>({rows:[]})),
    db.query("select event_id,series_id,loved_year,count(*)::int n from event_love where event_id=any($1) or series_id=any($2) group by event_id,series_id,loved_year",[ids,series]).catch(()=>({rows:[]})),
+   db.query("select event_id,user_id,vote,tags from event_votes where event_id=any($1) order by updated_at",[ids]).catch(()=>({rows:[]})),
+   db.query("select series_id,event_id,event_date::text as event_date,sum(case when vote=1 then 1 else 0 end)::int as up,sum(case when vote=-1 then 1 else 0 end)::int as down from event_votes where series_id=any($1) group by series_id,event_id,event_date",[series]).catch(()=>({rows:[]})),
   ]);
   const sm=new Map(sv.rows.map((r:any)=>[Number(r.event_id),Number(r.n)]));
   const fm=new Map(fo.rows.map((r:any)=>[Number(r.series_id),Number(r.n)]));
   const lrows=lv.rows.map((r:any)=>({event_id:r.event_id==null?null:Number(r.event_id),series_id:r.series_id==null?null:Number(r.series_id),loved_year:Number(r.loved_year),n:Number(r.n)}));
+  // Card verdicts (lib/votes.ts): two reads serve every card — this
+  // occurrence's vote rows, and its series' grouped past editions for
+  // "Last time". A card only ever receives a verdict that is already public
+  // (3+ people): below the line cardVerdict returns null and the counts stay
+  // on the server. The vote rows arrive in updated_at order and are bucketed
+  // per card in that order, so foldCardVotes counts each person once — a
+  // card merging several listings must never count one person's votes on
+  // three copies as three people toward the public line.
+  const perows=pe.rows.map((r:any)=>({series_id:r.series_id==null?null:Number(r.series_id),event_id:Number(r.event_id),event_date:String(r.event_date),up:Number(r.up),down:Number(r.down)}));
+  const byId=new Map<number,any>();
+  for(const e of events as any[])for(const id of e._ids||[])byId.set(id,e);
+  const rowsByCard=new Map<any,{user_id:number;vote:number;tags:string[]}[]>();
+  for(const r of vv.rows as any[]){const e=byId.get(Number(r.event_id));if(!e)continue;let a=rowsByCard.get(e);if(!a){a=[];rowsByCard.set(e,a)}a.push({user_id:Number(r.user_id),vote:Number(r.vote),tags:Array.isArray(r.tags)?r.tags:[]})}
   for(const e of events as any[]){
    const eids=e._ids||[],ser=e._series||[];
    e.saves=eids.reduce((a:number,id:number)=>a+(sm.get(id)||0),0);
    e.follows=ser.reduce((a:number,id:number)=>a+(fm.get(id)||0),0);
    const s=loveStatsFor(lrows,{ids:eids,seriesIds:ser,year:Number(String(e.date||"").slice(0,4))||new Date().getFullYear()});
    e.loves=s.loves;e.lovedBefore=s.lovedBefore;e.worthGoing=s.worthGoing;
+   const folded=foldCardVotes(rowsByCard.get(e)||[]);
+   const cv=cardVerdict({ownUp:folded.up,ownDown:folded.down,tagCounts:folded.tagCounts,pastEditions:perows.filter(r=>r.series_id!=null&&ser.includes(r.series_id as number)),ownIds:new Set(eids),beforeDate:String(e.date||"")});
+   if(cv)e.voteVerdict=cv;
   }
  }
  for(const e of events as any[]){delete e._ids;delete e._sources;delete e._likes;delete e._series}

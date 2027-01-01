@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {verdictFor,publicVerdict,parseVoteInput,cleanVoteTags,topTags,voteWindow,lastTimeVerdict,LIVE_VOTE_MIN_PUBLIC} from "../lib/votes";
+import {verdictFor,publicVerdict,parseVoteInput,cleanVoteTags,topTags,voteWindow,lastTimeVerdict,lastTimeVerdictForIds,verdictWord,cardVerdict,foldCardVotes,LIVE_VOTE_MIN_PUBLIC} from "../lib/votes";
 import {zonedToUtc} from "../lib/time";
 import {POST} from "../app/api/me/vote/route";
 
@@ -104,4 +104,63 @@ test("a vote without a session is refused before anything is stored",async()=>{
  assert.equal(res.status,401);
  const body=await res.json();
  assert.equal(body.ok,false);
+});
+
+test("the card's word follows the worth-it share: strong, leaning, against",()=>{
+ assert.deepEqual(verdictWord(100),{emoji:"👍",label:"Worth it"});
+ assert.deepEqual(verdictWord(70),{emoji:"👍",label:"Worth it"});
+ assert.deepEqual(verdictWord(69),{emoji:"👍",label:"Mostly worth it"});
+ assert.deepEqual(verdictWord(50),{emoji:"👍",label:"Mostly worth it"});
+ assert.deepEqual(verdictWord(49),{emoji:"👎",label:"Mostly not worth it"});
+ assert.deepEqual(verdictWord(30),{emoji:"👎",label:"Mostly not worth it"});
+ assert.deepEqual(verdictWord(29),{emoji:"👎",label:"Not worth it"});
+ assert.deepEqual(verdictWord(0),{emoji:"👎",label:"Not worth it"});
+});
+
+test("a card shows its own public verdict with the top tags, and nothing below the line",()=>{
+ const base={tagCounts:[{tag:"packed",n:4},{tag:"long-lines",n:2},{tag:"boring",n:1}],pastEditions:[] as {event_id:number;event_date:string;up:number;down:number}[],ownIds:new Set([7]),beforeDate:"2027-01-01"};
+ assert.deepEqual(cardVerdict({...base,ownUp:1,ownDown:3}),{pct:25,total:4,up:1,down:3,tags:["packed","long-lines"],lastTime:false});
+ // 2 votes: no verdict — and the tags stay on the server with the counts.
+ assert.equal(cardVerdict({...base,ownUp:2,ownDown:0}),null);
+ assert.equal(cardVerdict({...base,ownUp:0,ownDown:0}),null);
+});
+
+test("a card with no verdict of its own falls back to the series' last public edition",()=>{
+ const past=[{event_id:3,event_date:"2026-12-25",up:8,down:2},{event_id:4,event_date:"2026-12-20",up:1,down:1}];
+ const cv=cardVerdict({ownUp:1,ownDown:0,tagCounts:[{tag:"packed",n:1}],pastEditions:past,ownIds:new Set([7]),beforeDate:"2027-01-01"});
+ // The last-time line carries no tags, exactly like the event page.
+ assert.deepEqual(cv,{pct:80,total:10,up:8,down:2,tags:[],lastTime:true});
+ // An edition on or after the card's own date is not "last time" yet.
+ assert.equal(cardVerdict({ownUp:0,ownDown:0,tagCounts:[],pastEditions:[{event_id:3,event_date:"2027-01-01",up:8,down:2}],ownIds:new Set([7]),beforeDate:"2027-01-01"}),null);
+ // The card's own listings never speak as their own "last time", however many copies were merged into it.
+ assert.equal(cardVerdict({ownUp:0,ownDown:0,tagCounts:[],pastEditions:[{event_id:7,event_date:"2026-12-25",up:8,down:2}],ownIds:new Set([7,8]),beforeDate:"2027-01-01"}),null);
+ // Its own public verdict beats the last-time line.
+ const own=cardVerdict({ownUp:3,ownDown:0,tagCounts:[],pastEditions:past,ownIds:new Set([7]),beforeDate:"2027-01-01"});
+ assert.equal(own?.lastTime,false);
+});
+
+test("last time by ids: every merged copy is excluded, not just one",()=>{
+ const rows=[{event_id:7,event_date:"2026-12-25",up:9,down:1},{event_id:3,event_date:"2026-12-20",up:5,down:5}];
+ assert.deepEqual(lastTimeVerdictForIds(rows,new Set([7,8])),{eventId:3,date:"2026-12-20",total:10,up:5,down:5,pct:50});
+ assert.equal(lastTimeVerdictForIds(rows,new Set([7,3])),null);
+ // The single-id reading the event page uses is the same function underneath.
+ assert.deepEqual(lastTimeVerdict(rows,7),lastTimeVerdictForIds(rows,new Set([7])));
+});
+
+test("a card counts each person once, however many of its listings they voted on",()=>{
+ // One person voted on three copies of the same event: still one person —
+ // three copies must never fake the 3-person public line.
+ const one=[{user_id:1,vote:1,tags:["packed"]},{user_id:1,vote:1,tags:["packed"]},{user_id:1,vote:1,tags:["packed"]}];
+ assert.deepEqual(foldCardVotes(one),{up:1,down:0,tagCounts:[{tag:"packed",n:1}]});
+ assert.equal(cardVerdict({ownUp:foldCardVotes(one).up,ownDown:0,tagCounts:[],pastEditions:[],ownIds:new Set([7]),beforeDate:"2027-01-01"}),null);
+ // Their latest vote wins, with its tags: a change of mind on a later copy
+ // replaces the earlier vote instead of adding to it (rows arrive in
+ // updated_at order).
+ const changed=[{user_id:1,vote:1,tags:["packed"]},{user_id:1,vote:-1,tags:["boring"]}];
+ assert.deepEqual(foldCardVotes(changed),{up:0,down:1,tagCounts:[{tag:"boring",n:1}]});
+ // Different people still add up — and three of them make a public verdict.
+ const three=[{user_id:1,vote:-1,tags:[]},{user_id:2,vote:-1,tags:["long-lines"]},{user_id:3,vote:1,tags:["long-lines"]}];
+ const f=foldCardVotes(three);
+ assert.deepEqual(f,{up:1,down:2,tagCounts:[{tag:"long-lines",n:2}]});
+ assert.equal(cardVerdict({ownUp:f.up,ownDown:f.down,tagCounts:f.tagCounts,pastEditions:[],ownIds:new Set([7]),beforeDate:"2027-01-01"})?.total,3);
 });
