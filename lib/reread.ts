@@ -96,7 +96,10 @@ export async function rereadEvent(id:number):Promise<RereadResult>{
 // which only makes the cap more conservative.
 // Every examined row is stamped reread_at, fixed or not, and is not examined again for
 // REREAD_SWEEP_RETRY_DAYS: a row whose page states no requirement would otherwise sit at
-// the head of the queue forever, re-read first on every run. Only rows the site can
+// the head of the queue forever, re-read first on every run. The one exception is a row
+// whose admission-price repair returned before the page re-read while its note or end
+// time is still missing: its stamp is aged to (RETRY-1) days, so the sweep comes back
+// for the rest tomorrow instead of after the row's whole listing window. Only rows the site can
 // actually show are queued — active, with a real official page, dated inside the same
 // 30-day window ingestion lists.
 export const REREAD_SWEEP_DAILY_CAP=120;
@@ -129,17 +132,19 @@ export async function rereadSweep(opts:{limit?:number,budgetMs?:number}={}):Prom
    from events e left join venues v on v.id=e.venue_id
    where ${SWEEP_WHERE} and (e.reread_at is null or e.reread_at<now()-interval '${REREAD_SWEEP_RETRY_DAYS} days')
    order by e.reread_at asc nulls first,e.local_date asc,e.id asc limit ${SWEEP_WINDOW}`);
+  // The stamp is written once the row is handled, aged by the outcome (see the header
+  // comment): 0 days for a finished row, RETRY-1 for a price-only repair with fields
+  // still missing, so that row is eligible again tomorrow.
+  const stamp=async(id:number,ageDays:number)=>{await db.query("update events set reread_at=now()-make_interval(days=>$2) where id=$1",[id,ageDays]).catch(()=>{});};
   for(const r of rows){
    if(out.checked>=take||Date.now()>deadline)break;
-   // Stamp first, so a crash mid-row can't put the same row at the head of the next run.
-   await db.query("update events set reread_at=now() where id=$1",[r.id]).catch(()=>{});
-   if(!sweepCanFix(r)){out.skipped++;continue;}
+   if(!sweepCanFix(r)){await stamp(r.id,0);out.skipped++;continue;}
    out.checked++;
    const res=await rereadEvent(r.id).catch(():RereadResult=>({ok:false,status:500,error:"reread failed"}));
-   if(!res.ok)out.failed++;
+   if(!res.ok){out.failed++;await stamp(r.id,0);}
    else if("deleted" in res&&res.deleted)out.deleted++;
-   else if("fixed" in res&&res.fixed)out.fixed++;
-   else out.read++;
+   else if("fixed" in res&&res.fixed){out.fixed++;await stamp(r.id,(!r.good_to_know||!r.end_at)?REREAD_SWEEP_RETRY_DAYS-1:0);}
+   else{out.read++;await stamp(r.id,0);}
   }
  }
  out.left=(await db.query(`select count(*)::int n from events e where ${SWEEP_WHERE}
