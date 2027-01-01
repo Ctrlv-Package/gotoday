@@ -57,7 +57,7 @@ export function planResolution(r:HeldRow,now:Date):ResolutionPlan{
  // Every reason is fixable: take the borrowed picture off, and take the Family/Kids label
  // off unless the listing itself carries a family signal now. What remains publishes (a
  // held row) or simply loses its note (a live row).
- const stripFamily=reasons.includes("family-no-signal")&&!hasFamilySignal(r.title,r.description,r.tags||[],r.venue,{ageMin:r.age_min,ageMax:r.age_max});
+ const stripFamily=reasons.includes("family-no-signal")&&!hasFamilySignal(r.title,r.description??undefined,r.tags||[],r.venue??undefined,{ageMin:r.age_min,ageMax:r.age_max});
  return{action:r.status==="quarantine"?"publish":"clear-flag",clearImage:reasons.includes("borrowed-image"),stripFamily};
 }
 
