@@ -1105,19 +1105,54 @@ export async function runVerify(area:string,limit=MAX_VERIFY_PER_RUN,budgetMs=24
 // whose season has started publishes again only when its page shows THIS
 // season's year or dates — a page that merely still lists the display is
 // years-old evidence, not a return. No manual re-confirmation either way.
+// Flagged places and failed photos queue themselves (photoRetryDue /
+// reverifyQueue below): a verify_note flag or a failed photo fetch puts the
+// place at the front of this step's work list, and a photo that never stored
+// is retried here — the admin re-verify and clear-flag buttons are no longer
+// part of the loop.
 const ymdOf=(v:unknown):string|null=>{const s=dateToYmd(v);return s&&/^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(0,10):null};
+/** A place is due a photo re-verify — the admin "re-verify photo" button, automated — when it has
+ *  a photo URL on file but no stored copy, or its last photo fetch failed (photo_status records
+ *  the failure). Seasonal displays are excluded: their re-check gates on season evidence, not on
+ *  the photo. Pure, so tests can drive it. */
+export function photoRetryDue(r:{category?:unknown;photo_url?:unknown;image_url?:unknown;photo_status?:unknown}):boolean{
+ if(String(r?.category||"")==="display")return false;
+ if(!String(r?.photo_url||""))return false;
+ if(!r?.image_url)return true;
+ return String(r?.photo_status||"").startsWith("failed");
+}
+
+/** The re-check work list: flagged places first (a verify_note flag or a failed photo fetch is the
+ *  place itself asking for a check), then seasonal displays, then the stalest-first rotation —
+ *  deduped by slug and capped, except the flagged queue is never the part that gets cut. Pure, so
+ *  tests can drive it. */
+export function reverifyQueue<T extends {slug?:unknown}>(flagged:T[],displays:T[],rotation:T[],cap:number):T[]{
+ const seen=new Set<string>(),out:T[]=[];
+ for(const r of [...flagged,...displays,...rotation]){const s=String(r?.slug||"");if(!s||seen.has(s))continue;seen.add(s);out.push(r)}
+ return out.slice(0,Math.max(cap,flagged.length));
+}
+
 export async function reverifyPlaces(area:string,limit=MAX_REVERIFY_PER_RUN,budgetMs=240000):Promise<{checked:number;updated:number;flagged:number;returned:number;details:{slug:string;result:string}[]}>{
  if(area!==PILOT_AREA)throw new Error(`only the ${PILOT_AREA} pilot is wired — ${area} is not an area yet`);
  await ensureSchema();
  const t0=Date.now();
  const today=new Date().toISOString().slice(0,10);
  const out={checked:0,updated:0,flagged:0,returned:0,details:[] as {slug:string;result:string}[]};
- const displays=(await db.query(`select slug,name,town,category,website,summary_line,last_reading,hours_url,until_date,season_start,status,verify_note from attractions
+ const cols="slug,name,town,category,website,summary_line,last_reading,hours_url,until_date,season_start,status,verify_note,photo_url,image_url,photo_status";
+ // The flagged queue comes FIRST: a place carrying a verify_note flag, or a stored photo whose
+ // last fetch failed, is re-checked on its own — ahead of the seasonal displays and the
+ // last_checked rotation — instead of waiting for an admin to press the re-verify or clear-flag
+ // buttons. Flags order oldest-first; flag() bumps updated_at when a place is re-flagged, so a
+ // place whose page keeps changing rotates to the back of the queue instead of holding the
+ // front of every run. Drafts are included: today the rotation only selects published rows, so
+ // a flagged draft (usually a photo that never stored) was never re-checked at all.
+ const flagged=(await db.query(`select ${cols} from attractions
+  where verify_note is not null or photo_status like 'failed%' order by (verify_note is not null) desc,updated_at asc nulls first`).catch(()=>({rows:[]}))).rows;
+ const displays=(await db.query(`select ${cols} from attractions
   where category='display'`).catch(()=>({rows:[]}))).rows;
- const rows=(await db.query(`select slug,name,town,category,website,summary_line,last_reading,hours_url,until_date,season_start,status,verify_note from attractions
+ const rows=(await db.query(`select ${cols} from attractions
   where status='published' and category<>'display' order by last_checked asc nulls first limit $1`,[limit*2]).catch(()=>({rows:[]}))).rows;
- const seen=new Set<string>();
- const work=[...displays,...rows].filter((r:any)=>{if(seen.has(String(r.slug)))return false;seen.add(String(r.slug));return true});
+ const work=reverifyQueue(flagged,displays,rows,limit*2);
  // Flagging NEVER moves the check date: last_checked is the public
  // "hours checked" date, and a flagged place's hours are exactly what is
  // unconfirmed. The flag itself persists until an admin clears it or the
@@ -1132,6 +1167,27 @@ export async function reverifyPlaces(area:string,limit=MAX_REVERIFY_PER_RUN,budg
   if(!isPilotTown(town))continue;
   const url=String(r.hours_url||r.website||"");
   const isDisplay=String(r.category||"")==="display";
+  // Photo re-verify, automated: a place due one (photoRetryDue) gets its photo re-fetched here
+  // instead of waiting for the admin button. A stored photo is the publish gate everywhere else
+  // in this pipeline, so a draft whose photo now stores publishes — and the summary re-check
+  // below still runs for it in this same pass. A failed fetch never drops a stored copy:
+  // photo_status records the failure, exactly like the button. The flag itself is untouched —
+  // it resolves by the summary rules below, not by the photo.
+  let statusNow=String(r.status);
+  if(photoRetryDue(r)){
+   const stored=await storeAdminPhotoFromUrl(String(r.photo_url));
+   if(stored){
+    const wasDraft=statusNow!=="published";
+    await db.query(`update attractions set image_url=$2,photo_status='stored',updated_at=now()${wasDraft?",status='published'":""} where slug=$1`,[slug,stored]).catch(()=>{});
+    r.image_url=stored;r.photo_status="stored";
+    if(wasDraft){statusNow="published";out.updated++;out.details.push({slug,result:"photo re-stored — published (the photo was the only thing holding it back)"})}
+    else{out.checked++;out.details.push({slug,result:"photo re-stored"})}
+   }else{
+    await db.query("update attractions set photo_status=$2,updated_at=now() where slug=$1",[slug,`failed: ${imagesLib.lastAdminPhotoError||"could not store that photo"}`]).catch(()=>{});
+    out.details.push({slug,result:`photo re-verify failed: ${imagesLib.lastAdminPhotoError||"could not store that photo"}`});
+    if(statusNow!=="published"){out.checked++;continue}
+   }
+  }
   const until=ymdOf(r.until_date);
   const start=ymdOf(r.season_start)||(until?`${Number(until.slice(0,4))-1}-11-01`:null);
   const state=isDisplay?seasonState(today,start,until):"in";
@@ -1172,7 +1228,7 @@ export async function reverifyPlaces(area:string,limit=MAX_REVERIFY_PER_RUN,budg
    await db.query("update attractions set status='published',last_checked=current_date,verify_note=null,updated_at=now() where slug=$1",[slug]).catch(()=>{});
    out.returned++;out.details.push({slug,result:"returned for the season"});continue;
   }
-  if(String(r.status)!=="published")continue;
+  if(statusNow!=="published")continue;
   if(!url){await flag(slug,"no hours page on file");continue}
   const fetched=await fetchPage(url);
   if(!fetched.ok){await flag(slug,fetched.reason);continue}
