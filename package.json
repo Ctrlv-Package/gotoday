@@ -10,7 +10,9 @@
     "test": "tsx --test tests/*.test.ts",
     "check": "npm run typecheck && npm test && npm run build",
     "density": "tsx scripts/density-check.ts",
-    "remote-ingest": "tsx scripts/remote-ingest.ts"
+    "remote-ingest": "tsx scripts/remote-ingest.ts",
+    "test:e2e": "playwright test",
+    "test:e2e:smoke": "playwright test --project=smoke"
   },
   "dependencies": {
     "@types/node": "26.6.3",
@@ -28,6 +30,7 @@
     "zipcodes": "8.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "playwright": "1.63.0",
     "tsx": "4.23.15"
   }
