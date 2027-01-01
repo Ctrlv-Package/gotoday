@@ -46,12 +46,23 @@ test("bad links, bad photos and unknown categories are dropped, and categories c
 });
 
 test("an impossible repeat choice falls back to the date, and a monthly repeat caps at two years",()=>{
- // Dates are always in the future (a past date doesn't validate), whatever day the tests run.
- const Y=new Date().getFullYear()+1;
- const nth=validate(base({date:`${Y}-10-31`,repeat:{kind:"monthly",by:"nth"}}));
+ // Dates are derived from today, never from the calendar year: validate() only accepts dates
+ // from yesterday to 400 days out, and the two-year repeat cap is start + 730 days exactly.
+ // Fixed calendar dates rot both ways — a "next year" date leaves the window every January,
+ // and start + 730 days lands on a different calendar day when the span crosses a Feb 29.
+ const day=(n:number)=>new Date(Date.now()+n*86400e3).toISOString().slice(0,10);
+ const add=(d:string,n:number)=>new Date(Date.parse(d)+n*86400e3).toISOString().slice(0,10);
+ // A 31st is the 5th of its weekday, and not every month has a 5th one, so "nth" is not a
+ // real choice for it and the repeat falls back to following the date. There is always a
+ // 31st inside the window (31sts are never more than 61 days apart); take the first one
+ // comfortably ahead of today.
+ let d31="";for(let n=40;n<=370&&!d31;n++)if(day(n).endsWith("-31"))d31=day(n);
+ const nth=validate(base({date:d31,repeat:{kind:"monthly",by:"nth"}}));
  assert.equal(nth.ok,true);if(nth.ok)assert.equal(nth.v.repeat.by,"date");
- const capped=validate(base({date:`${Y}-06-15`,repeat:{kind:"monthly",by:"date",until:`${Y+3}-01-01`}}));
- assert.equal(capped.ok,true);if(capped.ok)assert.equal(capped.v.repeat.until,`${Y+2}-06-14`);
+ // The expected cap uses the code's own arithmetic (start + 730 days), not a calendar guess.
+ const start=day(60);
+ const capped=validate(base({date:start,repeat:{kind:"monthly",by:"date",until:add(start,1000)}}));
+ assert.equal(capped.ok,true);if(capped.ok)assert.equal(capped.v.repeat.until,add(start,730));
 });
 
 test("RSVP phone numbers are cleaned to E.164 and bad ones are errors",()=>{
