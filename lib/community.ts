@@ -6,11 +6,14 @@ import {zonedToUtc,DEFAULT_TZ} from "./time";
 import {geocodeEvent,cityCoords} from "./ingestion/geocode";
 import {fetchRetry} from "./http";
 import {getImage} from "./images";
+import {pageText} from "./sources/webpage";
+import {stockPicture} from "./stockPhotos";
 import {type Repeat,NO_REPEAT,cleanRepeat,occurrences,describe as describeRepeat} from "./repeat";
 import {facetsFor,cleanAges} from "./facets";
 
 // Events people create on GoToday (no account needed).
-//  - public: screened automatically, then listed in search for their area (mirrored into `events`).
+//  - public: screened and verified automatically; a submission that passes every check is listed in search
+//    for their area at once (mirrored into `events`), and one that fails a check waits for an admin.
 //  - private: never listed; only people with the link can open it; guests can RSVP.
 // The creator gets a secret manage link (only its hash is stored) to edit, delete and see RSVPs.
 
@@ -114,6 +117,86 @@ Reply with JSON only: {"decision":"approve"|"review"|"reject","reason":"short re
  }catch(e:any){return{decision:"review",reason:`Automatic check failed: ${e?.message||e}`}}
 }
 
+// ---------- Automatic verification for public events ----------
+// Pedro's rule (Jan 1, 2027): GoToday is self-sufficient — nobody hand-reviews community listings.
+// The screen above is a judgment call, and its "review" used to strand good listings in the admin
+// queue until a human happened by (Christmas Wonderland, Dec 31, 2026: the listing sat unapproved
+// until its date had passed). So a public submission now proves itself with checks that settle
+// mechanically: (a) the listing states its title, date, start time, venue and address/city;
+// (b) the event link it gives loads and its readable text names the event or the venue;
+// (c) it has a photo — the creator's own, or one the photo pipeline resolves for it.
+// Pass all three and it publishes at once, even when the screen would only say "review".
+// Fail any one and it waits in the review queue exactly as before, with the failed checks as
+// its reason. The screen's "reject" still blocks a submission outright (create/update error),
+// and an admin can still approve, reject or remove any community event afterwards.
+export type Verification={ok:boolean;fields:boolean;source:boolean;photo:boolean;failures:string[]};
+
+/** (a) What a listing must state outright to publish itself. validate() already demands most of
+ *  this before a submission exists at all; this is the stricter bar for skipping the human queue
+ *  (a venue name is required here, not just an address). */
+export function missingPublishFields(v:CommunityInput):string[]{
+ const missing:string[]=[];
+ if(v.title.trim().length<3)missing.push("a title");
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(v.date))missing.push("a date");
+ if(!v.allDay&&!v.startTime)missing.push("a start time");
+ if(!v.venue.trim())missing.push("a venue name");
+ if(!v.address.trim()&&!v.city.trim())missing.push("an address or city");
+ return missing;
+}
+
+const matchNorm=(s:string)=>s.toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ").trim();
+const NAME_STOP=new Set(["the","a","an","and","of","at","in","on","for","to","with"]);
+/** Does a page's readable text name this event or its venue? A full-phrase hit counts. For a
+ *  longer name, most of its real words on the page counts too (the page may reorder or shorten
+ *  it); two common words scattered across a page do not — short names need the phrase itself. */
+export function pageNamesEvent(text:string,title:string,venue:string):boolean{
+ const hay=` ${matchNorm(text)} `;
+ const hit=(name:string)=>{
+  const n=matchNorm(name);if(n.length<3)return false;
+  if(hay.includes(` ${n} `))return true;
+  const words=n.split(" ").filter(w=>w.length>=3&&!NAME_STOP.has(w));
+  if(words.length<3)return false;
+  return words.filter(w=>hay.includes(` ${w} `)).length/words.length>=2/3;
+ };
+ return hit(title)||hit(venue);
+}
+
+/** (b) The event link must load and name the event or the venue — the same fetch-and-read the
+ *  report re-check uses for official pages (fetchRetry + pageText). A page that can't be read,
+ *  or reads as someone else's event, proves nothing. */
+async function sourcePageMatches(v:CommunityInput):Promise<boolean>{
+ if(!v.link)return false;
+ try{
+  const r=await fetchRetry(v.link,{headers:{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36","Accept":"text/html,*/*;q=0.8","Accept-Language":"en-US,en;q=0.9"},cache:"no-store"},2,15000);
+  if(!r.ok)return false;
+  return pageNamesEvent(pageText(await r.text()),v.title,v.venue);
+ }catch{return false}
+}
+
+/** Run every automatic check. `photo` is the picture the listing will carry: the creator's own
+ *  when they attached one, else the one the photo pipeline resolves for it (the same stockPicture
+ *  every ingested event goes through) — a resolved photo becomes the listing's photo. */
+export async function verifySubmission(v:CommunityInput):Promise<{verification:Verification;photo:string}>{
+ const missing=missingPublishFields(v);
+ const fields=missing.length===0;
+ const source=await sourcePageMatches(v);
+ let photo=v.image||"";
+ if(!photo)photo=await stockPicture({title:v.title,desc:v.description,category:v.category,tags:v.categories,ageMax:v.ageMax,source:COMMUNITY_SOURCE,venue:v.venue||null}).catch(()=>"");
+ const failures=[...(fields?[]:[`Missing ${missing.join(", ")}`]),
+  ...(source?[]:["The event link didn't load or doesn't name this event or venue"]),
+  ...(photo?[]:["No photo could be found for it"])];
+ return{verification:{ok:fields&&source&&!!photo,fields,source,photo:!!photo,failures},photo};
+}
+
+/** The publish call for a public submission (the screen's "reject" never reaches this — the
+ *  caller turns it into the error it returns today). Verified: live at once. Not verified:
+ *  the review queue, with the failed checks as the reason an admin sees. */
+export function publishDecision(screenDecision:Screen["decision"],screenReason:string,ver:Verification):{status:"live"|"pending";reason:string}{
+ if(ver.ok&&screenDecision!=="reject")return{status:"live",reason:screenDecision==="approve"?screenReason:`Auto-verified: details complete, the event link names the event or venue, and it has a photo. (Screen: ${screenReason})`};
+ const why=ver.failures.length?ver.failures.join("; "):`Screen: ${screenReason}`;
+ return{status:"pending",reason:`Needs review — ${why}`.slice(0,500)};
+}
+
 // ---------- Storage ----------
 async function locate(v:CommunityInput){
  const g=await geocodeEvent({id:"",title:v.title,venue:v.venue,address:v.address?`${v.address}, ${v.city}`:"",city:v.city,date:v.date,time:"",url:"",category:"",genre:"",desc:"",tags:[],emoji:"",source:COMMUNITY_SOURCE} as any);
@@ -203,12 +286,13 @@ export async function createEvent(v:CommunityInput,ip:string,origin:string,userI
  if(recent.rows[0].n>=10)return{error:"You've created a lot of events today. Please try again tomorrow."};
  const sc=v.visibility==="public"?await screen(v):{decision:"approve" as const,reason:"Private (link-only)"};
  if(sc.decision==="reject")return{error:`This event can't be posted publicly: ${sc.reason||"it doesn't look like a public event"}. You can still create it as a private event.`};
- const status=sc.decision==="approve"?"live":"pending";
+ let status:"live"|"pending"="live",reason=sc.reason,image=v.image;
+ if(v.visibility==="public"){const ver=await verifySubmission(v);const d=publishDecision(sc.decision,sc.reason,ver.verification);status=d.status;reason=d.reason;image=ver.photo||v.image}
  const share=token(9),manage=token(24),pt=await locate(v),tz=tzForCity(v.city);
  const {rows}=await db.query(`insert into community_events(share_token,manage_hash,visibility,status,review_reason,title,description,start_date,start_time,end_time,all_day,timezone,venue,address,city,
    latitude,longitude,is_free,price_text,age_min,age_max,category,link,host_name,ip_hash,image,categories,repeat,rsvp) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29) returning *`,
-  [share,hashToken(manage),v.visibility,status,sc.reason,v.title,v.description,v.date,v.startTime||null,v.endTime||null,v.allDay,tz,v.venue||null,v.address||null,v.city,
-   pt?.latitude??null,pt?.longitude??null,v.isFree,v.priceText||null,v.ageMin,v.ageMax,v.category,v.link||null,v.hostName||null,ipHash,v.image||null,v.categories,v.repeat.kind==='none'?null:JSON.stringify(v.repeat),JSON.stringify(v.rsvp)]);
+  [share,hashToken(manage),v.visibility,status,reason,v.title,v.description,v.date,v.startTime||null,v.endTime||null,v.allDay,tz,v.venue||null,v.address||null,v.city,
+   pt?.latitude??null,pt?.longitude??null,v.isFree,v.priceText||null,v.ageMin,v.ageMax,v.category,v.link||null,v.hostName||null,ipHash,image||null,v.categories,v.repeat.kind==='none'?null:JSON.stringify(v.repeat),JSON.stringify(v.rsvp)]);
  if(userId)await db.query("update community_events set user_id=$1,owner_token=$2 where id=$3",[userId,manage,rows[0].id]);
  const e=rowToEvent(rows[0]);
  await syncListing(e,origin);
@@ -218,15 +302,15 @@ export async function createEvent(v:CommunityInput,ip:string,origin:string,userI
 export async function updateEvent(manageToken:string,v:CommunityInput,origin:string){
  const cur=await eventByManage(manageToken);if(!cur)return{error:"Event not found."};
  // Changing what a public listing says re-runs the check; making it private just unlists it.
- let status=cur.status,reason=cur.reviewReason;
- if(v.visibility==="public"&&cur.status!=="rejected"){const sc=await screen(v);if(sc.decision==="reject")return{error:`This can't be posted publicly: ${sc.reason}. You can make it private instead.`};status=sc.decision==="approve"?"live":"pending";reason=sc.reason}
+ let status=cur.status,reason=cur.reviewReason,image=v.image;
+ if(v.visibility==="public"&&cur.status!=="rejected"){const sc=await screen(v);if(sc.decision==="reject")return{error:`This can't be posted publicly: ${sc.reason}. You can make it private instead.`};const ver=await verifySubmission(v);const d=publishDecision(sc.decision,sc.reason,ver.verification);status=d.status;reason=d.reason;image=ver.photo||v.image}
  if(v.visibility==="private"){status="live";reason="Private (link-only)"}
  const moved=v.address!==cur.address||v.venue!==cur.venue||v.city!==cur.city;
  const pt=moved?await locate(v):{latitude:cur.latitude,longitude:cur.longitude};
  const {rows}=await db.query(`update community_events set visibility=$2,status=$3,review_reason=$4,title=$5,description=$6,start_date=$7,start_time=$8,end_time=$9,all_day=$10,timezone=$11,venue=$12,address=$13,
    city=$14,latitude=$15,longitude=$16,is_free=$17,price_text=$18,age_min=$19,age_max=$20,category=$21,link=$22,host_name=$23,image=$24,categories=$25,repeat=$26,rsvp=$27,updated_at=now() where id=$1 returning *`,
   [cur.id,v.visibility,status,reason,v.title,v.description,v.date,v.startTime||null,v.endTime||null,v.allDay,tzForCity(v.city),v.venue||null,v.address||null,v.city,pt?.latitude??null,pt?.longitude??null,
-   v.isFree,v.priceText||null,v.ageMin,v.ageMax,v.category,v.link||null,v.hostName||null,v.image||null,v.categories,v.repeat.kind==='none'?null:JSON.stringify(v.repeat),JSON.stringify(v.rsvp)]);
+   v.isFree,v.priceText||null,v.ageMin,v.ageMax,v.category,v.link||null,v.hostName||null,image||null,v.categories,v.repeat.kind==='none'?null:JSON.stringify(v.repeat),JSON.stringify(v.rsvp)]);
  const e=rowToEvent(rows[0]);await syncListing(e,origin);return{event:e};
 }
 
@@ -255,7 +339,7 @@ export async function transferEvent(manageToken:string,recipientEmail:string){
  return{event:cur,recipientEmail:email};
 }
 
-/** Admin review of public events the automatic check wasn't sure about. */
+/** Admin review of public events that didn't pass automatic verification. */
 export async function pendingEvents(){await ensureSchemaSoft();const {rows}=await db.query("select * from community_events where status='pending' order by created_at");return rows.map(rowToEvent)}
 export async function reviewEvent(id:number,approve:boolean,origin:string){
  const {rows}=await db.query("update community_events set status=$2,review_reason=$3,updated_at=now() where id=$1 and status='pending' returning *",[id,approve?"live":"rejected",approve?"Approved by admin":"Rejected by admin"]);
