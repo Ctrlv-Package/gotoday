@@ -1,13 +1,13 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {missingPublishFields,pageNamesEvent,publishDecision,rsvpDefaults,type CommunityInput,type Verification} from "../lib/community";
+import {missingPublishFields,pageNamesEvent,publishDecision,isPublicAddress,rsvpDefaults,type CommunityInput,type Verification} from "../lib/community";
 import {NO_REPEAT} from "../lib/repeat";
 
 // Automatic verification for public community events (Jan 1, 2027): a submission that proves
 // itself — complete details, an event link that loads and names the event or venue, and a
 // photo — publishes at once instead of waiting for a human in the admin queue. These are the
-// pure pieces of that gate; the fetch itself is the same fetchRetry + pageText the report
-// re-check uses.
+// pure pieces of that gate; the fetch itself is guarded to public destinations and read with
+// the same pageText the report re-check uses.
 const input=(o:Partial<CommunityInput>={}):CommunityInput=>({title:"Christmas Wonderland",description:"A fair.",date:"2027-01-02",startTime:"16:00",endTime:"23:00",
  allDay:false,venue:"Tropical Park",address:"7900 SW 40th St",city:"Miami, FL",visibility:"public",isFree:false,priceText:"$12",ageMin:null,ageMax:null,
  category:"Family",categories:["Family"],link:"https://miamiwonderland.com/calendar-of-events/",hostName:"",image:"/img/0123456789abcdef01234567",
@@ -64,4 +64,11 @@ test("failing any check stays in the review queue, with the failure as the reaso
 
 test("a screen reject never publishes, verified or not",()=>{
  assert.equal(publishDecision("reject","Spam",ver()).status,"pending");
+});
+
+test("the verification fetch may only go to public addresses",()=>{
+ for(const ip of ["127.0.0.1","10.0.0.5","172.16.0.1","172.31.255.255","192.168.1.1","169.254.169.254","100.64.0.1","0.0.0.0","224.0.0.1","::1","fe80::1","fd00::1","ff02::1","::ffff:127.0.0.1","not-an-ip",""])
+  assert.equal(isPublicAddress(ip),false,ip);
+ for(const ip of ["8.8.8.8","93.184.216.34","172.15.0.1","172.32.0.1","2606:4700:4700::1111","::ffff:8.8.8.8"])
+  assert.equal(isPublicAddress(ip),true,ip);
 });

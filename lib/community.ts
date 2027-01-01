@@ -1,5 +1,7 @@
 import {notifyHost} from "./push";
 import crypto from "node:crypto";
+import {lookup} from "node:dns/promises";
+import {isIP} from "node:net";
 import {db} from "./db";
 import {ensureSchema,ensureSchemaSoft} from "./schema";
 import {zonedToUtc,DEFAULT_TZ} from "./time";
@@ -161,26 +163,74 @@ export function pageNamesEvent(text:string,title:string,venue:string):boolean{
  return hit(title)||hit(venue);
 }
 
-/** (b) The event link must load and name the event or the venue — the same fetch-and-read the
- *  report re-check uses for official pages (fetchRetry + pageText). A page that can't be read,
- *  or reads as someone else's event, proves nothing. */
+/** A destination a server-side fetch of a stranger's link may go to: a public address, never
+ *  loopback, private, link-local or reserved space. The create form needs no account, so its
+ *  link must not become a way to knock on the box's own services or a cloud metadata endpoint. */
+export function isPublicAddress(ip:string):boolean{
+ const v=isIP(ip);if(!v)return false;
+ if(v===4){
+  const[a,b]=ip.split(".").map(Number);
+  if(a===0||a===10||a===127||a>=224)return false;
+  if(a===169&&b===254)return false;              // link-local, incl. cloud metadata
+  if(a===172&&b>=16&&b<=31)return false;         // 172.16.0.0/12
+  if(a===192&&(b===168||b===0))return false;     // 192.168.0.0/16 and 192.0.0.0/24
+  if(a===198&&(b===18||b===19))return false;     // 198.18.0.0/15 benchmarking
+  if(a===100&&b>=64&&b<=127)return false;        // 100.64.0.0/10 CGNAT
+  return true;
+ }
+ const s=ip.toLowerCase();
+ if(s.startsWith("::ffff:"))return isPublicAddress(s.slice(7));
+ if(s==="::1"||s==="::")return false;
+ if(/^fe[89ab]/.test(s))return false;             // fe80::/10 link-local
+ if(/^f[cd]/.test(s))return false;                // fc00::/7 unique local
+ if(s.startsWith("ff"))return false;              // multicast
+ return true;
+}
+async function isPublicUrl(u:URL):Promise<boolean>{
+ if(u.protocol!=="http:"&&u.protocol!=="https:")return false;
+ const host=u.hostname.toLowerCase();
+ if(!host||host==="localhost"||host.endsWith(".local")||host.endsWith(".internal"))return false;
+ if(isIP(host))return isPublicAddress(host);
+ try{const all=await lookup(host,{all:true});return all.length>0&&all.every(a=>isPublicAddress(a.address))}catch{return false}
+}
+/** Fetch a submitter's link without letting it reach a private destination: the URL and every
+ *  redirect hop must resolve to public addresses only. Null when any hop is refused, the chain
+ *  runs long, or the fetch itself fails. */
+async function fetchPublicPage(url:string):Promise<Response|null>{
+ let cur:URL;try{cur=new URL(url)}catch{return null}
+ for(let hop=0;hop<=3;hop++){
+  if(!await isPublicUrl(cur))return null;
+  const r=await fetch(cur,{headers:{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36","Accept":"text/html,*/*;q=0.8","Accept-Language":"en-US,en;q=0.9"},cache:"no-store",redirect:"manual",signal:AbortSignal.timeout(15000)}).catch(()=>null);
+  if(!r)return null;
+  if(r.status>=300&&r.status<400){const loc=r.headers.get("location");if(!loc)return null;try{cur=new URL(loc,cur)}catch{return null}continue}
+  return r;
+ }
+ return null;
+}
+
+/** (b) The event link must load and name the event or the venue — read the way the report
+ *  re-check reads official pages (pageText), through the guarded fetch above. A page that
+ *  can't be read, or reads as someone else's event, proves nothing. */
 async function sourcePageMatches(v:CommunityInput):Promise<boolean>{
  if(!v.link)return false;
- try{
-  const r=await fetchRetry(v.link,{headers:{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36","Accept":"text/html,*/*;q=0.8","Accept-Language":"en-US,en;q=0.9"},cache:"no-store"},2,15000);
-  if(!r.ok)return false;
-  return pageNamesEvent(pageText(await r.text()),v.title,v.venue);
- }catch{return false}
+ const r=await fetchPublicPage(v.link).catch(()=>null);
+ if(!r||!r.ok)return false;
+ const text=await r.text().catch(()=>"");
+ return pageNamesEvent(pageText(text),v.title,v.venue);
 }
 
 /** Run every automatic check. `photo` is the picture the listing will carry: the creator's own
- *  when they attached one, else the one the photo pipeline resolves for it (the same stockPicture
- *  every ingested event goes through) — a resolved photo becomes the listing's photo. */
+ *  when they attached one that is really stored, else the one the photo pipeline resolves for
+ *  it (the same stockPicture every ingested event goes through) — a resolved photo becomes
+ *  the listing's photo. */
 export async function verifySubmission(v:CommunityInput):Promise<{verification:Verification;photo:string}>{
  const missing=missingPublishFields(v);
  const fields=missing.length===0;
  const source=await sourcePageMatches(v);
- let photo=v.image||"";
+ // An attached photo counts only if its bytes are really stored — the form's pattern check
+ // accepts any /img/<key> shape, including one that was never uploaded.
+ let photo="";
+ if(v.image){const img=await getImage(v.image.slice(5)).catch(()=>undefined);if(img)photo=v.image}
  if(!photo)photo=await stockPicture({title:v.title,desc:v.description,category:v.category,tags:v.categories,ageMax:v.ageMax,source:COMMUNITY_SOURCE,venue:v.venue||null}).catch(()=>"");
  const failures=[...(fields?[]:[`Missing ${missing.join(", ")}`]),
   ...(source?[]:["The event link didn't load or doesn't name this event or venue"]),
