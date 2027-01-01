@@ -9,7 +9,7 @@ import {POST} from "../app/api/admin/sources/route";
 // pre-tested and the human step stays the one save. These tests pin that split against the ical
 // platform (a plain fetch, stubbed here): dryRun returns the sample with zero writes to
 // source_configs; the same body without dryRun saves; a failing feed is a 422 either way.
-const SECRET="<redacted>";
+const SECRET="chunk7-test-secret";
 const NAME="Chunk7 Test Calendar";
 const day=(offset:number)=>{const d=new Date();d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10).replace(/-/g,"")};
 const ICS=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//chunk7//EN","BEGIN:VEVENT","UID:chunk7-1","DTSTAMP:20260101T000000Z",
@@ -19,7 +19,7 @@ const failFetch=async()=>new Response("nope",{status:404});
 
 async function call(body:any,fetchImpl:any){
  const origQuery=(db as any).query,origFetch=globalThis.fetch,origSecret=process.env.INGESTION_SECRET;
- process.env.INGESTION_SECRET=<redacted>
+ process.env.INGESTION_SECRET = SECRET;
  const queries:{sql:string;params:any[]}[]=[];
  (db as any).query=async(sql:string,params?:any[])=>{queries.push({sql:String(sql),params:params||[]});return{rows:[],rowCount:0}};
  globalThis.fetch=fetchImpl;
@@ -28,7 +28,7 @@ async function call(body:any,fetchImpl:any){
    headers:{authorization:`Bearer ${SECRET}`,"content-type":"application/json"},body:JSON.stringify(body)});
   const res=await POST(req);
   return{status:res.status,json:await res.json(),queries};
- }finally{(db as any).query=origQuery;globalThis.fetch=origFetch;process.env.INGESTION_SECRET=<redacted>}
+ }finally{(db as any).query=origQuery;globalThis.fetch=origFetch;process.env.INGESTION_SECRET = origSecret;}
 }
 const BODY={name:NAME,platform:"ical",params:{url:"https://example.com/cal.ics",city:"Sunrise, FL"},test:true};
 const writes=(qs:{sql:string;params:any[]}[])=>qs.filter(q=>/insert into source_configs/.test(q.sql)&&q.params?.[0]===NAME);
