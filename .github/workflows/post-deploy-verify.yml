@@ -1,0 +1,178 @@
+name: Post-deploy verify
+
+# After every push to main, prove production survived the deploy. The box
+# redeploys itself on a 5-minute cron, so this workflow waits for the new
+# build to answer, then checks the failure that slipped through on
+# Jan 2, 2027: after the Jan 1 deploy batch, production served several of
+# the site's own /_next/static JS/CSS chunks with HTTP 500 for ~18 hours —
+# pages rendered but every button was dead, and no existing check noticed.
+# Step 2 is the direct regression test for that breakage; step 3 re-runs
+# the read-only browser smoke suite against production. A failure opens
+# (or updates) one "post-deploy" issue; green runs stay silent.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: post-deploy-verify
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Wait for production to answer healthy
+        id: wait
+        continue-on-error: true
+        run: |
+          # The box pulls main on a 5-minute cron, then builds and restarts,
+          # so poll db-health every 30s for up to ~12 minutes. A mid-restart
+          # poll simply fails and the loop keeps waiting.
+          for i in $(seq 1 24); do
+            if curl -s -m 20 https://mygotoday.com/api/db-health | grep -qE '"ok":\s*true'; then
+              echo "db-health answered ok:true on poll $i"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::db-health did not answer ok:true within ~12 minutes of the push."
+          echo "- db-health never answered ok:true within ~12 minutes of the push — the deploy may be stuck on the box." >> post-deploy-failures.md
+          exit 1
+
+      - name: Check every static asset on the home and event pages
+        id: assets
+        if: steps.wait.outcome == 'success'
+        continue-on-error: true
+        run: |
+          BASE="https://mygotoday.com"
+          fail=0
+          home_code=$(curl -s -m 30 -o home.html -w '%{http_code}' "$BASE/" || true)
+          if [ "$home_code" != "200" ]; then
+            echo "::error::homepage returned HTTP $home_code"
+            echo "- The homepage itself returned HTTP $home_code." >> post-deploy-failures.md
+            fail=1
+          fi
+          # Discover one live event page: a link on the homepage first
+          # (absolute or relative), the sitemap as the fallback.
+          event=$(grep -oE 'href="https://mygotoday\.com/events/[^"]+"' home.html 2>/dev/null | head -n1 | sed 's/^href="//; s/"$//' || true)
+          if [ -z "$event" ]; then
+            event=$(grep -oE 'href="/events/[^"]+"' home.html 2>/dev/null | head -n1 | sed 's/^href="//; s/"$//' || true)
+            if [ -n "$event" ]; then event="$BASE$event"; fi
+          fi
+          if [ -z "$event" ]; then
+            event=$(curl -s -m 30 "$BASE/sitemap.xml" | grep -oE '<loc>[^<]+/events/[^<]+</loc>' | head -n1 | sed -e 's/<loc>//' -e 's|</loc>||' || true)
+          fi
+          if [ -z "$event" ]; then
+            echo "::error::could not discover a live event page from the homepage or the sitemap"
+            echo "- Could not discover a live event page to check." >> post-deploy-failures.md
+            exit 1
+          fi
+          echo "Event page under test: $event"
+          event_code=$(curl -s -m 30 -o event.html -w '%{http_code}' "$event" || true)
+          if [ "$event_code" != "200" ]; then
+            echo "::error::event page returned HTTP $event_code"
+            echo "- Event page $event returned HTTP $event_code." >> post-deploy-failures.md
+            fail=1
+          fi
+          assets=$(cat home.html event.html 2>/dev/null | grep -oE '/_next/static/[^" ]+\.(js|css)' | sort -u || true)
+          if [ -z "$assets" ]; then
+            echo "::error::no /_next/static assets found on either page"
+            echo "- No /_next/static assets found on the home or event page — the page shape changed?" >> post-deploy-failures.md
+            exit 1
+          fi
+          count=$(printf '%s\n' "$assets" | wc -l)
+          echo "Checking $count unique static assets from the two pages…"
+          for u in $assets; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 "$BASE$u" || true)
+            if [ "$code" != "200" ]; then
+              echo "::error::asset $u -> HTTP $code"
+              echo "- Asset $u -> HTTP $code" >> post-deploy-failures.md
+              fail=1
+            fi
+          done
+          if [ "$fail" = "1" ]; then exit 1; fi
+          echo "All $count assets returned 200."
+
+      - name: Install dependencies
+        if: steps.wait.outcome == 'success'
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium for Playwright
+        if: steps.wait.outcome == 'success'
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the read-only smoke suite against production
+        id: smoke
+        if: steps.wait.outcome == 'success'
+        continue-on-error: true
+        env:
+          E2E_BASE_URL: https://mygotoday.com
+        run: |
+          if ! npx playwright test --project=smoke; then
+            echo "- The read-only Playwright smoke suite failed against production — see the run log and the uploaded report." >> post-deploy-failures.md
+            exit 1
+          fi
+
+      - name: Upload the Playwright report
+        if: steps.smoke.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-post-deploy-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+      - name: Report the result
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          WAIT_OUTCOME: ${{ steps.wait.outcome }}
+          ASSETS_OUTCOME: ${{ steps.assets.outcome }}
+          SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
+        run: |
+          open=$(gh api "repos/$REPO/issues?state=open&labels=post-deploy&per_page=1" --jq '.[0].number // empty')
+          if [ "$WAIT_OUTCOME" = "success" ] && [ "$ASSETS_OUTCOME" = "success" ] && [ "$SMOKE_OUTCOME" = "success" ]; then
+            if [ -n "$open" ]; then
+              gh api "repos/$REPO/issues/$open/comments" -f body="✅ Post-deploy verify is green again ($(date -u '+%Y-%m-%d %H:%M UTC'), commit $SHA). Closing." >/dev/null
+              gh api -X PATCH "repos/$REPO/issues/$open" -f state=closed >/dev/null
+              echo "closed post-deploy issue #$open"
+            else
+              echo "green — nothing to report"
+            fi
+            exit 0
+          fi
+          details=$(cat post-deploy-failures.md 2>/dev/null || echo "- A check failed; see the run log for details.")
+          body="Post-deploy verify failed for commit $SHA.
+
+          $details
+
+          Run: $RUN_URL
+          Checked $(date -u '+%Y-%m-%d %H:%M UTC'). This issue updates on each failed run and closes by itself when a run goes green."
+          if [ -n "$open" ]; then
+            gh api "repos/$REPO/issues/$open/comments" -f body="$body" >/dev/null
+            echo "updated post-deploy issue #$open"
+          else
+            gh api "repos/$REPO/labels" -f name="post-deploy" -f color=d73a4a >/dev/null 2>&1 || true
+            gh api "repos/$REPO/issues" -f title="🔴 Post-deploy verify failed" -f body="$body" -f "labels[]=post-deploy" >/dev/null
+            echo "opened a post-deploy issue"
+          fi
+
+      - name: Fail the run if any check failed
+        if: steps.wait.outcome == 'failure' || steps.assets.outcome == 'failure' || steps.smoke.outcome == 'failure'
+        run: exit 1
