@@ -1,0 +1,5 @@
+GoToday site: https://www.mygotoday.com
+Fetching city pages with headless Chrome
+Error: Could not load remote sources from https://www.mygotoday.com: HTTP 401 (unauthorized) — check that the INGESTION_SECRET GitHub secret matches INGESTION_SECRET in Vercel
+    at main (/home/runner/work/gotoday/gotoday/scripts/remote-ingest.ts:48:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
