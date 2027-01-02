@@ -1,0 +1,1 @@
+Redeploy requested 2027-01-02: production was serving several /_next/static JS/CSS chunks with HTTP 500 after the Jan 1 deploy batch, leaving pages rendered but buttons dead. This file exists only to advance main so the box rebuilds and restarts cleanly. Safe to delete in a later cleanup.
