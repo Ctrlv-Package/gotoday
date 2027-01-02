@@ -4,7 +4,8 @@
 #
 # Runs from root's crontab every 5 minutes. If origin/main has commits the
 # box does not, it pulls them, builds, and — only after a successful build —
-# restarts the app and health-checks it. If nothing is new, it exits quietly.
+# restarts the app and health-checks it. If nothing is new and the current
+# commit's build already succeeded, it exits quietly.
 #
 # Install (root crontab, as a SECOND line — the existing daily places-ingest
 # entry at 19:30 UTC stays exactly as it is):
@@ -23,6 +24,18 @@
 #     diverged or locally modified tree makes the run log an error and stop.
 #   - Build gate: the running app is restarted ONLY if `npm run build`
 #     exits 0. A failed build leaves the live app completely untouched.
+#   - Dependency install: when the changes since the last successful
+#     build touch package-lock.json, `npm install` runs BEFORE the
+#     build; a failed install aborts the deploy exactly like a failed
+#     build (running app untouched). (Before this, deploy never
+#     installed dependencies at all: the box's node_modules predated
+#     @playwright/test, so once the Playwright e2e files landed, every
+#     build failed the TypeScript check — Jan 2, 2027 outage.)
+#   - Failed builds are retried: /opt/gotoday/.deploy-last-good records
+#     the last commit whose build SUCCEEDED. A run is a quiet no-op
+#     only when HEAD equals that commit, so a commit whose build failed
+#     is rebuilt on every later tick until it succeeds — never mistaken
+#     for deployed just because HEAD already matches origin.
 #   - Restart waits for death: after SIGTERM the script polls (1s interval,
 #     ~15s deadline) until no next-server process remains AND port 3000
 #     refuses connections, escalating to SIGKILL after ~8s. If the port is
@@ -52,6 +65,7 @@ set -u
 APP_DIR=/opt/gotoday
 LOG_FILE="$APP_DIR/deploy.log"
 LOCK_FILE="$APP_DIR/.deploy.lock"
+LAST_GOOD_FILE="$APP_DIR/.deploy-last-good"
 HEALTH_URL="http://127.0.0.1:3000/api/db-health"
 
 # cron runs with a minimal PATH. Add the standard locations and any nvm
@@ -130,24 +144,62 @@ if [ -z "$local_head" ] || [ -z "$remote_head" ]; then
   exit 1
 fi
 
-if [ "$local_head" = "$remote_head" ]; then
-  # Nothing new: stay silent.
+# The last commit whose build SUCCEEDED on this box. A run is a quiet
+# no-op ONLY when HEAD already equals it: if HEAD matches origin but
+# this commit's build failed (or never ran), fall through and build —
+# otherwise a failed build would be mistaken for a deployed one and
+# never retried (Jan 2, 2027: HEAD sat at a commit whose build had
+# failed, every tick no-oped, and nothing ever rebuilt it).
+last_good=""
+if [ -f "$LAST_GOOD_FILE" ]; then
+  last_good=$(tr -d '[:space:]' <"$LAST_GOOD_FILE")
+fi
+
+if [ "$local_head" = "$remote_head" ] && [ "$local_head" = "$last_good" ]; then
+  # Nothing new, and this commit's build already succeeded: stay silent.
   exit 0
 fi
 
-log "deploying ${local_head} -> ${remote_head}"
+target_head="$remote_head"
 
-if ! git pull --ff-only origin main >>"$LOG_FILE" 2>&1; then
-  log "ERROR: git pull --ff-only failed; running app NOT restarted"
-  exit 1
+if [ "$local_head" != "$remote_head" ]; then
+  log "deploying ${local_head} -> ${remote_head}"
+
+  if ! git pull --ff-only origin main >>"$LOG_FILE" 2>&1; then
+    log "ERROR: git pull --ff-only failed; running app NOT restarted"
+    exit 1
+  fi
+else
+  log "retrying build of ${local_head}: no successful build of this commit yet (last successful build: ${last_good:-none})"
 fi
 
-log "build started (${remote_head})"
+# Dependency install: if the changes since the last successful build
+# touch package-lock.json, install BEFORE building — the build's
+# TypeScript check covers the whole repo, so a dependency the box
+# lacks fails the build even when the app code itself is fine. The
+# diff base is the last successful build when there is one (a retry
+# may need an install the failed run never reached), else the
+# pre-pull HEAD, i.e. exactly the pulled change range.
+install_base="$last_good"
+if [ -z "$install_base" ] || ! git rev-parse --verify --quiet "${install_base}^{commit}" >/dev/null 2>&1; then
+  install_base="$local_head"
+fi
+if [ -n "$(git diff --name-only "$install_base" "$target_head" -- package-lock.json)" ]; then
+  log "package-lock.json changed (${install_base} -> ${target_head}); running npm install"
+  if ! npm install --no-audit --no-fund >>"$LOG_FILE" 2>&1; then
+    log "ERROR: npm install FAILED (${target_head}); running app NOT restarted"
+    exit 1
+  fi
+  log "npm install ok (${target_head})"
+fi
+
+log "build started (${target_head})"
 if ! npm run build >>"$LOG_FILE" 2>&1; then
-  log "ERROR: build FAILED (${remote_head}); running app NOT restarted"
+  log "ERROR: build FAILED (${target_head}); running app NOT restarted"
   exit 1
 fi
-log "build ok (${remote_head})"
+log "build ok (${target_head})"
+printf '%s\n' "$target_head" >"$LAST_GOOD_FILE"
 
 # Restart — only ever reached after a successful build. pkill matches the
 # next-server process itself (the npm wrapper alone is not the server);
